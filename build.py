@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""将模块化源码打包为单文件零依赖手机端HTML游戏 (支持直接打开、局域网扫码与离线游玩)"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+
+css = (SRC / "styles.css").read_text(encoding="utf-8")
+js_parts = []
+for name in ["sprites.js", "data.js", "audio.js", "art.js", "minigames.js", "game.js"]:
+    p = SRC / name
+    if p.exists():
+        js_parts.append(f"// ===== {name} =====\n" + p.read_text(encoding="utf-8"))
+
+tpl = (SRC / "template.html").read_text(encoding="utf-8")
+out = tpl.replace("/*__INLINE_CSS__*/", css).replace("/*__INLINE_JS__*/", "\n\n".join(js_parts))
+
+(ROOT / "index.html").write_text(out, encoding="utf-8")
+(ROOT / "海滨假日集市.html").write_text(out, encoding="utf-8")
+print(f"Built index.html & 海滨假日集市.html ({len(out):,} bytes)")

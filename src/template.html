@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#5c2f1c" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>海滨假日集市 · 合成与益智乐园</title>
+  <style>
+/*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- 顶部暖调海滨餐厅实景吧台区（含资源栏 + 快捷道具/商店排 + 3位立体顾客） -->
+    <div class="cafe-header-scene" id="cafe-header-scene">
+      <div class="scene-vignette"></div>
+
+      <!-- 第1排：图鉴等级 + 三大核心资源胶囊 + 音乐/音效独立开关 -->
+      <header class="top-bar">
+        <button class="lv-book-btn" id="lv-badge-btn" title="查看合成进化图鉴">
+          <span class="lv-book-art" id="top-book-icon"></span>
+          <span class="lv-num-pill juicy-num" id="ui-lv">1</span>
+        </button>
+
+        <div class="res-group">
+          <div class="res-pill" id="pill-stamina" title="玩小游戏无限赚体力">
+            <span class="res-art" id="top-bolt-icon"></span>
+            <span class="res-val" id="ui-stamina">55</span>
+            <span class="res-plus">+</span>
+          </div>
+
+          <div class="res-pill" id="pill-coin" title="解锁新生成器">
+            <span class="res-art" id="top-coin-icon"></span>
+            <span class="res-val" id="ui-coins">65</span>
+          </div>
+
+          <div class="res-pill" id="pill-diamond" title="100金币兑1钻石 & 钻石商店">
+            <span class="res-art" id="top-gem-icon"></span>
+            <span class="res-val" id="ui-diamonds">4</span>
+            <span class="res-plus">+</span>
+          </div>
+        </div>
+
+        <div class="audio-group">
+          <button class="round-wood-btn" id="btn-bgm" title="开关背景音乐">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="#fff8e7"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+          </button>
+          <button class="round-wood-btn" id="btn-sound" title="开关音效">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="#fff8e7"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 第2排：左侧已拥有的钻石神器快捷栏（绝不遮挡棋盘！） + 右侧工坊/倍率皇冠/钻石商店 -->
+      <div class="sub-bar">
+        <div class="prop-quick-bar" id="prop-quick-bar"></div>
+
+        <div class="sub-right-btns">
+          <button class="sub-pill-btn workshop-pill" id="btn-workshop-top" title="解锁新生成器母体">
+            <span>工坊</span>
+            <span class="badge-dot" id="workshop-red-dot" style="display:none">!</span>
+          </button>
+
+          <button class="mult-btn m1" id="btn-mult" title="切换体力翻倍产出">
+            <span class="juicy-num">×1</span>
+          </button>
+
+          <button class="sub-pill-btn shop-pill" id="btn-shop" title="皇家钻石道具商店">
+            <span class="sub-art" id="top-chest-icon"></span>
+            <span>商店</span>
+            <span class="badge-dot" id="shop-red-dot" style="display:none">1</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 第3排：开放式餐厅吧台 + 3位立体厚涂顾客点单托盘 -->
+      <section class="customer-bar" id="customer-bar"></section>
+      <div class="counter-ledge"></div>
+    </div>
+
+    <!-- 紧贴吧台下沿的 7×9 翡翠青绿合成棋盘 -->
+    <main class="board-stage">
+      <div class="status-banner" id="board-banner" style="display:none"></div>
+      <div id="board-frame"></div>
+    </main>
+
+    <!-- 底部木地板托盘：3D保鲜冰柜仓库 + 蓝标详情卡 + 益智赚体力游乐场 -->
+    <footer class="bottom-dock">
+      <button class="dock-art-btn" id="warehouse-dock-btn" title="拖拽物品到此存入仓库">
+        <div class="dock-art-img" id="dock-fridge-icon"></div>
+        <span class="dock-pill-tag" id="wh-cap-txt">0/6</span>
+      </button>
+
+      <div class="info-card">
+        <div class="info-blue-ribbon">
+          <span class="info-name" id="info-name">潮汐珊瑚礁</span>
+          <button class="info-i-btn" id="info-codex-btn">i</button>
+        </div>
+        <div class="info-card-body">
+          <div class="info-desc" id="info-desc">点击消耗体力产出贝壳，两个相同棋子拖拽合成！</div>
+          <div class="info-btns" id="info-btns"></div>
+        </div>
+      </div>
+
+      <button class="dock-art-btn arcade-dock" id="arcade-dock-btn" title="闯关无限赚体力">
+        <div class="dock-art-img" id="dock-arcade-icon"></div>
+        <span class="dock-pill-tag gold-tag">赚体力</span>
+      </button>
+    </footer>
+  </div>
+
+  <div id="drag-ghost"></div>
+  <div id="fx-layer"></div>
+  <div id="toast-box"></div>
+
+  <!-- 弹窗1：无限金币扩容仓库 -->
+  <div class="modal-mask" id="modal-warehouse">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="juicy-title">海滨保鲜仓库</h3>
+        <button class="close-x" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body" id="warehouse-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗2：钻石商店（100金币兑1钻石 + 5大爽感神器） -->
+  <div class="modal-mask" id="modal-shop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="juicy-title">皇家钻石道具商店</h3>
+        <button class="close-x" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body" id="shop-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗3：生成器解锁与升星工坊 -->
+  <div class="modal-mask" id="modal-workshop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="juicy-title">海滨生成器工坊</h3>
+        <button class="close-x" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body" id="workshop-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗4：1~10级全合成图鉴 -->
+  <div class="modal-mask" id="modal-codex">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="juicy-title">海滨合成进化图鉴</h3>
+        <button class="close-x" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body" id="codex-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗5：无限赚体力益智闯关游乐场 -->
+  <div class="modal-mask" id="modal-arcade">
+    <div class="modal-panel fullscreen-game">
+      <div class="modal-header">
+        <h3 class="juicy-title" id="arcade-modal-title">益智闯关赚体力乐园</h3>
+        <button class="close-x" data-close-modal>✕</button>
+      </div>
+      <div class="modal-body" id="arcade-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+/*__INLINE_JS__*/
+  window.addEventListener('DOMContentLoaded', () => {
+    window.GAME.init();
+  });
+  </script>
+</body>
+</html>
