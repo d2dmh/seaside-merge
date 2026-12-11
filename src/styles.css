@@ -44,7 +44,7 @@ html, body {
     1.3px 1.3px 0 #512710;
 }
 
-/* 通用高清透明手绘精灵容器 */
+/* 通用高清透明手绘精灵容器（纯GPU合成层，彻底消除缩放残影） */
 .sp-wrap {
   width: 100%;
   height: 100%;
@@ -52,13 +52,31 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+}
+.sp-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: 5%;
+  width: 66%;
+  height: 15%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(14, 38, 30, 0.34) 0%, rgba(14, 38, 30, 0) 75%);
+  z-index: 0;
+  pointer-events: none;
 }
 .sp-img {
-  width: 94%;
-  height: 94%;
+  position: relative;
+  z-index: 1;
+  width: 92%;
+  height: 92%;
   object-fit: contain;
-  filter: drop-shadow(0 2.5px 3px rgba(16, 38, 30, 0.34));
   pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
 }
 /* 生成器与高阶珍宝常驻呼吸微动 + 点击果冻回弹 + 订单就绪棋子轻盈律动 */
 .gen-sp {
@@ -132,6 +150,8 @@ html, body {
   position: relative;
   width: 100%;
   max-width: 456px;
+  height: 100%;
+  height: 100vh;
   height: 100dvh;
   margin: 0 auto;
   display: flex;
@@ -739,12 +759,11 @@ html, body {
   flex: 1;
   width: 100%;
   min-height: 0;
-  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 5px 5px 3px;
+  padding: 4px 4px 2px;
   overflow: hidden;
 }
 
@@ -779,8 +798,7 @@ html, body {
 }
 
 #board-frame {
-  --board-w: min(calc(100cqw - 8px), calc((100cqh - 8px) * 7 / 9), 442px);
-  width: var(--board-w);
+  width: min(calc(100vw - 10px), calc((100vh - 255px) * 7 / 9), 442px);
   aspect-ratio: 7 / 9;
   background: #417767;
   border: 4px solid #356355;
@@ -863,16 +881,46 @@ html, body {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  will-change: transform;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* 飞行途中目标格先隐身，落地瞬间再Q弹显形，彻底根治点击双影/残影！ */
+.tile-item.in-flight {
+  opacity: 0 !important;
+}
+.tile-item.jelly-land {
+  animation: jellyLand 0.34s cubic-bezier(0.22, 1.5, 0.38, 1);
+}
+.tile-item.tap-select-bounce {
+  animation: tapBounce 0.28s cubic-bezier(0.25, 1.55, 0.45, 1);
 }
 .tile-item.pop-in {
-  animation: elasticPop 0.36s cubic-bezier(0.28, 1.55, 0.48, 1);
+  animation: elasticPop 0.32s cubic-bezier(0.28, 1.5, 0.48, 1);
 }
 .tile-item.merge-burst {
-  animation: mergeElastic 0.44s cubic-bezier(0.22, 1.65, 0.42, 1);
+  animation: mergeElastic 0.42s cubic-bezier(0.22, 1.62, 0.42, 1);
 }
 .tile-item.hint-nudge {
   animation: hintNudge 0.85s ease-in-out;
+}
+/* 拖拽悬停在可合成伙伴上时，伙伴主动迎合放大！ */
+.cell.merge-hover .tile-item {
+  transform: scale(1.13) translateY(-3px);
+  transition: transform 0.14s cubic-bezier(0.25, 1.5, 0.45, 1);
+}
+
+@keyframes jellyLand {
+  0% { transform: scale(1.22, 0.76) translateY(3px); }
+  45% { transform: scale(0.9, 1.12) translateY(-3px); }
+  75% { transform: scale(1.04, 0.97); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes tapBounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.14, 0.88); }
+  70% { transform: scale(0.95, 1.06); }
+  100% { transform: scale(1); }
 }
 
 @keyframes elasticPop {
@@ -934,13 +982,85 @@ html, body {
 
 #drag-ghost {
   position: fixed;
+  left: 0;
+  top: 0;
   width: 64px;
   height: 64px;
   pointer-events: none;
   z-index: 999;
   display: none;
-  transform: translate(-50%, -58%) scale(1.16);
-  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45));
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+#drag-ghost .sp-wrap::after {
+  bottom: -6%;
+  width: 58%;
+  opacity: 0.55;
+}
+
+.flyer-gpu {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 1150;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* 拖拽起顾客想要的物品时，对应顾客立刻兴奋招手发光！ */
+.order-card.drag-want .cust-avatar {
+  animation: custHappyCelebrate 0.55s ease-in-out infinite !important;
+}
+.order-card.drag-want .order-tray {
+  border-color: #ffd54f !important;
+  box-shadow: 0 0 16px rgba(255, 224, 102, 0.95) !important;
+  transform: scale(1.05);
+  transition: transform 0.16s ease-out;
+}
+
+/* 母体常驻微光粒子与咖啡厅暖光萤火浮尘 */
+.gen-ambient-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffde7 0%, #ffd54f 70%, transparent 100%);
+  pointer-events: none;
+  z-index: 6;
+  animation: sparkRise 2.1s ease-out infinite;
+}
+.gen-ambient-spark.s2 {
+  left: 68%;
+  top: 32%;
+  width: 4px;
+  height: 4px;
+  animation-delay: -1.05s;
+}
+.gen-ambient-spark.s1 {
+  left: 24%;
+  top: 40%;
+}
+@keyframes sparkRise {
+  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.4); }
+  35% { opacity: 0.95; transform: translate3d(-2px, -4px, 0) scale(1.1); }
+  100% { opacity: 0; transform: translate3d(3px, -16px, 0) scale(0.3); }
+}
+
+.cafe-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 243, 190, 0.85) 0%, rgba(255, 200, 100, 0) 72%);
+  pointer-events: none;
+  z-index: 2;
+  animation: moteDrift 6s ease-in-out infinite alternate;
+}
+@keyframes moteDrift {
+  0% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.35; }
+  50% { opacity: 0.85; }
+  100% { transform: translate3d(14px, -18px, 0) scale(1.2); opacity: 0.4; }
 }
 
 /* ========== 4. 底部木地板操作台（3D立体冰柜 + 参考图蓝标详情卡 + 3D赚体力彩珠） ========== */
@@ -1478,3 +1598,25 @@ html, body {
   font-weight: 800;
   cursor: pointer;
 }
+
+/* 针对带浏览器地址栏的手机屏幕(高度<=740px)自动紧凑顶底栏，让7×9棋盘铺满屏幕宽度、格子大而好点！ */
+@media (max-height: 740px) {
+  .top-bar { padding: 3px 6px 1px; }
+  .lv-book-btn { width: 34px; height: 32px; }
+  .res-pill { height: 27px; }
+  .sub-bar { min-height: 28px; padding: 1px 6px 0; }
+  .sub-pill-btn, .mult-btn { height: 27px; font-size: 11px; }
+  .prop-pill-btn { width: 28px; height: 28px; }
+  .order-card { min-height: 88px; }
+  .cust-stage { height: 54px; }
+  .cust-avatar { width: 58px; height: 58px; }
+  .order-tray { min-height: 36px; padding: 2px 4px; }
+  .req-slot { width: 31px; height: 31px; }
+  .counter-ledge { height: 6px; margin-top: 1px; }
+  .bottom-dock { padding: 3px 6px 4px; }
+  .dock-art-btn { width: 50px; height: 50px; }
+  .dock-art-img { width: 48px; height: 46px; }
+  .info-card { min-height: 48px; margin-top: 7px; padding: 10px 6px 4px 8px; }
+  .mini-act-btn { height: 32px; }
+}
+

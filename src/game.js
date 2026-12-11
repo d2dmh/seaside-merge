@@ -80,6 +80,9 @@ window.GAME = (function () {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.board) && parsed.board.length === TOTAL_CELLS) {
           state = Object.assign(createInitialState(), parsed);
+          state.board.forEach((t) => {
+            if (t) { t.inFlight = false; t.justLanded = false; t.justMerged = false; t.justSpawned = false; }
+          });
           return;
         }
       }
@@ -327,24 +330,33 @@ window.GAME = (function () {
     }
 
     const spawnLv = Math.min(8, baseLv + critJump);
-    state.board[emptyIdx] = {
+    const spawnedItem = {
       uid: nextUid(),
       kind: 'item',
       chainId: gen.chainId,
       level: spawnLv,
-      justSpawned: true
+      inFlight: true
     };
+    state.board[emptyIdx] = spawnedItem;
 
     const dstEl = getCellEl(emptyIdx);
     spawnBurstParticles(srcEl, GAME_DATA.CHAINS[gen.chainId].badgeColor, 6);
+    const landCallback = () => {
+      if (state.board[emptyIdx] && state.board[emptyIdx].uid === spawnedItem.uid) {
+        state.board[emptyIdx].inFlight = false;
+        state.board[emptyIdx].justLanded = true;
+        renderAll();
+      }
+    };
+
     if (critJump > 0) {
       SFX.playCritSpawn();
-      animateFlySVG(srcEl, dstEl, ART.renderItem(gen.chainId, spawnLv));
+      animateFlySVG(srcEl, dstEl, ART.renderItem(gen.chainId, spawnLv), 220, landCallback);
       spawnBurstParticles(dstEl, '#ffd54f', 12);
       spawnFloatingText(dstEl, critJump >= 2 ? '超级跳级 +2!' : '幸运跳级!', '#ffeb3b');
     } else {
       SFX.playSpawn(mult);
-      animateFlySVG(srcEl, dstEl, ART.renderItem(gen.chainId, spawnLv));
+      animateFlySVG(srcEl, dstEl, ART.renderItem(gen.chainId, spawnLv), 195, landCallback);
     }
 
     markDiscovered(gen.chainId, spawnLv, dstEl);
@@ -353,7 +365,7 @@ window.GAME = (function () {
   }
 
   function canMerge(a, b) {
-    return a && b && a.kind === 'item' && b.kind === 'item' &&
+    return a && b && !a.inFlight && !b.inFlight && a.kind === 'item' && b.kind === 'item' &&
       a.chainId === b.chainId && a.level === b.level && a.level < 10;
   }
 
@@ -929,31 +941,53 @@ window.GAME = (function () {
     }
   }
 
-  function animateFlySVG(fromEl, toEl, htmlContent, duration = 260) {
-    if (!fromEl || !toEl) return;
-    const r1 = fromEl.getBoundingClientRect();
-    const r2 = toEl.getBoundingClientRect();
+  // 纯GPU合成层 translate3d 抛物线飞行引擎（fill: forwards + onfinish 同帧无缝交接，0残影、0回闪！）
+  function animateFlySVG(fromElOrPt, toElOrPt, htmlContent, duration = 210, onLand = null, arcHeight = 32) {
+    if (!fromElOrPt || !toElOrPt) {
+      if (onLand) onLand();
+      return;
+    }
+    const getPt = (target) => {
+      if (typeof target.x === 'number') return target;
+      const r = target.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+    };
+    const p1 = getPt(fromElOrPt);
+    const p2 = getPt(toElOrPt);
+    const size = Math.min(58, p2.w || p1.w || 52);
+
     const flyer = document.createElement('div');
-    flyer.style.position = 'fixed';
-    flyer.style.width = `${Math.min(56, r1.width)}px`;
-    flyer.style.height = `${Math.min(56, r1.height)}px`;
-    flyer.style.left = `${r1.left + r1.width / 2}px`;
-    flyer.style.top = `${r1.top + r1.height / 2}px`;
-    flyer.style.zIndex = '1150';
-    flyer.style.pointerEvents = 'none';
+    flyer.className = 'flyer-gpu';
+    flyer.style.width = `${size}px`;
+    flyer.style.height = `${size}px`;
     flyer.innerHTML = htmlContent;
     document.getElementById('fx-layer').appendChild(flyer);
 
-    const midX = (r1.left + r2.left) / 2 + (r1.width + r2.width) / 4;
-    const midY = Math.min(r1.top, r2.top) - 34;
+    const half = size / 2;
+    const midX = (p1.x + p2.x) / 2;
+    const midY = Math.min(p1.y, p2.y) - arcHeight;
+    const tilt = Math.max(-14, Math.min(14, (p2.x - p1.x) * 0.08));
 
-    flyer.animate([
-      { left: `${r1.left + r1.width / 2}px`, top: `${r1.top + r1.height / 2}px`, transform: 'translate(-50%,-50%) scale(0.75)' },
-      { left: `${midX}px`, top: `${midY}px`, transform: 'translate(-50%,-50%) scale(1.18)', offset: 0.5 },
-      { left: `${r2.left + r2.width / 2}px`, top: `${r2.top + r2.height / 2}px`, transform: 'translate(-50%,-50%) scale(0.95)' }
-    ], { duration, easing: 'cubic-bezier(0.25, 0.9, 0.35, 1)' });
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      flyer.remove();
+      if (onLand) onLand();
+    };
 
-    setTimeout(() => flyer.remove(), duration);
+    const anim = flyer.animate([
+      { transform: `translate3d(${p1.x - half}px, ${p1.y - half}px, 0) scale(0.72) rotate(0deg)` },
+      { transform: `translate3d(${midX - half}px, ${midY - half}px, 0) scale(1.15) rotate(${tilt}deg)`, offset: 0.52 },
+      { transform: `translate3d(${p2.x - half}px, ${p2.y - half}px, 0) scale(0.98) rotate(0deg)` }
+    ], {
+      duration,
+      easing: 'cubic-bezier(0.22, 0.88, 0.34, 1)',
+      fill: 'forwards'
+    });
+
+    anim.onfinish = finish;
+    setTimeout(finish, duration + 60);
   }
 
   function flyCoinsToTop(fromEl, totalCoins) {
@@ -964,33 +998,38 @@ window.GAME = (function () {
     spawnFloatingText(fromEl, `+${totalCoins}`, '#ffd54f');
 
     const coinHtml = ART.renderUI('ui_coin');
-    const count = Math.min(14, Math.max(5, Math.round(totalCoins / 16)));
+    const count = Math.min(12, Math.max(5, Math.round(totalCoins / 16)));
     for (let i = 0; i < count; i++) {
       setTimeout(() => {
         const coin = document.createElement('div');
+        coin.className = 'flyer-gpu';
         coin.innerHTML = coinHtml;
-        coin.style.position = 'fixed';
         coin.style.width = '24px';
         coin.style.height = '24px';
         coin.style.zIndex = '1160';
         const sx = r1.left + r1.width / 2 + (Math.random() - 0.5) * 44;
-        const sy = r1.top + r1.height / 2 + (Math.random() - 0.5) * 26;
-        coin.style.left = `${sx}px`;
-        coin.style.top = `${sy}px`;
+        const sy = r1.top + r1.height / 2 + (Math.random() - 0.5) * 24;
+        const ex = r2.left + 14;
+        const ey = r2.top + 14;
         document.getElementById('fx-layer').appendChild(coin);
 
-        coin.animate([
-          { left: `${sx}px`, top: `${sy}px`, transform: 'translate(-50%,-50%) scale(0.6)' },
-          { left: `${sx + (Math.random() - 0.5) * 40}px`, top: `${sy + 18}px`, transform: 'translate(-50%,-50%) scale(1.18)', offset: 0.25 },
-          { left: `${r2.left + 14}px`, top: `${r2.top + 14}px`, transform: 'translate(-50%,-50%) scale(0.75)' }
-        ], { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+        const anim = coin.animate([
+          { transform: `translate3d(${sx - 12}px, ${sy - 12}px, 0) scale(0.55)` },
+          { transform: `translate3d(${sx + (Math.random() - 0.5) * 36 - 12}px, ${sy + 16 - 12}px, 0) scale(1.16)`, offset: 0.26 },
+          { transform: `translate3d(${ex - 12}px, ${ey - 12}px, 0) scale(0.75)` }
+        ], { duration: 450, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' });
 
-        setTimeout(() => {
+        let cleaned = false;
+        const endCoin = () => {
+          if (cleaned) return;
+          cleaned = true;
           SFX.playCoinTick(i);
           pulsePill('pill-coin');
           coin.remove();
-        }, 470);
-      }, i * 45);
+        };
+        anim.onfinish = endCoin;
+        setTimeout(endCoin, 510);
+      }, i * 42);
     }
   }
 
@@ -1205,22 +1244,33 @@ window.GAME = (function () {
         continue;
       }
 
-      const rkey = `${tile.uid}_${tile.level}_${isOrderMet ? 1 : 0}`;
-      const needAnim = tile.justMerged || tile.justSpawned;
+      const rkey = `${tile.uid}_${tile.level}_${isOrderMet ? 1 : 0}_${tile.inFlight ? 1 : 0}`;
+      const needAnim = tile.justMerged || tile.justSpawned || tile.justLanded;
       if (cell.dataset.rkey === rkey && !needAnim) {
         const itemEl = cell.querySelector('.tile-item');
-        if (itemEl) itemEl.style.opacity = '1';
+        if (itemEl && !(drag.active && drag.moved && drag.srcIdx === i)) itemEl.style.opacity = '1';
         continue;
       }
 
       cell.dataset.rkey = rkey;
-      const animCls = tile.justMerged ? ' merge-burst' : tile.justSpawned ? ' pop-in' : '';
+      const animCls = tile.inFlight
+        ? ' in-flight'
+        : tile.justMerged
+          ? ' merge-burst'
+          : tile.justLanded
+            ? ' jelly-land'
+            : tile.justSpawned
+              ? ' pop-in'
+              : '';
       tile.justMerged = false;
       tile.justSpawned = false;
+      tile.justLanded = false;
 
       if (tile.kind === 'generator') {
         cell.innerHTML = `
           <div class="tile-item${animCls}">${ART.renderGenerator(tile.chainId)}</div>
+          <span class="gen-ambient-spark s1"></span>
+          <span class="gen-ambient-spark s2"></span>
           <span class="gen-crown-ico">${crownIco}</span>
           <span class="gen-bolt-ico">${boltIco}</span>
         `;
@@ -1338,9 +1388,47 @@ window.GAME = (function () {
     }, 4500);
   }
 
+  // 120FPS 物理弹簧跟手拖拽 + 惯性微倾角 + 顾客实时招手 + 磁吸落盘 + 双击极速飞合
   function bindBoardPointerEvents() {
     const frame = document.getElementById('board-frame');
     const ghost = document.getElementById('drag-ghost');
+
+    let ghostRAF = null;
+    let targetX = 0, targetY = 0;
+    let curX = 0, curY = 0;
+    let tiltDeg = 0;
+
+    function highlightWantingCustomers(tile) {
+      const bar = document.getElementById('customer-bar');
+      if (!bar) return;
+      state.orders.forEach((ord, idx) => {
+        const card = bar.children[idx];
+        if (!card || servingLocks[idx]) return;
+        const wants = tile && tile.kind === 'item' && ord.reqs.some((r) => r.chainId === tile.chainId && r.level === tile.level);
+        card.classList.toggle('drag-want', !!wants);
+        if (wants && !card.querySelector('.cust-speech')) {
+          showCustomerSpeech(idx, '这里这里！我要这个~', false, 1500);
+        }
+      });
+    }
+
+    function clearWantingCustomers() {
+      document.querySelectorAll('.order-card.drag-want').forEach((c) => c.classList.remove('drag-want'));
+    }
+
+    function updateGhostLoop() {
+      if (!drag.active || !drag.moved) {
+        ghostRAF = null;
+        return;
+      }
+      const vx = targetX - curX;
+      curX += vx * 0.62;
+      curY += (targetY - curY) * 0.62;
+      const desiredTilt = Math.max(-13, Math.min(13, vx * 0.55));
+      tiltDeg += (desiredTilt - tiltDeg) * 0.35;
+      ghost.style.transform = `translate3d(${curX - 32}px, ${curY - 38}px, 0) rotate(${tiltDeg.toFixed(2)}deg) scale(1.15)`;
+      ghostRAF = requestAnimationFrame(updateGhostLoop);
+    }
 
     frame.addEventListener('pointerdown', (e) => {
       SFX.unlock();
@@ -1348,10 +1436,12 @@ window.GAME = (function () {
       if (!cell) return;
       const idx = Number(cell.dataset.idx);
       const tile = state.board[idx];
-      if (!tile) {
-        selectedIdx = -1;
-        SFX.playTap();
-        renderAll();
+      if (!tile || tile.inFlight) {
+        if (!tile) {
+          selectedIdx = -1;
+          SFX.playTap();
+          renderAll();
+        }
         return;
       }
 
@@ -1364,18 +1454,25 @@ window.GAME = (function () {
       drag.moved = false;
       drag.pointerId = e.pointerId;
       drag.srcIdx = idx;
+      drag.prevSelected = selectedIdx;
       drag.startX = e.clientX;
       drag.startY = e.clientY;
+      targetX = curX = e.clientX;
+      targetY = curY = e.clientY;
+      tiltDeg = 0;
       drag.hoverCell = -1;
       drag.hoverWarehouse = false;
-      frame.setPointerCapture(e.pointerId);
+      try { frame.setPointerCapture(e.pointerId); } catch (_) {}
     });
 
     frame.addEventListener('pointermove', (e) => {
       if (!drag.active || e.pointerId !== drag.pointerId) return;
+      targetX = e.clientX;
+      targetY = e.clientY;
       const dx = e.clientX - drag.startX;
       const dy = e.clientY - drag.startY;
-      if (!drag.moved && Math.hypot(dx, dy) > 7) {
+
+      if (!drag.moved && Math.hypot(dx, dy) > 6) {
         drag.moved = true;
         const srcTile = state.board[drag.srcIdx];
         if (!srcTile) { drag.active = false; return; }
@@ -1383,14 +1480,14 @@ window.GAME = (function () {
         ghost.innerHTML = srcTile.kind === 'generator'
           ? ART.renderGenerator(srcTile.chainId)
           : ART.renderItem(srcTile.chainId, srcTile.level);
+        ghost.style.transform = `translate3d(${curX - 32}px, ${curY - 38}px, 0) scale(1.12)`;
         ghost.style.display = 'block';
         const srcItemEl = getCellEl(drag.srcIdx)?.querySelector('.tile-item');
-        if (srcItemEl) srcItemEl.style.opacity = '0.25';
+        if (srcItemEl) srcItemEl.style.opacity = '0';
+        highlightWantingCustomers(srcTile);
+        if (!ghostRAF) ghostRAF = requestAnimationFrame(updateGhostLoop);
       }
       if (!drag.moved) return;
-
-      ghost.style.left = `${e.clientX}px`;
-      ghost.style.top = `${e.clientY}px`;
 
       if (drag.hoverCell !== -1) {
         getCellEl(drag.hoverCell)?.classList.remove('merge-hover');
@@ -1421,8 +1518,12 @@ window.GAME = (function () {
       if (!drag.active || e.pointerId !== drag.pointerId) return;
       const srcIdx = drag.srcIdx;
       const wasMoved = drag.moved;
+      const wasAlreadySelected = drag.prevSelected === srcIdx;
       drag.active = false;
+      drag.moved = false;
+      if (ghostRAF) { cancelAnimationFrame(ghostRAF); ghostRAF = null; }
       ghost.style.display = 'none';
+      clearWantingCustomers();
       document.getElementById('warehouse-dock-btn').classList.remove('drag-target');
       if (drag.hoverCell !== -1) getCellEl(drag.hoverCell)?.classList.remove('merge-hover');
 
@@ -1437,12 +1538,36 @@ window.GAME = (function () {
         if (srcTile.kind === 'generator') {
           tapGenerator(srcIdx);
         } else {
+          // 灵动交互：如果该棋子已被选中，再次轻点直接把棋盘上的同级伙伴磁吸飞过来极速合成！
+          if (wasAlreadySelected && srcTile.level < 10) {
+            const partnerIdx = state.board.findIndex((t, idx) => idx !== srcIdx && t && !t.inFlight && canMerge(t, srcTile));
+            if (partnerIdx !== -1) {
+              const pTile = state.board[partnerIdx];
+              const pEl = getCellEl(partnerIdx);
+              const targetEl = getCellEl(srcIdx);
+              pTile.inFlight = true;
+              SFX.playPickup();
+              renderAll();
+              animateFlySVG(pEl, targetEl, ART.renderItem(pTile.chainId, pTile.level), 175, () => {
+                pTile.inFlight = false;
+                performMerge(partnerIdx, srcIdx);
+              }, 26);
+              return;
+            }
+          }
           SFX.playTap();
           renderAll();
+          const tappedEl = getCellEl(srcIdx)?.querySelector('.tile-item');
+          if (tappedEl) {
+            tappedEl.classList.remove('tap-select-bounce');
+            void tappedEl.offsetWidth;
+            tappedEl.classList.add('tap-select-bounce');
+          }
         }
         return;
       }
 
+      const releasePt = { x: curX, y: curY - 6, w: 56, h: 56 };
       const hit = document.elementFromPoint(e.clientX, e.clientY);
       if (hit && hit.closest('#warehouse-dock-btn')) {
         storeToWarehouse(srcIdx);
@@ -1458,22 +1583,62 @@ window.GAME = (function () {
         const dstIdx = Number(targetCell.dataset.idx);
         if (dstIdx !== srcIdx) {
           const dstTile = state.board[dstIdx];
+          const dstEl = getCellEl(dstIdx);
+          const srcEl = getCellEl(srcIdx);
+          const renderSprite = (t) => t.kind === 'generator' ? ART.renderGenerator(t.chainId) : ART.renderItem(t.chainId, t.level);
+
           if (!dstTile) {
+            // 丝滑磁吸落入空格，不再0帧生硬瞬移！
+            srcTile.inFlight = true;
             state.board[dstIdx] = srcTile;
             state.board[srcIdx] = null;
             selectedIdx = dstIdx;
             SFX.playDrop();
             saveState();
+            renderAll();
+            animateFlySVG(releasePt, dstEl, renderSprite(srcTile), 115, () => {
+              srcTile.inFlight = false;
+              srcTile.justLanded = true;
+              renderAll();
+            }, 8);
+            return;
           } else if (canMerge(srcTile, dstTile)) {
             performMerge(srcIdx, dstIdx);
             return;
-          } else {
+          } else if (!dstTile.inFlight) {
+            // 双棋子丝滑交叉换位滑行！
+            srcTile.inFlight = true;
+            dstTile.inFlight = true;
             state.board[dstIdx] = srcTile;
             state.board[srcIdx] = dstTile;
             selectedIdx = dstIdx;
             SFX.playDrop();
             saveState();
+            renderAll();
+            animateFlySVG(releasePt, dstEl, renderSprite(srcTile), 125, () => {
+              srcTile.inFlight = false;
+              srcTile.justLanded = true;
+              renderAll();
+            }, 8);
+            animateFlySVG(dstEl, srcEl, renderSprite(dstTile), 175, () => {
+              dstTile.inFlight = false;
+              dstTile.justLanded = true;
+              renderAll();
+            }, 22);
+            return;
           }
+        } else {
+          // 拖回原格也丝滑回弹归位
+          srcTile.inFlight = true;
+          renderAll();
+          const srcEl = getCellEl(srcIdx);
+          const html = srcTile.kind === 'generator' ? ART.renderGenerator(srcTile.chainId) : ART.renderItem(srcTile.chainId, srcTile.level);
+          animateFlySVG(releasePt, srcEl, html, 110, () => {
+            srcTile.inFlight = false;
+            srcTile.justLanded = true;
+            renderAll();
+          }, 6);
+          return;
         }
       }
       renderAll();
@@ -1689,8 +1854,22 @@ window.GAME = (function () {
   }
 
   function mountShellArt() {
+    const scene = document.getElementById('cafe-header-scene');
     const bg = ART.getSrc('cozy_bg');
-    if (bg) document.getElementById('cafe-header-scene').style.backgroundImage = `url('${bg}')`;
+    if (bg) scene.style.backgroundImage = `url('${bg}')`;
+    // 注入7颗灵动飘浮的海滨咖啡馆暖光萤火微尘
+    for (let i = 0; i < 7; i++) {
+      const m = document.createElement('div');
+      m.className = 'cafe-mote';
+      const sz = 6 + (i % 4) * 3;
+      m.style.width = `${sz}px`;
+      m.style.height = `${sz}px`;
+      m.style.left = `${10 + i * 13}%`;
+      m.style.top = `${18 + (i % 3) * 22}%`;
+      m.style.animationDelay = `${-i * 0.9}s`;
+      m.style.animationDuration = `${4.5 + (i % 3) * 1.4}s`;
+      scene.appendChild(m);
+    }
     document.getElementById('top-book-icon').innerHTML = ART.renderUI('ui_book');
     document.getElementById('top-bolt-icon').innerHTML = ART.renderUI('ui_bolt');
     document.getElementById('top-coin-icon').innerHTML = ART.renderUI('ui_coin');
@@ -1719,10 +1898,28 @@ window.GAME = (function () {
     }, 6500);
   }
 
+  function fitBoardToStage() {
+    const stage = document.querySelector('.board-stage');
+    const frame = document.getElementById('board-frame');
+    if (!stage || !frame) return;
+    const sw = stage.clientWidth - 8;
+    const sh = stage.clientHeight - 8;
+    if (sw <= 40 || sh <= 40) return;
+    const w = Math.floor(Math.min(sw, (sh * 7) / 9, 444));
+    const h = Math.floor((w * 9) / 7);
+    frame.style.width = `${w}px`;
+    frame.style.height = `${h}px`;
+  }
+
   function init() {
     loadState();
     mountShellArt();
     bindBoardPointerEvents();
+    fitBoardToStage();
+    requestAnimationFrame(fitBoardToStage);
+    window.addEventListener('resize', fitBoardToStage);
+    window.addEventListener('orientationchange', () => setTimeout(fitBoardToStage, 120));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitBoardToStage);
 
     window.addEventListener('pointerdown', () => SFX.unlock(), { passive: true });
 
