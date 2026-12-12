@@ -820,6 +820,9 @@ function stealItem() {
   SFX.playBadReview();
   renderAll();
 }
+function intruderXp() {
+  return Math.round(D.xpGoal(state.playerLv) * 0.4);
+}
 function wardOff() {
   if (!state.intruder) return showToast('现在没有伪人，照影剑已保留');
   if (state.propsBag.moon_sword > 0) state.propsBag.moon_sword--;
@@ -832,6 +835,9 @@ function wardOff() {
     siphon(i,state.board[i],true);
   }
   state.intruder = 0;
+  const xp = intruderXp();
+  addXp(xp);
+  state.diamonds++;
   saveState();
   SFX.cue('upgrade');
   const node = $('mask-guest');
@@ -841,7 +847,9 @@ function wardOff() {
     setTimeout(() => node.remove(), 680);
   } else node?.remove();
   renderAll();
-  showToast(held.length ? '赶走了伪人，夺回 '+held.length+' 件商品' : '照影剑驱散了伪人，棋盘完好');
+  spring($('lv-crest-btn'));
+  spring($('pill-diamond'), 120);
+  showToast((held.length ? '夺回 ' + held.length + ' 件商品' : '击败伪人') + ' · 经验 +' + xp + ' · 红钻 +1');
 }
 function showIntruder() {
   if (!state.intruder) return;
@@ -862,7 +870,7 @@ function showIntruder() {
     protectedCount === 3
       ? '守夜镜将自动保护全部格子'
       : '已吸走 '+captiveCells().length+' 件 · 驱散可夺回，超时裂 '+(3-protectedCount)+' 格';
-  node.querySelector('button').hidden = protectedCount === 3;
+  node.querySelector('small').append(document.createElement('br'), '击败奖励 · 经验 +' + intruderXp() + ' · 红钻 +1');
   node.querySelector('b').textContent = '伪人现身　' + state.intruder + ' 秒';
   node.querySelector('img').src = SPRITES['face' + (state.intruder % 4 === 1 ? 42 : 40)];
   node.querySelector('button').textContent = state.propsBag.moon_sword
@@ -1101,7 +1109,7 @@ const products = [
     icon: 'charm0',
     group: '经营',
     costCoins: swordPrice / 1.5,
-    desc: '伪人出现时使用，保护棋盘。每次消耗一把，未遇到伪人时不会消耗。',
+    desc: '击败伪人，夺回商品，获得本级升级所需经验的 40% 和 1 颗红钻。未遇到伪人时不消耗。',
   },
   ...D.DIAMOND_SHOP_ITEMS,
   ...extra,

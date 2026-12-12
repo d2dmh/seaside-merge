@@ -866,6 +866,12 @@ function react(p, mood, amount) {
 }
 let caring = false,
   pendingPet = null;
+const drinkInterval = 5 * 60 * 1000;
+// 薄荷柠檬水、薄荷茶保留原来的轻食菜单位置。
+const isDrink = i => menuGroups.饮品.includes(i) || i === 9 || i === 15;
+function drinkWait(g, i, now = Date.now()) {
+  return isDrink(i) ? Math.max(0, Math.ceil(((g.nextDrinkAt || 0) - now) / 1000)) : 0;
+}
 function kitchenView(g) {
   const i = g.meal || 0,
     [name, ids, tip] = recipes[i];
@@ -878,6 +884,7 @@ function kitchenView(g) {
   const bonus = '体力 +' + mealReward(i) + ' · 金币 +' + mealCoins(i) + (first ? ' · 今日首份红钻 +1' : '');
   const caption = ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
   function cook() {
+    if (drinkWait(g, i)) return;
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
       [
@@ -898,6 +905,7 @@ function kitchenView(g) {
         () => (state.double = (state.double || 0) + 2),
         null,
       ][i]?.();
+      if (isDrink(i)) g.nextDrinkAt = Date.now() + drinkInterval;
       grantHome(mealReward(i));
       state.coins += mealCoins(i);
       if (first) {
@@ -976,6 +984,7 @@ function kitchenView(g) {
           : '')) +
     '</div><div class="cook-bottom">' +
     (mix && !ready ? '<progress max="3400" value="0"></progress>' : button(caption, cook)) +
+    (isDrink(i) ? '<small class="drink-rule">所有饮品每 5 分钟可喝一杯</small>' : '') +
     '</div></section>'
   );
 }
@@ -1487,7 +1496,14 @@ function gardenBind(el) {
       }
     }, 140);
   });
+  const drinkButton = root.querySelector('.cook-bottom:has(.drink-rule) button');
+  const drinkCaption = drinkButton?.textContent;
   function update() {
+    if (drinkButton) {
+      const t = drinkWait(g, g.meal || 0);
+      drinkButton.disabled = t > 0;
+      drinkButton.textContent = t ? '下一杯 ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') : drinkCaption;
+    }
     const hint = root.querySelector('.farm-hint');
     if (hint) hint.textContent = farmMessage.until > Date.now() ? farmMessage.text : farmHint;
     root.querySelectorAll('[data-end]').forEach((e) => {

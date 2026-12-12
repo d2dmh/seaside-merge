@@ -959,3 +959,6 @@
     bottom: 4%;
   }
 }
+.cook-bottom:has(.drink-rule) {text-align:center}
+.cook-bottom button:disabled {background:#485e65;box-shadow:0 3px #263d45;color:#fff6dc}
+.drink-rule {display:block;margin-top:7px;white-space:nowrap;color:#fff8df;font:600 12px/1.6 system-ui;background:#452911ba;padding:1px 10px;border-radius:12px}

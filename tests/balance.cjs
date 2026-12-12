@@ -7,7 +7,7 @@ const code = html
   .slice(html.indexOf('// ===== data.js'), html.indexOf("window.addEventListener('DOMContentLoaded'"))
   .replace(
     '    init,\n    recordStat:',
-    '    generateOrder, harvestPrize, recipes, mealEnergy, GARDEN_CROPS, petDay, setTestDay(day){state={day}},\n    init,\n    recordStat:',
+    '    generateOrder, harvestPrize, drinkWait, drinkInterval, recipes, mealEnergy, GARDEN_CROPS, petDay, setTestDay(day){state={day}},\n    init,\n    recordStat:',
   );
 const sandbox = { window: null, addEventListener() {}, document: {}, console, SPRITES: {} };
 sandbox.window = sandbox;
@@ -53,6 +53,15 @@ for (const playerLv of [1, 5, 10, 15, 20, 35]) {
 const game = sandbox.GAME;
 assert.equal(game.GARDEN_CROPS.length, 19);
 assert.equal(game.recipes.length, 16);
+assert.equal(game.drinkInterval, 300000);
+const cooling = { nextDrinkAt: 301000 };
+for (const [i, [name]] of game.recipes.entries()) {
+  const drink = /奶昔|果汁|葡萄汁|冰沙|柠檬水|薄荷茶/.test(name);
+  assert.equal(game.drinkWait({}, i, 1000), 0);
+  assert.equal(game.drinkWait(cooling, i, 1000), drink ? 300 : 0);
+  assert.equal(game.drinkWait(cooling, i, 300999), drink ? 1 : 0);
+  assert.equal(game.drinkWait(cooling, i, 301000), 0);
+}
 assert.deepEqual([...game.harvestPrize(0)], [12, 4]);
 for (const [i, c] of game.GARDEN_CROPS.entries()) {
   const [e, m] = game.harvestPrize(i);

@@ -6626,6 +6626,9 @@ body {
     bottom: 4%;
   }
 }
+.cook-bottom:has(.drink-rule) {text-align:center}
+.cook-bottom button:disabled {background:#485e65;box-shadow:0 3px #263d45;color:#fff6dc}
+.drink-rule {display:block;margin-top:7px;white-space:nowrap;color:#fff8df;font:600 12px/1.6 system-ui;background:#452911ba;padding:1px 10px;border-radius:12px}
 
 /* 小店的单行工具栏 */
 #app-shell .cafe-header-scene {
@@ -16049,6 +16052,12 @@ function react(p, mood, amount) {
 }
 let caring = false,
   pendingPet = null;
+const drinkInterval = 5 * 60 * 1000;
+// 薄荷柠檬水、薄荷茶保留原来的轻食菜单位置。
+const isDrink = i => menuGroups.饮品.includes(i) || i === 9 || i === 15;
+function drinkWait(g, i, now = Date.now()) {
+  return isDrink(i) ? Math.max(0, Math.ceil(((g.nextDrinkAt || 0) - now) / 1000)) : 0;
+}
 function kitchenView(g) {
   const i = g.meal || 0,
     [name, ids, tip] = recipes[i];
@@ -16061,6 +16070,7 @@ function kitchenView(g) {
   const bonus = '体力 +' + mealReward(i) + ' · 金币 +' + mealCoins(i) + (first ? ' · 今日首份红钻 +1' : '');
   const caption = ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
   function cook() {
+    if (drinkWait(g, i)) return;
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
       [
@@ -16081,6 +16091,7 @@ function kitchenView(g) {
         () => (state.double = (state.double || 0) + 2),
         null,
       ][i]?.();
+      if (isDrink(i)) g.nextDrinkAt = Date.now() + drinkInterval;
       grantHome(mealReward(i));
       state.coins += mealCoins(i);
       if (first) {
@@ -16159,6 +16170,7 @@ function kitchenView(g) {
           : '')) +
     '</div><div class="cook-bottom">' +
     (mix && !ready ? '<progress max="3400" value="0"></progress>' : button(caption, cook)) +
+    (isDrink(i) ? '<small class="drink-rule">所有饮品每 5 分钟可喝一杯</small>' : '') +
     '</div></section>'
   );
 }
@@ -16670,7 +16682,14 @@ function gardenBind(el) {
       }
     }, 140);
   });
+  const drinkButton = root.querySelector('.cook-bottom:has(.drink-rule) button');
+  const drinkCaption = drinkButton?.textContent;
   function update() {
+    if (drinkButton) {
+      const t = drinkWait(g, g.meal || 0);
+      drinkButton.disabled = t > 0;
+      drinkButton.textContent = t ? '下一杯 ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') : drinkCaption;
+    }
     const hint = root.querySelector('.farm-hint');
     if (hint) hint.textContent = farmMessage.until > Date.now() ? farmMessage.text : farmHint;
     root.querySelectorAll('[data-end]').forEach((e) => {
@@ -17956,6 +17975,9 @@ function stealItem() {
   SFX.playBadReview();
   renderAll();
 }
+function intruderXp() {
+  return Math.round(D.xpGoal(state.playerLv) * 0.4);
+}
 function wardOff() {
   if (!state.intruder) return showToast('现在没有伪人，照影剑已保留');
   if (state.propsBag.moon_sword > 0) state.propsBag.moon_sword--;
@@ -17968,6 +17990,9 @@ function wardOff() {
     siphon(i,state.board[i],true);
   }
   state.intruder = 0;
+  const xp = intruderXp();
+  addXp(xp);
+  state.diamonds++;
   saveState();
   SFX.cue('upgrade');
   const node = $('mask-guest');
@@ -17977,7 +18002,9 @@ function wardOff() {
     setTimeout(() => node.remove(), 680);
   } else node?.remove();
   renderAll();
-  showToast(held.length ? '赶走了伪人，夺回 '+held.length+' 件商品' : '照影剑驱散了伪人，棋盘完好');
+  spring($('lv-crest-btn'));
+  spring($('pill-diamond'), 120);
+  showToast((held.length ? '夺回 ' + held.length + ' 件商品' : '击败伪人') + ' · 经验 +' + xp + ' · 红钻 +1');
 }
 function showIntruder() {
   if (!state.intruder) return;
@@ -17998,7 +18025,7 @@ function showIntruder() {
     protectedCount === 3
       ? '守夜镜将自动保护全部格子'
       : '已吸走 '+captiveCells().length+' 件 · 驱散可夺回，超时裂 '+(3-protectedCount)+' 格';
-  node.querySelector('button').hidden = protectedCount === 3;
+  node.querySelector('small').append(document.createElement('br'), '击败奖励 · 经验 +' + intruderXp() + ' · 红钻 +1');
   node.querySelector('b').textContent = '伪人现身　' + state.intruder + ' 秒';
   node.querySelector('img').src = SPRITES['face' + (state.intruder % 4 === 1 ? 42 : 40)];
   node.querySelector('button').textContent = state.propsBag.moon_sword
@@ -18237,7 +18264,7 @@ const products = [
     icon: 'charm0',
     group: '经营',
     costCoins: swordPrice / 1.5,
-    desc: '伪人出现时使用，保护棋盘。每次消耗一把，未遇到伪人时不会消耗。',
+    desc: '击败伪人，夺回商品，获得本级升级所需经验的 40% 和 1 颗红钻。未遇到伪人时不消耗。',
   },
   ...D.DIAMOND_SHOP_ITEMS,
   ...extra,
