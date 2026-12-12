@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """将模块化源码打包为单文件零依赖手机端HTML游戏 (支持直接打开、局域网扫码与离线游玩)"""
 from pathlib import Path
+import base64
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
 css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css"])
+cabinet = "assets/wheel-cabinet.webp"
+encoded = base64.b64encode((ROOT / cabinet).read_bytes()).decode("ascii")
+css = css.replace(cabinet, "data:image/webp;base64," + encoded)
 js_parts = []
 for name in ["sprites.js", "data.js", "audio.js", "art.js", "minigames.js", "lottery.js", "game.js"]:
     p = SRC / name
