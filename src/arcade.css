@@ -191,6 +191,13 @@
   gap: 9px;
   align-items: center;
 }
+.grill-tip {
+  align-self: center;
+  color: #f6d9ad;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
 .arcade-action,
 .arcade-exit,
 .arcade-again {

@@ -1839,6 +1839,13 @@ html, body {
   gap: 9px;
   align-items: center;
 }
+.grill-tip {
+  align-self: center;
+  color: #f6d9ad;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
 .arcade-action,
 .arcade-exit,
 .arcade-again {
@@ -3890,10 +3897,6 @@ window.MINIGAMES = (() => {
       drag = null,
       last = performance.now(),
       running = true;
-    const mx = () => {
-      const w = canvas.clientWidth || 390;
-      return 390 / w;
-    };
     function draw() {
       bg(ctx, '#302234', '#111622');
       // 炭火台
@@ -3979,7 +3982,9 @@ window.MINIGAMES = (() => {
       ctx.fillText('先点串翻面，熟透后拖到右侧对应顾客', 195, 565);
       if (drag) {
         ctx.globalAlpha = 0.75;
-        drawSprite(ctx, drag.item.sprite, drag.x - 21, drag.y - 24, 42, 42);
+        ctx.font = '34px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(drag.item.icon, drag.x, drag.y);
         ctx.globalAlpha = 1;
       }
     }
@@ -4227,20 +4232,19 @@ window.MINIGAMES = (() => {
     function up() {
       if (charging) throwRing();
     }
+    function move(e) {
+      if (charging) aimX = clamp(point(canvas, e).x, 50, 340);
+    }
     const btn = $('ring-throw');
     btn.onpointerdown = down;
     btn.onpointerup = up;
     btn.onpointercancel = up;
     canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointermove', (e) => {
-      if (charging) {
-        const p = point(canvas, e);
-        aimX = clamp(p.x, 50, 340);
-      }
-    });
+    canvas.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     cleanupFn = () => {
       canvas.removeEventListener('pointerdown', down);
+      canvas.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       btn.onpointerdown = null;
       btn.onpointerup = null;
