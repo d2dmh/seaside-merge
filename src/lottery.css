@@ -562,3 +562,85 @@
     animation: none;
   }
 }
+.lb-balances {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+  margin-right: 8px;
+}
+.lb-balances span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border: 1px solid #dbac70;
+  border-radius: 20px;
+  background: #452912;
+  color: #fff3cd;
+  font: bold 13px system-ui;
+}
+.lb-balances img {
+  width: 21px;
+  height: 21px;
+}
+.lb-wheel {
+  transition: none;
+  border-color: #eec879;
+  box-shadow:
+    0 0 0 3px #775128,
+    0 8px 0 #805a32,
+    0 14px 18px #345a4244,
+    inset 0 0 0 3px #f9dda8;
+}
+.lb-wheel b {
+  padding: 18px;
+  background: radial-gradient(circle at 35% 25%, #fff4bc, #d5a64c 65%, #96672b);
+  box-shadow: 0 2px 8px #553e2a80;
+}
+.lb-pointer {
+  transform-origin: center 20%;
+  filter: drop-shadow(0 2px 1px #784c2b);
+}
+.lb-current {
+  margin: 14px auto 2px;
+  background: #254d50;
+  color: #fff0c3;
+  border: 1px solid #b89956;
+  padding: 2px 16px;
+  border-radius: 16px;
+  font:
+    bold 17px ui-monospace,
+    monospace;
+}
+.lb-flying-prize {
+  position: fixed;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 2147483646;
+  filter: drop-shadow(0 2px 2px #55391d70);
+}
+.lb-wheel-wrap {
+  isolation: isolate;
+  padding: 12px 0 3px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 40%, #377a72, #184847 75%);
+  border: 2px solid #bd9859;
+}
+.lb-wheel-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #d1b87d80;
+  border-radius: 16px;
+  pointer-events: none;
+}
+.lb-wheel-wrap .lb-pointer {
+  top: 9px;
+  color: #f9b149;
+}
+.lb-wheel i:last-of-type {
+  color: #ffe08b;
+  text-shadow: 0 1px 2px #613815;
+  font-weight: 900;
+}

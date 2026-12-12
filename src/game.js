@@ -1861,7 +1861,7 @@ window.GAME = (function () {
   const ticketApi = {
     read: () => ({
       tickets: state.tickets, progress: state.ordersDone % 5,
-      coins: state.coins, round: state.ticketRound
+      coins: state.coins, gems: state.diamonds, round: state.ticketRound
     }),
     buy(type, bet) {
       if (state.ticketRound || state.tickets < 1 || state.coins < 10) return false;
