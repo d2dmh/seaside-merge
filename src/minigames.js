@@ -1,1076 +1,818 @@
-// 海滨假日集市 - 三款高爽感闯关赚体力益智游戏 (缤纷泡泡龙 / 彩色倒水排序 / 方块拼图消除)
-if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
-  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
-    const rad = Math.min(typeof r === 'number' ? r : 6, w / 2, h / 2);
-    this.moveTo(x + rad, y);
-    this.arcTo(x + w, y, x + w, y + h, rad);
-    this.arcTo(x + w, y + h, x, y + h, rad);
-    this.arcTo(x, y + h, x, y, rad);
-    this.arcTo(x, y, x + w, y, rad);
-    this.closePath();
-    return this;
-  };
-}
-window.MINIGAMES = (function () {
-  let rafId = null;
+// 海滨假日集市 · 三款触屏街机小游戏
+window.MINIGAMES = (() => {
+  let rafId = 0;
   let cleanupFn = null;
-
-  function stopActive() {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
+  let timers = new Set();
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const levels = () =>
+    window.GAME && window.GAME.getMiniLevels ? window.GAME.getMiniLevels() : {};
+  const play = (name, ...args) => {
+    try {
+      if (window.SFX && SFX[name]) SFX[name](...args);
+    } catch (_) {}
+  };
+  const imageCache = new Map();
+  function drawSprite(ctx, key, x, y, w, h) {
+    const src = window.ART && ART.getSrc ? ART.getSrc(key) : '';
+    if (!src) return false;
+    let img = imageCache.get(key);
+    if (!img) {
+      img = new Image();
+      img.src = src;
+      imageCache.set(key, img);
     }
-    if (cleanupFn) {
-      cleanupFn();
-      cleanupFn = null;
-    }
-  }
-
-  // ==================== 游乐场大厅 ====================
-  function renderLobby(levels = { bubble: 1, water: 1, block: 1 }) {
-    stopActive();
-    document.getElementById('arcade-modal-title').textContent = '🎮 益智闯关赚体力乐园';
-    const body = document.getElementById('arcade-modal-body');
-
-    const games = [
-      {
-        key: 'bubble',
-        name: '缤纷泡泡龙',
-        lv: levels.bubble || 1,
-        reward: 25 + Math.min(18, (levels.bubble || 1) * 2),
-        bg: 'linear-gradient(135deg, #ff5252, #ff9800)',
-        iconKey: 'icon_bubble',
-        fallback: '🫧',
-        desc: '瞄准反弹发射彩珠，连成3颗爆裂消除，悬空整串掉落超解压！'
-      },
-      {
-        key: 'water',
-        name: '彩色倒水排序',
-        lv: levels.water || 1,
-        reward: 24 + Math.min(18, (levels.water || 1) * 2),
-        bg: 'linear-gradient(135deg, #26c6da, #7e57c2)',
-        iconKey: 'icon_water',
-        fallback: '🧪',
-        desc: '把混色玻璃管倒成同色满管封装，附赠无限撤销与加管神器！'
-      },
-      {
-        key: 'block',
-        name: '宝石方块消除',
-        lv: levels.block || 1,
-        reward: 26 + Math.min(18, (levels.block || 1) * 2),
-        bg: 'linear-gradient(135deg, #66bb6a, #00897b)',
-        iconKey: 'icon_block',
-        fallback: '🧩',
-        desc: '拖拽宝石方块填满整行或整列爽快爆破，连消暴击极速充能！'
-      }
-    ];
-
-    body.innerHTML = `
-      <div style="font-size:12.5px;color:#b2ebf2;margin-bottom:12px;font-weight:700;text-align:center">
-        ⚡ 体力无限畅刷！任选一款喜欢的小游戏闯关，过关立得大量体力回棋盘狂点合成！
-      </div>
-      <div class="arcade-cards">
-        ${games.map((g) => `
-          <div class="arcade-card" data-start-mg="${g.key}">
-            <div class="arcade-emoji" style="background:${g.bg}">
-              ${window.ART && window.ART.renderUI ? window.ART.renderUI(g.iconKey, g.fallback) : g.fallback}
-            </div>
-            <div style="flex:1;min-width:0">
-              <div style="display:flex;align-items:center;gap:6px">
-                <span style="font-size:16px;font-weight:900;color:#fff">${g.name}</span>
-                <span style="font-size:11px;background:rgba(255,255,255,0.2);padding:1px 7px;border-radius:99px;font-weight:800">第 ${g.lv} 关</span>
-              </div>
-              <div style="font-size:11.5px;color:#cfd8dc;margin-top:3px;line-height:1.35">${g.desc}</div>
-            </div>
-            <div class="arcade-play-pill">⚡+${g.reward}<br/><span style="font-size:10px">开玩</span></div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-
-    body.querySelectorAll('[data-start-mg]').forEach((card) => {
-      card.onclick = () => {
-        SFX.playTap();
-        const k = card.dataset.startMg;
-        const lv = (window.GAME.getMiniLevels()[k] || 1);
-        if (k === 'bubble') startBubbleGame(lv);
-        else if (k === 'water') startWaterSortGame(lv);
-        else startBlockBlastGame(lv);
-      };
-    });
-  }
-
-  function showResultOverlay(wrap, { win, title, earned, gameKey, nextLv }) {
-    window.GAME.grantStaminaFromMinigame(gameKey, earned, win);
-    const overlay = document.createElement('div');
-    overlay.style.cssText = `
-      position:absolute;inset:0;background:rgba(10,22,30,0.88);backdrop-filter:blur(4px);
-      display:flex;flex-direction:column;align-items:center;justify-content:center;
-      border-radius:14px;padding:18px;text-align:center;z-index:30;animation:elasticPop 0.3s ease-out;
-    `;
-    overlay.innerHTML = `
-      <div style="font-size:44px;margin-bottom:4px">${win ? '🏆' : '⚡'}</div>
-      <div class="juicy-title" style="font-size:22px;margin-bottom:6px">${title}</div>
-      <div style="font-size:14px;color:#b2ebf2;margin-bottom:14px">
-        已为你充入 <b style="color:#ffee58;font-size:20px">⚡ +${earned}</b> 点体力！
-      </div>
-      <div style="display:flex;gap:10px;width:100%;max-width:290px">
-        <button id="mg-back-board" class="buy-btn" style="flex:1;padding:10px">回棋盘合成</button>
-        <button id="mg-next-round" class="buy-btn gem-buy" style="flex:1;padding:10px">${win ? '下一关继续赚' : '再玩一局'}</button>
-      </div>
-    `;
-    wrap.appendChild(overlay);
-    document.getElementById('mg-back-board').onclick = () => {
-      window.GAME.closeAllModals();
-      window.GAME.showToast(`⚡ 已带着 +${earned} 新体力回到棋盘，尽情点击产出吧！`);
-    };
-    document.getElementById('mg-next-round').onclick = () => {
-      const lv = window.GAME.getMiniLevels()[gameKey] || nextLv;
-      if (gameKey === 'bubble') startBubbleGame(lv);
-      else if (gameKey === 'water') startWaterSortGame(lv);
-      else startBlockBlastGame(lv);
-    };
-  }
-
-  // =========================================================================
-  // 小游戏 1：缤纷泡泡龙 (Bubble Shooter - 墙壁反弹瞄准 + 悬空整串爆落)
-  // =========================================================================
-  function startBubbleGame(level) {
-    stopActive();
-    document.getElementById('arcade-modal-title').textContent = `🫧 缤纷泡泡龙 · 第 ${level} 关`;
-    const body = document.getElementById('arcade-modal-body');
-    const baseReward = 25 + Math.min(18, level * 2);
-
-    body.innerHTML = `
-      <div id="minigame-stage">
-        <div class="mg-hud">
-          <span>🎯 目标：清空顶层彩珠</span>
-          <span id="bs-shots">剩余弹珠：24</span>
-          <span style="color:#ffee58">过关 ⚡+${baseReward}</span>
-        </div>
-        <div id="mg-canvas-wrap">
-          <canvas id="bs-canvas" width="352" height="460"></canvas>
-        </div>
-        <div class="mg-tools">
-          <button class="mg-tool-btn" id="bs-swap">🔄 切换备用球</button>
-          <button class="mg-tool-btn" id="bs-lobby">🏠 返回大厅</button>
-        </div>
-      </div>
-    `;
-
-    const canvas = document.getElementById('bs-canvas');
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    const COLS = 8;
-    const R = 21.5; // 半径 -> 8 * 43 = 344 <= 352
-    const ROW_H = R * 1.74;
-    const MAX_ROWS = 11;
-    const PALETTE = ['#ff5252', '#29b6f6', '#ffca28', '#66bb6a', '#ab47bc'];
-    const colorCount = Math.min(PALETTE.length, 3 + Math.floor((level + 1) / 2));
-    const COLORS = PALETTE.slice(0, colorCount);
-
-    let grid = Array.from({ length: MAX_ROWS }, () => new Array(COLS).fill(null));
-    const initRows = Math.min(6, 4 + Math.floor(level / 2));
-    for (let r = 0; r < initRows; r++) {
-      const maxC = r % 2 === 1 ? COLS - 1 : COLS;
-      for (let c = 0; c < maxC; c++) {
-        // 聚簇涂色让连消超爽快
-        const neighbor = (c > 0 && Math.random() < 0.42) ? grid[r][c - 1] : null;
-        grid[r][c] = neighbor || COLORS[Math.floor(Math.random() * COLORS.length)];
-      }
-    }
-
-    let shotsLeft = 22 + level * 2;
-    let poppedTotal = 0;
-    let finished = false;
-
-    function pickExistingColor() {
-      const present = new Set();
-      for (let r = 0; r < MAX_ROWS; r++) {
-        for (let c = 0; c < COLS; c++) if (grid[r][c]) present.add(grid[r][c]);
-      }
-      const arr = present.size ? Array.from(present) : COLORS;
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    let curColor = pickExistingColor();
-    let nextColor = pickExistingColor();
-    let bullet = null;
-    let aimAngle = -Math.PI / 2;
-    let isAiming = false;
-    let fallingBubbles = [];
-    let popParticles = [];
-
-    const LAUNCH_X = W / 2;
-    const LAUNCH_Y = H - 36;
-
-    function cellCenter(r, c) {
-      const offset = (r % 2 === 1) ? R : 0;
-      return {
-        x: 4 + R + c * (R * 2) + offset,
-        y: 6 + R + r * ROW_H
-      };
-    }
-
-    function getNeighbors(r, c) {
-      const odd = r % 2 === 1;
-      const deltas = odd
-        ? [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]]
-        : [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]];
-      const res = [];
-      for (const [dr, dc] of deltas) {
-        const nr = r + dr, nc = c + dc;
-        const maxC = nr % 2 === 1 ? COLS - 1 : COLS;
-        if (nr >= 0 && nr < MAX_ROWS && nc >= 0 && nc < maxC) {
-          res.push([nr, nc]);
-        }
-      }
-      return res;
-    }
-
-    function drawGlossyBubble(x, y, rad, color) {
-      const g = ctx.createRadialGradient(x - rad * 0.32, y - rad * 0.35, rad * 0.1, x, y, rad);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.28, color);
-      g.addColorStop(0.88, color);
-      g.addColorStop(1, 'rgba(0,0,0,0.45)');
-      ctx.beginPath();
-      ctx.arc(x, y, rad - 1, 0, Math.PI * 2);
-      ctx.fillStyle = g;
-      ctx.fill();
-
-      // 玻璃高光月牙
-      ctx.beginPath();
-      ctx.ellipse(x - rad * 0.3, y - rad * 0.32, rad * 0.28, rad * 0.15, -0.6, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.fill();
-    }
-
-    function snapAndResolve(bx, by, col) {
-      let best = null, bestD = Infinity;
-      for (let r = 0; r < MAX_ROWS; r++) {
-        const maxC = r % 2 === 1 ? COLS - 1 : COLS;
-        for (let c = 0; c < maxC; c++) {
-          if (!grid[r][c]) {
-            const pos = cellCenter(r, c);
-            const d = Math.hypot(pos.x - bx, pos.y - by);
-            if (d < bestD) { bestD = d; best = [r, c]; }
-          }
-        }
-      }
-      if (!best) return;
-      const [sr, sc] = best;
-      grid[sr][sc] = col;
-
-      // 同色BFS消除
-      const cluster = [[sr, sc]];
-      const visited = new Set([`${sr}_${sc}`]);
-      for (let i = 0; i < cluster.length; i++) {
-        const [cr, cc] = cluster[i];
-        for (const [nr, nc] of getNeighbors(cr, cc)) {
-          const key = `${nr}_${nc}`;
-          if (!visited.has(key) && grid[nr][nc] === col) {
-            visited.add(key);
-            cluster.push([nr, nc]);
-          }
-        }
-      }
-
-      if (cluster.length >= 3) {
-        cluster.forEach(([cr, cc], idx) => {
-          const pos = cellCenter(cr, cc);
-          grid[cr][cc] = null;
-          poppedTotal++;
-          for (let k = 0; k < 5; k++) {
-            popParticles.push({
-              x: pos.x, y: pos.y,
-              vx: (Math.random() - 0.5) * 6,
-              vy: (Math.random() - 0.5) * 6,
-              color: col, life: 1
-            });
-          }
-          if (idx < 6) setTimeout(() => SFX.playBubblePop(idx), idx * 35);
-        });
-
-        // 悬空整串坠落检测
-        const anchored = new Set();
-        const q = [];
-        for (let c = 0; c < COLS; c++) {
-          if (grid[0][c]) { anchored.add(`0_${c}`); q.push([0, c]); }
-        }
-        while (q.length) {
-          const [cr, cc] = q.shift();
-          for (const [nr, nc] of getNeighbors(cr, cc)) {
-            const k = `${nr}_${nc}`;
-            if (grid[nr][nc] && !anchored.has(k)) {
-              anchored.add(k);
-              q.push([nr, nc]);
-            }
-          }
-        }
-        let dropIdx = 0;
-        for (let r = 0; r < MAX_ROWS; r++) {
-          const maxC = r % 2 === 1 ? COLS - 1 : COLS;
-          for (let c = 0; c < maxC; c++) {
-            if (grid[r][c] && !anchored.has(`${r}_${c}`)) {
-              const pos = cellCenter(r, c);
-              fallingBubbles.push({
-                x: pos.x, y: pos.y,
-                vx: (Math.random() - 0.5) * 2.5,
-                vy: -1.5,
-                color: grid[r][c]
-              });
-              grid[r][c] = null;
-              poppedTotal++;
-              dropIdx++;
-            }
-          }
-        }
-        if (dropIdx > 0) setTimeout(() => SFX.playCritSpawn(), 120);
-      } else {
-        SFX.playTap();
-      }
-
-      // 检查胜负
-      let remain = 0;
-      let hitBottom = false;
-      for (let r = 0; r < MAX_ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          if (grid[r][c]) {
-            remain++;
-            if (r >= MAX_ROWS - 1) hitBottom = true;
-          }
-        }
-      }
-
-      document.getElementById('bs-shots').textContent = `剩余弹珠：${shotsLeft}`;
-
-      if (remain === 0) {
-        finished = true;
-        const bonus = Math.min(6, Math.floor(shotsLeft / 3));
-        showResultOverlay(document.getElementById('mg-canvas-wrap'), {
-          win: true,
-          title: '🎉 彩珠全清大满贯！',
-          earned: baseReward + bonus,
-          gameKey: 'bubble',
-          nextLv: level + 1
-        });
-      } else if (shotsLeft <= 0 || hitBottom) {
-        finished = true;
-        const partial = Math.max(0, Math.min(16, Math.floor(poppedTotal * 0.45)));
-        showResultOverlay(document.getElementById('mg-canvas-wrap'), {
-          win: false,
-          title: '本局结束 · 体力已到账！',
-          earned: partial,
-          gameKey: 'bubble',
-          nextLv: level
-        });
-      } else {
-        curColor = pickExistingColor();
-        nextColor = pickExistingColor();
-      }
-    }
-
-    function shoot() {
-      if (finished || bullet || shotsLeft <= 0) return;
-      shotsLeft--;
-      SFX.playBubbleShoot();
-      const speed = 12.5;
-      bullet = {
-        x: LAUNCH_X,
-        y: LAUNCH_Y,
-        vx: Math.cos(aimAngle) * speed,
-        vy: Math.sin(aimAngle) * speed,
-        color: curColor
-      };
-      curColor = nextColor;
-      nextColor = pickExistingColor();
-      document.getElementById('bs-shots').textContent = `剩余弹珠：${shotsLeft}`;
-    }
-
-    function updateAngleFromEvent(e) {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = W / rect.width;
-      const scaleY = H / rect.height;
-      const px = (e.clientX - rect.left) * scaleX;
-      const py = (e.clientY - rect.top) * scaleY;
-      let ang = Math.atan2(py - LAUNCH_Y, px - LAUNCH_X);
-      if (ang > -0.22) ang = -0.22;
-      if (ang < -Math.PI + 0.22) ang = -Math.PI + 0.22;
-      aimAngle = ang;
-    }
-
-    const onDown = (e) => {
-      if (finished) return;
-      const rect = canvas.getBoundingClientRect();
-      const py = (e.clientY - rect.top) * (H / rect.height);
-      if (py > H - 62 && Math.abs((e.clientX - rect.left) * (W / rect.width) - (LAUNCH_X - 58)) < 34) {
-        const t = curColor; curColor = nextColor; nextColor = t;
-        SFX.playTap();
-        return;
-      }
-      isAiming = true;
-      updateAngleFromEvent(e);
-    };
-    const onMove = (e) => { if (isAiming) updateAngleFromEvent(e); };
-    const onUp = (e) => {
-      if (!isAiming) return;
-      updateAngleFromEvent(e);
-      isAiming = false;
-      shoot();
-    };
-
-    canvas.addEventListener('pointerdown', onDown);
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-
-    document.getElementById('bs-swap').onclick = () => {
-      const t = curColor; curColor = nextColor; nextColor = t;
-      SFX.playTap();
-    };
-    document.getElementById('bs-lobby').onclick = () => renderLobby(window.GAME.getMiniLevels());
-
-    cleanupFn = () => {
-      canvas.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-
-    function loop() {
-      ctx.clearRect(0, 0, W, H);
-
-      // 瞄准反射虚线
-      if (!bullet && !finished) {
-        let sx = LAUNCH_X, sy = LAUNCH_Y;
-        let vx = Math.cos(aimAngle) * 10, vy = Math.sin(aimAngle) * 10;
-        ctx.save();
-        ctx.fillStyle = curColor;
-        for (let step = 0; step < 26; step++) {
-          sx += vx; sy += vy;
-          if (sx < R) { sx = R; vx = -vx; }
-          if (sx > W - R) { sx = W - R; vx = -vx; }
-          if (sy < R) break;
-          let hit = false;
-          for (let r = 0; r < MAX_ROWS && !hit; r++) {
-            const maxC = r % 2 === 1 ? COLS - 1 : COLS;
-            for (let c = 0; c < maxC; c++) {
-              if (grid[r][c]) {
-                const pos = cellCenter(r, c);
-                if (Math.hypot(pos.x - sx, pos.y - sy) < R * 1.85) { hit = true; break; }
-              }
-            }
-          }
-          if (hit) break;
-          if (step % 2 === 0) {
-            ctx.globalAlpha = 0.75 - step * 0.02;
-            ctx.beginPath();
-            ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-        ctx.restore();
-      }
-
-      // 更新飞行弹珠
-      if (bullet) {
-        bullet.x += bullet.vx;
-        bullet.y += bullet.vy;
-        if (bullet.x < R) { bullet.x = R; bullet.vx = -bullet.vx; }
-        if (bullet.x > W - R) { bullet.x = W - R; bullet.vx = -bullet.vx; }
-
-        let landed = bullet.y <= R + 6;
-        for (let r = 0; r < MAX_ROWS && !landed; r++) {
-          const maxC = r % 2 === 1 ? COLS - 1 : COLS;
-          for (let c = 0; c < maxC; c++) {
-            if (grid[r][c]) {
-              const pos = cellCenter(r, c);
-              if (Math.hypot(pos.x - bullet.x, pos.y - bullet.y) < R * 1.82) {
-                landed = true;
-                break;
-              }
-            }
-          }
-        }
-        if (landed) {
-          const b = bullet;
-          bullet = null;
-          snapAndResolve(b.x, b.y, b.color);
-        }
-      }
-
-      // 绘制顶层彩珠阵列
-      for (let r = 0; r < MAX_ROWS; r++) {
-        const maxC = r % 2 === 1 ? COLS - 1 : COLS;
-        for (let c = 0; c < maxC; c++) {
-          if (grid[r][c]) {
-            const pos = cellCenter(r, c);
-            drawGlossyBubble(pos.x, pos.y, R, grid[r][c]);
-          }
-        }
-      }
-
-      if (bullet) drawGlossyBubble(bullet.x, bullet.y, R, bullet.color);
-
-      // 坠落悬空球动画
-      fallingBubbles = fallingBubbles.filter((fb) => {
-        fb.vy += 0.45;
-        fb.x += fb.vx;
-        fb.y += fb.vy;
-        drawGlossyBubble(fb.x, fb.y, R * 0.92, fb.color);
-        return fb.y < H + 25;
-      });
-
-      // 爆裂火花粒子
-      popParticles = popParticles.filter((p) => {
-        p.x += p.vx; p.y += p.vy; p.life -= 0.045;
-        if (p.life <= 0) return false;
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4 * p.life, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        return true;
-      });
-
-      // 底部发射台与备用珠
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.beginPath();
-      ctx.arc(LAUNCH_X, LAUNCH_Y, 27, 0, Math.PI * 2);
-      ctx.stroke();
-      if (!finished) {
-        drawGlossyBubble(LAUNCH_X, LAUNCH_Y, R, curColor);
-        drawGlossyBubble(LAUNCH_X - 58, LAUNCH_Y + 6, R * 0.68, nextColor);
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText('下颗', LAUNCH_X - 69, LAUNCH_Y + 29);
-      }
-
-      rafId = requestAnimationFrame(loop);
-    }
-    loop();
-  }
-
-  // =========================================================================
-  // 小游戏 2：彩色倒水排序 (Water Sort Puzzle - 保底可解 + 无限撤销 + 免费加空管)
-  // =========================================================================
-  function startWaterSortGame(level) {
-    stopActive();
-    document.getElementById('arcade-modal-title').textContent = `🧪 彩色倒水排序 · 第 ${level} 关`;
-    const body = document.getElementById('arcade-modal-body');
-    const baseReward = 24 + Math.min(18, level * 2);
-
-    const LIQUID_COLORS = [
-      { main: '#ff5252', top: '#ff8a80' },
-      { main: '#29b6f6', top: '#80d8ff' },
-      { main: '#ffca28', top: '#ffe57f' },
-      { main: '#66bb6a', top: '#b9f6ca' },
-      { main: '#ab47bc', top: '#ea80fc' },
-      { main: '#ff7043', top: '#ffab91' }
-    ];
-
-    const numColors = Math.min(6, 4 + Math.floor((level - 1) / 2));
-    const CAP = 4;
-
-    function createScrambledTubes() {
-      let pool = [];
-      for (let c = 0; c < numColors; c++) {
-        for (let k = 0; k < CAP; k++) pool.push(c);
-      }
-      // 充分洗牌且避免开局直接整管同色
-      for (let attempt = 0; attempt < 20; attempt++) {
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
-        }
-        const tubes = [];
-        let allTrivial = false;
-        for (let t = 0; t < numColors; t++) {
-          const seg = pool.slice(t * CAP, (t + 1) * CAP);
-          if (seg.every((v) => v === seg[0])) allTrivial = true;
-          tubes.push(seg);
-        }
-        if (!allTrivial) {
-          tubes.push([], []); // 附带2支空试管，保底顺畅可解
-          return tubes;
-        }
-      }
-      const fallback = [];
-      for (let t = 0; t < numColors; t++) fallback.push(pool.slice(t * CAP, (t + 1) * CAP));
-      fallback.push([], []);
-      return fallback;
-    }
-
-    let initialTubes = createScrambledTubes();
-    let tubes = initialTubes.map((t) => [...t]);
-    let history = [];
-    let selectedTube = -1;
-    let extraAdded = false;
-    let finished = false;
-
-    body.innerHTML = `
-      <div id="minigame-stage">
-        <div class="mg-hud">
-          <span>🧪 同色装满4层即可封管</span>
-          <span style="color:#ffee58">过关奖励 ⚡+${baseReward}</span>
-        </div>
-        <div id="mg-canvas-wrap" style="flex-direction:column;justify-content:center;background:rgba(15,32,43,0.85);border-radius:14px;padding:12px">
-          <div id="ws-tubes-box" style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;width:100%"></div>
-        </div>
-        <div class="mg-tools">
-          <button class="mg-tool-btn" id="ws-undo">↩️ 撤销</button>
-          <button class="mg-tool-btn" id="ws-add-tube">➕ 免费加空管</button>
-          <button class="mg-tool-btn" id="ws-reset">🔄 重来</button>
-          <button class="mg-tool-btn" id="ws-lobby">🏠 大厅</button>
-        </div>
-      </div>
-    `;
-
-    function isTubeSolved(t) {
-      return t.length === CAP && t.every((c) => c === t[0]);
-    }
-
-    function checkAllSolved() {
-      return tubes.every((t) => t.length === 0 || isTubeSolved(t));
-    }
-
-    function tapTube(idx) {
-      if (finished) return;
-      if (selectedTube === -1) {
-        if (tubes[idx].length === 0 || isTubeSolved(idx ? tubes[idx] : tubes[0])) {
-          if (tubes[idx].length === 0) return;
-          if (isTubeSolved(tubes[idx])) return;
-        }
-        selectedTube = idx;
-        SFX.playTap();
-        renderTubes();
-        return;
-      }
-      if (selectedTube === idx) {
-        selectedTube = -1;
-        SFX.playTap();
-        renderTubes();
-        return;
-      }
-
-      const src = tubes[selectedTube];
-      const dst = tubes[idx];
-      const topColor = src[src.length - 1];
-      if (dst.length < CAP && (dst.length === 0 || dst[dst.length - 1] === topColor)) {
-        history.push(tubes.map((t) => [...t]));
-        let moved = 0;
-        while (src.length > 0 && src[src.length - 1] === topColor && dst.length < CAP) {
-          dst.push(src.pop());
-          moved++;
-        }
-        selectedTube = -1;
-        if (isTubeSolved(dst)) {
-          SFX.playTubeDone();
-        } else if (moved > 0) {
-          SFX.playWaterPour();
-        }
-        renderTubes();
-        if (checkAllSolved()) {
-          finished = true;
-          setTimeout(() => {
-            showResultOverlay(document.getElementById('mg-canvas-wrap'), {
-              win: true,
-              title: '🎉 全部彩水完美归位！',
-              earned: baseReward,
-              gameKey: 'water',
-              nextLv: level + 1
-            });
-          }, 260);
-        }
-      } else {
-        // 直接改选点击的新试管
-        if (tubes[idx].length > 0 && !isTubeSolved(tubes[idx])) {
-          selectedTube = idx;
-          SFX.playTap();
-        } else {
-          selectedTube = -1;
-          SFX.playError();
-        }
-        renderTubes();
-      }
-    }
-
-    function renderTubes() {
-      const box = document.getElementById('ws-tubes-box');
-      box.innerHTML = tubes.map((tube, idx) => {
-        const isSel = selectedTube === idx;
-        const solved = isTubeSolved(tube);
-        const layersHtml = [0, 1, 2, 3].map((slot) => {
-          const cIdx = tube[slot];
-          if (cIdx === undefined) return `<div style="flex:1"></div>`;
-          const col = LIQUID_COLORS[cIdx];
-          const isTop = slot === tube.length - 1;
-          const radius = slot === 0 ? '0 0 18px 18px' : '0';
-          return `<div style="
-            flex:1;width:100%;
-            background:linear-gradient(90deg, ${col.main}, ${col.top} 45%, ${col.main});
-            border-top:${isTop ? '3px solid ' + col.top : 'none'};
-            border-radius:${radius};
-          "></div>`;
-        }).reverse().join('');
-
-        return `
-          <div data-tube-idx="${idx}" style="
-            width:52px;height:142px;cursor:pointer;position:relative;
-            display:flex;flex-direction:column;justify-content:flex-end;
-            border:3px solid ${solved ? '#ffd54f' : isSel ? '#80deea' : 'rgba(255,255,255,0.68)'};
-            border-top:none;border-radius:4px 4px 23px 23px;
-            padding:2px;background:rgba(255,255,255,0.08);
-            box-shadow:${isSel ? '0 0 15px #4dd0e1' : 'inset 6px 0 10px rgba(255,255,255,0.18)'};
-            transform:translateY(${isSel ? '-16px' : '0'});
-            transition:transform 0.16s cubic-bezier(0.34,1.56,0.64,1), border-color 0.2s;
-          ">
-            <div style="position:absolute;top:-5px;left:-5px;right:-5px;height:6px;border:2.5px solid rgba(255,255,255,0.75);border-radius:99px"></div>
-            ${solved ? '<div style="position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:16px">👑</div>' : ''}
-            <div style="width:100%;height:126px;display:flex;flex-direction:column;overflow:hidden;border-radius:0 0 18px 18px">
-              ${layersHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      box.querySelectorAll('[data-tube-idx]').forEach((el) => {
-        el.onclick = () => tapTube(Number(el.dataset.tubeIdx));
-      });
-    }
-
-    document.getElementById('ws-undo').onclick = () => {
-      if (!history.length || finished) return;
-      tubes = history.pop();
-      selectedTube = -1;
-      SFX.playTap();
-      renderTubes();
-    };
-    document.getElementById('ws-add-tube').onclick = (e) => {
-      if (extraAdded || finished) return;
-      extraAdded = true;
-      tubes.push([]);
-      e.target.disabled = true;
-      e.target.style.opacity = '0.45';
-      SFX.playCritSpawn();
-      renderTubes();
-    };
-    document.getElementById('ws-reset').onclick = () => {
-      if (finished) return;
-      tubes = initialTubes.map((t) => [...t]);
-      if (extraAdded) tubes.push([]);
-      history = [];
-      selectedTube = -1;
-      SFX.playTap();
-      renderTubes();
-    };
-    document.getElementById('ws-lobby').onclick = () => renderLobby(window.GAME.getMiniLevels());
-
-    renderTubes();
-  }
-
-  // =========================================================================
-  // 小游戏 3：宝石方块消除 (Block Puzzle 8x8 - 拇指防遮挡拖拽 + 整行整列爆破)
-  // =========================================================================
-  function startBlockBlastGame(level) {
-    stopActive();
-    document.getElementById('arcade-modal-title').textContent = `🧩 宝石方块消除 · 第 ${level} 关`;
-    const body = document.getElementById('arcade-modal-body');
-    const baseReward = 26 + Math.min(18, level * 2);
-    const targetScore = 270 + (level - 1) * 65;
-
-    const SHAPES = [
-      { cells: [[0,0]], col: '#ffca28' },
-      { cells: [[0,0],[0,1]], col: '#29b6f6' },
-      { cells: [[0,0],[1,0]], col: '#29b6f6' },
-      { cells: [[0,0],[0,1],[0,2]], col: '#ff7043' },
-      { cells: [[0,0],[1,0],[2,0]], col: '#ff7043' },
-      { cells: [[0,0],[0,1],[1,0],[1,1]], col: '#66bb6a' },
-      { cells: [[0,0],[1,0],[1,1]], col: '#ab47bc' },
-      { cells: [[0,1],[1,0],[1,1]], col: '#ab47bc' },
-      { cells: [[0,0],[0,1],[0,2],[1,1]], col: '#ec407a' },
-      { cells: [[0,0],[0,1],[0,2],[0,3]], col: '#ef5350' },
-      { cells: [[0,0],[1,0],[2,0],[2,1]], col: '#26c6da' }
-    ];
-
-    body.innerHTML = `
-      <div id="minigame-stage">
-        <div class="mg-hud">
-          <span>💎 能量进度：<b id="bb-score">0</b> / ${targetScore}</span>
-          <span style="color:#ffee58">达标立得 ⚡+${baseReward}</span>
-        </div>
-        <div id="mg-canvas-wrap">
-          <canvas id="bb-canvas" width="344" height="456"></canvas>
-        </div>
-        <div class="mg-tools">
-          <button class="mg-tool-btn" id="bb-refresh">🎲 换一批候选块(限1次)</button>
-          <button class="mg-tool-btn" id="bb-lobby">🏠 返回大厅</button>
-        </div>
-      </div>
-    `;
-
-    const canvas = document.getElementById('bb-canvas');
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    const N = 8;
-    const CELL = 38;
-    const BOARD_X = (W - N * CELL) / 2; // 20
-    const BOARD_Y = 12;
-
-    let board = Array.from({ length: N }, () => new Array(N).fill(null));
-    let score = 0;
-    let finished = false;
-    let rerollUsed = false;
-    let tray = [];
-    let dragging = null; // { trayIdx, piece, px, py, snapR, snapC }
-    let shards = [];
-
-    function refillTray() {
-      tray = [0, 1, 2].map(() => {
-        const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-        return { cells: s.cells, col: s.col };
-      });
-    }
-    refillTray();
-
-    function canPlace(piece, r0, c0) {
-      for (const [dr, dc] of piece.cells) {
-        const r = r0 + dr, c = c0 + dc;
-        if (r < 0 || r >= N || c < 0 || c >= N || board[r][c]) return false;
-      }
+    if (img.complete && img.naturalWidth) {
+      ctx.drawImage(img, x, y, w, h);
       return true;
     }
-
-    function anyMovePossible() {
-      for (const p of tray) {
-        if (!p) continue;
-        for (let r = 0; r < N; r++) {
-          for (let c = 0; c < N; c++) {
-            if (canPlace(p, r, c)) return true;
-          }
-        }
-      }
-      return false;
-    }
-
-    function drawJewelCell(x, y, size, color, alpha = 1) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(x + 1.5, y + 1.5, size - 3, size - 3, 6);
-      ctx.fill();
-      // 立体宝石斜面高光
-      ctx.fillStyle = 'rgba(255,255,255,0.38)';
-      ctx.beginPath();
-      ctx.roundRect(x + 4, y + 3.5, size - 8, (size - 8) * 0.36, 3);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function placePiece(trayIdx, r0, c0) {
-      const p = tray[trayIdx];
-      for (const [dr, dc] of p.cells) {
-        board[r0 + dr][c0 + dc] = p.col;
-      }
-      tray[trayIdx] = null;
-      score += p.cells.length * 4;
-      SFX.playBlockPlace();
-
-      // 检查整行与整列满格消除
-      const fullRows = [];
-      const fullCols = [];
-      for (let r = 0; r < N; r++) if (board[r].every(Boolean)) fullRows.push(r);
-      for (let c = 0; c < N; c++) if (board.every((row) => !!row[c])) fullCols.push(c);
-
-      const clearedSet = new Set();
-      fullRows.forEach((r) => { for (let c = 0; c < N; c++) clearedSet.add(`${r}_${c}`); });
-      fullCols.forEach((c) => { for (let r = 0; r < N; r++) clearedSet.add(`${r}_${c}`); });
-
-      const linesCount = fullRows.length + fullCols.length;
-      if (linesCount > 0) {
-        clearedSet.forEach((key) => {
-          const [r, c] = key.split('_').map(Number);
-          const col = board[r][c];
-          board[r][c] = null;
-          for (let k = 0; k < 4; k++) {
-            shards.push({
-              x: BOARD_X + c * CELL + CELL / 2,
-              y: BOARD_Y + r * CELL + CELL / 2,
-              vx: (Math.random() - 0.5) * 7,
-              vy: (Math.random() - 0.6) * 7,
-              col, life: 1
-            });
-          }
-        });
-        score += linesCount * 45 + (linesCount > 1 ? (linesCount - 1) * 35 : 0);
-        SFX.playLineClear(linesCount);
-      }
-
-      document.getElementById('bb-score').textContent = score;
-
-      if (score >= targetScore) {
-        finished = true;
-        showResultOverlay(document.getElementById('mg-canvas-wrap'), {
-          win: true,
-          title: '🎉 宝石能量满格通关！',
-          earned: baseReward + (linesCount >= 2 ? 4 : 0),
-          gameKey: 'block',
-          nextLv: level + 1
-        });
-        return;
-      }
-
-      if (tray.every((item) => item === null)) refillTray();
-      if (!anyMovePossible()) {
-        finished = true;
-        const partial = Math.max(0, Math.min(16, Math.floor((score / targetScore) * 16)));
-        showResultOverlay(document.getElementById('mg-canvas-wrap'), {
-          win: false,
-          title: partial > 0 ? '棋盘放满啦 · 积分体力已结算！' : '差一点点，再试一局！',
-          earned: partial,
-          gameKey: 'block',
-          nextLv: level
-        });
-      }
-    }
-
-    function toCanvasPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: (e.clientX - rect.left) * (W / rect.width),
-        y: (e.clientY - rect.top) * (H / rect.height)
-      };
-    }
-
-    const onDown = (e) => {
-      if (finished) return;
-      const pos = toCanvasPos(e);
-      if (pos.y > 328) {
-        const slotIdx = Math.floor(pos.x / (W / 3));
-        if (tray[slotIdx]) {
-          dragging = { trayIdx: slotIdx, piece: tray[slotIdx], px: pos.x, py: pos.y - 56, snapR: -1, snapC: -1 };
-          SFX.playTap();
-        }
-      }
-    };
-    const onMove = (e) => {
-      if (!dragging) return;
-      const pos = toCanvasPos(e);
-      dragging.px = pos.x;
-      dragging.py = pos.y - 58; // 拇指上方悬浮偏移，绝不挡视线！
-
-      const maxR = Math.max(...dragging.piece.cells.map((c) => c[0])) + 1;
-      const maxC = Math.max(...dragging.piece.cells.map((c) => c[1])) + 1;
-      const topX = dragging.px - (maxC * CELL) / 2;
-      const topY = dragging.py - (maxR * CELL) / 2;
-      const c0 = Math.round((topX - BOARD_X) / CELL);
-      const r0 = Math.round((topY - BOARD_Y) / CELL);
-      if (canPlace(dragging.piece, r0, c0)) {
-        dragging.snapR = r0;
-        dragging.snapC = c0;
-      } else {
-        dragging.snapR = -1;
-        dragging.snapC = -1;
-      }
-    };
-    const onUp = () => {
-      if (!dragging) return;
-      if (dragging.snapR !== -1) {
-        placePiece(dragging.trayIdx, dragging.snapR, dragging.snapC);
-      }
-      dragging = null;
-    };
-
-    canvas.addEventListener('pointerdown', onDown);
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-
-    document.getElementById('bb-refresh').onclick = (e) => {
-      if (rerollUsed || finished) return;
-      rerollUsed = true;
-      refillTray();
-      e.target.disabled = true;
-      e.target.style.opacity = '0.45';
-      SFX.playCritSpawn();
-    };
-    document.getElementById('bb-lobby').onclick = () => renderLobby(window.GAME.getMiniLevels());
-
-    cleanupFn = () => {
-      canvas.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-
-    function loop() {
-      ctx.clearRect(0, 0, W, H);
-
-      // 绘制 8x8 棋盘底格
-      for (let r = 0; r < N; r++) {
-        for (let c = 0; c < N; c++) {
-          const x = BOARD_X + c * CELL;
-          const y = BOARD_Y + r * CELL;
-          ctx.fillStyle = (r + c) % 2 === 0 ? '#1b3544' : '#162c39';
-          ctx.beginPath();
-          ctx.roundRect(x + 1, y + 1, CELL - 2, CELL - 2, 5);
-          ctx.fill();
-          if (board[r][c]) drawJewelCell(x, y, CELL, board[r][c]);
-        }
-      }
-
-      // 拖拽落点预览
-      if (dragging && dragging.snapR !== -1) {
-        for (const [dr, dc] of dragging.piece.cells) {
-          const x = BOARD_X + (dragging.snapC + dc) * CELL;
-          const y = BOARD_Y + (dragging.snapR + dr) * CELL;
-          drawJewelCell(x, y, CELL, dragging.piece.col, 0.45);
-        }
-      }
-
-      // 底部3个候选块托盘
-      const slotW = W / 3;
-      for (let i = 0; i < 3; i++) {
-        const p = tray[i];
-        if (!p || (dragging && dragging.trayIdx === i)) continue;
-        const sCell = 21;
-        const maxR = Math.max(...p.cells.map((c) => c[0])) + 1;
-        const maxC = Math.max(...p.cells.map((c) => c[1])) + 1;
-        const ox = i * slotW + (slotW - maxC * sCell) / 2;
-        const oy = 390 - (maxR * sCell) / 2;
-        for (const [dr, dc] of p.cells) {
-          drawJewelCell(ox + dc * sCell, oy + dr * sCell, sCell, p.col);
-        }
-      }
-
-      // 正在拖拽悬浮块
-      if (dragging) {
-        const maxR = Math.max(...dragging.piece.cells.map((c) => c[0])) + 1;
-        const maxC = Math.max(...dragging.piece.cells.map((c) => c[1])) + 1;
-        const ox = dragging.px - (maxC * CELL) / 2;
-        const oy = dragging.py - (maxR * CELL) / 2;
-        for (const [dr, dc] of dragging.piece.cells) {
-          drawJewelCell(ox + dc * CELL, oy + dr * CELL, CELL, dragging.piece.col, 0.92);
-        }
-      }
-
-      // 爆破碎片
-      shards = shards.filter((s) => {
-        s.x += s.vx; s.y += s.vy; s.vy += 0.25; s.life -= 0.04;
-        if (s.life <= 0) return false;
-        ctx.globalAlpha = s.life;
-        ctx.fillStyle = s.col;
-        ctx.fillRect(s.x, s.y, 7 * s.life, 7 * s.life);
-        ctx.globalAlpha = 1;
-        return true;
-      });
-
-      rafId = requestAnimationFrame(loop);
-    }
-    loop();
+    return false;
   }
 
-  return {
-    renderLobby,
-    stopActive
-  };
+  function later(fn, ms) {
+    const id = setTimeout(() => {
+      timers.delete(id);
+      fn();
+    }, ms);
+    timers.add(id);
+    return id;
+  }
+  function stopActive() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    timers.forEach(clearTimeout);
+    timers.clear();
+    if (cleanupFn) cleanupFn();
+    cleanupFn = null;
+  }
+  function stage(title, game, level, reward, goal, sub, controls) {
+    stopActive();
+    $('arcade-modal-title').textContent =
+      `${game.icon} ${game.name} · 第 ${level} 关`;
+    $('arcade-modal-body').innerHTML = `
+      <section class="arcade-game" id="minigame-stage">
+        <div class="arcade-hud"><div><span class="arcade-kicker">${goal}</span><b id="mg-stat">${sub}</b></div><span class="arcade-reward">⚡ ${reward}</span></div>
+        <div class="arcade-canvas-wrap" id="mg-canvas-wrap"><canvas id="arcade-canvas" width="390" height="620" aria-label="${game.name}"></canvas><div class="arcade-toast" id="mg-toast"></div></div>
+        <div class="arcade-controls">${controls}<button class="arcade-exit" id="mg-lobby">‹ 大厅</button></div>
+        <div class="arcade-hint">${title}</div>
+      </section>`;
+    const canvas = $('arcade-canvas');
+    const ctx = canvas.getContext('2d');
+    const wrap = $('mg-canvas-wrap');
+    const stat = $('mg-stat');
+    let finished = false;
+    const toast = (msg) => {
+      const el = $('mg-toast');
+      if (el) {
+        el.textContent = msg;
+        el.classList.add('show');
+        later(() => el && el.classList.remove('show'), 800);
+      }
+    };
+    $('mg-lobby').onclick = () => renderLobby(levels());
+    return {
+      canvas,
+      ctx,
+      wrap,
+      stat,
+      toast,
+      done: () => finished,
+      finish: (win, text, earned, key, next) => {
+        if (finished) return;
+        finished = true;
+        if (window.GAME && GAME.grantStaminaFromMinigame)
+          GAME.grantStaminaFromMinigame(key, earned, win);
+        const overlay = document.createElement('div');
+        overlay.className = 'arcade-result';
+        overlay.innerHTML = `<div class="arcade-result-icon">${win ? '🏆' : '🌊'}</div><h2>${text}</h2><p>已获得 <b>⚡ +${earned}</b> 体力</p><div class="arcade-result-actions"><button class="arcade-exit" data-back>回棋盘</button><button class="arcade-again" data-again>${win ? '下一关' : '再玩一次'}</button></div>`;
+        wrap.appendChild(overlay);
+        overlay.querySelector('[data-back]').onclick = () => {
+          stopActive();
+          GAME.closeAllModals();
+          GAME.showToast(`⚡ +${earned} 体力已到账！`);
+        };
+        overlay.querySelector('[data-again]').onclick = () =>
+          start(key, levels()[key] || next);
+      },
+    };
+  }
+  const GAMES = [
+    {
+      key: 'bubble',
+      name: '潮汐赶海',
+      icon: '🦀',
+      color: 'sea',
+      desc: '规划采集路线，赶在涨潮前满载返岸。',
+      reward: (l) => 25 + Math.min(18, l * 2),
+    },
+    {
+      key: 'water',
+      name: '炭火烤串',
+      icon: '🍢',
+      color: 'fire',
+      desc: '盯住火候翻面，把不同食材烤到恰好。',
+      reward: (l) => 24 + Math.min(18, l * 2),
+    },
+    {
+      key: 'block',
+      name: '码头套圈',
+      icon: '🛟',
+      color: 'sun',
+      desc: '蓄力出手，瞄准来回移动的码头奖品。',
+      reward: (l) => 26 + Math.min(18, l * 2),
+    },
+  ];
+  function renderLobby(lv = levels()) {
+    stopActive();
+    $('arcade-modal-title').textContent = '🏖️ 海滨街机 · 赢取体力';
+    $('arcade-modal-body').innerHTML =
+      `<div class="arcade-lobby"><p class="arcade-intro">海风正好，来玩一局！完成挑战即可领取体力奖励。</p><div class="arcade-cards">${GAMES.map(
+        (g) => {
+          const n = lv[g.key] || 1;
+          return `<button class="arcade-card ${g.color}" data-game="${g.key}"><span class="arcade-card-icon">${g.icon}</span><span class="arcade-card-copy"><b>${g.name}</b><small>第 ${n} 关 · ${g.desc}</small></span><span class="arcade-card-cta">⚡ +${g.reward(n)}<small>开玩 →</small></span></button>`;
+        },
+      ).join(
+        '',
+      )}</div><div class="arcade-footnote">手指就能玩 · 随时可以返回大厅</div></div>`;
+    $('arcade-modal-body')
+      .querySelectorAll('[data-game]')
+      .forEach(
+        (el) =>
+          (el.onclick = () => start(el.dataset.game, lv[el.dataset.game] || 1)),
+      );
+  }
+  function point(canvas, e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) * canvas.width) / r.width,
+      y: ((e.clientY - r.top) * canvas.height) / r.height,
+    };
+  }
+  function rounded(ctx, x, y, w, h, r, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+  }
+  function bg(ctx, c1, c2) {
+    const g = ctx.createLinearGradient(0, 0, 0, 620);
+    g.addColorStop(0, c1);
+    g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 390, 620);
+  }
+  function start(key, level) {
+    const game = GAMES.find((x) => x.key === key) || GAMES[0];
+    const reward = game.reward(level);
+    if (key === 'bubble') tide(level, game, reward);
+    else if (key === 'water') grill(level, game, reward);
+    else ring(level, game, reward);
+  }
+
+  // 潮汐赶海：踩格采货，路线消耗潮汐时间，返岸结算。
+  function tide(level, game, reward) {
+    const s = stage(
+      '划过相邻浅滩拾贝，走回底排后点返岸结算',
+      game,
+      level,
+      reward,
+      '涨潮倒计时',
+      '点地图探索',
+      `<button class="arcade-action" id="tide-return">⛵ 返岸结算</button>`,
+    );
+    const { canvas, ctx, stat, finish, toast } = s,
+      cols = 5,
+      rows = 6,
+      size = 62,
+      ox = 34,
+      oy = 142;
+    const tideMax = Math.max(25, 42 - level * 2),
+      target = Math.min(8, 4 + Math.floor(level / 2));
+    let time = tideMax,
+      cargo = 0,
+      steps = 0,
+      pos = { r: 5, c: 2 },
+      running = true,
+      last = performance.now();
+    const loot = Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) =>
+        r < 4 && Math.random() < 0.35 + Math.min(0.18, level * 0.015)
+          ? ['🦀', '🐚', '🦐', '⭐'][Math.floor(Math.random() * 4)]
+          : '',
+      ),
+    );
+    // 远处潮池固定刷新一枚金贝，值得多走几步，但会消耗返岸时间。
+    const gold = { r: 0, c: Math.random() < 0.5 ? 0 : 4 };
+    loot[gold.r][gold.c] = '🟡';
+    const empty = [];
+    let supply = 3;
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < cols; c++) {
+        if (!loot[r][c]) empty.push([r, c]);
+        else if (loot[r][c] !== '🟡') supply++;
+      }
+    while (supply < target && empty.length) {
+      const [r, c] = empty.splice(
+        Math.floor(Math.random() * empty.length),
+        1,
+      )[0];
+      loot[r][c] = '🐚';
+      supply++;
+    }
+    function draw() {
+      bg(ctx, '#8edbe2', '#087e9b');
+      ctx.fillStyle = 'rgba(255,255,255,.17)';
+      for (let i = 0; i < 12; i++) {
+        ctx.beginPath();
+        ctx.arc((i * 57 + steps * 7) % 420, 70 + (i % 3) * 25, 18, 0, 7);
+        ctx.fill();
+      }
+      rounded(ctx, 18, 112, 354, 420, 24, 'rgba(4,65,85,.42)');
+      ctx.fillStyle = '#d8c29a';
+      ctx.fillRect(26, 467, 338, 56);
+      ctx.fillStyle = '#fff0c5';
+      ctx.font = 'bold 13px system-ui';
+      ctx.fillText('岸边 · 在此结算', 132, 502);
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          const x = ox + c * size,
+            y = oy + r * size;
+          rounded(
+            ctx,
+            x + 2,
+            y + 2,
+            size - 6,
+            size - 6,
+            (r + c) % 2 ? 14 : 21,
+            (r + c) % 2 ? 'rgba(222,246,219,.24)' : 'rgba(255,255,255,.17)',
+          );
+          if (loot[r][c] === '🟡') {
+            ctx.save();
+            ctx.shadowColor = '#ffe36b';
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.arc(x + 28, y + 28, 19, 0, Math.PI * 2);
+            ctx.fillStyle = '#f8d35d';
+            ctx.fill();
+            ctx.restore();
+            ctx.font = '26px system-ui';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🐚', x + 28, y + 28);
+            ctx.font = 'bold 9px system-ui';
+            ctx.fillStyle = '#704923';
+            ctx.fillText('金贝', x + 28, y + 48);
+          } else if (loot[r][c]) {
+            if (!drawSprite(ctx, 'seafood_1', x + 7, y + 7, 43, 43)) {
+              ctx.font = '27px system-ui';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(loot[r][c], x + 28, y + 28);
+            }
+          }
+          if (pos.r === r && pos.c === c) {
+            ctx.font = '26px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillText('🧺', x + 28, y + 28);
+          }
+        }
+      rounded(ctx, 24, 43, 342, 48, 16, 'rgba(3,57,75,.55)');
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 14px system-ui';
+      ctx.fillText('🧺 海货 ' + cargo + ' / ' + target, 42, 72);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = time < 9 ? '#ffe278' : '#fff';
+      ctx.fillText('🌊 ' + Math.ceil(time) + '秒', 349, 72);
+      ctx.textAlign = 'center';
+      ctx.font = '12px system-ui';
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.fillText('每走一步水位上涨 · 靠近浅滩更容易发现海货', 195, 570);
+    }
+    function step(r, c) {
+      if (!running || s.done()) return;
+      if (Math.abs(r - pos.r) + Math.abs(c - pos.c) > 1) {
+        toast('沿相邻浅滩走哦');
+        return;
+      }
+      pos = { r, c };
+      steps++;
+      time -= 1;
+      if (loot[r][c]) {
+        cargo += loot[r][c] === '🟡' ? 3 : 1;
+        loot[r][c] = '';
+        play('playCritSpawn');
+        toast(
+          cargo >= 3 && r === gold.r && c === gold.c
+            ? '捡到远处金贝！+3'
+            : '收获 ' + cargo + ' 件海货！',
+        );
+      } else play('playTap');
+      stat.textContent = `海货 ${cargo}/${target} · 已走 ${steps} 步`;
+      if (time <= 0)
+        finish(false, '潮水涨上来啦', Math.min(12, cargo * 2), 'bubble', level);
+    }
+    function trace(e) {
+      const p = point(canvas, e);
+      const c = Math.floor((p.x - ox) / size);
+      const r = Math.floor((p.y - oy) / size);
+      if (
+        r >= 0 &&
+        r < rows &&
+        c >= 0 &&
+        c < cols &&
+        (r !== pos.r || c !== pos.c)
+      )
+        step(r, c);
+    }
+    function returnHome() {
+      if (!running || s.done()) return;
+      if (pos.r < rows - 1) {
+        toast('先沿浅滩走回最下方的岸边');
+        return;
+      }
+      running = false;
+      const win = cargo >= target && time > 0;
+      finish(
+        win,
+        win ? '满载返岸！' : '已安全返岸',
+        win
+          ? reward + Math.min(6, Math.floor(time / 8))
+          : Math.min(16, cargo * 3),
+        'bubble',
+        level + Number(win),
+      );
+    }
+    $('tide-return').onclick = returnHome;
+    canvas.onpointerdown = (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      trace(e);
+    };
+    canvas.onpointermove = (e) => {
+      if (canvas.hasPointerCapture(e.pointerId)) trace(e);
+    };
+    cleanupFn = () => {
+      canvas.onpointerdown = canvas.onpointermove = null;
+    };
+    function loop(now) {
+      if (!running || s.done()) return;
+      time -= (now - last) / 1000;
+      last = now;
+      if (time <= 0) {
+        time = 0;
+        finish(false, '潮水涨上来啦', Math.min(12, cargo * 2), 'bubble', level);
+      }
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+    loop(last);
+  }
+
+  // 炭火烤串：食材逐个到达熟度窗口，点击翻面，依订单交付。
+  function grill(level, game, reward) {
+    const s = stage(
+      '同时照看多串 · 火候合适时翻面，再拖给对应顾客',
+      game,
+      level,
+      reward,
+      '烤好订单食材',
+      '0 / 3 份上桌',
+      `<span class="grill-tip">点烤串翻面 · 拖成品给顾客</span>`,
+    );
+    const { canvas, ctx, stat, finish, toast } = s;
+    const items = [
+      { name: '虾串', icon: '🍤', cust: 'cust_chef', speed: 0.24 },
+      { name: '鱿鱼串', icon: '🦑', cust: 'cust_surfer', speed: 0.19 },
+      { name: '玉米串', icon: '🌽', cust: 'cust_kid', speed: 0.15 },
+    ];
+    const count = Math.min(3, 2 + Math.floor(level / 3));
+    const shuffled = [...items].sort(() => Math.random() - 0.5);
+    const orders = shuffled.slice(0, count);
+    const stations = orders.map((it, i) => ({
+      item: it,
+      heat: rand(0.18, 0.42),
+      side: 0,
+      done: false,
+      ready: false,
+      over: 0,
+      y: 220 + i * 105,
+    }));
+    let served = 0,
+      drag = null,
+      last = performance.now(),
+      running = true;
+    const mx = () => {
+      const w = canvas.clientWidth || 390;
+      return 390 / w;
+    };
+    function draw() {
+      bg(ctx, '#302234', '#111622');
+      // 炭火台
+      rounded(ctx, 21, 150, 348, stations.length * 105 + 40, 23, '#503a3a');
+      rounded(ctx, 31, 160, 328, stations.length * 105 + 20, 17, '#28232a');
+      ctx.fillStyle = '#e27b48';
+      for (let i = 0; i < 8; i++) {
+        ctx.globalAlpha = 0.3 + Math.random() * 0.25;
+        ctx.beginPath();
+        ctx.ellipse(52 + i * 40, stations.length * 105 + 194, 14, 5, 0, 0, 7);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#c98855';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText('炭火烤台', 38, 139);
+      stations.forEach((st, i) => {
+        const y = st.y;
+        rounded(
+          ctx,
+          32,
+          y - 37,
+          326,
+          76,
+          16,
+          st.done ? 'rgba(118,173,130,.22)' : 'rgba(255,255,255,.06)',
+        );
+        if (st.done) {
+          ctx.fillStyle = '#bce6c4';
+          ctx.font = 'bold 13px system-ui';
+          ctx.fillText('已上桌 ✓', 54, y + 5);
+          return;
+        }
+        // 独立食材熟度
+        ctx.strokeStyle = '#bc835b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(77, y);
+        ctx.lineTo(236, y);
+        ctx.stroke();
+        for (let j = 0; j < 4; j++) {
+          const x = 91 + j * 43;
+          ctx.font = '26px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(st.item.icon, x, y + 7);
+        }
+        ctx.fillStyle = 'rgba(255,255,255,.12)';
+        ctx.beginPath();
+        ctx.roundRect(76, y + 16, 160, 10, 5);
+        ctx.fill();
+        ctx.fillStyle = st.ready
+          ? '#8ce0a0'
+          : st.heat >= 0.84
+            ? '#f07862'
+            : '#ffc66c';
+        ctx.beginPath();
+        ctx.roundRect(76, y + 16, 160 * clamp(st.heat, 0, 1), 10, 5);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.3)';
+        ctx.fillRect(76 + 160 * 0.65, y + 14, 2, 14);
+        ctx.fillRect(76 + 160 * 0.84, y + 14, 2, 14);
+        if (st.ready) {
+          ctx.fillStyle = '#9be8aa';
+          ctx.font = 'bold 9px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText('刚好出炉', 78, y - 22);
+        }
+        const cust = drawSprite(ctx, st.item.cust, 272, y - 31, 48, 48);
+        if (!cust) {
+          ctx.font = '31px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(['👨‍🍳', '🧒', '🏄'][i], 296, y + 5);
+        }
+        ctx.fillStyle = '#e7d4c8';
+        ctx.font = '9px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(st.item.name, 296, y + 26);
+      });
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+      ctx.font = '13px system-ui';
+      ctx.fillText('先点串翻面，熟透后拖到右侧对应顾客', 195, 565);
+      if (drag) {
+        ctx.globalAlpha = 0.75;
+        drawSprite(ctx, drag.item.sprite, drag.x - 21, drag.y - 24, 42, 42);
+        ctx.globalAlpha = 1;
+      }
+    }
+    function complete(st) {
+      st.done = true;
+      served++;
+      play('playCritSpawn');
+      toast(`${st.item.name}上桌！`);
+      stat.textContent = `已上桌 ${served}/${stations.length}`;
+      if (served === stations.length) {
+        running = false;
+        finish(
+          true,
+          '火候精准，顾客吃得开心！',
+          reward + Math.min(6, served * 2),
+          'water',
+          level + 1,
+        );
+      }
+    }
+    function onDown(e) {
+      if (!running || s.done()) return;
+      const p = point(canvas, e);
+      const st = stations.find((x) => !x.done && Math.abs(p.y - x.y) < 38);
+      if (!st) return;
+      if (st.ready) {
+        drag = { item: st.item, station: st, x: p.x, y: p.y };
+        return;
+      }
+      if (st.heat >= 0.62 && st.heat <= 0.9) {
+        st.side++;
+        if (st.side === 1) st.heat = 0.08;
+        play('playBlockPlace');
+        toast(st.side === 1 ? '翻面！另一面继续烤' : '熟度正好，准备出炉');
+      } else if (st.heat > 0.9) {
+        st.heat = 0.28;
+        toast('补救成功，注意火候');
+      } else {
+        toast('再等一会儿再翻面');
+        play('playTap');
+      }
+    }
+    function onMove(e) {
+      if (drag) {
+        const p = point(canvas, e);
+        drag.x = p.x;
+        drag.y = p.y;
+      }
+    }
+    function onUp(e) {
+      if (!drag) return;
+      const p = point(canvas, e);
+      if (
+        p.x > 250 &&
+        Math.abs(p.y - drag.station.y) < 50 &&
+        drag.station.ready
+      )
+        complete(drag.station);
+      else if (p.x > 250) toast('把这串送给对应顾客');
+      drag = null;
+    }
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    cleanupFn = () => {
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    function loop(now) {
+      if (!running || s.done()) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      stations.forEach((st) => {
+        if (!st.done && !st.ready) {
+          st.heat += dt * (st.item.speed + level * 0.006);
+          if (st.heat >= 0.62 && st.side >= 2) {
+            st.heat = 0.62;
+            st.ready = true;
+          } else if (st.heat > 1) st.heat = 0.96;
+        }
+      });
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+    loop(last);
+  }
+
+  // 码头套圈：按住蓄力，松手投掷；瞄准移动奖品并完成连中目标。
+  function ring(level, game, reward) {
+    const target = Math.min(5, 3 + Math.floor(level / 2));
+    const s = stage(
+      '按住蓄力，松手投出 · 按住画面左/右侧选择横向落点',
+      game,
+      level,
+      reward,
+      '连续套中奖品',
+      '0 次命中',
+      `<button class="arcade-action" id="ring-throw">按住蓄力 · 松手投掷</button>`,
+    );
+    const { canvas, ctx, stat, finish, toast } = s;
+    let hits = 0,
+      miss = 0,
+      power = 0,
+      charging = false,
+      flight = null,
+      last = performance.now(),
+      targetX = 195,
+      targetDir = 1,
+      aimX = 195;
+    function draw() {
+      bg(ctx, '#8bd5df', '#126d83');
+      ctx.fillStyle = '#d5bc8a';
+      ctx.fillRect(0, 445, 390, 175);
+      ctx.fillStyle = '#f0ddae';
+      ctx.fillRect(0, 428, 390, 35);
+      ctx.fillStyle = '#986846';
+      ctx.fillRect(0, 460, 390, 9);
+      for (let i = 0; i < 7; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,.18)';
+        ctx.beginPath();
+        ctx.ellipse(
+          (i * 83 + last / 50) % 430,
+          505 + (i % 2) * 42,
+          25,
+          4,
+          0,
+          0,
+          7,
+        );
+        ctx.fill();
+      }
+      rounded(ctx, 40, 115, 310, 18, 9, 'rgba(255,255,255,.16)');
+      rounded(
+        ctx,
+        40,
+        115,
+        310 * power,
+        18,
+        9,
+        power > 0.76 ? '#ff8368' : '#ffe079',
+      );
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 14px system-ui';
+      ctx.fillText('蓄力', 195, 101);
+      rounded(ctx, 25, 40, 340, 52, 18, 'rgba(3,54,75,.42)');
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 15px system-ui';
+      ctx.fillText('🎯 命中 ' + hits + ' / ' + target, 45, 72);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffe581';
+      ctx.fillText('失手 ' + miss, 344, 72);
+      // 随目标一起移动的奖品摊和中心环靶
+      rounded(ctx, targetX - 55, 265, 110, 120, 18, '#d57d4f');
+      rounded(ctx, targetX - 48, 276, 96, 87, 12, '#f7d69e');
+      const hasArt = drawSprite(ctx, 'ui_chest', targetX - 21, 290, 42, 42);
+      if (!hasArt) {
+        ctx.font = '41px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          ['🧸', '🦆', '⭐', '🐙'][Math.floor(targetX / 85) % 4],
+          targetX,
+          325,
+        );
+      }
+      ctx.strokeStyle = '#d18b4d';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(targetX, 345, 25, 10, 0, 0, 7);
+      ctx.stroke();
+      ctx.fillStyle = '#723f36';
+      ctx.font = 'bold 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('奖品摊', targetX, 380);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(195, 425, 19, 7, 0, 0, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#ffb844';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(195, 425, 13, 4, 0, 0, 7);
+      ctx.stroke();
+      // 虚线瞄准线终点就是实际投掷落点。
+      if (charging || flight) {
+        const lx = flight ? flight.x : 195,
+          ly = flight ? flight.y : 416,
+          ex = flight ? flight.tx : aimX,
+          ey = flight ? flight.ty : 416 - power * 105;
+        ctx.strokeStyle = 'rgba(255,255,255,.58)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(195, 420);
+        ctx.quadraticCurveTo((lx + ex) / 2, Math.min(ey, ly) - 26, ex, ey);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (flight) {
+        ctx.strokeStyle = '#ffe071';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(flight.x, flight.y, flight.r, flight.r * 0.43, 0, 0, 7);
+        ctx.stroke();
+      }
+      if (charging) {
+        ctx.strokeStyle = 'rgba(255,236,151,.8)';
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(aimX, 402);
+        ctx.lineTo(aimX, 416 - power * 105);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.font = '12px system-ui';
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.fillText('圈落在金色靶心附近才算命中', 195, 565);
+    }
+    function throwRing() {
+      if (!charging || s.done() || flight) return;
+      charging = false;
+      const released = power;
+      power = 0;
+      flight = {
+        x: 195,
+        y: 416,
+        tx: aimX,
+        ty: 416 - released * 105,
+        r: 12,
+        t: 0,
+        duration: 0.56,
+      };
+      play('playTap');
+    }
+    function down(e) {
+      if (s.done() || flight) return;
+      e.preventDefault();
+      const p = point(canvas, e);
+      if (e.currentTarget === canvas) aimX = clamp(p.x, 50, 340);
+      charging = true;
+      canvas.setPointerCapture?.(e.pointerId);
+    }
+    function up() {
+      if (charging) throwRing();
+    }
+    const btn = $('ring-throw');
+    btn.onpointerdown = down;
+    btn.onpointerup = up;
+    btn.onpointercancel = up;
+    canvas.addEventListener('pointerdown', down);
+    canvas.addEventListener('pointermove', (e) => {
+      if (charging) {
+        const p = point(canvas, e);
+        aimX = clamp(p.x, 50, 340);
+      }
+    });
+    window.addEventListener('pointerup', up);
+    cleanupFn = () => {
+      canvas.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointerup', up);
+      btn.onpointerdown = null;
+      btn.onpointerup = null;
+      btn.onpointercancel = null;
+    };
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      targetX += targetDir * (85 + level * 5) * dt;
+      if (targetX > 320 || targetX < 70) targetDir *= -1;
+      if (charging) power = clamp(power + dt * 0.72, 0, 1);
+      if (flight) {
+        flight.t += dt;
+        const t = clamp(flight.t / flight.duration, 0, 1);
+        flight.x = 195 + (flight.tx - 195) * t;
+        flight.y = 416 + (flight.ty - 416) * Math.sin((t * Math.PI) / 2);
+        flight.r = 12 + Math.sin(t * Math.PI) * 10;
+        if (t >= 1) {
+          const landingX = flight.tx,
+            landingY = flight.ty;
+          const good =
+            Math.abs(landingX - targetX) < 39 && Math.abs(landingY - 345) < 24;
+          flight = null;
+          if (good) {
+            hits++;
+            play('playCritSpawn');
+            toast('稳稳套中！');
+          } else {
+            miss++;
+            play('playError');
+            toast(
+              Math.abs(landingY - 345) >= 24
+                ? '力度不合适'
+                : '目标移动了，再瞄准！',
+            );
+          }
+          stat.textContent = `命中 ${hits}/${target} · 失手 ${miss}`;
+          if (hits >= target)
+            finish(
+              true,
+              '连中好礼，满载而归！',
+              reward + Math.min(6, Math.max(0, 4 - miss)),
+              'block',
+              level + 1,
+            );
+          else if (miss >= Math.max(4, 6 - Math.floor(level / 3)))
+            finish(
+              false,
+              '再练练手感，下局必中',
+              Math.min(14, hits * 3),
+              'block',
+              level,
+            );
+        }
+      }
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+    loop(last);
+  }
+
+  return { renderLobby, stopActive };
 })();

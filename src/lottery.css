@@ -1,0 +1,531 @@
+.lottery-booth {
+  --ink: #123c50;
+  --sea: #0a7281;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 520px);
+  min-height: 100%;
+  margin: auto;
+  padding: 22px 18px 16px;
+  border-radius: 24px;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: inherit;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    #fff7d8 0,
+    #d5f1e9 55%,
+    #a6ded6 100%
+  );
+  box-shadow: 0 18px 55px #062a3b66;
+}
+.lottery-booth:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -10%;
+  right: -10%;
+  bottom: -110px;
+  height: 210px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(165deg, #55b9b0 0 3px, #72cec0 3px 8px);
+  opacity: 0.35;
+}
+.lb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.lb-head small {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  font-weight: 900;
+  color: #318b88;
+}
+.lb-head h1 {
+  margin: 5px 0 1px;
+  font-size: 29px;
+  letter-spacing: 2px;
+  color: #10475a;
+  text-shadow: 0 2px #fff;
+}
+.lb-head p {
+  margin: 0;
+  color: #557d7c;
+  font-size: 12px;
+  font-weight: 650;
+}
+.lb-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #fff8;
+  color: #386776;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 10px #356b5c22;
+}
+.lb-wallet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 18px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #ffffffb8;
+  border-radius: 15px;
+  background: #ffffffa3;
+  box-shadow:
+    inset 0 1px #fff,
+    0 5px 12px #3b887522;
+  font-size: 12px;
+}
+.lb-wallet > span:not(.lb-progress) {
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #fff;
+  color: #285e68;
+  font-weight: 750;
+}
+.lb-wallet b {
+  font-size: 15px;
+  color: #a05c13;
+}
+.lb-progress {
+  font-size: 10px;
+  color: #648583;
+  font-weight: 700;
+}
+.lb-games {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 11px;
+}
+.lb-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  gap: 2px 12px;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid #fff;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fffefa, #edf9ef);
+  box-shadow:
+    0 6px 0 #71b6a2,
+    0 9px 14px #19584b20;
+  color: #17495a;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.lb-card:active {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 #71b6a2;
+}
+.lb-icon {
+  grid-row: 1/4;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff0be, #f7b962);
+  font-size: 31px;
+  box-shadow: inset 0 2px #fff;
+}
+.lb-card:nth-child(2) .lb-icon {
+  background: linear-gradient(145deg, #baf2ec, #56c8bd);
+}
+.lb-card:nth-child(3) .lb-icon {
+  background: linear-gradient(145deg, #dce6ff, #9fafe9);
+}
+.lb-card b {
+  font-size: 16px;
+}
+.lb-card small {
+  font-size: 11px;
+  color: #698687;
+}
+.lb-cost {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #fff0ca;
+  color: #94631d;
+  font-size: 10px;
+  font-weight: 850;
+}
+.lottery-booth footer {
+  text-align: center;
+  margin: 17px 0 0;
+  color: #668985;
+  font-size: 10px;
+  font-weight: 700;
+}
+.lb-game {
+  padding: 14px 14px 16px;
+  border: 1px solid #ffffffd9;
+  border-radius: 21px;
+  background: #ffffff9e;
+  box-shadow:
+    inset 0 1px #fff,
+    0 10px 22px #2d71531a;
+}
+.lb-game-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.lb-game-title > span {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+  background: #fff0c7;
+  font-size: 27px;
+}
+.lb-game-title b {
+  display: block;
+  font-size: 17px;
+  color: #17495a;
+}
+.lb-game-title small {
+  display: block;
+  margin-top: 2px;
+  color: #668583;
+  font-size: 10px;
+  font-weight: 700;
+}
+.lb-scratch {
+  position: relative;
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  overflow: hidden;
+  border: 3px solid #d8b063;
+  border-radius: 19px;
+  background: radial-gradient(circle at 50% 35%, #fff8d9, #f2d99b);
+  touch-action: pan-y;
+}
+.lb-symbols {
+  display: flex;
+  gap: 10px;
+}
+.lb-symbols i {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 64px;
+  border: 2px solid #edcf84;
+  border-radius: 13px;
+  background: #fffef4;
+  color: #1c7282;
+  font-size: 27px;
+  font-style: normal;
+  font-weight: 900;
+  box-shadow: 0 3px #dfc47f;
+}
+.lb-scratch > span {
+  z-index: 1;
+  color: #967239;
+  font-size: 11px;
+  font-weight: 800;
+}
+.lb-coat {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    #b9c5c0 0 6px,
+    #d5dfd9 6px 12px
+  );
+  opacity: 1;
+  transition: opacity 0.25s;
+}
+.lb-scratch.is-open .lb-coat {
+  opacity: 0;
+  pointer-events: none;
+}
+.lb-map {
+  position: relative;
+  min-height: 200px;
+  padding: 26px 18px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f4e7b5, #c6e6cf);
+  overflow: hidden;
+}
+.lb-map:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 85% 15%, #60c5ba66, transparent 40%),
+    radial-gradient(ellipse at 10% 90%, #53b5b266, transparent 40%);
+  pointer-events: none;
+}
+.lb-path {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 0;
+}
+.lb-path:before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  border-top: 3px dashed #a88448;
+}
+.lb-path span {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #fff8df;
+  font-size: 20px;
+  box-shadow: 0 3px 7px #85683a33;
+}
+.lb-path span:nth-child(-n + 2) {
+  background: #f9d872;
+}
+.lb-map-copy {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  color: #5c765c;
+  font-size: 12px;
+  font-weight: 800;
+}
+.lb-map strong {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  color: #56765e;
+  font-size: 10px;
+}
+.lb-wheel-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 0;
+}
+.lb-pointer {
+  position: absolute;
+  top: 4px;
+  z-index: 2;
+  color: #c45135;
+  font-size: 24px;
+  text-shadow: 0 2px #fff;
+}
+.lb-wheel {
+  display: grid;
+  place-items: center;
+  width: min(67vw, 248px);
+  height: min(67vw, 248px);
+  margin-top: 13px;
+  border: 9px solid #fff3cf;
+  border-radius: 50%;
+  background: conic-gradient(
+    #e86d53 0deg 20deg,
+    #f4c958 20deg 40deg,
+    #56bdb0 40deg 60deg,
+    #62a6d3 60deg 80deg,
+    #967dc5 80deg 100deg,
+    #e86d53 100deg 120deg,
+    #f4c958 120deg 140deg,
+    #56bdb0 140deg 160deg,
+    #62a6d3 160deg 180deg,
+    #967dc5 180deg 200deg,
+    #e86d53 200deg 220deg,
+    #f4c958 220deg 240deg,
+    #56bdb0 240deg 260deg,
+    #62a6d3 260deg 280deg,
+    #967dc5 280deg 300deg,
+    #e86d53 300deg 320deg,
+    #f4c958 320deg 340deg,
+    #56bdb0 340deg 360deg
+  );
+  box-shadow:
+    0 7px 0 #cfae68,
+    0 12px 18px #345a4233,
+    inset 0 0 0 3px #ffffff99;
+  transition: transform 1.8s cubic-bezier(0.12, 0.75, 0.18, 1);
+}
+.lb-wheel.is-spinning {
+  transform: rotate(calc(1080deg + var(--target)));
+}
+.lb-wheel-number {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 5px solid #f7dd91;
+  border-radius: 50%;
+  background: #fff9e7;
+  color: #17495a;
+  font-size: 27px;
+  font-weight: 950;
+  box-shadow: 0 3px 10px #0002;
+}
+.lb-wheel-caption {
+  margin: 13px;
+  color: #668583;
+  font-size: 11px;
+  font-weight: 800;
+}
+.lb-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fff4ce;
+  color: #5c6844;
+  text-align: center;
+}
+.lb-result > div {
+  font-size: 30px;
+}
+.lb-result b {
+  font-size: 15px;
+}
+.lb-result span {
+  font-size: 13px;
+  font-weight: 850;
+}
+.lb-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+.lb-actions button {
+  min-width: 180px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 99px;
+  background: linear-gradient(#ffce64, #f1a33c);
+  color: #673c13;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 950;
+  box-shadow:
+    0 5px 0 #c17925,
+    0 8px 13px #75430e30;
+  cursor: pointer;
+}
+.lb-actions button:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #c17925;
+}
+.lb-actions button:disabled {
+  opacity: 0.7;
+}
+@media (max-height: 650px) {
+  .lottery-booth {
+    padding: 14px;
+  }
+  .lb-wallet {
+    margin: 10px 0;
+  }
+  .lb-card {
+    padding: 9px 12px;
+  }
+  .lb-icon {
+    width: 46px;
+    height: 46px;
+  }
+  .lb-scratch {
+    min-height: 175px;
+  }
+  .lb-map {
+    min-height: 160px;
+  }
+}
+.lb-card {
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+}
+.lottery-booth p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 6px 0;
+  color: #45625f;
+}
+.lb-bets {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0;
+}
+.lb-buy,
+.lb-bets button {
+  border: 1px solid #ab975f;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: #544625;
+  background: #fff5ce;
+  font-weight: 700;
+}
+.lb-bets [aria-pressed='true'],
+.lb-buy {
+  background: #f7ce72;
+}
+.lb-wheel {
+  position: relative;
+  background: repeating-conic-gradient(
+    from -10deg,
+    #229f98 0 20deg,
+    #e9bd62 20deg 40deg
+  );
+}
+.lb-wheel i {
+  position: absolute;
+  inset: 2% 0;
+  text-align: center;
+  transform: rotate(calc(var(--i) * 20deg));
+  font: bold 14px sans-serif;
+  color: white;
+  text-shadow: 0 1px 3px #372e27;
+}
+.lb-wheel b {
+  border-radius: 50%;
+  background: #fff4c9;
+  color: #987523;
+  padding: 12px;
+}
+.scratch-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.lb-actions {
+  gap: 8px;
+}
+.lb-actions button {
+  min-width: 0;
+}
+.lb-symbols i {
+  font-size: 20px;
+}

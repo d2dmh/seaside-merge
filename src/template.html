@@ -61,6 +61,7 @@
         <div class="prop-quick-bar" id="prop-quick-bar"></div>
 
         <div class="sub-right-btns">
+          <button class="sub-pill-btn ticket-sign" id="btn-lottery">票亭 0/5</button>
           <button class="sub-pill-btn workshop-pill" id="btn-workshop-top" title="解锁新生成器母体">
             <span>工坊</span>
             <span class="badge-dot" id="workshop-red-dot" style="display:none">!</span>
@@ -163,10 +164,16 @@
   </div>
 
   <!-- 弹窗5：无限赚体力益智闯关游乐场 -->
+  <div class="modal-mask" id="modal-lottery">
+    <div class="modal-panel">
+      <div class="modal-header"><h3 class="juicy-title">幸运票亭</h3><button class="close-x" data-close-modal aria-label="关闭票亭">✕</button></div>
+      <div class="modal-body" id="lottery-body"></div>
+    </div>
+  </div>
   <div class="modal-mask" id="modal-arcade">
     <div class="modal-panel fullscreen-game">
       <div class="modal-header">
-        <h3 class="juicy-title" id="arcade-modal-title">益智闯关赚体力乐园</h3>
+        <h3 class="juicy-title" id="arcade-modal-title">海滨游乐摊</h3>
         <button class="close-x" data-close-modal>✕</button>
       </div>
       <div class="modal-body" id="arcade-modal-body"></div>

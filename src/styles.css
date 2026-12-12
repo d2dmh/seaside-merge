@@ -1620,3 +1620,15 @@ html, body {
   .mini-act-btn { height: 32px; }
 }
 
+
+.ticket-sign {
+  white-space: nowrap;
+  color: #593e24;
+  background: linear-gradient(#fff6ce, #f5cd82);
+}
+.prop-quick-bar {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.prop-quick-bar > button, .sub-right-btns { flex-shrink: 0; }

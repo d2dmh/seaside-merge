@@ -5,9 +5,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
-css = (SRC / "styles.css").read_text(encoding="utf-8")
+css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css"])
 js_parts = []
-for name in ["sprites.js", "data.js", "audio.js", "art.js", "minigames.js", "game.js"]:
+for name in ["sprites.js", "data.js", "audio.js", "art.js", "minigames.js", "lottery.js", "game.js"]:
     p = SRC / name
     if p.exists():
         js_parts.append(f"// ===== {name} =====\n" + p.read_text(encoding="utf-8"))

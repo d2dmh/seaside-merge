@@ -65,6 +65,8 @@ window.GAME = (function () {
       discovered: { shell: [1, 2, 3] },
       orders: [],
       ordersDone: 0,
+      tickets: 0,
+      ticketRound: null,
       miniLevels: { bubble: 1, water: 1, block: 1 }
     };
     for (let slot = 0; slot < 3; slot++) {
@@ -80,6 +82,7 @@ window.GAME = (function () {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.board) && parsed.board.length === TOTAL_CELLS) {
           state = Object.assign(createInitialState(), parsed);
+          if (parsed.tickets === undefined) state.tickets = Math.min(3, Math.floor(state.ordersDone / 5));
           state.board.forEach((t) => {
             if (t) { t.inFlight = false; t.justLanded = false; t.justMerged = false; t.justSpawned = false; }
           });
@@ -485,7 +488,13 @@ window.GAME = (function () {
     state.coins += finalCoins;
     state.diamonds += finalGems;
     state.ordersDone += 1;
+    if (state.ordersDone % 5 === 0 && state.tickets < 3) {
+      state.tickets++;
+      document.getElementById('btn-lottery').animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
+      showToast('已服务五位顾客，获得一次购票机会！');
+    }
     addXp(10 + ord.reqs.reduce((s, r) => s + r.level * 2, 0));
+    state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx);
     saveState();
 
     // 先刷新棋盘与顶栏数值（锁住的这位顾客卡片不重置，安心演完庆祝退场剧场！）
@@ -520,7 +529,6 @@ window.GAME = (function () {
 
     // 4. 下一位新顾客迈着小碎步走过来放托盘并打招呼！
     setTimeout(() => {
-      state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx);
       prevReadyFlags[orderIdx] = false;
       servingLocks[orderIdx] = false;
       saveState();
@@ -1057,6 +1065,8 @@ window.GAME = (function () {
 
   // ==================== 无闪烁持续呼吸界面渲染 ====================
   function renderAll() {
+    document.getElementById('btn-lottery').textContent = state.ticketRound ? '继续开奖' :
+      state.tickets ? '票亭 ×' + state.tickets : '票亭 ' + state.ordersDone % 5 + '/5';
     document.getElementById('ui-lv').textContent = state.playerLv;
     document.getElementById('ui-stamina').textContent = state.stamina;
     document.getElementById('ui-coins').textContent = state.coins;
@@ -1649,7 +1659,10 @@ window.GAME = (function () {
   }
 
   // ==================== 弹窗面板 ====================
+  let closeLotteryView;
   function closeAllModals() {
+    closeLotteryView?.();
+    closeLotteryView = null;
     document.querySelectorAll('.modal-mask').forEach((m) => m.classList.remove('open'));
     if (window.MINIGAMES) window.MINIGAMES.stopActive();
   }
@@ -1845,6 +1858,68 @@ window.GAME = (function () {
     });
   }
 
+  const ticketApi = {
+    read: () => ({
+      tickets: state.tickets, progress: state.ordersDone % 5,
+      coins: state.coins, round: state.ticketRound
+    }),
+    buy(type, bet) {
+      if (state.ticketRound || state.tickets < 1 || state.coins < 10) return false;
+      if (!['scratch', 'wheel', 'map'].includes(type)) return false;
+      if (type === 'wheel' && !['small', 'big', '18'].includes(bet)) return false;
+      const palette = ['粉贝', '蓝贝', '紫贝', '金贝'];
+      const symbols = Array.from({length: 3}, () => pickLine(palette));
+      state.ticketRound = {
+        type, bet, number: 1 + Math.floor(Math.random() * 18), symbols,
+        stage: 0, done: false, coins: 0, gems: 0
+      };
+      state.coins -= 10;
+      state.tickets--;
+      saveState();
+      renderAll();
+      return true;
+    },
+    act(action) {
+      const r = state.ticketRound;
+      if (!r) return false;
+      if (r.done) {
+        if (action !== 'close') return false;
+        state.ticketRound = null;
+      } else if (r.type === 'map') {
+        if (action === 'claim' && r.stage > 0) r.done = true;
+        else if (action === 'advance') {
+          if (r.stage > 0 && Math.random() < 0.55) {
+            r.coins = r.gems = 0;
+            r.done = true;
+          } else {
+            r.stage++;
+            r.coins = [0, 6, 16, 35][r.stage];
+            r.gems = r.stage === 3 ? 1 : 0;
+            r.done = r.stage === 3;
+          }
+        } else return false;
+      } else if (action === 'reveal') {
+        if (r.type === 'scratch') {
+          const distinct = new Set(r.symbols).size;
+          if (distinct === 1 && r.symbols[0] === '金贝') r.gems = 1;
+          else r.coins = distinct === 1 ? 30 : distinct === 2 ? 12 : 0;
+        } else {
+          if (r.bet === '18' && r.number === 18) r.coins = 160;
+          if ((r.bet === 'small' && r.number <= 8) ||
+              (r.bet === 'big' && r.number >= 10 && r.number <= 17)) r.coins = 20;
+        }
+        r.done = true;
+      } else return false;
+      if (state.ticketRound && r.done) {
+        state.coins += r.coins;
+        state.diamonds += r.gems;
+      }
+      saveState();
+      renderAll();
+      return true;
+    }
+  };
+
   function openArcadeModal() {
     SFX.playTap();
     document.getElementById('modal-arcade').classList.add('open');
@@ -1913,6 +1988,10 @@ window.GAME = (function () {
 
   function init() {
     loadState();
+    document.getElementById('btn-lottery').onclick = () => {
+      document.getElementById('modal-lottery').classList.add('open');
+      closeLotteryView = Lottery.render(document.getElementById('lottery-body'), ticketApi);
+    };
     mountShellArt();
     bindBoardPointerEvents();
     fitBoardToStage();
