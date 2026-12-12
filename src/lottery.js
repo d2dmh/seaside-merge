@@ -56,7 +56,7 @@ window.Lottery = (() => {
         visual = `<div class="lb-scratch"><div class="lb-symbols">${r.symbols.map((s) => `<i>${s}</i>`).join('')}</div>${r.done ? '' : '<canvas class="scratch-film" width="480" height="200" aria-label="滑动刮开银层"></canvas>'}</div>`;
         actions = button('reveal', '一键刮开');
       } else {
-        visual = `<div class="lb-map"><div class="lb-path">${['⚓', '①', '②', '③'].map((x, i) => `<span style="opacity:${i <= r.stage ? 1 : 0.5}">${x}</span>`).join('')}</div><div class="lb-map-copy">${r.done ? '本次寻宝结束' : r.stage === 0 ? '第一座灯塔 · 安全抵达' : '已找到 ' + r.coins + ' 金币'}<p>① 6 金币　② 16 金币　③ 35 金币 + 1 钻石</p></div></div>`;
+        visual = `<div class="lb-map"><div class="lb-path" style="--station:${r.stage};--previous:${Math.max(0,r.stage-1)}">${['⚓', '①', '②', '③'].map((x, i) => `<span style="opacity:${i <= r.stage ? 1 : 0.5}">${x}</span>`).join('')}<i class="lb-boat" aria-hidden="true">⛵</i></div><div class="lb-map-copy">${r.done ? '本次寻宝结束' : r.stage === 0 ? '第一座灯塔 · 安全抵达' : '已找到 ' + r.coins + ' 金币'}<p>① 6 金币　② 16 金币　③ 35 金币 + 1 钻石</p></div></div>`;
         actions =
           button('advance', r.stage ? '继续寻宝' : '点亮第一座灯塔') +
           (r.stage ? button('claim', '收下 ' + r.coins + ' 金币') : '');

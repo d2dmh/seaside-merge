@@ -529,3 +529,36 @@
 .lb-symbols i {
   font-size: 20px;
 }
+
+.lb-boat {
+  position: absolute;
+  top: 2px;
+  left: calc(18px + (100% - 36px) * var(--station) / 3);
+  transform: translateX(-50%);
+  font: 22px system-ui;
+  animation: sail-leg 0.8s ease-in-out both;
+}
+@keyframes sail-leg {
+  from {
+    left: calc(18px + (100% - 36px) * var(--previous) / 3);
+    transform: translateX(-50%) rotate(-9deg);
+  }
+  55% {
+    transform: translate(-50%, -5px) rotate(7deg);
+  }
+}
+.lb-result {
+  animation: prize-in 0.48s ease-out both;
+}
+@keyframes prize-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-boat,
+  .lb-result {
+    animation: none;
+  }
+}

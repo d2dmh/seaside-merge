@@ -220,6 +220,10 @@ window.MINIGAMES = (() => {
       loot[r][c] = '🐚';
       supply++;
     }
+    let basketX = pos.c,
+      basketY = pos.r,
+      drawTime = performance.now();
+    let pickup;
     function draw() {
       bg(ctx, '#8edbe2', '#087e9b');
       ctx.fillStyle = 'rgba(255,255,255,.17)';
@@ -271,12 +275,42 @@ window.MINIGAMES = (() => {
               ctx.fillText(loot[r][c], x + 28, y + 28);
             }
           }
-          if (pos.r === r && pos.c === c) {
-            ctx.font = '26px system-ui';
-            ctx.textAlign = 'center';
-            ctx.fillText('🧺', x + 28, y + 28);
-          }
         }
+      const now = performance.now();
+      const follow = 1 - Math.exp(-(now - drawTime) / 75);
+      drawTime = now;
+      basketX += (pos.c - basketX) * follow;
+      basketY += (pos.r - basketY) * follow;
+      const front = oy + (1 - time / tideMax) * rows * size;
+      ctx.beginPath();
+      for (let x = 0; x <= 390; x += 3) {
+        const y =
+          front +
+          7 * Math.sin(x / 36 + now / 530) +
+          2 * Math.sin(x / 12 - now / 390);
+        if (!x) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(232,255,251,.85)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.lineTo(390, 110);
+      ctx.lineTo(0, 110);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(32,157,177,.26)';
+      ctx.fill();
+      const bx = ox + basketX * size + 28,
+        by = oy + basketY * size + 28;
+      ctx.font = '30px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🧺', bx, by + 2 * Math.sin(now / 280));
+      if (pickup) {
+        const t = Math.min(1, (now - pickup.start) / 480);
+        ctx.globalAlpha = 1 - t;
+        ctx.fillText(pickup.icon, bx, by - 14 - 42 * t);
+        ctx.globalAlpha = 1;
+      }
       rounded(ctx, 24, 43, 342, 48, 16, 'rgba(3,57,75,.55)');
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'left';
@@ -300,6 +334,10 @@ window.MINIGAMES = (() => {
       steps++;
       time -= 1;
       if (loot[r][c]) {
+        pickup = {
+          icon: loot[r][c] === '🟡' ? '🐚' : loot[r][c],
+          start: performance.now(),
+        };
         cargo += loot[r][c] === '🟡' ? 3 : 1;
         loot[r][c] = '';
         play('playCritSpawn');
@@ -436,6 +474,15 @@ window.MINIGAMES = (() => {
           ctx.fillText('已上桌 ✓', 54, y + 5);
           return;
         }
+        const clock = performance.now();
+        const phase = Math.min(1, (clock - (st.flipAt ?? -1000)) / 440);
+        const lift = Math.sin(Math.PI * phase);
+        ctx.save();
+        ctx.translate(156, y - lift * 25);
+        ctx.scale(1, Math.cos(phase * Math.PI * 2) * 0.44 + 0.56);
+        ctx.translate(-156, -y);
+        ctx.filter =
+          'saturate(' + (0.55 + st.heat) + ') sepia(' + 0.36 * st.heat + ')';
         // 独立食材熟度
         ctx.strokeStyle = '#bc835b';
         ctx.lineWidth = 5;
@@ -448,6 +495,22 @@ window.MINIGAMES = (() => {
           ctx.font = '26px system-ui';
           ctx.textAlign = 'center';
           ctx.fillText(st.item.icon, x, y + 7);
+        }
+        ctx.restore();
+        for (let k = 0; k < 5; k++) {
+          const steam = (clock / 1100 + k * 0.23) % 1;
+          const x = 90 + k * 32;
+          ctx.strokeStyle = 'rgba(255,238,206,' + (1 - steam) * 0.38 + ')';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, y - 9 - steam * 28);
+          ctx.quadraticCurveTo(
+            x + 9 * Math.sin(clock / 240 + k),
+            y - 17 - steam * 30,
+            x + 3,
+            y - 23 - steam * 30,
+          );
+          ctx.stroke();
         }
         ctx.fillStyle = 'rgba(255,255,255,.12)';
         ctx.beginPath();
@@ -520,6 +583,7 @@ window.MINIGAMES = (() => {
         return;
       }
       if (st.heat >= 0.62 && st.heat <= 0.9) {
+        st.flipAt = performance.now();
         st.side++;
         if (st.side === 1) st.heat = 0.08;
         play('playBlockPlace');
@@ -591,6 +655,7 @@ window.MINIGAMES = (() => {
       `<button class="arcade-action" id="ring-throw">按住蓄力 · 松手投掷</button>`,
     );
     const { canvas, ctx, stat, finish, toast } = s;
+    let impact;
     let hits = 0,
       miss = 0,
       power = 0,
@@ -697,6 +762,25 @@ window.MINIGAMES = (() => {
         ctx.ellipse(flight.x, flight.y, flight.r, flight.r * 0.43, 0, 0, 7);
         ctx.stroke();
       }
+      if (impact) {
+        const t = Math.min(1, (last - impact.start) / 620);
+        const bounce = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t);
+        const x = impact.good ? targetX : impact.x + impact.dir * t * 30;
+        const y = impact.y - bounce * (impact.good ? 10 : 25);
+        ctx.save();
+        ctx.globalAlpha = 1 - t * t;
+        ctx.strokeStyle = '#ffe497';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 16, 6, impact.dir * bounce * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = impact.good ? '#fff3b3' : '#b3edea';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x, impact.y + 4, 18 + t * 25, 5 + t * 8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (charging) {
         ctx.strokeStyle = 'rgba(255,236,151,.8)';
         ctx.setLineDash([3, 4]);
@@ -765,13 +849,20 @@ window.MINIGAMES = (() => {
         flight.t += dt;
         const t = clamp(flight.t / flight.duration, 0, 1);
         flight.x = 195 + (flight.tx - 195) * t;
-        flight.y = 416 + (flight.ty - 416) * Math.sin((t * Math.PI) / 2);
+        flight.y = 416 + (flight.ty - 416) * t - 80 * Math.sin(t * Math.PI);
         flight.r = 12 + Math.sin(t * Math.PI) * 10;
         if (t >= 1) {
           const landingX = flight.tx,
             landingY = flight.ty;
           const good =
             Math.abs(landingX - targetX) < 39 && Math.abs(landingY - 345) < 24;
+          impact = {
+            start: now,
+            good,
+            x: landingX,
+            y: landingY,
+            dir: landingX < targetX ? -1 : 1,
+          };
           flight = null;
           if (good) {
             hits++;
