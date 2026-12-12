@@ -24,10 +24,30 @@ const cropsMore = [
 ];
 for (const [id, n, minutes, p] of cropsMore)
   GARDEN_CROPS.push({ id, n, t: minutes * 60, p, xp: Math.ceil(p / 2) });
-const harvestEnergy = [12, 16, 22, 30, 38, 56, 105, 17, 14, 24, 21, 28, 33, 26, 46, 34, 51, 13, 19];
+for (const c of GARDEN_CROPS) c.p = Math.max(1, Math.round(Math.sqrt(c.p) * 1.25));
+const harvestEnergy = [1, 1, 2, 2, 3, 4, 7, 1, 1, 2, 1, 2, 2, 2, 3, 2, 4, 1, 1];
+function homeAvailable(n) {
+  return Math.max(0, Math.min(n, 16 - (state?.homeEnergy || 0)));
+}
+function grantHome(n) {
+  const amount = homeAvailable(n);
+  state.homeEnergy += amount;
+  state.stamina += amount;
+  return amount;
+}
+function petLevel(p) {
+  return Math.min(12, 1 + Math.floor(p.aff / 30));
+}
+function petPower(p) {
+  return +(1 + (petLevel(p) - 1) * 0.08).toFixed(2);
+}
+
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
-  return [Math.round(harvestEnergy[i] * factor*(1+talent('harvest'))), Math.ceil(GARDEN_CROPS[i].p * 0.35 * factor)];
+  return [
+    homeAvailable(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest')))),
+    Math.ceil(GARDEN_CROPS[i].p * 0.35 * factor),
+  ];
 }
 const produceKey = (i) => (i < 7 ? 'farm' + i : 'fresh' + (i - 7));
 const dishKey = (i) => ['farm', 'fresh', 'grow', 'supply'][Math.floor(i / 4)] + (12 + (i % 4));
@@ -63,8 +83,8 @@ const furniture =
 const decorKey = (i) => (i >= 16 ? 'azure' + (i - 15) : 'decor' + i);
 const recipes = [
   ['草莓奶昔', [2], ''],
-  ['田园沙拉', [0, 1], '暴击 +10% 持续 5 分钟'],
-  ['热带果汁', [3, 4], '全体顾客耐心 +120 秒'],
+  ['田园沙拉', [0, 1], '暴击 +10% 持续 45 秒'],
+  ['热带果汁', [3, 4], '全体顾客耐心 +30 秒'],
   ['黄金蛋糕', [6], '幸运 +50'],
 ];
 recipes.push(
@@ -73,18 +93,18 @@ recipes.push(
   ['炭烤彩蔬', [9, 10], '暴击产出 8 次'],
   ['蜜桃挞', [11, 2], '双倍订单 1 次'],
   ['鲜榨葡萄汁', [12], '幸运 +12'],
-  ['薄荷柠檬水', [13, 17], '全员耐心 +90 秒'],
+  ['薄荷柠檬水', [13, 17], '全员耐心 +25 秒'],
   ['椰香布丁', [14], '速生种子 +4'],
-  ['蓝莓芝士蛋糕', [15, 2], '彩票 +2'],
+  ['蓝莓芝士蛋糕', [15, 2], '幸运 +8'],
   ['火龙果冰沙', [16, 14], ''],
   ['奶油菌菇汤', [18, 7], ''],
   ['南瓜派', [5, 7], '双倍订单 2 次'],
   ['薄荷茶', [17], ''],
 );
-const mealEnergy = [60, 36, 85, 180, 52, 32, 55, 65, 57, 49, 75, 84, 145, 65, 110, 25];
+const mealEnergy = [3, 2, 4, 8, 3, 2, 3, 3, 3, 2, 4, 4, 7, 3, 6, 1];
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
-const petAge = (p) => (p.aff >= 100 ? 2 : p.aff >= 30 ? 1 : 0);
+const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
 const ageName = (p) => ['幼崽', '少年', '成年'][petAge(p)];
 const petFrame = (p, n = 0) => (petAge(p) === 2 ? 'adult' : 'cub') + (p.i * 4 + n);
 const escapeName = (t) => String(t).replace(/[<>&"']/g, '');
@@ -95,7 +115,7 @@ function gardenBonus(k) {
   let v = builds.reduce((a, b, i) => a + (g.builds.includes(i) && b[2] === k ? b[3] : 0), 0);
   for (const p of g.pets) {
     if (!p.active || p.end) continue;
-    const f = 1 + 0.5 * petAge(p);
+    const f = petPower(p);
     v +=
       {
         treasure: [0, 1],
@@ -112,40 +132,45 @@ function gardenBonus(k) {
   }
   return v + (k === 'crit' && g.salad > Date.now() ? 0.1 : 0);
 }
-function mealReward(i){return Math.round(mealEnergy[i]*(1+talent('cooking')+(ownsBlue(10)?.1:0)))}
-function pearlReward(i){
- const f=1+talent('pearls');
- return [Math.round([12,26,50][i]*f),Math.round([10,35,115][i]*f)];
+function mealReward(i) {
+  return homeAvailable(Math.round(mealEnergy[i] * (1 + talent('cooking') + (ownsBlue(10) ? 0.1 : 0))));
 }
-function cropSeconds(i){
- const reduction=Math.min(.5,gardenBonus('farm')+talent('farm_time')+(ownsBlue(11)?.1:0));
- return Math.round(GARDEN_CROPS[i].t*(1-reduction));
+function pearlReward(i) {
+  const f = 1 + talent('pearls');
+  return [homeAvailable(Math.round([1, 2, 3][i] * f)), Math.round([2, 5, 12][i] * f)];
 }
-function expeditionMinutes(){return 30-talent('trail')}
-function expeditionGold(){return 120+talent('treasure')}
+function cropSeconds(i) {
+  const reduction = Math.min(0.5, gardenBonus('farm') + talent('farm_time') + (ownsBlue(11) ? 0.1 : 0));
+  return Math.round(GARDEN_CROPS[i].t * (1 - reduction));
+}
+function expeditionMinutes() {
+  return 30 - talent('trail');
+}
+function expeditionGold() {
+  return 18 + talent('treasure');
+}
 function gardenRewards() {
   const g = state.garden;
   if (!g) return;
   const now = Date.now(),
-    n = Math.min(24, Math.floor((now - g.last) / 300000));
+    n = Math.min(4, Math.floor((now - g.last) / 300000));
   if (n > 0) {
     g.last = now;
-    state.coins += Math.round(12 * n * gardenBonus('treasure'));
-    state.stamina += Math.round(4 * n * gardenBonus('energy'));
-    if (gardenBonus('treasure') && Math.random() < 0.15 * n) give('mystery_box');
+    state.coins += Math.round(2 * n * gardenBonus('treasure'));
+    grantHome(Math.round(n * gardenBonus('energy')));
+    if (gardenBonus('treasure') && Math.random() < 0.01 * n) give('mystery_box');
   }
   for (const p of g.pets)
     if (p.end && now >= p.end) {
       p.end = 0;
-      p.aff += 25;
+      p.aff = Math.min(330, p.aff + 5);
       state.blue++;
       growthGems(p);
       state.coins += expeditionGold();
-      state.diamonds++;
-      g.seeds += 4;
+      g.seeds += 1;
       const i = Math.floor(Math.random() * 16);
       g.decor.push({ i, stored: true });
-      showToast(p.name + ' 探险归来 · 1 蓝钻、' +expeditionGold()+' 金币、1 红钻、4 粒种子和' + furniture[i]);
+      showToast(p.name + ' 探险归来 · 1 蓝钻、' + expeditionGold() + ' 金币、1 粒种子和' + furniture[i]);
       SFX.playWinStage();
     }
 }
@@ -269,7 +294,7 @@ function lagoonView(g) {
     shells
       .map((end, i) => {
         const mins = [3, 10, 30][i],
-          [energy,gold]=pearlReward(i);
+          [energy, gold] = pearlReward(i);
         return button(
           '<span class="oyster" data-kind="' +
             i +
@@ -293,7 +318,7 @@ function lagoonView(g) {
               return;
             }
             if (remain(shells[i])) return showToast('珍珠正在长大，等它开壳吧');
-            state.stamina += energy;
+            grantHome(energy);
             state.coins += gold;
             shells[i] = 0;
             SFX.playDiamond();
@@ -412,7 +437,9 @@ function petActor(p, i, room = false) {
     '</small></button>'
   );
 }
-const yardWidths = [40, 46, 53, 34, 27, 27, 21, 16, 23, 18, 17, 15, 39, 13, 25, 17, 14, 29, 22, 32, 30, 34, 42, 41, 36];
+const yardWidths = [
+  40, 46, 53, 34, 27, 27, 21, 16, 23, 18, 17, 15, 39, 13, 25, 17, 14, 29, 22, 32, 30, 34, 42, 41, 36,
+];
 function sizeTools(pos) {
   const change = (n) => {
     pos.zoom = Math.max(60, Math.min(150, n));
@@ -491,7 +518,7 @@ function yardView(g) {
                 sheet,
                 row(
                   decorKey(g.decor[chosen].i),
-                  [...furniture, ...blueGoods.slice(0,9).map(t=>t.name)][g.decor[chosen].i],
+                  [...furniture, ...blueGoods.slice(0, 9).map((t) => t.name)][g.decor[chosen].i],
                   '拖动摆放，点百分比恢复原大小',
                   button('收回', () => {
                     g.decor[chosen].stored = true;
@@ -604,7 +631,7 @@ function farmView(g) {
   const C = GARDEN_CROPS;
   function plant(i) {
     if (g.plots[i]) return;
-    let delay = cropSeconds(g.crop)*1000;
+    let delay = cropSeconds(g.crop) * 1000;
     if (g.seeds) {
       delay *= 0.5;
       g.seeds--;
@@ -628,7 +655,7 @@ function farmView(g) {
       n = r < 0.04 ? 5 : r < 0.15 ? 3 : 1;
     const total = n + (g.extraHarvest > 0 ? 1 : 0);
     const [e, c] = harvestPrize(t.i, total);
-    state.stamina += e;
+    grantHome(e);
     state.coins += c;
     units += total;
     energy += e;
@@ -673,7 +700,7 @@ function farmView(g) {
               pic(produceKey(i)) +
                 c.n +
                 '<small>' +
-                +(cropSeconds(i)/60).toFixed(2) +
+                +(cropSeconds(i) / 60).toFixed(2) +
                 ' 分<br>体力 +' +
                 harvestPrize(i)[0] +
                 '<br>金币 +' +
@@ -785,8 +812,8 @@ function farmView(g) {
       'farm7',
       '扩建田地',
       '永久增加 1 块可种植土地',
-      button(g.plots.length * 25 + ' 金币', () =>
-        pay(g.plots.length * 25, 0, () => {
+      button(g.plots.length * 50 + ' 金币', () =>
+        pay(g.plots.length * 50, 0, () => {
           g.plots.push(null);
           sheet = '';
         }),
@@ -830,7 +857,7 @@ function plantStage(t) {
 }
 function react(p, mood, amount) {
   const age = petAge(p);
-  p.aff += amount;
+  p.aff = Math.min(330, p.aff + amount);
   p.mood = mood;
   p.until = Date.now() + (mood === 3 ? 7000 : 2100);
   SFX.pet(p.i, mood);
@@ -850,31 +877,32 @@ function kitchenView(g) {
   const missing = ids.filter((j) => !g.stock[j]);
   const machine = [0, 1, 0, 2, 3, 1, 6, 2, 0, 4, 5, 2, 0, 3, 2, 4][i];
   const group = Object.keys(menuGroups).find((k) => menuGroups[k].includes(i));
-  const first = g.tastingDay !== state.day || !g.tasted?.includes(i);
+  const first = g.tastingDay !== state.day && i === 3;
   const bonus = '体力 +' + mealReward(i) + (first ? ' · 今日首份红钻 +1' : '');
   const caption = ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
   function cook() {
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
+      if (!homeAvailable(1)) return showToast('今日家园体力已领完，料理可留到明天');
       [
         null,
-        () => (g.salad = Math.max(Date.now(), g.salad || 0) + 300000),
-        () => state.orders.forEach((o) => (o.left += 120)),
+        () => (g.salad = Date.now() + 45000),
+        () => state.orders.forEach((o) => (o.left += 30)),
         () => (state.luck = Math.min(100, state.luck + 50)),
         null,
         () => (state.rating = Math.min(100, state.rating + 4)),
         () => (state.frenzyCharges += 8),
         () => (state.double = (state.double || 0) + 1),
         () => (state.luck = Math.min(100, state.luck + 12)),
-        () => state.orders.forEach((o) => (o.left += 90)),
+        () => state.orders.forEach((o) => (o.left += 25)),
         () => (g.seeds += 4),
-        () => (state.tickets += 2),
+        () => (state.luck = Math.min(100, state.luck + 8)),
         null,
         null,
         () => (state.double = (state.double || 0) + 2),
         null,
       ][i]?.();
-      state.stamina += mealReward(i);
+      grantHome(mealReward(i));
       if (first) {
         if (g.tastingDay !== state.day) g.tasted = [];
         g.tastingDay = state.day;
@@ -890,6 +918,7 @@ function kitchenView(g) {
       setTimeout(() => thanks.remove(), 1800);
       return;
     }
+    if (!homeAvailable(1)) return showToast('今日家园体力已领完，明天再做吧');
     if (missing.length) {
       g.crop = missing[0];
       g.tab = 1;
@@ -983,7 +1012,7 @@ function kitchenBind(el, g) {
   }, 65);
 }
 
-const dailyPetLimit = 6;
+const dailyPetLimit = 5;
 const petWishes = [
   ['有点失落', '摸摸头', '梦见你坐船走了……摸摸我的头好吗？', '原来你一直在，心里暖暖的。'],
   ['肚子饿', '喂食', '闻到厨房的香味了，能分我一小口吗？', '吃饱了！留一口给你……咦，吃完了。'],
@@ -1012,9 +1041,9 @@ function spendVisit(p, action) {
     v.wish = -1;
     v.happy = true;
     p.say = wish[3];
-    react(p, action === '睡觉' ? 3 : 2, 3);
+    react(p, action === '睡觉' ? 3 : 2, 2);
     SFX.cue('upgrade');
-    showToast('达成心愿 · 额外亲密度 +3');
+    showToast('达成心愿 · 额外亲密度 +2');
   } else if (wish && v.used === 3) p.say = wish[2];
   if (v.used >= dailyPetLimit && !p.end) p.say = '今天一起玩了好多次，明天见呀。';
 }
@@ -1026,7 +1055,7 @@ function petView(g) {
     '<div class="petroom">' + (p ? petActor(p, g.pet, true) : '') + '<div class="pet-effects"></div></div>';
   if (!p)
     return room + button('免费领养', () => (sheet = '领养')) + (sheet ? popup('领养', adoption(g)) : '');
-  const target = p.aff < 30 ? 30 : p.aff < 100 ? 100 : Math.floor(p.aff / 10) * 10 + 10;
+  const target = Math.min(330, petLevel(p) * 30);
   const name = escapeName(p.name);
   const profile =
     '<div class="pet-profile">' +
@@ -1034,7 +1063,9 @@ function petView(g) {
     '<small>' +
     ageName(p) +
     ' · Lv.' +
-    (1 + Math.floor(p.aff / 10)) +
+    petLevel(p) +
+    ' · 帮忙 ×' +
+    petPower(p) +
     '</small><small class="pet-mind">' +
     (visit.used >= dailyPetLimit
       ? '休息中'
@@ -1043,7 +1074,15 @@ function petView(g) {
         : visit.happy
           ? '心花怒放'
           : '心情不错') +
-    '<br>今日互动 ' +
+    '<br>' +
+    (petLevel(p) >= 6
+      ? p.end
+        ? '探险中'
+        : p.active
+          ? '送货 ' + (60 - (g.shift || 0)) + ' 秒'
+          : '休息中'
+      : 'Lv.6 送货') +
+    ' · 互动 ' +
     visit.used +
     ' / ' +
     dailyPetLimit +
@@ -1112,7 +1151,7 @@ function petView(g) {
     act(action, food);
   }
   function act(action, food) {
-    if (action === '探险') p.end = Date.now() + expeditionMinutes()*60000;
+    if (action === '探险') p.end = Date.now() + expeditionMinutes() * 60000;
     if (action === '休息' || action === '帮忙') {
       p.active = action === '帮忙';
       if (p.visit.used >= dailyPetLimit) return;
@@ -1131,7 +1170,7 @@ function petView(g) {
       react(
         p,
         ['睡觉', '休息'].includes(action) ? 3 : 2,
-        { 摸摸头: 2, 喂食: 12, 散步: 4, 睡觉: 1 }[action] || 0,
+        { 摸摸头: 1, 喂食: 3, 散步: 2, 睡觉: 1 }[action] || 0,
       );
     }
     sheet = '';
@@ -1145,8 +1184,8 @@ function petView(g) {
         '海岸探险',
         row(
           'care4',
-          '出发 '+expeditionMinutes()+' 分钟',
-          '途中暂停帮忙。归来带回 '+expeditionGold()+' 金币、1 蓝钻、1 红钻、种子和家具。',
+          '出发 ' + expeditionMinutes() + ' 分钟',
+          '途中暂停帮忙。归来带回 ' + expeditionGold() + ' 金币、1 蓝钻、种子和家具。',
           button('出发', () => act('探险')),
         ),
       )
@@ -1179,7 +1218,7 @@ function petView(g) {
           '<p>' +
           petSkills[p.i] +
           ' · 能力 ×' +
-          (1 + 0.5 * petAge(p)) +
+          petPower(p) +
           '</p>',
       )
     );
@@ -1289,7 +1328,7 @@ function animateCompanion(b, p, frames) {
   b.onclick = () => {
     if (p.end || !canPlay(p)) return;
     caring = true;
-    react(p, 2, 2);
+    react(p, 2, 1);
     p.say = '嗯，就是这里！';
     spendVisit(p, '摸摸头');
     pendingPet = { action: '摸摸头' };
@@ -1498,18 +1537,18 @@ function gardenBind(el) {
 
 // 百分比坐标随视窗缩放；旧版的六个格位仅在迁移时使用。
 const roomItems = [
-  ['贝壳床', 0, '睡到明天 · 体力 +60', 44, 22, 23],
-  ['珊瑚沙发', 0, '歇脚 · 体力 +15', 39, 64, 49],
+  ['贝壳床', 0, '睡到明天 · 体力 +8', 44, 22, 23],
+  ['珊瑚沙发', 0, '歇脚 · 体力 +1', 39, 64, 49],
   ['留声机', 125, '听唱片 · 幸运 +10', 17, 70, 24],
-  ['小海湾鱼缸', 180, '喂鱼 · 金币 +30', 19, 15, 53],
+  ['小海湾鱼缸', 180, '喂鱼 · 金币 +3', 19, 15, 53],
   ['散尾葵', 60, '浇花 · 速生种子 +1', 25, 87, 15],
-  ['午茶桌', 95, '下午茶 · 体力 +12', 23, 58, 67],
-  ['橡木书柜', 210, '读游记 · 彩票 +1', 29, 51, 14],
+  ['午茶桌', 95, '下午茶 · 体力 +1', 23, 58, 67],
+  ['橡木书柜', 210, '读游记 · 幸运 +3', 29, 51, 14],
   ['暖光落地灯', 80, '开灯 · 幸运 +5', 28, 42, 36],
-  ['花织毯', 75, '伸展 · 体力 +8', 58, 58, 64],
+  ['花织毯', 75, '伸展 · 体力 +1', 58, 58, 64],
   ['鎏金穿衣镜', 245, '整理仪容 · 好评 +2', 26, 89, 39],
-  ['绣球花篮', 90, '摘花 · 金币 +12', 13, 32, 59],
-  ['海风钢琴', 320, '弹奏 · 体力 +25', 33, 19, 80],
+  ['绣球花篮', 90, '摘花 · 金币 +2', 13, 32, 59],
+  ['海风钢琴', 320, '弹奏 · 体力 +2', 33, 19, 80],
   ['童梦宝箱', 390, '寻宝 · 红钻 +1', 18, 83, 81],
 ];
 let roomEffect = null,
@@ -1532,6 +1571,8 @@ function arrangeTray(home) {
 }
 
 function passNight() {
+  if (state.openSeconds < 240)
+    return showToast('今天还需营业 ' + (240 - state.openSeconds) + ' 秒才能提前打烊');
   const curtain = document.createElement('div');
   curtain.className = 'goodnight';
   const pet = state.garden.pets[state.garden.pet];
@@ -1604,7 +1645,7 @@ function cottageView(g) {
           row(
             'indoor0',
             '结束第 ' + state.day + ' 天',
-            '今天会提前打烊，睡醒补充 60 体力，订单保留。',
+            '营业满 4 分钟可提前打烊。睡醒补充 8 体力，订单保留。',
             button('睡到明天', passNight),
           ),
         )
@@ -1775,18 +1816,22 @@ function cottageBind(el, g) {
 
       return;
     }
+    if ([1, 5, 8, 11].includes(i) && !homeAvailable(1)) {
+      animate(b, i);
+      return showToast('今日家园体力已领完');
+    }
     home.used.push(i);
-    if (i < 2) state.stamina += i ? 15 : 20;
+    if (i < 2) grantHome(1);
     if (i === 2) state.luck = Math.min(100, state.luck + 10);
-    if (i === 3) state.coins += 30;
+    if (i === 3) state.coins += 3;
     if (i === 4) g.seeds++;
-    if (i === 5) state.stamina += 12;
-    if (i === 6) state.tickets++;
+    if (i === 5) grantHome(1);
+    if (i === 6) state.luck = Math.min(100, state.luck + 3);
     if (i === 7) state.luck = Math.min(100, state.luck + 5);
-    if (i === 8) state.stamina += 8;
+    if (i === 8) grantHome(1);
     if (i === 9) state.rating = Math.min(100, state.rating + 2);
-    if (i === 10) state.coins += 12;
-    if (i === 11) state.stamina += 25;
+    if (i === 10) state.coins += 2;
+    if (i === 11) grantHome(2);
     if (i === 12) state.diamonds++;
     roomEffect = i;
     saveState();
@@ -1831,4 +1876,79 @@ function cottageBind(el, g) {
       use(i, b);
     });
   });
+}
+
+// Track only seconds in the open shop. Keep one pending delivery until a cell is free.
+function petShift() {
+  const g = state.garden;
+  if (!g) return;
+  const helpers = g.pets.filter((p) => p.active && !p.end && petLevel(p) >= 6);
+  if (!helpers.length) return;
+  g.shift = Math.min(60, (g.shift || 0) + 1);
+  if (g.shift < 60) return;
+  const index = findNearestEmptyCell(3);
+  if (index < 0) return;
+  const missing = computeOrderMatches().orderStatuses.flatMap((status, i) =>
+    servingLocks[i]
+      ? []
+      : status.reqMatches.flatMap((cell, j) => (cell < 0 ? [state.orders[i].reqs[j]] : [])),
+  );
+  const item = missing.sort((a, b) => a.level - b.level)[0];
+  if (!item) return;
+  const pet = helpers[(g.helperIndex || 0) % helpers.length];
+  g.helperIndex = (g.helperIndex || 0) + 1;
+  g.shift = 0;
+  const moving = motionAllowed();
+  const tile = (state.board[index] = {
+    kind: 'item',
+    uid: nextUid(),
+    chainId: item.chainId,
+    level: item.level,
+    inFlight: moving,
+  });
+  markDiscovered(tile.chainId, tile.level);
+  renderAll();
+  saveState();
+  if (!moving) return;
+  const actor = document.createElement('div');
+  actor.className = 'counter-helper';
+  actor.innerHTML = pic(petFrame(pet, 1));
+  const img = actor.firstChild;
+  $('app-shell').append(actor);
+  const board = $('board-frame').getBoundingClientRect(),
+    shell = $('app-shell').getBoundingClientRect();
+  actor.style.top = board.top - shell.top - 54 + 'px';
+  actor.animate(
+    [
+      { transform: 'translateX(-115%)' },
+      { transform: 'translateX(7vw) translateY(-8px)', offset: 0.24 },
+      { transform: 'translateX(7vw) scale(.91)', offset: 0.37 },
+      { transform: 'translateX(7vw) translateY(-9px) scale(1.09)', offset: 0.45 },
+      { transform: 'translateX(7vw)', offset: 0.72 },
+      { transform: 'translateX(-115%)' },
+    ],
+    { duration: 1950, fill: 'both' },
+  ).onfinish = () => actor.remove();
+  const frames = [0, 1, 0, 1, 5, 5, 2, 2, 0, 1, 0];
+  frames.forEach((n, j) =>
+    setTimeout(() => {
+      img.src = SPRITES[n >= 4 ? 'motion' + (pet.i * 4 + n - 4) : petFrame(pet, n)];
+    }, j * 160),
+  );
+  const land = () => {
+    if (state.board[index] !== tile || !tile.inFlight) return;
+    tile.inFlight = false;
+    tile.justLanded = true;
+    renderAll();
+    spring(getCellEl(index));
+    saveState();
+  };
+  setTimeout(() => {
+    if (state.board[index] !== tile || !tile.inFlight) return;
+    const pos = centerOf(actor);
+    if (!pos || document.querySelector('.scene-page.open,.modal-mask.open')) return land();
+    SFX.pet(pet.i, 2);
+    animateFlySVG(pos, getCellEl(index), ART.renderItem(tile.chainId, tile.level), 510, land, 54);
+  }, 790);
+  setTimeout(land, 1850);
 }

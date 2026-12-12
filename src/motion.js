@@ -64,7 +64,7 @@ function rememberAction(b) {
     plots: current === '家园' && g?.tab === 1 ? g.plots.map((t) => t && { ...t }) : null,
     furniture: g?.decor.map((d) => d.stored),
     builds: g?.builds.length,
-    bag: current === '道具' ? { ...state.propsBag } : null,
+    bag: ['金币','红钻'].includes(current) ? { ...state.propsBag } : null,
   };
 }
 function actionFeedback(before, host) {

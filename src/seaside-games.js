@@ -32,7 +32,7 @@ function memoryGame(level, game) {
       y = 174 + Math.floor(i / cols) * 154;
     return { x, y, w, h, key: icons[i], phase: 0 };
   });
-  const timeMax = Math.max(32, 43 - (level - 1) * 1.2);
+  const timeMax = Math.max(30, 38 - (level - 1) * 1.2);
   let left = timeMax,
     score = 0,
     seq = [],
@@ -44,10 +44,10 @@ function memoryGame(level, game) {
   let last = performance.now(),
     round = 0;
   const btn = $('memory-cash');
-  const stamina = (n) => (n <= 0 ? 0 : Math.min(60, n * 6 + Math.floor(n / 3)));
+  const stamina = (n) => (n <= 0 ? 0 : Math.min(10,n));
   function hud() {
     const v = stamina(score);
-    setReward(`⚡ +${v}`);
+    setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
     stat.textContent = `珍珠 ${score} 颗 · ${left.toFixed(1)}s`;
     if (btn && btn.textContent !== '收下珍珠') btn.textContent = '收下珍珠';
   }
@@ -59,7 +59,7 @@ function memoryGame(level, game) {
     input = 0;
     mode = 'show';
     flash = -1;
-    const delay = Math.max(260, 520 - (level - 1) * 16);
+    const delay = Math.max(260, 460 - (level - 1) * 16);
     seq.forEach((p, i) =>
       later(
         () => {
@@ -286,10 +286,10 @@ function catchGame(level, game) {
     spawn = 0,
     items = [],
     fx = [];
-  const stamina = (n) => (n <= 0 ? 0 : Math.min(42, Math.round(n * 1.65) + Math.floor(n / 4) * 2));
+  const stamina = (n) => (n <= 0 ? 0 : Math.floor(n/5));
   function hud() {
     const v = stamina(score);
-    setReward(`⚡ +${v}`);
+    setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
     stat.textContent = `得分 ${score} · 连击 ${combo} · ${left.toFixed(1)}s`;
     if (btn && btn.textContent !== '收好果篮') btn.textContent = '收好果篮';
   }
@@ -300,7 +300,7 @@ function catchGame(level, game) {
       return;
     }
     running = false;
-    const win = score >= Math.min(60, 21 + Math.floor((level - 1) * 1.5));
+    const win = score >= Math.min(45, 25 + Math.floor((level - 1) * 1.5));
     finish(
       win,
       timeout ? `时间到！得分 ${score}` : `满篮收摊！得分 ${score}`,
@@ -340,9 +340,9 @@ function catchGame(level, game) {
         x: 28 + Math.random() * 334,
         y: -34,
         r: 20 + Math.random() * 5,
-        v: 145 + Math.min(120, level * 6) + Math.random() * 48,
+        v: 178 + Math.min(120, level * 6) + Math.random() * 48,
         kind:
-          Math.random() < 0.16
+          Math.random() < 0.22
             ? 'bad'
             : ['fresh5', 'fresh6', 'fresh7', 'farm2', 'farm4'][Math.floor(Math.random() * 5)],
       });

@@ -168,7 +168,8 @@ function bluePanel() {
     '<article class="blue-guide">' +
     pic('azure0') +
     '<div><b>蓝钻收藏馆</b><p>亲手完成神秘订单、观星或探险各得 1 颗。伙伴长到少年、成年分别得 1、2 颗。</p></div></article>' +
-    filters(['全部', '常用器具', '花园', '补给']) +
+    filters(['全部', '贵宾', '常用器具', '花园', '补给']) +
+    (['全部', '贵宾'].includes(shopGroup) ? vipRows(state) : '') +
     [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14]
       .map((i) => {
         const t = blueGoods[i];
@@ -209,7 +210,7 @@ function validate(s) {
   if (
     !s ||
     s.board?.length !== TOTAL_CELLS ||
-    !s.board.every((t) => !t || valid(t)) ||
+    !s.board.every((t) => !t || valid(t) || (t.kind === 'crack' && (!t.inside || valid(t.inside)))) ||
     s.orders?.length !== 3 ||
     !s.orders.every(
       (o) =>
@@ -220,7 +221,7 @@ function validate(s) {
     ![s.coins, s.diamonds, s.stamina, s.playerLv].every(Number.isSafeInteger) ||
     s.playerLv < 1 ||
     s.playerLv > 100000 ||
-    s.schema > 4
+    s.schema !== 5
   )
     throw Error('无法识别存档');
   if (
@@ -244,7 +245,14 @@ function validate(s) {
 }
 function loadState() {
   state = Object.assign(createInitialState(), {
-    schema: 4,
+    schema: 5,
+    vipToday: 0,
+    invites: 0,
+    seats: 0,
+    playEnergy: 0,
+    homeEnergy: 0,
+    openSeconds: 0,
+    reviews: [],
     blue: 0,
     blueOwned: [],
     day: 1,
@@ -272,14 +280,15 @@ function loadState() {
     volume: [65, 78, 25],
   });
   try {
+    for (const suffix of ['', '.original', '.previous', '.restore'])
+      localStorage.removeItem('seaside_merge_holiday_v3' + suffix);
     let raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const old = validate(JSON.parse(raw));
       lastSave = raw;
-      if (!old.schema) localStorage.setItem(SAVE_KEY + '.original', raw);
+
       Object.assign(state, old);
-      state.tickets = old.tickets ?? Math.floor(old.ordersDone / 3);
-      if (!old.schema) state.earned = Math.max(old.coins, old.earned || 0);
+
       state.board.forEach((t) => {
         if (t) t.inFlight = t.justLanded = t.justMerged = t.justSpawned = false;
       });
@@ -336,6 +345,119 @@ function milestones() {
 }
 function give(id) {
   state.propsBag[id] = (state.propsBag[id] || 0) + 1;
+}
+const vipTools = [
+  {
+    id: 'invites',
+    name: '烫金请柬',
+    icon: 'ui_book',
+    costs: [4, 8, 14],
+    effect: (lv) => '到访率 +' + 2 * lv + '%',
+  },
+  {
+    id: 'seats',
+    name: '留座铜铃',
+    icon: 'prop_royal_bell',
+    costs: [10, 20],
+    effect: (lv) => '每日最多 ' + (1 + lv) + ' 位',
+  },
+];
+function vipLimit(s) {
+  return 1 + (s.seats || 0);
+}
+function vipRate(s) {
+  return s.playerLv < 3 || s.rating < 50
+    ? 0
+    : Math.min(
+        0.22,
+        D.getMysteryChanceByRating(s.rating) +
+          (s.playerLv >= 6 ? 0.03 : 0) +
+          bonus('vip') +
+          0.02 * (s.invites || 0),
+      );
+}
+function vipChance(s) {
+  return (s.vipToday || 0) >= vipLimit(s) || s.orders.filter((o) => o.vip).length >= (s.playerLv >= 8 ? 2 : 1)
+    ? 0
+    : vipRate(s);
+}
+function buyVip(s, t) {
+  const lv = s[t.id] || 0,
+    price = t.costs[lv];
+  if (!price || s.blue < price) return false;
+  s.blue -= price;
+  s[t.id] = lv + 1;
+  return true;
+}
+function vipRows(s) {
+  return vipTools
+    .map((t) => {
+      const n = s[t.id] || 0,
+        c = t.costs[n];
+      return row(
+        t.icon,
+        t.name + ' · Lv.' + n,
+        t.effect(n) + (c ? ' → ' + t.effect(n + 1) : ''),
+        !c
+          ? '已满级'
+          : button(c + ' 蓝钻', () => {
+              if (!buyVip(s, t)) return showToast('还差 ' + (c - s.blue) + ' 蓝钻');
+              SFX.cue('upgrade');
+              showToast(t.name + ' · ' + t.effect(n + 1));
+            }),
+      );
+    })
+    .join('');
+}
+function issueTicket(s) {
+  if (++s.ticketProgress < 10) return false;
+  s.ticketProgress = 0;
+  s.tickets++;
+  return true;
+}
+function review(o, delta) {
+  const old = state.rating;
+  state.rating = Math.max(0, Math.min(100, old + delta));
+  const log = (state.reviews ??= []);
+  log.unshift({ day: state.day, customer: o.customerId, good: delta > 0, change: state.rating - old });
+  log.length = Math.min(log.length, 6);
+}
+function ratingPage(s) {
+  const chance = Math.round(vipChance(s) * 100);
+  const full = s.orders.filter((o) => o.vip).length >= (s.playerLv >= 8 ? 2 : 1);
+  return (
+    '<section class="ratings"><h2>★ ' +
+    s.rating +
+    ' / 100</h2><p>按时交单 +2　超时 −8　护盾可挡一次差评</p><p>' +
+    (s.playerLv < 3
+      ? '小店 3 级开启神秘顾客，每天最多 1 位'
+      : '神秘顾客 · 今日到访 ' +
+        s.vipToday +
+        '/' +
+        vipLimit(s) +
+        ' 位，剩 ' +
+        (vipLimit(s) - s.vipToday) +
+        ' 位<br>当前到访率 ' +
+        chance +
+        '%' +
+        (s.vipToday >= vipLimit(s) ? ' · 今日已满' : full ? ' · 贵宾席已满' : ' · 好评越高越容易遇见') +
+        '<br>常规到访率 ' +
+        Math.round(vipRate(s) * 100) +
+        '% · 蓝钻商店可升级') +
+    '</p><h3>最近评价</h3>' +
+    (s.reviews
+      .map((r) => {
+        const c = getCustomerCfg(r.customer);
+        return row(
+          c.face == null ? 'cust_' + c.id : 'face' + (c.face * 4 + (r.good ? 1 : 2)),
+          c.name,
+          '第 ' + r.day + ' 天 · ' + (r.good ? '按时收到' : '超时离开'),
+          '<b>' + (r.change > 0 ? '+' : '') + r.change + '</b>',
+        );
+      })
+      .join('') || '<p>还没有顾客留下评价。</p>') +
+    '</section>'
+  );
 }
 function patience(o) {
   return (
@@ -395,12 +517,8 @@ function generateOrder(s, i = 0, force = null, vip = false) {
     reqs.push({ chainId, level });
   }
   const others = s.orders.filter((o, k) => k !== i);
-  vip =
-    vip ||
-    (!force &&
-      lv >= 3 &&
-      others.filter((o) => o.vip).length < (lv >= 8 ? 2 : 1) &&
-      Math.random() < D.getMysteryChanceByRating(s.rating) + (lv >= 6 ? 0.1 : 0) + bonus('vip'));
+  vip = !force && vipChance(s) > 0 && (vip || Math.random() < vipChance(s));
+  if (vip) s.vipToday = (s.vipToday || 0) + 1;
   const list = vip ? D.MYSTERY_CUSTOMERS : D.CUSTOMERS;
   const customerId =
     !s.ordersDone && i === 1 && !force
@@ -415,8 +533,8 @@ function generateOrder(s, i = 0, force = null, vip = false) {
   const coins = Math.round(
     reqs.reduce((a, r) => a + D.getOrderItemValue(r.level, D.CHAINS[r.chainId].index), 0) *
       (1 + 0.1 * (count - 1)) *
-      (cruise ? 2 : 1) *
-      (vip ? 2 + Math.floor(Math.random() * 4) : 1),
+      (cruise ? 1.3 : 1) *
+      (vip ? 1.6 : 1),
   );
   const o = {
     id: nextUid(),
@@ -424,7 +542,7 @@ function generateOrder(s, i = 0, force = null, vip = false) {
     customerId,
     reqs,
     coins,
-    diamonds: reqs.reduce((a, r) => a + Math.max(0, r.level - 7), vip ? 2 : 0),
+    diamonds: reqs.reduce((a, r) => a + Math.max(0, r.level - 7), vip ? 1 : 0),
     vip,
     cruise,
   };
@@ -439,12 +557,12 @@ function basePayout(o) {
   const l = state.playerLv;
   return Math.round(
     o.coins *
-      (state.special?.startsWith('岛民节') ? 1.2 : 1) *
+      (state.festival > 0 ? 1.1 : 1) *
       (1 +
         talent('order_gold') +
         (l >= 5 ? 0.1 : 0) +
         (l >= 8 ? 0.15 : 0) +
-        (l >= 10 ? 0.25 + 0.04 * (l - 10) : 0) +
+        (l >= 10 ? 0.25 : 0) +
         (o.reqs.some((r) => r.chainId === 'drink') ? bonus('drink') : 0)) *
       (state.double > 0 || state.event === '双倍金币' ? 2 : 1),
   );
@@ -460,7 +578,7 @@ function complete(o, c, free = false) {
   state.today++;
   if (state.trays) state.trays--;
   state.earned += c;
-  state.rating = Math.min(100, state.rating + 3);
+  review(o, 2);
   state.streak++;
   const visits = (state.regulars[o.customerId] = (state.regulars[o.customerId] || 0) + 1);
   state.tipJar += Math.ceil(
@@ -471,34 +589,34 @@ function complete(o, c, free = false) {
         bonus('tip') +
         D.COUNTER_ORNAMENTS.reduce((a, t) => a + (state.owned.includes(t.id) ? t.tipBonus : 0), 0)),
   );
-  if (visits % 5 === 0) {
+  if (visits % 12 === 0) {
     give('mystery_box');
     showToast('熟客赠送了一只礼盒');
   }
   if (state.double > 0) state.double--;
   if (o.vip) {
     if (!free) state.blue++;
-    state.tickets++;
+
     if (Math.random() < 0.3) give('magnet_cube');
   }
   if (!free && o.reqs.some((r) => r.level >= 5) && Math.random() < talent('vip_gem')) {
     state.diamonds++;
-    state.tickets++;
   }
   if ([3, 5, 10].includes(state.streak) || state.streak % 10 === 0) {
-    state.coins += state.streak * 5;
-    state.tickets++;
-    showToast('连续好评 ' + state.streak + ' 次 · 金币 +' + state.streak * 5 + '，彩票 +1');
+    state.coins += 4;
+
+    showToast('连续好评 ' + state.streak + ' 次 · 金币 +4');
   }
   if (o.reqs.some((r) => r.level >= 10) || o.cruise || state.streak % 10 === 0) celebrate();
-  if (Math.random() < 0.12) {
+  if (Math.random() < 0.035) {
     give('mystery_box');
     showToast('漂流瓶送来一只神秘宝箱');
   }
-  if (!state.event && Math.random() < 0.12) {
+  if (!state.event && Math.random() < 0.035) {
     state.event = pickLine(['免费体力', '双倍金币', '暴击时刻']);
-    state.eventTime = 60;
-    showToast('黄金时刻 · ' + state.event + ' 60 秒');
+    state.eventTime = 12;
+    if (state.event === '免费体力') state.freeUses = 4;
+    showToast('黄金时刻 · ' + state.event + ' 12 秒');
   }
 }
 function celebrate(count = 72) {
@@ -554,9 +672,109 @@ function clocks() {
         ? state.event + ' ' + state.eventTime
         : '';
 }
+const swordPrice = 240,
+  repairPrice = 480;
+function wardOff() {
+  if (!state.intruder) return showToast('现在没有伪人，照影剑已保留');
+  if (state.propsBag.moon_sword > 0) state.propsBag.moon_sword--;
+  else if (state.coins >= swordPrice) state.coins -= swordPrice;
+  else return showToast('还差 ' + (swordPrice - state.coins) + ' 金币，照影剑可在金币商店购买');
+  state.intruder = 0;
+  saveState();
+  SFX.cue('upgrade');
+  const node = $('mask-guest');
+  if (node && motionAllowed()) {
+    node.querySelector('button').disabled = true;
+    node.classList.add('banishing');
+    setTimeout(() => node.remove(), 680);
+  } else node?.remove();
+  renderAll();
+  showToast('照影剑驱散了伪人，棋盘完好');
+}
+function showIntruder() {
+  if (!state.intruder) return;
+  let node = $('mask-guest');
+  if (!node) {
+    node = document.createElement('div');
+    node.id = 'mask-guest';
+    node.innerHTML =
+      pic('face40') +
+      '<span><b></b><small>超时损坏 3 格 · 每格修理 480 金币</small></span>' +
+      pic('charm0') +
+      '<button></button>';
+    $('app-shell').append(node);
+    node.querySelector('button').onclick = wardOff;
+  }
+  node.querySelector('b').textContent = '伪人现身　' + state.intruder + ' 秒';
+  node.querySelector('img').src = SPRITES['face' + (state.intruder % 4 === 1 ? 42 : 40)];
+  node.querySelector('button').textContent = state.propsBag.moon_sword
+    ? '使用照影剑'
+    : swordPrice + ' 金币驱散';
+}
+function tickIntruder() {
+  if (!state.intruder) {
+    if (
+      state.playerLv < 3 ||
+      state.maskDay === state.day ||
+      state.seconds < 40 ||
+      state.openSeconds % 60 ||
+      Math.random() >= 0.1 ||
+      state.board.some((t) => t?.kind === 'crack')
+    )
+      return;
+    state.maskDay = state.day;
+    state.intruder = 25;
+    SFX.playBadReview();
+    saveState();
+  } else state.intruder--;
+  if (state.intruder) {
+    showIntruder();
+    return;
+  }
+  $('mask-guest')?.remove();
+  const cells = state.board
+    .map((t, i) => ({ t, i }))
+    .filter(
+      ({ t, i }) => (!t || (t.kind === 'item' && !t.inFlight)) && i !== drag.srcIdx && i !== selectedIdx,
+    );
+  const chosen = cells
+    .filter((c) => !c.t)
+    .concat(cells.filter((c) => c.t))
+    .slice(0, 3);
+  for (const { i, t } of chosen) state.board[i] = { kind: 'crack', uid: nextUid(), inside: t || null };
+  SFX.playError();
+  saveState();
+  renderAll();
+  showToast('伪人损坏了 ' + chosen.length + ' 格，点裂纹可修复');
+}
+let repairIndex = -1;
+function repairPanel() {
+  const tile = state.board[repairIndex];
+  if (tile?.kind !== 'crack') return '';
+  return row(
+    'charm3',
+    '修复裂格',
+    tile.inside ? '原棋子仍在格内，修好即可拿回。' : '修复后可重新放置棋子。',
+    button(repairPrice + ' 金币', () => {
+      if (state.board[repairIndex] !== tile) return;
+      pay(repairPrice, 0, () => {
+        state.board[repairIndex] = tile.inside;
+        closeAllModals();
+        spring(getCellEl(repairIndex));
+        SFX.cue('upgrade');
+      });
+    }),
+  );
+}
+
 function tick() {
   if (document.hidden || document.querySelector('.modal-mask.open,.scene-page.open')) return;
   if (state.night) return;
+  state.openSeconds++;
+  if (state.festival && !--state.festival) {
+    state.special = '风平浪静';
+    renderAll();
+  }
   if (--state.seconds === 60) showToast('还有一分钟入夜，点天数可以延时');
   if (state.seconds <= 0) {
     state.night = true;
@@ -579,7 +797,7 @@ function tick() {
         state.shield--;
         showToast('保护卡抵消了一次差评');
       } else {
-        state.rating = Math.max(0, state.rating - 8);
+        review(o, -8);
         state.streak = 0;
         SFX.playBadReview();
         showToast(getCustomerCfg(o.customerId).name + ' 等太久离开了 · 好评度 −8');
@@ -587,6 +805,8 @@ function tick() {
       state.orders[i] = generateOrder(state, i);
       redraw = true;
     });
+  tickIntruder();
+  petShift();
   ticks++;
   if (ticks % 30 === 0 && state.garden) {
     gardenRewards();
@@ -601,7 +821,7 @@ const extra = [
   ['double', '双倍赏金', '接下来三单金币翻倍'],
   ['wish', '许愿贝壳', '选择一类商品替换首单'],
   ['shield', '好评护盾', '免除下一次差评'],
-  ['free', '活力汽水', '60 秒免费产出'],
+  ['free', '活力汽水', '12 秒内免费产出 4 次，每次 1 倍'],
   ['sort', '整理扫帚', '按品类和等级整理棋盘'],
 ].map(([id, name, desc], i) => ({ id, name, desc, icon: 'extra' + i, cost: [2, 4, 1, 1, 3, 1][i] }));
 const supplies = [
@@ -609,14 +829,14 @@ const supplies = [
   ['自动喷淋', 80, '接下来 8 株播种时自动浇水，减少 20% 等待。'],
   ['丰收篮', 150, '接下来 4 次收获各额外得到一份作物。'],
   ['金色种袋', 120, '获得 4 颗速生种子，下次播种自动使用。'],
-  ['骨头饼干', 90, '为当前作伴的宠物增加 8 点亲密度。'],
+  ['骨头饼干', 90, '为当前作伴的宠物增加 3 点亲密度。'],
   ['花朵领结', 180, '当前宠物亲密度增加 15 点。'],
   ['探险罗盘', 160, '当前探险中的伙伴提前 10 分钟回来。'],
   ['归家哨', 320, '让正在探险的伙伴立即带着收获回家。'],
-  ['岛民票夹', 240, '补充 2 张购票机会。'],
+  ['岛民票夹', 240, '幸运值 +20，不增加票数。'],
   ['银色托盘', 190, '下一单额外增加 30% 金币，最高加 250 金币。'],
   ['绯红沙漏', 110, '最着急的一位顾客多等 90 秒。'],
-  ['轻快鞋', 140, '恢复 25 体力，再增加 5 次狂暴产出。'],
+  ['轻快鞋', 140, '恢复 3 体力，再增加 5 次狂暴产出。'],
 ].map(([name, costCoins, desc], i) => ({
   id: 'supply' + i,
   name,
@@ -668,7 +888,7 @@ function useSupply(id) {
     case 4:
     case 5:
       if (!canPlay(p)) return;
-      react(p, 2, i === 4 ? 8 : 15);
+      react(p, 2, i === 4 ? 3 : 5);
       spendVisit(p, i === 4 ? '喂食' : '送礼');
       break;
     case 6:
@@ -679,7 +899,7 @@ function useSupply(id) {
       break;
     }
     case 8:
-      state.tickets += 2;
+      state.luck = Math.min(100, state.luck + 20);
       break;
     case 9:
       state.trays = (state.trays || 0) + 1;
@@ -688,7 +908,7 @@ function useSupply(id) {
       state.orders.reduce((a, b) => (a.left < b.left ? a : b)).left += 90;
       break;
     case 11:
-      state.stamina += 25;
+      state.stamina += 3;
       state.frenzyCharges += 5;
       break;
   }
@@ -696,13 +916,26 @@ function useSupply(id) {
   SFX.cue('upgrade');
   showToast(supplies[i].name + ' · ' + supplies[i].desc);
 }
-const products = [...D.DIAMOND_SHOP_ITEMS, ...extra, ...D.LOTTERY_BOOSTERS, ...supplies];
+const products = [
+  {
+    id: 'moon_sword',
+    name: '照影剑',
+    icon: 'charm0',
+    group: '经营',
+    costCoins: swordPrice / 1.5,
+    desc: '伪人出现时使用，保护棋盘。每次消耗一把，未遇到伪人时不会消耗。',
+  },
+  ...D.DIAMOND_SHOP_ITEMS,
+  ...extra,
+  ...D.LOTTERY_BOOSTERS,
+  ...supplies,
+];
 function refreshOrder(i) {
   if (servingLocks[i]) return;
   const o = generateOrder(state, i);
   o.coins = Math.round(o.coins * 1.25);
   state.orders[i] = o;
-  state.stamina += 15;
+  state.stamina += 2;
   state.propsBag.refresh_watch--;
   activeProp = null;
   saveState();
@@ -742,11 +975,14 @@ function sortTiles(merge) {
         i = 0;
       } else i++;
     }
-  state.board = state.board.map((t) => (t?.kind === 'generator' ? t : items.shift() || null));
+  state.board = state.board.map((t) =>
+    ['generator', 'crack'].includes(t?.kind) ? t : items.shift() || null,
+  );
   selectedIdx = -1;
 }
 function use(id) {
   if (!state.propsBag[id]) return;
+  if (id === 'moon_sword') return wardOff();
   if (id.startsWith('supply')) return useSupply(id);
   if (D.LOTTERY_BOOSTERS.some((p) => p.id === id)) {
     showToast(ticketApi.useBooster(id) ? '已用于票亭' : '请先完成票局');
@@ -763,7 +999,8 @@ function use(id) {
       state.shield = (state.shield || 0) + 1;
       break;
     case 'free':
-      state.free += 60;
+      state.free = 12;
+      state.freeUses = 4;
       break;
     case 'wish':
       return page('许愿');
@@ -776,14 +1013,14 @@ function use(id) {
       state.rating = Math.min(100, state.rating + 8);
       break;
     case 'stamina_feast':
-      state.stamina += 60;
+      state.stamina += 6;
       break;
     case 'vip_perfume':
+      if (state.orders[2].vip || !vipChance(state)) return showToast('请先确认贵宾名额、好评度和第三位席位');
       state.rating = Math.min(100, state.rating + 10);
       state.orders[2] = generateOrder(state, 2, null, true);
       break;
     case 'ticket_bundle':
-      state.tickets += 5;
       state.luck = Math.min(100, state.luck + 55);
       break;
     case 'rain_horn':
@@ -797,7 +1034,7 @@ function use(id) {
         state.board[state.board.indexOf(null)] = { uid: nextUid(), kind: 'item', chainId, level };
         markDiscovered(chainId, level);
       }
-      if (box && Math.random() < 0.7) state.tickets++;
+
       break;
     }
     default:
@@ -810,7 +1047,7 @@ function use(id) {
   showToast('已使用 ' + products.find((p) => p.id === id).name);
 }
 const pic = (k) => '<img draggable="false" alt="" src="' + SPRITES[k] + '">';
-const shopTabs = ['道具', '天赋', '装饰', '工坊', '蓝钻'],
+const shopTabs = ['金币', '红钻', '蓝钻', '天赋', '装饰', '工坊'],
   myTabs = ['背包', '成长', '成就', '图鉴', '存档'];
 let handlers = [],
   details = [],
@@ -834,7 +1071,7 @@ function button(label, fn) {
   return '<button data-do="' + (handlers.push(fn) - 1) + '">' + label + '</button>';
 }
 function row(icon, name, desc, action = '') {
-  if (['天赋', '道具', '背包', '装饰', '工坊'].includes(current)) {
+  if (['天赋', '金币', '红钻', '背包', '装饰', '工坊'].includes(current)) {
     const info =
       '<div class="detail">' + pic(icon) + '<h3>' + name + '</h3><p>' + desc + '</p>' + action + '</div>';
     return (
@@ -875,6 +1112,26 @@ function pay(c, d, fn) {
 }
 function content() {
   const s = state;
+  if (current === '修理') return repairPanel();
+  if (current === '随身道具') {
+    const items = products.filter((p) => s.propsBag[p.id] > 0);
+    return items.length
+      ? items
+          .map((p) =>
+            row(
+              p.icon || 'prop_' + p.id,
+              p.name + ' ×' + s.propsBag[p.id],
+              p.desc,
+              button('使用', () => {
+                closeAllModals();
+                use(p.id);
+              }),
+            ),
+          )
+          .join('')
+      : '<p>背包里还没有道具。</p>' + button('去商店', () => page('金币'));
+  }
+  if (current === '评分') return ratingPage(s);
   if (current === '蓝钻') return bluePanel();
   if (current === '手记') return storyCard();
   if (current === '家园') return gardenHTML();
@@ -893,11 +1150,18 @@ function content() {
         ),
       )
       .join('');
-  if (current === '道具' || current === '背包') {
+  if (['金币', '红钻', '背包'].includes(current)) {
     const bag = current === '背包';
     return (
       '<div class="groups">' +
-      ['全部', '经营', '合成', '农场', '伙伴', '票亭'].map((t) => button(t, () => (shopGroup = t))).join('') +
+      (bag
+        ? ['全部', '经营', '合成', '农场', '伙伴', '票亭']
+        : current === '金币'
+          ? ['全部', '经营', '农场', '伙伴', '票亭']
+          : ['全部', '经营', '合成', '票亭']
+      )
+        .map((t) => button(t, () => (shopGroup = t)))
+        .join('') +
       '</div>' +
       (!['全部', '经营'].includes(shopGroup)
         ? ''
@@ -917,29 +1181,29 @@ function content() {
                 openWarehouseModal();
               }),
             )
-          : row(
-              'prop_time_hourglass',
-              '延时沙漏',
-              '立即延长今天的营业时间 3 分钟。',
-              button('80 金币', () =>
-                pay(80, 0, () => {
-                  state.seconds += 180;
-                  state.night = false;
-                  showToast('营业时间 +3 分钟');
-                }),
-              ),
-            ) +
-            row(
-              'ui_gem',
-              '兑换钻石',
-              '用 100 金币兑换 1 颗钻石。',
-              button('100 金币', () => exchangeCoinsForDiamonds(1)),
-            )) +
+          : current === '红钻'
+            ? ''
+            : row(
+                'prop_time_hourglass',
+                '延时沙漏',
+                '立即延长今天的营业时间 3 分钟。',
+                button('160 金币', () =>
+                  pay(160, 0, () => {
+                    state.seconds += 180;
+                    state.night = false;
+                    showToast('营业时间 +3 分钟');
+                  }),
+                ),
+              )) +
       (products
-        .filter((p) => (shopGroup === '全部' || propGroup(p) === shopGroup) && (!bag || s.propsBag[p.id]))
+        .filter(
+          (p) =>
+            (shopGroup === '全部' || propGroup(p) === shopGroup) &&
+            (bag ? s.propsBag[p.id] : current === '金币' ? !!p.costCoins : !p.costCoins),
+        )
         .map((p) => {
-          const c = p.costCoins || 0,
-            d = p.costGems || p.cost || 0;
+          const c = Math.ceil((p.costCoins || 0) * 1.5),
+            d = Math.ceil((p.costGems || p.cost || 0) * 1.5);
           return row(
             p.icon || 'prop_' + p.id,
             p.name + (s.propsBag[p.id] ? ' ×' + s.propsBag[p.id] : ''),
@@ -985,7 +1249,7 @@ function content() {
         l = s.genLevels[id],
         has = s.unlockedChains.includes(id),
         m = cap(id),
-        c = m === 10 ? 850 : 1600;
+        c = m === 10 ? 1700 : 3400;
       return (
         row(
           'gen_' + id,
@@ -996,7 +1260,7 @@ function content() {
           !has
             ? button(g.unlockCost + ' 金币', () => unlockNewGenerator(id))
             : l < 3
-              ? button('升星 ' + Math.round(g.upgradeBaseCost * l), () => upgradeGenerator(id))
+              ? button('升星 ' + D.starFee(id, l), () => upgradeGenerator(id))
               : '满星',
         ) +
         (has && m < 12
@@ -1014,24 +1278,23 @@ function content() {
       '<p>好评 ' +
       s.rating +
       '%　·　' +
-      (s.playerLv >= 3
-        ? '贵宾基础概率 ' +
-          Math.round(
-            Math.min(1, D.getMysteryChanceByRating(s.rating) + (s.playerLv >= 6 ? 0.1 : 0) + bonus('vip')) *
-              100,
-          ) +
-          '%'
-        : '3 级开启神秘顾客') +
+      (s.playerLv >= 3 ? '贵宾当前概率 ' + Math.round(vipChance(s) * 100) + '%' : '3 级开启神秘顾客') +
       '</p>' +
       '<p>Lv.' +
       s.playerLv +
       '　经验 ' +
       s.xp +
       ' / ' +
-      (30 + (s.playerLv - 1) * 24) +
+      D.xpGoal(s.playerLv) +
       '　连续好评 ' +
       s.streak +
       '</p>' +
+      row(
+        'ui_crown_star',
+        '升级小店',
+        '经验满后可用金币升级，超出经验保留。',
+        button(D.shopFee(s.playerLv) + ' 金币升级', upgradeShop),
+      ) +
       row(
         'ui_coin',
         '小费罐 · ' + s.tipJar,
@@ -1056,9 +1319,7 @@ function content() {
               ' · 体力 ' +
               m.rewards.stamina +
               ' · 钻石 ' +
-              m.rewards.diamonds +
-              ' · 票 ' +
-              m.rewards.tickets,
+              m.rewards.diamonds,
             m.lv <= s.playerLv ? '已发放' : '',
           ),
         )
@@ -1122,7 +1383,7 @@ function content() {
       '<input hidden type=file id=import-save accept=".json">' +
       [
         [backup, '上一份'],
-        [SAVE_KEY + '.original', '更新前'],
+
         [SAVE_KEY + '.restore', '导入前'],
       ]
         .map(([k, n]) => button('恢复' + n, () => restore(localStorage.getItem(k))))
@@ -1177,7 +1438,7 @@ function page(name) {
   const route = name === '家园' ? 1 : shop ? 3 : 4;
   const mask = $('modal-shop');
   mask.dataset.page = name;
-  if (name === '设置' || name === '手记') {
+  if (['修理', '随身道具', '评分', '设置', '手记'].includes(name)) {
     mask.className = 'modal-mask open';
     document.body.append(mask);
   } else enterScene('shop', route);
@@ -1202,9 +1463,14 @@ function refreshPage() {
     state.diamonds +
     (shop || current === '背包' ? pic('azure0') + state.blue : '') +
     '</small>';
+  if (current === '家园' && [1, 4, 7].includes(state.garden?.tab))
+    $('shop-modal-title').firstChild.textContent = '今日可补 ' + homeAvailable(16) + '/16';
+  if (current === '修理') $('shop-modal-title').textContent = '棋盘修理';
+  if (current === '随身道具') $('shop-modal-title').textContent = '随身道具';
+  if (current === '评分') $('shop-modal-title').textContent = '店铺评分';
   if (current === '设置') $('shop-modal-title').textContent = '游戏设置';
   host.innerHTML =
-    (['家园', '手记', '设置'].includes(current)
+    (['家园', '手记', '设置', '评分', '随身道具', '修理'].includes(current)
       ? ''
       : '<nav class="is-tabs">' +
         (shop ? shopTabs : myTabs).map((n) => button(n, () => page(n))).join('') +
@@ -1254,7 +1520,8 @@ function refreshPage() {
     .forEach((b) => b.classList.toggle('current', b.textContent === shopGroup));
   const icons = {
     蓝钻: 'azure0',
-    道具: 'prop_mystery_box',
+    金币: 'ui_coin',
+    红钻: 'ui_gem',
     天赋: 'talent_order_gold',
     装饰: 'orn_mermaid',
     工坊: 'hud2',
@@ -1302,8 +1569,14 @@ function refreshPage() {
 }
 function islandHUD() {
   clocks();
+  showIntruder();
   document.body.classList.toggle('quiet-touch', !!state.noHaptics);
-  $('board-frame').dataset.skin = state.skin;
+  const frame = $('board-frame');
+  if (frame.dataset.skin !== state.skin) {
+    frame.dataset.skin = state.skin;
+    if (state.skin === 'jade') frame.style.removeProperty('--surface');
+    else frame.style.setProperty('--surface', 'url("' + SPRITES['skin_' + state.skin] + '")');
+  }
   $('nav').lastElementChild.classList.toggle(
     'notify',
     state.tipJar >= 50 || (state.ordersDone >= 10 && !state.badges.includes(7)),
@@ -1330,6 +1603,8 @@ function setupIsland() {
   for (const k of ['yard', 'panel', 'board', 'dock', 'plank', 'meadowWide', 'petroom', 'loft'])
     document.documentElement.style.setProperty('--' + k, 'url("' + SPRITES[k] + '")');
   $('settings').innerHTML = pic('gear');
+  $('quick-props').innerHTML = pic('ui_chest') + '道具';
+  $('quick-props').onclick = () => page('随身道具');
   $('settings').onclick = () => page('设置');
   $('fps-pill').hidden = !state.showFPS;
   $('day').onclick = () => page('手记');

@@ -41,7 +41,7 @@ window.TicketModule = (() => {
     };
     const read = () => ({
       tickets: Math.max(0, Number(state.tickets) || 0),
-      progress: (Number(state.ordersDone) || 0) % 3,
+      progress: Math.max(0, Math.min(9, Number(state.ticketProgress) || 0)),
       coins: Number(state.coins) || 0,
       gems: Number(state.diamonds) || 0,
       luck: clampLuck(state.luck),
@@ -60,16 +60,40 @@ window.TicketModule = (() => {
       return Math.min(100, clampLuck(state.luck) + Math.max(0, (Number(state.playerLv) || 1) - 1) * 2);
     }
     function boostChance() {
-      return effectiveLuck() / 220;
+      return Math.min(0.08, effectiveLuck() / 1250);
     }
-    function outcome(type, symbols, number, bet) {
-      const boosted = Math.random() < boostChance();
-      if (type === 'wheel') {
-        if (boosted && number === 9 && bet !== '18') number = bet === 'small' ? 8 : 10;
-        return number;
+    function shuffled(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
       }
-      if (boosted && new Set(symbols).size > 1) symbols = [symbols[0], symbols[0], symbols[0]];
-      return symbols;
+      return list;
+    }
+    function pattern(type) {
+      const p = shuffled([...PALETTE]),
+        roll = Math.random();
+      if (roll < 0.006 + boostChance() * 0.05) return Array(3).fill('金贝');
+      if (type === 'slot')
+        return roll < 0.09 + boostChance() ? Array(3).fill(p.find((x) => x !== '金贝')) : p.slice(0, 3);
+      if (roll < 0.035 + boostChance() * 0.25) return Array(3).fill(p.find((x) => x !== '金贝'));
+      return roll < Math.min(0.24, 0.18 + boostChance()) ? shuffled([p[0], p[0], p[1]]) : p.slice(0, 3);
+    }
+    function pickTicket(r, i) {
+      if (!Number.isInteger(i) || i < 0 || !r.puzzle || r.done) return false;
+      if (r.type === 'royal') {
+        if (i > 1 || r.picks.length >= 3) return false;
+        const ok = r.puzzle[r.picks.length] === i;
+        r.picks.push(i);
+        if (!ok || r.picks.length === 3) settle(r, ok ? 260 : 0, ok && r.jackpot ? 3 : 0);
+      } else {
+        if (i >= r.puzzle.length || r.picks.includes(i)) return false;
+        r.picks.push(i);
+        const ok = r.puzzle[i];
+        if (!ok || r.type === 'gold' || r.picks.length === 2)
+          settle(r, ok ? (r.type === 'gold' ? 55 : 105) : 0, ok && r.jackpot ? 1 : 0);
+      }
+      persist();
+      return true;
     }
     function buy(type, bet = 'small') {
       if (
@@ -83,15 +107,24 @@ window.TicketModule = (() => {
         return false;
       if (type === 'wheel' && !['small', 'big', '18'].includes(bet)) return false;
       busy = true;
-      const symbols = type === 'wheel' ? [] : Array.from({ length: 3 }, () => pickLine(PALETTE));
-      const number = type === 'wheel' ? 1 + Math.floor(Math.random() * 18) : 0;
-      const result = outcome(type, symbols, number, bet);
+      const symbols = ['scratch', 'slot'].includes(type) ? pattern(type) : [];
+      const puzzle =
+        type === 'gold'
+          ? shuffled([1, 0, 0, 0, 0])
+          : type === 'diamond'
+            ? shuffled([1, 1, 1, 0, 0, 0])
+            : type === 'royal'
+              ? Array.from({ length: 3 }, () => Math.floor(Math.random() * 2))
+              : null;
       state.ticketRound = {
         id: ++serial,
         type,
         bet,
-        number: type === 'wheel' ? result : 0,
-        symbols: type === 'wheel' ? [] : result,
+        number: type === 'wheel' ? 1 + Math.floor(Math.random() * 18) : 0,
+        symbols,
+        puzzle,
+        picks: [],
+        jackpot: Math.random() < 0.025 + boostChance() * 0.25,
         stage: 0,
         done: false,
         revealed: false,
@@ -123,33 +156,32 @@ window.TicketModule = (() => {
     }
     function reveal() {
       const r = state.ticketRound;
-      if (!r || r.done || r.revealed || busy) return false;
+      if (!r || r.puzzle || r.type === 'map' || r.done || r.revealed || busy) return false;
       busy = true;
       r.revealed = true;
       let coins = 0,
         gems = 0;
       if (r.type === 'wheel') {
-        if (r.bet === '18' && r.number === 18) coins = 240;
+        if (r.bet === '18' && r.number === 18) coins = 110;
         else if (
-          (r.bet === 'small' && r.number <= 8) ||
-          (r.bet === 'big' && r.number >= 10 && r.number <= 17)
+          (r.bet === 'small' && r.number <= 5) ||
+          (r.bet === 'big' && r.number >= 14 && r.number <= 18)
         )
-          coins = 35;
+          coins = 24;
       } else if (r.type === 'slot') {
         const same = new Set(r.symbols).size === 1;
         if (same) {
-          coins = r.symbols[0] === '金贝' ? 240 : 90;
+          coins = r.symbols[0] === '金贝' ? 160 : 70;
           if (r.symbols[0] === '金贝') gems = 2;
-        } else if (new Set(r.symbols).size === 2) coins = 20;
+        }
       } else {
         const distinct = new Set(r.symbols).size;
         const tier = r.type;
+        if (distinct === 2) coins = symbolPrices[tier][0];
         if (distinct === 1) {
-          if (r.symbols[0] === '金贝') {
-            coins = symbolPrices[tier][1];
-            gems = symbolPrices[tier][2];
-          } else coins = symbolPrices[tier][1];
-        } else if (distinct === 2) coins = symbolPrices[tier][0];
+          coins = symbolPrices[tier][1];
+          if (r.symbols[0] === '金贝') gems = symbolPrices[tier][2];
+        }
       }
       settle(r, coins, gems);
       busy = false;
@@ -165,6 +197,8 @@ window.TicketModule = (() => {
         persist();
         return true;
       }
+      if (typeof action === 'string' && /^pick:[0-5]$/.test(action))
+        return pickTicket(r, Number(action.slice(5)));
       if (action === 'reveal') return reveal();
       if (r.type !== 'map') return false;
       if (action === 'claim' && r.stage > 0 && !r.paid) {
@@ -173,13 +207,13 @@ window.TicketModule = (() => {
         return true;
       }
       if (action !== 'advance') return false;
-      if (r.stage && !r.xrayArmed && Math.random() >= Math.min(0.82, 0.45 + effectiveLuck() / 250)) {
+      if (!r.xrayArmed && Math.random() >= (r.stage === 0 ? 0.2 : 0.34) + boostChance()) {
         r.coins = r.gems = 0;
         r.done = true;
         r.paid = true;
       } else {
         r.stage++;
-        r.coins = [0, 12, 38, 100][r.stage];
+        r.coins = [0, 16, 39, 98][r.stage];
         r.gems = r.stage === 3 ? 2 : 0;
         if (r.stage === 3) settle(r, r.coins, r.gems);
       }
@@ -193,7 +227,7 @@ window.TicketModule = (() => {
     }
     function scratch(progress, paths) {
       const r = state.ticketRound;
-      if (!r || r.done || !['scratch', 'gold', 'diamond', 'royal'].includes(r.type)) return false;
+      if (!r || r.done || r.type !== 'scratch') return false;
       r.progress = Math.max(r.progress || 0, Math.min(1, Number(progress) || 0));
       if (Array.isArray(paths))
         r.scratchPaths = paths.map((path) => path.map((p) => [Number(p[0]), Number(p[1])]));
@@ -208,7 +242,7 @@ window.TicketModule = (() => {
         return false;
       }
       state.luck = clampLuck(state.luck + (cfg.luckAdd || 0));
-      state.tickets = Math.max(0, state.tickets + (cfg.ticketAdd || 0));
+      // Ticket booster fields from old configs are ignored: items cannot mint tickets.
       if (cfg.xrayAdd) state.propsBag.xray_charges = (state.propsBag.xray_charges || 0) + cfg.xrayAdd;
       persist();
       return true;
@@ -234,12 +268,6 @@ window.TicketModule = (() => {
       persist();
       return true;
     }
-    function creditTickets(n) {
-      const amount = Math.max(0, Math.floor(Number(n) || 0));
-      state.tickets += amount;
-      persist();
-      return state.tickets;
-    }
     return {
       read,
       buy,
@@ -249,7 +277,7 @@ window.TicketModule = (() => {
       useBooster,
       buyScraper,
       useXray,
-      creditTickets,
+
       celebrateKind: (r) => (r && (r.gems > 0 || r.coins >= 100) ? 'big' : 'normal'),
       odds: () => {
         const q = boostChance();

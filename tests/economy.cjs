@@ -7,7 +7,7 @@ const source = html
   .slice(html.indexOf('// ===== data.js'), html.indexOf("window.addEventListener('DOMContentLoaded'"))
   .replace(
     '    init,\n    recordStat:',
-    `    inject(s){state=s;showToast=celebrate=()=>{}},upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
+    `    inject(s){state=s;showToast=celebrate=()=>{}},issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
     init,
     recordStat:`,
   );
@@ -40,6 +40,11 @@ const fresh = () => ({
   owned: [],
   streak: 0,
   earned: 0,
+  stamina: 24,
+  homeEnergy: 0,
+  playEnergy: 0,
+  vipToday: 0,
+  ticketProgress: 0,
   tickets: 0,
 });
 const s = fresh();
@@ -80,67 +85,74 @@ for (const t of d.PERMANENT_TALENTS) {
   assert(!game.upgradeTalent(t, t.maxLv));
   assert.equal(s.diamonds, 99);
 }
-s.garden.pets = [{ active: true, i: 2, aff: 100 }];
+s.garden.pets = [{ active: true, i: 2, aff: 330 }];
 s.garden.builds = [0];
-assert.equal(game.cropSeconds(0), 66);
-assert.equal(game.harvestPrize(0)[0], 16);
-assert.equal(game.mealReward(3), 252);
-assert.deepEqual([...game.pearlReward(2)], [70, 161]);
+assert.equal(game.cropSeconds(0), 67);
+assert.equal(game.harvestPrize(0)[0], 1);
+assert.equal(game.mealReward(3), 11);
+assert.deepEqual([...game.pearlReward(2)], [4, 17]);
 assert.equal(game.expeditionMinutes(), 20);
-assert.equal(game.expeditionGold(), 240);
+assert.equal(game.expeditionGold(), 38);
 const o = { vip: true, reqs: [{ level: 5 }], customerId: 'test', coins: 100 };
 assert.equal(game.patience(o), d.getOrderPatienceSeconds(o.reqs, true) + 90);
 for (let i = 0; i < 100; i++) game.complete(o, 100, true);
 assert.equal(s.blue, 0);
 assert.equal(s.diamonds, 99);
-console.log('permanent blue cost', total, 'all talents red cost', red);
-for (const [lv, rating] of [
+
+assert.equal(s.stamina, 24);
+assert.equal(s.tickets, 0);
+for (let i = 0; i < 10; i++) game.complete(o, 100, false);
+assert.equal(s.stamina, 24);
+for (let i = 1; i <= 101; i++) {
+  assert.equal(game.issueTicket(s), i % 10 === 0);
+  assert.equal(s.tickets, Math.floor(i / 10));
+}
+assert.equal(game.grantHome(15), 15);
+assert.equal(game.grantHome(10), 1);
+assert.equal(game.grantHome(1), 0);
+s.playEnergy = 11;
+assert.equal(game.arcadePayout('flight', 50), 1);
+s.playEnergy = 12;
+assert.equal(game.arcadePayout('pets', 1), 0);
+assert.equal(game.petLevel({ aff: 149 }), 5);
+assert.equal(game.petLevel({ aff: 150 }), 6);
+for (let n = 30; n <= 330; n += 30) assert(game.petPower({ aff: n }) > game.petPower({ aff: n - 30 }));
+assert.equal(game.vipLimit(s), 1);
+s.blue = 100;
+for (const t of game.vipTools) {
+  for (let i = 0; i < t.costs.length; i++) assert(game.buyVip(s, t));
+  assert(!game.buyVip(s, t));
+}
+assert.equal(game.vipLimit(s), 3);
+s.vipToday = 3;
+assert.equal(game.vipChance(s), 0);
+assert(!game.generateOrder(s, 0, null, true).vip);
+assert.equal(d.starFee('shell', 1), 360);
+assert.equal(d.starFee('shell', 2), 720);
+console.log('costs', total, red);
+for (const [level, rating] of [
   [3, 75],
   [6, 90],
   [10, 100],
   [20, 100],
 ]) {
   const a = fresh();
-  a.playerLv = lv;
+  a.playerLv = level;
   a.rating = rating;
   game.inject(a);
-  const times = [];
-  let vip = 0,
-    gold = 0,
-    gems = 0,
-    boost = 0,
-    tips = 0;
-  for (let j = 0; j < 500; j++) {
+  let gold = 0,
+    vip = 0;
+  for (let j = 0; j < 5000; j++) {
     a.orders = [];
-    let bank = 0;
-    for (let k = 0; k < 100; k++) {
+    a.vipToday = 0;
+    for (let k = 0; k < 10; k++) {
       const i = k % 3,
         r = game.generateOrder(a, i);
       a.orders[i] = r;
-      if (r.vip) {
-        vip++;
-        if (++bank === 8) times.push(k + 1);
-      }
-      a.talents.order_gold = 0;
-      const base = game.payout(r);
-      a.talents.order_gold = 1;
-      boost += game.payout(r) - base;
-      gold += base;
-      gems += r.diamonds;
-      tips +=
-        Math.ceil(base * (0.09 + d.PERMANENT_TALENTS.find((t) => t.id === 'tips').values[1])) -
-        Math.ceil(base * 0.09);
+      gold += game.payout(r);
+      if (r.vip) vip++;
     }
+    assert(a.vipToday <= 1);
   }
-  times.sort((a, b) => a - b);
-  console.log({
-    lv,
-    rating,
-    vipRate: vip / 50000,
-    first8Median: times[Math.floor(times.length / 2)],
-    meanGold: Math.round(gold / 50000),
-    meanRed: gems / 50000,
-    orderGoldBreakEven: Math.ceil((300 * 50000) / boost),
-    tipsBreakEven: Math.ceil((100 * 50000) / tips),
-  });
+  console.log(level, rating, 'mean order', Math.round(gold / 50000), 'vip per 10', vip / 5000);
 }

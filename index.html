@@ -8266,26 +8266,501 @@ body.eco .sky-point.beacon:before {
     animation-iteration-count: 1 !important;
   }
 }
-.talent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:10px;max-width:1100px;margin:auto}
-.talent-list article{display:grid;grid-template-columns:clamp(40px,12vw,64px) 1fr auto;align-items:center;gap:9px;padding:13px 10px;border-radius:16px;background:#fffef7;box-shadow:0 2px #e5d6ba;color:#285453;font-size:12px;line-height:1.45}
-.talent-list article>img{width:100%;aspect-ratio:1;object-fit:contain}
-.talent-list b{font-size:15px;color:#204845}
-.talent-list small{font-size:11px;color:#90612c}
-.talent-list button img{width:18px;vertical-align:middle;margin-right:3px}
-#app-shell .talent-list button{background:#167c72;color:#fff8e5;font-weight:800;border:0;box-shadow:0 2px #104e49;border-radius:14px;min-width:57px;padding:7px}
-.talent-list button span{display:block;font-size:12px;margin-top:3px}
-.notches{display:flex;gap:4px;max-width:156px;margin:5px 0 6px}
-.notches i{flex:1;border-radius:6px;background:#e9e3d4;height:5px}
-.notches i.lit{background:linear-gradient(90deg,#d9973a,#ffcc66)}
-.talent-list strong{color:#9b6613}
-#app-shell .arcade-game:is([data-score="bubble"],[data-score="pets"]) .arcade-hud,#app-shell .arcade-kicker,#app-shell .arcade-game[data-score="water"] .arcade-controls{display:none}
-#app-shell .arcade-game{gap:6px}
-#app-shell .arcade-game .arcade-hud{width:min(100%,430px);margin:auto;padding:5px 12px;border:0;background:none;box-shadow:none}
-#app-shell .arcade-game .arcade-controls{justify-content:center}
-#app-shell .arcade-game .arcade-action{background:linear-gradient(#ffdc91,#efa451)!important;color:#54300f;box-shadow:0 3px #b16932;border:none}
-#app-shell .arcade-game .arcade-exit{background:#204b56;border:1px solid #548586}
-#app-shell .arcade-game .arcade-controls button{min-height:38px;font-size:14px;border-radius:22px}
-#app-shell .arcade-game .arcade-hint{font-size:11px;line-height:1.45}
+.talent-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(365px, 100%), 1fr));
+  gap: 10px;
+  max-width: 1100px;
+  margin: auto;
+}
+.talent-list article {
+  display: grid;
+  grid-template-columns: clamp(40px, 12vw, 64px) 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 10px;
+  border-radius: 16px;
+  background: #fffef7;
+  box-shadow: 0 2px #e5d6ba;
+  color: #285453;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.talent-list article > img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.talent-list b {
+  font-size: 15px;
+  color: #204845;
+}
+.talent-list small {
+  font-size: 11px;
+  color: #90612c;
+}
+.talent-list button img {
+  width: 18px;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+#app-shell .talent-list button {
+  background: #167c72;
+  color: #fff8e5;
+  font-weight: 800;
+  border: 0;
+  box-shadow: 0 2px #104e49;
+  border-radius: 14px;
+  min-width: 57px;
+  padding: 7px;
+}
+.talent-list button span {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.notches {
+  display: flex;
+  gap: 4px;
+  max-width: 156px;
+  margin: 5px 0 6px;
+}
+.notches i {
+  flex: 1;
+  border-radius: 6px;
+  background: #e9e3d4;
+  height: 5px;
+}
+.notches i.lit {
+  background: linear-gradient(90deg, #d9973a, #ffcc66);
+}
+.talent-list strong {
+  color: #9b6613;
+}
+#app-shell .arcade-game:is([data-score='bubble'], [data-score='pets']) .arcade-hud,
+#app-shell .arcade-kicker,
+#app-shell .arcade-game[data-score='water'] .arcade-controls {
+  display: none;
+}
+#app-shell .arcade-game {
+  gap: 6px;
+}
+#app-shell .arcade-game .arcade-hud {
+  width: min(100%, 430px);
+  margin: auto;
+  padding: 5px 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#app-shell .arcade-game .arcade-controls {
+  justify-content: center;
+}
+#app-shell .arcade-game .arcade-action {
+  background: linear-gradient(#ffdc91, #efa451) !important;
+  color: #54300f;
+  box-shadow: 0 3px #b16932;
+  border: none;
+}
+#app-shell .arcade-game .arcade-exit {
+  background: #204b56;
+  border: 1px solid #548586;
+}
+#app-shell .arcade-game .arcade-controls button {
+  min-height: 38px;
+  font-size: 14px;
+  border-radius: 22px;
+}
+#app-shell .arcade-game .arcade-hint {
+  font-size: 11px;
+  line-height: 1.45;
+}
+#app-shell .top-bar #shop-rating {
+  flex-direction: column;
+  line-height: 1.05;
+  color: #754a25;
+  font-weight: 800;
+  min-width: 24px;
+  font-size: 11px;
+}
+#shop-rating span {
+  color: #d68321;
+  font-size: 14px;
+}
+#app-shell .top-bar #day {
+  flex-direction: column;
+  border: 0;
+  gap: 1px;
+  height: auto;
+  padding: 0 3px;
+}
+#app-shell .top-bar .res-group {
+  margin: 0;
+  gap: 1.2cqw;
+}
+#app-shell .top-bar #day-label {
+  font-size: 10px;
+}
+#app-shell .top-bar .res-val {
+  font-size: clamp(10px, 2.9cqw, 16px);
+}
+#app-shell #lv-crest-btn.can-level:after {
+  content: '↑';
+  position: absolute;
+  right: -2px;
+  top: 0;
+  width: 13px;
+  border-radius: 50%;
+  background: #da5124;
+  color: white;
+  font-size: 11px;
+}
+#app-shell #quick-props {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: #0b514f;
+  color: #ffefbc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 9px;
+  white-space: nowrap;
+  font: 700 12px system-ui;
+  flex: none;
+  box-shadow: none;
+  pointer-events: auto;
+}
+#quick-props img {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+}
+#app-shell .counter-ledge #inspect {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app-shell .counter-ledge:has(#cancel-prop-btn) #quick-props {
+  display: none;
+}
+.counter-helper {
+  position: absolute;
+  left: 0;
+  width: 82px;
+  height: 82px;
+  pointer-events: none;
+  z-index: 100;
+  filter: drop-shadow(0 4px 6px #67421f60);
+}
+.counter-helper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#app-shell #board-frame:not([data-skin='jade']) {
+  background: var(--surface) center/100% 100%;
+  padding: clamp(7px, 2.6vw, 18px);
+  gap: 1px;
+}
+#app-shell #board-frame:not([data-skin='jade']) .cell:not(.selected, .order-needed, .prop-valid) {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 0 0 1px #ffffff75,
+    inset 0 -2px 4px #522a2430;
+}
+#app-shell #board-frame:not([data-skin='jade']) .cell.alt:not(.selected, .order-needed, .prop-valid) {
+  background: rgba(63, 27, 27, 0.11);
+}
+#app-shell #board-frame:not([data-skin='jade']) .cell.order-needed {
+  box-shadow:
+    inset 0 0 0 2px #baff9a,
+    inset 0 0 15px #47ca93;
+}
+#modal-shop[data-page='装饰'] .detail > img {
+  max-width: 190px;
+  width: 55%;
+  height: auto;
+  border-radius: 14px;
+}
+#app-shell .arcade-canvas-wrap:has(.flight-draft) {
+  container-type: size;
+}
+#app-shell .flight-draft-tactical {
+  display: grid;
+  align-content: center;
+  grid-template-rows: auto repeat(3, minmax(0, 22cqh));
+  gap: min(2cqh, 12px);
+  padding: 3cqw;
+  background:
+    linear-gradient(#092945bb, #0b233ed9),
+    var(--air) center/cover;
+  overflow: auto;
+}
+#app-shell .flight-draft-head h3 {
+  font:
+    800 clamp(16px, 5cqh, 25px) 'Songti SC',
+    serif;
+  color: #fff1c3;
+  margin: 2px;
+}
+#app-shell .flight-draft-head p {
+  color: white;
+}
+#app-shell .flight-draft-tactical button {
+  min-height: 0;
+  width: min(92cqw, 470px);
+  margin: auto;
+  height: 100%;
+  background: linear-gradient(115deg, #fffcef, #ffe6b8);
+  color: #133e4d;
+  border-radius: 14px;
+  border: 2px solid #ffeac1;
+  grid-template-columns: min(21cqw, 18cqh) minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 5px 11px 5px 5px;
+  box-shadow:
+    0 3px #ad713d,
+    0 7px 14px #07202f44;
+  animation: flyChoice 0.38s both;
+  animation-delay: calc(0.08s * var(--i));
+}
+.flight-draft-tactical button img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 18cqh;
+  object-fit: cover;
+  border-radius: 10px;
+}
+#app-shell .flight-choice-copy b {
+  font-size: clamp(14px, 4cqw, 19px);
+}
+#app-shell .flight-choice-copy small,
+#app-shell .flight-draft-tactical button strong {
+  color: #a05023;
+}
+#app-shell .flight-choice-copy em {
+  color: #455a5a;
+  font-size: clamp(11px, 3.4cqw, 14px);
+}
+#app-shell .flight-draft-tactical button strong {
+  font-size: 24px;
+}
+#app-shell .flight-draft-tactical button.picked {
+  filter: brightness(1.13);
+  scale: 1.04;
+}
+@keyframes flyChoice {
+  from {
+    opacity: 0;
+    translate: 22px 0;
+  }
+}
+@container (max-height:370px) {
+  .flight-draft-head small,
+  .flight-draft-head p {
+    display: none;
+  }
+  #app-shell .flight-choice-copy em {
+    font-size: 10px;
+  }
+}
+.lb-slot .lb-slot-reels span {
+  display: block;
+  position: relative;
+  min-height: 0;
+}
+.lb-slot .lb-slot-reels span > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.reel-strip {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.lb-slot-reels .reel-strip img {
+  width: 96%;
+  height: 100%;
+  margin: auto;
+  display: block;
+  object-fit: contain;
+}
+.ticket-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+}
+.ticket-options button {
+  width: 29%;
+  display: grid;
+  justify-items: center;
+  padding: 8px 4px;
+  background: #ffe4ad;
+  border-radius: 12px;
+  color: #774e28;
+  border: 1px solid #bd9153;
+  cursor: pointer;
+}
+.ticket-options button img {
+  width: 94%;
+  height: clamp(44px, 10dvh, 82px);
+  object-fit: contain;
+  animation: peek 0.36s both;
+}
+.ticket-options button:disabled {
+  opacity: 1;
+  background: #fff7d6;
+}
+.ticket-options.royal button {
+  width: 42%;
+  background: #2c3757;
+  color: white;
+}
+.moon-path {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: linear-gradient(#a46b32, #a46b32) center/72% 1px no-repeat;
+}
+.moon-path span {
+  border-radius: 50%;
+  background: #293851;
+  color: #ffedc2;
+  padding: 9px;
+  width: 38px;
+  text-align: center;
+}
+@keyframes peek {
+  from {
+    opacity: 0.3;
+    transform: rotateY(74deg);
+  }
+}
+#app-shell:not([data-scene='0']) #mask-guest {
+  display: none;
+}
+#mask-guest {
+  position: absolute;
+  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: min(97%, 460px);
+  display: grid;
+  grid-template-columns: 15% 1fr 11% auto;
+  align-items: center;
+  gap: 3px;
+  text-align: left;
+  background: linear-gradient(105deg, #201a41, #42336b);
+  border: 1px solid #ead1ff;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px #1d083b87;
+  color: white;
+  padding: 6px;
+  z-index: 20;
+  cursor: pointer;
+  animation: maskArrive 0.52s both;
+}
+#mask-guest img {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 4px #c795ed);
+}
+#mask-guest img:first-child {
+  animation: glitchMask 2.3s infinite;
+}
+#mask-guest b,
+#mask-guest button {
+  font-size: clamp(11px, 3.4vw, 14px);
+  white-space: nowrap;
+}
+#mask-guest small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #e6daf7;
+}
+#mask-guest button {
+  color: #ffe19a;
+  padding-right: 4px;
+}
+#mask-guest.banishing {
+  animation: maskOut 0.68s forwards;
+}
+#mask-guest.banishing img:last-of-type {
+  animation: ward 0.55s forwards;
+}
+#app-shell #board-frame .cell.cracked img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  animation: crackIn 0.38s ease-out;
+}
+@keyframes maskArrive {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes glitchMask {
+  0%,
+  92%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  95% {
+    transform: rotate(10deg) translateX(-3px);
+    filter: hue-rotate(140deg);
+  }
+}
+@keyframes ward {
+  to {
+    transform: translateX(-430%) rotate(-100deg) scale(2);
+    filter: brightness(2);
+  }
+}
+@keyframes maskOut {
+  60% {
+    filter: brightness(2);
+  }
+  100% {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+@keyframes crackIn {
+  from {
+    scale: 1.4;
+    filter: brightness(3);
+  }
+}
+
+#mask-guest button {
+  background: #68479a;
+  border: 1px solid #d8b1fc;
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 360px) {
+  #app-shell .top-bar .res-group {
+    gap: 2px;
+  }
+  #app-shell .top-bar #shop-rating {
+    min-width: 20px;
+    font-size: 10px;
+  }
+  #app-shell .top-bar :is(#warehouse-dock-btn, #shop-workshop, #btn-mult, #settings) {
+    width: 24px;
+  }
+}
 
   </style>
 </head>
@@ -8302,6 +8777,7 @@ body.eco .sky-point.beacon:before {
           <span class="juicy-num" id="ui-lv">1</span>
         </button>
 
+        <button id="shop-rating" aria-label="店铺评分"><span>★</span><b id="rating-number">75</b></button>
         <div class="res-group">
           <div class="res-pill" id="pill-stamina" title="去游乐场补充体力">
             <span class="res-art" id="top-bolt-icon"></span>
@@ -8314,7 +8790,7 @@ body.eco .sky-point.beacon:before {
             <span class="res-val" id="ui-coins">40</span>
           </div>
 
-          <div class="res-pill" id="pill-diamond" title="100金币兑1钻石 & 永久天赋">
+          <div class="res-pill" id="pill-diamond" title="红钻商店">
             <span class="res-art" id="top-gem-icon"></span>
             <span class="res-val" id="ui-diamonds">2</span>
             <span class="res-plus">+</span>
@@ -8340,7 +8816,7 @@ body.eco .sky-point.beacon:before {
 
       <!-- 第3排：开放式餐厅吧台 + 3位立体厚涂顾客（支持1~5件丰富组合订单） + 吧台立体摆件 -->
       <section class="customer-bar" id="customer-bar"></section>
-      <div class="counter-ledge">
+      <div class="counter-ledge"><button id="quick-props" aria-label="道具">道具</button>
         <span id="fps-pill" class="fps-pill" hidden></span>
         <span id="speech" aria-live="polite"></span>
         <span id="buff"></span><div class="status-banner" id="board-banner" style="display:none"></div>
@@ -8426,7 +8902,7 @@ body.eco .sky-point.beacon:before {
   </div>
 
   <script>
-window.SPRITES = {"action0": "assets/action0.webp", "action1": "assets/action1.webp", "action2": "assets/action2.webp", "action3": "assets/action3.webp", "action4": "assets/action4.webp", "action5": "assets/action5.webp", "action6": "assets/action6.webp", "action7": "assets/action7.webp", "action8": "assets/action8.webp", "adult0": "assets/adult0.webp", "adult1": "assets/adult1.webp", "adult10": "assets/adult10.webp", "adult11": "assets/adult11.webp", "adult12": "assets/adult12.webp", "adult13": "assets/adult13.webp", "adult14": "assets/adult14.webp", "adult15": "assets/adult15.webp", "adult16": "assets/adult16.webp", "adult17": "assets/adult17.webp", "adult18": "assets/adult18.webp", "adult19": "assets/adult19.webp", "adult2": "assets/adult2.webp", "adult20": "assets/adult20.webp", "adult21": "assets/adult21.webp", "adult22": "assets/adult22.webp", "adult23": "assets/adult23.webp", "adult24": "assets/adult24.webp", "adult25": "assets/adult25.webp", "adult26": "assets/adult26.webp", "adult27": "assets/adult27.webp", "adult28": "assets/adult28.webp", "adult29": "assets/adult29.webp", "adult3": "assets/adult3.webp", "adult30": "assets/adult30.webp", "adult31": "assets/adult31.webp", "adult4": "assets/adult4.webp", "adult5": "assets/adult5.webp", "adult6": "assets/adult6.webp", "adult7": "assets/adult7.webp", "adult8": "assets/adult8.webp", "adult9": "assets/adult9.webp", "award0": "assets/award0.webp", "award1": "assets/award1.webp", "award2": "assets/award2.webp", "award3": "assets/award3.webp", "azure0": "assets/azure0.webp", "azure1": "assets/azure1.webp", "azure10": "assets/azure10.webp", "azure11": "assets/azure11.webp", "azure12": "assets/azure12.webp", "azure2": "assets/azure2.webp", "azure3": "assets/azure3.webp", "azure4": "assets/azure4.webp", "azure5": "assets/azure5.webp", "azure6": "assets/azure6.webp", "azure7": "assets/azure7.webp", "azure8": "assets/azure8.webp", "azure9": "assets/azure9.webp", "bakery_1": "assets/bakery_1.webp", "bakery_10": "assets/bakery_10.webp", "bakery_11": "assets/bakery_11.webp", "bakery_12": "assets/bakery_12.webp", "bakery_2": "assets/bakery_2.webp", "bakery_3": "assets/bakery_3.webp", "bakery_4": "assets/bakery_4.webp", "bakery_5": "assets/bakery_5.webp", "bakery_6": "assets/bakery_6.webp", "bakery_7": "assets/bakery_7.webp", "bakery_8": "assets/bakery_8.webp", "bakery_9": "assets/bakery_9.webp", "baymap": "assets/baymap.webp", "baysign": "assets/baysign.webp", "board": "assets/board.webp", "boss": "assets/boss.webp", "build0": "assets/build0.webp", "build1": "assets/build1.webp", "build2": "assets/build2.webp", "build3": "assets/build3.webp", "build4": "assets/build4.webp", "build5": "assets/build5.webp", "build6": "assets/build6.webp", "build7": "assets/build7.webp", "build8": "assets/build8.webp", "cafe": "assets/cafe.webp", "care0": "assets/care0.webp", "care1": "assets/care1.webp", "care2": "assets/care2.webp", "care3": "assets/care3.webp", "care4": "assets/care4.webp", "care5": "assets/care5.webp", "care6": "assets/care6.webp", "care7": "assets/care7.webp", "care8": "assets/care8.webp", "cook0": "assets/cook0.webp", "cook1": "assets/cook1.webp", "cook2": "assets/cook2.webp", "cook3": "assets/cook3.webp", "cottage": "assets/cottage.webp", "cozy_bg": "assets/cozy_bg.webp", "cub0": "assets/cub0.webp", "cub1": "assets/cub1.webp", "cub10": "assets/cub10.webp", "cub11": "assets/cub11.webp", "cub12": "assets/cub12.webp", "cub13": "assets/cub13.webp", "cub14": "assets/cub14.webp", "cub15": "assets/cub15.webp", "cub16": "assets/cub16.webp", "cub17": "assets/cub17.webp", "cub18": "assets/cub18.webp", "cub19": "assets/cub19.webp", "cub2": "assets/cub2.webp", "cub20": "assets/cub20.webp", "cub21": "assets/cub21.webp", "cub22": "assets/cub22.webp", "cub23": "assets/cub23.webp", "cub24": "assets/cub24.webp", "cub25": "assets/cub25.webp", "cub26": "assets/cub26.webp", "cub27": "assets/cub27.webp", "cub28": "assets/cub28.webp", "cub29": "assets/cub29.webp", "cub3": "assets/cub3.webp", "cub30": "assets/cub30.webp", "cub31": "assets/cub31.webp", "cub4": "assets/cub4.webp", "cub5": "assets/cub5.webp", "cub6": "assets/cub6.webp", "cub7": "assets/cub7.webp", "cub8": "assets/cub8.webp", "cub9": "assets/cub9.webp", "cust_captain": "assets/cust_captain.webp", "cust_chef": "assets/cust_chef.webp", "cust_girl": "assets/cust_girl.webp", "cust_grandma": "assets/cust_grandma.webp", "cust_kid": "assets/cust_kid.webp", "cust_lady": "assets/cust_lady.webp", "cust_mystery_king": "assets/cust_mystery_king.webp", "cust_mystery_mermaid": "assets/cust_mystery_mermaid.webp", "cust_mystery_pirate": "assets/cust_mystery_pirate.webp", "cust_raccoon": "assets/cust_raccoon.webp", "cust_surfer": "assets/cust_surfer.webp", "decor0": "assets/decor0.webp", "decor1": "assets/decor1.webp", "decor10": "assets/decor10.webp", "decor11": "assets/decor11.webp", "decor12": "assets/decor12.webp", "decor13": "assets/decor13.webp", "decor14": "assets/decor14.webp", "decor15": "assets/decor15.webp", "decor2": "assets/decor2.webp", "decor3": "assets/decor3.webp", "decor4": "assets/decor4.webp", "decor5": "assets/decor5.webp", "decor6": "assets/decor6.webp", "decor7": "assets/decor7.webp", "decor8": "assets/decor8.webp", "decor9": "assets/decor9.webp", "dock": "assets/dock.webp", "drink_1": "assets/drink_1.webp", "drink_10": "assets/drink_10.webp", "drink_11": "assets/drink_11.webp", "drink_12": "assets/drink_12.webp", "drink_2": "assets/drink_2.webp", "drink_3": "assets/drink_3.webp", "drink_4": "assets/drink_4.webp", "drink_5": "assets/drink_5.webp", "drink_6": "assets/drink_6.webp", "drink_7": "assets/drink_7.webp", "drink_8": "assets/drink_8.webp", "drink_9": "assets/drink_9.webp", "enemy": "assets/enemy.webp", "extra0": "assets/extra0.webp", "extra1": "assets/extra1.webp", "extra2": "assets/extra2.webp", "extra3": "assets/extra3.webp", "extra4": "assets/extra4.webp", "extra5": "assets/extra5.webp", "extra6": "assets/extra6.webp", "extra7": "assets/extra7.webp", "extra8": "assets/extra8.webp", "face0": "assets/face0.webp", "face1": "assets/face1.webp", "face10": "assets/face10.webp", "face11": "assets/face11.webp", "face12": "assets/face12.webp", "face13": "assets/face13.webp", "face14": "assets/face14.webp", "face15": "assets/face15.webp", "face2": "assets/face2.webp", "face3": "assets/face3.webp", "face4": "assets/face4.webp", "face5": "assets/face5.webp", "face6": "assets/face6.webp", "face7": "assets/face7.webp", "face8": "assets/face8.webp", "face9": "assets/face9.webp", "farm0": "assets/farm0.webp", "farm1": "assets/farm1.webp", "farm10": "assets/farm10.webp", "farm11": "assets/farm11.webp", "farm12": "assets/farm12.webp", "farm13": "assets/farm13.webp", "farm14": "assets/farm14.webp", "farm15": "assets/farm15.webp", "farm2": "assets/farm2.webp", "farm3": "assets/farm3.webp", "farm4": "assets/farm4.webp", "farm5": "assets/farm5.webp", "farm6": "assets/farm6.webp", "farm7": "assets/farm7.webp", "farm8": "assets/farm8.webp", "farm9": "assets/farm9.webp", "felt": "assets/felt.webp", "field": "assets/field.webp", "fighter": "assets/fighter.webp", "floraNew13": "assets/floraNew13.webp", "floraNew14": "assets/floraNew14.webp", "floraNew15": "assets/floraNew15.webp", "flora_1": "assets/flora_1.webp", "flora_10": "assets/flora_10.webp", "flora_11": "assets/flora_11.webp", "flora_12": "assets/flora_12.webp", "flora_2": "assets/flora_2.webp", "flora_3": "assets/flora_3.webp", "flora_4": "assets/flora_4.webp", "flora_5": "assets/flora_5.webp", "flora_6": "assets/flora_6.webp", "flora_7": "assets/flora_7.webp", "flora_8": "assets/flora_8.webp", "flora_9": "assets/flora_9.webp", "foil0": "assets/foil0.webp", "foil1": "assets/foil1.webp", "foil2": "assets/foil2.webp", "foil3": "assets/foil3.webp", "fresh0": "assets/fresh0.webp", "fresh1": "assets/fresh1.webp", "fresh10": "assets/fresh10.webp", "fresh11": "assets/fresh11.webp", "fresh12": "assets/fresh12.webp", "fresh13": "assets/fresh13.webp", "fresh14": "assets/fresh14.webp", "fresh15": "assets/fresh15.webp", "fresh2": "assets/fresh2.webp", "fresh3": "assets/fresh3.webp", "fresh4": "assets/fresh4.webp", "fresh5": "assets/fresh5.webp", "fresh6": "assets/fresh6.webp", "fresh7": "assets/fresh7.webp", "fresh8": "assets/fresh8.webp", "fresh9": "assets/fresh9.webp", "gear": "assets/gear.webp", "gen_bakery": "assets/gen_bakery.webp", "gen_drink": "assets/gen_drink.webp", "gen_flora": "assets/gen_flora.webp", "gen_jewelry": "assets/gen_jewelry.webp", "gen_music": "assets/gen_music.webp", "gen_pottery": "assets/gen_pottery.webp", "gen_seafood": "assets/gen_seafood.webp", "gen_shell": "assets/gen_shell.webp", "gen_toy": "assets/gen_toy.webp", "grill_scene": "assets/grill_scene.webp", "grow0": "assets/grow0.webp", "grow1": "assets/grow1.webp", "grow10": "assets/grow10.webp", "grow11": "assets/grow11.webp", "grow12": "assets/grow12.webp", "grow13": "assets/grow13.webp", "grow14": "assets/grow14.webp", "grow15": "assets/grow15.webp", "grow2": "assets/grow2.webp", "grow3": "assets/grow3.webp", "grow4": "assets/grow4.webp", "grow5": "assets/grow5.webp", "grow6": "assets/grow6.webp", "grow7": "assets/grow7.webp", "grow8": "assets/grow8.webp", "grow9": "assets/grow9.webp", "hud0": "assets/hud0.webp", "hud1": "assets/hud1.webp", "hud2": "assets/hud2.webp", "hud3": "assets/hud3.webp", "icon_block": "assets/icon_block.webp", "icon_bubble": "assets/icon_bubble.webp", "icon_water": "assets/icon_water.webp", "indoor0": "assets/indoor0.webp", "indoor1": "assets/indoor1.webp", "indoor10": "assets/indoor10.webp", "indoor11": "assets/indoor11.webp", "indoor12": "assets/indoor12.webp", "indoor2": "assets/indoor2.webp", "indoor3": "assets/indoor3.webp", "indoor4": "assets/indoor4.webp", "indoor5": "assets/indoor5.webp", "indoor6": "assets/indoor6.webp", "indoor7": "assets/indoor7.webp", "indoor8": "assets/indoor8.webp", "indoor9": "assets/indoor9.webp", "jewelry_1": "assets/jewelry_1.webp", "jewelry_10": "assets/jewelry_10.webp", "jewelry_11": "assets/jewelry_11.webp", "jewelry_12": "assets/jewelry_12.webp", "jewelry_2": "assets/jewelry_2.webp", "jewelry_3": "assets/jewelry_3.webp", "jewelry_4": "assets/jewelry_4.webp", "jewelry_5": "assets/jewelry_5.webp", "jewelry_6": "assets/jewelry_6.webp", "jewelry_7": "assets/jewelry_7.webp", "jewelry_8": "assets/jewelry_8.webp", "jewelry_9": "assets/jewelry_9.webp", "kitchen": "assets/kitchen.webp", "lagoon": "assets/lagoon.webp", "landing": "assets/landing.webp", "lighthouse-sea": "assets/lighthouse-sea.webp", "loft": "assets/loft.webp", "lottery_royal_card": "assets/lottery_royal_card.webp", "lottery_slot_machine": "assets/lottery_slot_machine.webp", "meadow": "assets/meadow.webp", "meadowWide": "assets/meadowWide.webp", "motion0": "assets/motion0.webp", "motion1": "assets/motion1.webp", "motion10": "assets/motion10.webp", "motion11": "assets/motion11.webp", "motion12": "assets/motion12.webp", "motion13": "assets/motion13.webp", "motion14": "assets/motion14.webp", "motion15": "assets/motion15.webp", "motion16": "assets/motion16.webp", "motion17": "assets/motion17.webp", "motion18": "assets/motion18.webp", "motion19": "assets/motion19.webp", "motion2": "assets/motion2.webp", "motion20": "assets/motion20.webp", "motion21": "assets/motion21.webp", "motion22": "assets/motion22.webp", "motion23": "assets/motion23.webp", "motion24": "assets/motion24.webp", "motion25": "assets/motion25.webp", "motion26": "assets/motion26.webp", "motion27": "assets/motion27.webp", "motion28": "assets/motion28.webp", "motion29": "assets/motion29.webp", "motion3": "assets/motion3.webp", "motion30": "assets/motion30.webp", "motion31": "assets/motion31.webp", "motion4": "assets/motion4.webp", "motion5": "assets/motion5.webp", "motion6": "assets/motion6.webp", "motion7": "assets/motion7.webp", "motion8": "assets/motion8.webp", "motion9": "assets/motion9.webp", "musicNew13": "assets/musicNew13.webp", "musicNew14": "assets/musicNew14.webp", "musicNew15": "assets/musicNew15.webp", "music_1": "assets/music_1.webp", "music_10": "assets/music_10.webp", "music_11": "assets/music_11.webp", "music_12": "assets/music_12.webp", "music_2": "assets/music_2.webp", "music_3": "assets/music_3.webp", "music_4": "assets/music_4.webp", "music_5": "assets/music_5.webp", "music_6": "assets/music_6.webp", "music_7": "assets/music_7.webp", "music_8": "assets/music_8.webp", "music_9": "assets/music_9.webp", "nightyard": "assets/nightyard.webp", "orn_cat": "assets/orn_cat.webp", "orn_helm": "assets/orn_helm.webp", "orn_jelly": "assets/orn_jelly.webp", "orn_mermaid": "assets/orn_mermaid.webp", "orn_pineapple": "assets/orn_pineapple.webp", "pan0": "assets/pan0.webp", "pan1": "assets/pan1.webp", "pan2": "assets/pan2.webp", "pan3": "assets/pan3.webp", "panel": "assets/panel.webp", "pet_bunny": "assets/pet_bunny.webp", "pet_cat": "assets/pet_cat.webp", "pet_dog": "assets/pet_dog.webp", "pet_duck": "assets/pet_duck.webp", "pet_emblem": "assets/pet_emblem.webp", "pet_fox": "assets/pet_fox.webp", "pet_otter": "assets/pet_otter.webp", "pet_panda": "assets/pet_panda.webp", "pet_scene": "assets/pet_scene.webp", "petroom": "assets/petroom.webp", "pier": "assets/pier.webp", "plank": "assets/plank.webp", "plant0": "assets/plant0.webp", "plant1": "assets/plant1.webp", "plant2": "assets/plant2.webp", "plant3": "assets/plant3.webp", "plant4": "assets/plant4.webp", "plant5": "assets/plant5.webp", "plant6": "assets/plant6.webp", "plant7": "assets/plant7.webp", "plant8": "assets/plant8.webp", "potNew13": "assets/potNew13.webp", "potNew14": "assets/potNew14.webp", "potNew15": "assets/potNew15.webp", "pottery_1": "assets/pottery_1.webp", "pottery_10": "assets/pottery_10.webp", "pottery_11": "assets/pottery_11.webp", "pottery_12": "assets/pottery_12.webp", "pottery_2": "assets/pottery_2.webp", "pottery_3": "assets/pottery_3.webp", "pottery_4": "assets/pottery_4.webp", "pottery_5": "assets/pottery_5.webp", "pottery_6": "assets/pottery_6.webp", "pottery_7": "assets/pottery_7.webp", "pottery_8": "assets/pottery_8.webp", "pottery_9": "assets/pottery_9.webp", "prop_chain_wand": "assets/prop_chain_wand.webp", "prop_copy_mirror": "assets/prop_copy_mirror.webp", "prop_frenzy_card": "assets/prop_frenzy_card.webp", "prop_golden_dice": "assets/prop_golden_dice.webp", "prop_magnet_cube": "assets/prop_magnet_cube.webp", "prop_mystery_box": "assets/prop_mystery_box.webp", "prop_mythic_catalyst": "assets/prop_mythic_catalyst.webp", "prop_rain_horn": "assets/prop_rain_horn.webp", "prop_refresh_watch": "assets/prop_refresh_watch.webp", "prop_royal_bell": "assets/prop_royal_bell.webp", "prop_split_scissors": "assets/prop_split_scissors.webp", "prop_stamina_feast": "assets/prop_stamina_feast.webp", "prop_ticket_bundle": "assets/prop_ticket_bundle.webp", "prop_time_hourglass": "assets/prop_time_hourglass.webp", "prop_upgrade_star": "assets/prop_upgrade_star.webp", "prop_vip_perfume": "assets/prop_vip_perfume.webp", "reef0": "assets/reef0.webp", "reef1": "assets/reef1.webp", "reef2": "assets/reef2.webp", "reef3": "assets/reef3.webp", "reef4": "assets/reef4.webp", "reef5": "assets/reef5.webp", "reef6": "assets/reef6.webp", "reef7": "assets/reef7.webp", "reef8": "assets/reef8.webp", "ring_scene": "assets/ring_scene.webp", "sailboat": "assets/sailboat.webp", "seafood_1": "assets/seafood_1.webp", "seafood_10": "assets/seafood_10.webp", "seafood_11": "assets/seafood_11.webp", "seafood_12": "assets/seafood_12.webp", "seafood_2": "assets/seafood_2.webp", "seafood_3": "assets/seafood_3.webp", "seafood_4": "assets/seafood_4.webp", "seafood_5": "assets/seafood_5.webp", "seafood_6": "assets/seafood_6.webp", "seafood_7": "assets/seafood_7.webp", "seafood_8": "assets/seafood_8.webp", "seafood_9": "assets/seafood_9.webp", "shell-ticket": "assets/shell-ticket.webp", "shell_1": "assets/shell_1.webp", "shell_10": "assets/shell_10.webp", "shell_11": "assets/shell_11.webp", "shell_12": "assets/shell_12.webp", "shell_2": "assets/shell_2.webp", "shell_3": "assets/shell_3.webp", "shell_4": "assets/shell_4.webp", "shell_5": "assets/shell_5.webp", "shell_6": "assets/shell_6.webp", "shell_7": "assets/shell_7.webp", "shell_8": "assets/shell_8.webp", "shell_9": "assets/shell_9.webp", "shrimp_cooked": "assets/shrimp_cooked.webp", "shrimp_raw": "assets/shrimp_raw.webp", "skin_bamboo": "assets/skin_bamboo.webp", "skin_coral": "assets/skin_coral.webp", "skin_royal": "assets/skin_royal.webp", "skin_sapphire": "assets/skin_sapphire.webp", "slot_777_crown": "assets/slot_777_crown.webp", "slot_cabinet": "assets/slot_cabinet.webp", "soil": "assets/soil.webp", "starlight": "assets/starlight.webp", "supply0": "assets/supply0.webp", "supply1": "assets/supply1.webp", "supply10": "assets/supply10.webp", "supply11": "assets/supply11.webp", "supply12": "assets/supply12.webp", "supply13": "assets/supply13.webp", "supply14": "assets/supply14.webp", "supply15": "assets/supply15.webp", "supply2": "assets/supply2.webp", "supply3": "assets/supply3.webp", "supply4": "assets/supply4.webp", "supply5": "assets/supply5.webp", "supply6": "assets/supply6.webp", "supply7": "assets/supply7.webp", "supply8": "assets/supply8.webp", "supply9": "assets/supply9.webp", "talent_arcade_stam": "assets/talent_arcade_stam.webp", "talent_crit_boost": "assets/talent_crit_boost.webp", "talent_merge_gold": "assets/talent_merge_gold.webp", "talent_order_gold": "assets/talent_order_gold.webp", "talent_vip_gem": "assets/talent_vip_gem.webp", "talent_wh_discount": "assets/talent_wh_discount.webp", "ticket-window": "assets/ticket-window.webp", "tide_basket": "assets/tide_basket.webp", "tide_scene": "assets/tide_scene.webp", "tool_gold_scraper": "assets/tool_gold_scraper.webp", "tool_luck_clover": "assets/tool_luck_clover.webp", "tool_xray_lens": "assets/tool_xray_lens.webp", "toyNew13": "assets/toyNew13.webp", "toyNew14": "assets/toyNew14.webp", "toyNew15": "assets/toyNew15.webp", "toy_1": "assets/toy_1.webp", "toy_10": "assets/toy_10.webp", "toy_11": "assets/toy_11.webp", "toy_12": "assets/toy_12.webp", "toy_2": "assets/toy_2.webp", "toy_3": "assets/toy_3.webp", "toy_4": "assets/toy_4.webp", "toy_5": "assets/toy_5.webp", "toy_6": "assets/toy_6.webp", "toy_7": "assets/toy_7.webp", "toy_8": "assets/toy_8.webp", "toy_9": "assets/toy_9.webp", "ui_bolt": "assets/ui_bolt.webp", "ui_book": "assets/ui_book.webp", "ui_check": "assets/ui_check.webp", "ui_chest": "assets/ui_chest.webp", "ui_coin": "assets/ui_coin.webp", "ui_crown_star": "assets/ui_crown_star.webp", "ui_fridge": "assets/ui_fridge.webp", "ui_gem": "assets/ui_gem.webp", "ui_mult_badge": "assets/ui_mult_badge.webp", "wheel-cabinet": "assets/wheel-cabinet.webp", "yard": "assets/yard.webp"};
+window.SPRITES = {"action0": "assets/action0.webp", "action1": "assets/action1.webp", "action2": "assets/action2.webp", "action3": "assets/action3.webp", "action4": "assets/action4.webp", "action5": "assets/action5.webp", "action6": "assets/action6.webp", "action7": "assets/action7.webp", "action8": "assets/action8.webp", "adult0": "assets/adult0.webp", "adult1": "assets/adult1.webp", "adult10": "assets/adult10.webp", "adult11": "assets/adult11.webp", "adult12": "assets/adult12.webp", "adult13": "assets/adult13.webp", "adult14": "assets/adult14.webp", "adult15": "assets/adult15.webp", "adult16": "assets/adult16.webp", "adult17": "assets/adult17.webp", "adult18": "assets/adult18.webp", "adult19": "assets/adult19.webp", "adult2": "assets/adult2.webp", "adult20": "assets/adult20.webp", "adult21": "assets/adult21.webp", "adult22": "assets/adult22.webp", "adult23": "assets/adult23.webp", "adult24": "assets/adult24.webp", "adult25": "assets/adult25.webp", "adult26": "assets/adult26.webp", "adult27": "assets/adult27.webp", "adult28": "assets/adult28.webp", "adult29": "assets/adult29.webp", "adult3": "assets/adult3.webp", "adult30": "assets/adult30.webp", "adult31": "assets/adult31.webp", "adult4": "assets/adult4.webp", "adult5": "assets/adult5.webp", "adult6": "assets/adult6.webp", "adult7": "assets/adult7.webp", "adult8": "assets/adult8.webp", "adult9": "assets/adult9.webp", "award0": "assets/award0.webp", "award1": "assets/award1.webp", "award2": "assets/award2.webp", "award3": "assets/award3.webp", "azure0": "assets/azure0.webp", "azure1": "assets/azure1.webp", "azure10": "assets/azure10.webp", "azure11": "assets/azure11.webp", "azure12": "assets/azure12.webp", "azure2": "assets/azure2.webp", "azure3": "assets/azure3.webp", "azure4": "assets/azure4.webp", "azure5": "assets/azure5.webp", "azure6": "assets/azure6.webp", "azure7": "assets/azure7.webp", "azure8": "assets/azure8.webp", "azure9": "assets/azure9.webp", "bakery_1": "assets/bakery_1.webp", "bakery_10": "assets/bakery_10.webp", "bakery_11": "assets/bakery_11.webp", "bakery_12": "assets/bakery_12.webp", "bakery_2": "assets/bakery_2.webp", "bakery_3": "assets/bakery_3.webp", "bakery_4": "assets/bakery_4.webp", "bakery_5": "assets/bakery_5.webp", "bakery_6": "assets/bakery_6.webp", "bakery_7": "assets/bakery_7.webp", "bakery_8": "assets/bakery_8.webp", "bakery_9": "assets/bakery_9.webp", "baymap": "assets/baymap.webp", "baysign": "assets/baysign.webp", "board": "assets/board.webp", "boss": "assets/boss.webp", "build0": "assets/build0.webp", "build1": "assets/build1.webp", "build2": "assets/build2.webp", "build3": "assets/build3.webp", "build4": "assets/build4.webp", "build5": "assets/build5.webp", "build6": "assets/build6.webp", "build7": "assets/build7.webp", "build8": "assets/build8.webp", "cafe": "assets/cafe.webp", "care0": "assets/care0.webp", "care1": "assets/care1.webp", "care2": "assets/care2.webp", "care3": "assets/care3.webp", "care4": "assets/care4.webp", "care5": "assets/care5.webp", "care6": "assets/care6.webp", "care7": "assets/care7.webp", "care8": "assets/care8.webp", "charm0": "assets/charm0.webp", "charm1": "assets/charm1.webp", "charm2": "assets/charm2.webp", "charm3": "assets/charm3.webp", "cook0": "assets/cook0.webp", "cook1": "assets/cook1.webp", "cook2": "assets/cook2.webp", "cook3": "assets/cook3.webp", "cottage": "assets/cottage.webp", "cozy_bg": "assets/cozy_bg.webp", "cub0": "assets/cub0.webp", "cub1": "assets/cub1.webp", "cub10": "assets/cub10.webp", "cub11": "assets/cub11.webp", "cub12": "assets/cub12.webp", "cub13": "assets/cub13.webp", "cub14": "assets/cub14.webp", "cub15": "assets/cub15.webp", "cub16": "assets/cub16.webp", "cub17": "assets/cub17.webp", "cub18": "assets/cub18.webp", "cub19": "assets/cub19.webp", "cub2": "assets/cub2.webp", "cub20": "assets/cub20.webp", "cub21": "assets/cub21.webp", "cub22": "assets/cub22.webp", "cub23": "assets/cub23.webp", "cub24": "assets/cub24.webp", "cub25": "assets/cub25.webp", "cub26": "assets/cub26.webp", "cub27": "assets/cub27.webp", "cub28": "assets/cub28.webp", "cub29": "assets/cub29.webp", "cub3": "assets/cub3.webp", "cub30": "assets/cub30.webp", "cub31": "assets/cub31.webp", "cub4": "assets/cub4.webp", "cub5": "assets/cub5.webp", "cub6": "assets/cub6.webp", "cub7": "assets/cub7.webp", "cub8": "assets/cub8.webp", "cub9": "assets/cub9.webp", "cust_captain": "assets/cust_captain.webp", "cust_chef": "assets/cust_chef.webp", "cust_girl": "assets/cust_girl.webp", "cust_grandma": "assets/cust_grandma.webp", "cust_kid": "assets/cust_kid.webp", "cust_lady": "assets/cust_lady.webp", "cust_mystery_king": "assets/cust_mystery_king.webp", "cust_mystery_mermaid": "assets/cust_mystery_mermaid.webp", "cust_mystery_pirate": "assets/cust_mystery_pirate.webp", "cust_raccoon": "assets/cust_raccoon.webp", "cust_surfer": "assets/cust_surfer.webp", "decor0": "assets/decor0.webp", "decor1": "assets/decor1.webp", "decor10": "assets/decor10.webp", "decor11": "assets/decor11.webp", "decor12": "assets/decor12.webp", "decor13": "assets/decor13.webp", "decor14": "assets/decor14.webp", "decor15": "assets/decor15.webp", "decor2": "assets/decor2.webp", "decor3": "assets/decor3.webp", "decor4": "assets/decor4.webp", "decor5": "assets/decor5.webp", "decor6": "assets/decor6.webp", "decor7": "assets/decor7.webp", "decor8": "assets/decor8.webp", "decor9": "assets/decor9.webp", "dock": "assets/dock.webp", "drink_1": "assets/drink_1.webp", "drink_10": "assets/drink_10.webp", "drink_11": "assets/drink_11.webp", "drink_12": "assets/drink_12.webp", "drink_2": "assets/drink_2.webp", "drink_3": "assets/drink_3.webp", "drink_4": "assets/drink_4.webp", "drink_5": "assets/drink_5.webp", "drink_6": "assets/drink_6.webp", "drink_7": "assets/drink_7.webp", "drink_8": "assets/drink_8.webp", "drink_9": "assets/drink_9.webp", "enemy": "assets/enemy.webp", "extra0": "assets/extra0.webp", "extra1": "assets/extra1.webp", "extra2": "assets/extra2.webp", "extra3": "assets/extra3.webp", "extra4": "assets/extra4.webp", "extra5": "assets/extra5.webp", "extra6": "assets/extra6.webp", "extra7": "assets/extra7.webp", "extra8": "assets/extra8.webp", "face0": "assets/face0.webp", "face1": "assets/face1.webp", "face10": "assets/face10.webp", "face11": "assets/face11.webp", "face12": "assets/face12.webp", "face13": "assets/face13.webp", "face14": "assets/face14.webp", "face15": "assets/face15.webp", "face16": "assets/face16.webp", "face17": "assets/face17.webp", "face18": "assets/face18.webp", "face19": "assets/face19.webp", "face2": "assets/face2.webp", "face20": "assets/face20.webp", "face21": "assets/face21.webp", "face22": "assets/face22.webp", "face23": "assets/face23.webp", "face24": "assets/face24.webp", "face25": "assets/face25.webp", "face26": "assets/face26.webp", "face27": "assets/face27.webp", "face28": "assets/face28.webp", "face29": "assets/face29.webp", "face3": "assets/face3.webp", "face30": "assets/face30.webp", "face31": "assets/face31.webp", "face32": "assets/face32.webp", "face33": "assets/face33.webp", "face34": "assets/face34.webp", "face35": "assets/face35.webp", "face36": "assets/face36.webp", "face37": "assets/face37.webp", "face38": "assets/face38.webp", "face39": "assets/face39.webp", "face4": "assets/face4.webp", "face40": "assets/face40.webp", "face41": "assets/face41.webp", "face42": "assets/face42.webp", "face43": "assets/face43.webp", "face44": "assets/face44.webp", "face45": "assets/face45.webp", "face46": "assets/face46.webp", "face47": "assets/face47.webp", "face5": "assets/face5.webp", "face6": "assets/face6.webp", "face7": "assets/face7.webp", "face8": "assets/face8.webp", "face9": "assets/face9.webp", "farm0": "assets/farm0.webp", "farm1": "assets/farm1.webp", "farm10": "assets/farm10.webp", "farm11": "assets/farm11.webp", "farm12": "assets/farm12.webp", "farm13": "assets/farm13.webp", "farm14": "assets/farm14.webp", "farm15": "assets/farm15.webp", "farm2": "assets/farm2.webp", "farm3": "assets/farm3.webp", "farm4": "assets/farm4.webp", "farm5": "assets/farm5.webp", "farm6": "assets/farm6.webp", "farm7": "assets/farm7.webp", "farm8": "assets/farm8.webp", "farm9": "assets/farm9.webp", "felt": "assets/felt.webp", "field": "assets/field.webp", "fighter": "assets/fighter.webp", "floraNew13": "assets/floraNew13.webp", "floraNew14": "assets/floraNew14.webp", "floraNew15": "assets/floraNew15.webp", "flora_1": "assets/flora_1.webp", "flora_10": "assets/flora_10.webp", "flora_11": "assets/flora_11.webp", "flora_12": "assets/flora_12.webp", "flora_2": "assets/flora_2.webp", "flora_3": "assets/flora_3.webp", "flora_4": "assets/flora_4.webp", "flora_5": "assets/flora_5.webp", "flora_6": "assets/flora_6.webp", "flora_7": "assets/flora_7.webp", "flora_8": "assets/flora_8.webp", "flora_9": "assets/flora_9.webp", "foil0": "assets/foil0.webp", "foil1": "assets/foil1.webp", "foil2": "assets/foil2.webp", "foil3": "assets/foil3.webp", "fresh0": "assets/fresh0.webp", "fresh1": "assets/fresh1.webp", "fresh10": "assets/fresh10.webp", "fresh11": "assets/fresh11.webp", "fresh12": "assets/fresh12.webp", "fresh13": "assets/fresh13.webp", "fresh14": "assets/fresh14.webp", "fresh15": "assets/fresh15.webp", "fresh2": "assets/fresh2.webp", "fresh3": "assets/fresh3.webp", "fresh4": "assets/fresh4.webp", "fresh5": "assets/fresh5.webp", "fresh6": "assets/fresh6.webp", "fresh7": "assets/fresh7.webp", "fresh8": "assets/fresh8.webp", "fresh9": "assets/fresh9.webp", "gear": "assets/gear.webp", "gen_bakery": "assets/gen_bakery.webp", "gen_drink": "assets/gen_drink.webp", "gen_flora": "assets/gen_flora.webp", "gen_jewelry": "assets/gen_jewelry.webp", "gen_music": "assets/gen_music.webp", "gen_pottery": "assets/gen_pottery.webp", "gen_seafood": "assets/gen_seafood.webp", "gen_shell": "assets/gen_shell.webp", "gen_toy": "assets/gen_toy.webp", "grill_scene": "assets/grill_scene.webp", "grow0": "assets/grow0.webp", "grow1": "assets/grow1.webp", "grow10": "assets/grow10.webp", "grow11": "assets/grow11.webp", "grow12": "assets/grow12.webp", "grow13": "assets/grow13.webp", "grow14": "assets/grow14.webp", "grow15": "assets/grow15.webp", "grow2": "assets/grow2.webp", "grow3": "assets/grow3.webp", "grow4": "assets/grow4.webp", "grow5": "assets/grow5.webp", "grow6": "assets/grow6.webp", "grow7": "assets/grow7.webp", "grow8": "assets/grow8.webp", "grow9": "assets/grow9.webp", "hud0": "assets/hud0.webp", "hud1": "assets/hud1.webp", "hud2": "assets/hud2.webp", "hud3": "assets/hud3.webp", "icon_block": "assets/icon_block.webp", "icon_bubble": "assets/icon_bubble.webp", "icon_water": "assets/icon_water.webp", "indoor0": "assets/indoor0.webp", "indoor1": "assets/indoor1.webp", "indoor10": "assets/indoor10.webp", "indoor11": "assets/indoor11.webp", "indoor12": "assets/indoor12.webp", "indoor2": "assets/indoor2.webp", "indoor3": "assets/indoor3.webp", "indoor4": "assets/indoor4.webp", "indoor5": "assets/indoor5.webp", "indoor6": "assets/indoor6.webp", "indoor7": "assets/indoor7.webp", "indoor8": "assets/indoor8.webp", "indoor9": "assets/indoor9.webp", "jewelry_1": "assets/jewelry_1.webp", "jewelry_10": "assets/jewelry_10.webp", "jewelry_11": "assets/jewelry_11.webp", "jewelry_12": "assets/jewelry_12.webp", "jewelry_2": "assets/jewelry_2.webp", "jewelry_3": "assets/jewelry_3.webp", "jewelry_4": "assets/jewelry_4.webp", "jewelry_5": "assets/jewelry_5.webp", "jewelry_6": "assets/jewelry_6.webp", "jewelry_7": "assets/jewelry_7.webp", "jewelry_8": "assets/jewelry_8.webp", "jewelry_9": "assets/jewelry_9.webp", "kitchen": "assets/kitchen.webp", "lagoon": "assets/lagoon.webp", "landing": "assets/landing.webp", "lighthouse-sea": "assets/lighthouse-sea.webp", "loft": "assets/loft.webp", "lottery_royal_card": "assets/lottery_royal_card.webp", "lottery_slot_machine": "assets/lottery_slot_machine.webp", "meadow": "assets/meadow.webp", "meadowWide": "assets/meadowWide.webp", "motion0": "assets/motion0.webp", "motion1": "assets/motion1.webp", "motion10": "assets/motion10.webp", "motion11": "assets/motion11.webp", "motion12": "assets/motion12.webp", "motion13": "assets/motion13.webp", "motion14": "assets/motion14.webp", "motion15": "assets/motion15.webp", "motion16": "assets/motion16.webp", "motion17": "assets/motion17.webp", "motion18": "assets/motion18.webp", "motion19": "assets/motion19.webp", "motion2": "assets/motion2.webp", "motion20": "assets/motion20.webp", "motion21": "assets/motion21.webp", "motion22": "assets/motion22.webp", "motion23": "assets/motion23.webp", "motion24": "assets/motion24.webp", "motion25": "assets/motion25.webp", "motion26": "assets/motion26.webp", "motion27": "assets/motion27.webp", "motion28": "assets/motion28.webp", "motion29": "assets/motion29.webp", "motion3": "assets/motion3.webp", "motion30": "assets/motion30.webp", "motion31": "assets/motion31.webp", "motion4": "assets/motion4.webp", "motion5": "assets/motion5.webp", "motion6": "assets/motion6.webp", "motion7": "assets/motion7.webp", "motion8": "assets/motion8.webp", "motion9": "assets/motion9.webp", "musicNew13": "assets/musicNew13.webp", "musicNew14": "assets/musicNew14.webp", "musicNew15": "assets/musicNew15.webp", "music_1": "assets/music_1.webp", "music_10": "assets/music_10.webp", "music_11": "assets/music_11.webp", "music_12": "assets/music_12.webp", "music_2": "assets/music_2.webp", "music_3": "assets/music_3.webp", "music_4": "assets/music_4.webp", "music_5": "assets/music_5.webp", "music_6": "assets/music_6.webp", "music_7": "assets/music_7.webp", "music_8": "assets/music_8.webp", "music_9": "assets/music_9.webp", "nightyard": "assets/nightyard.webp", "orn_cat": "assets/orn_cat.webp", "orn_helm": "assets/orn_helm.webp", "orn_jelly": "assets/orn_jelly.webp", "orn_mermaid": "assets/orn_mermaid.webp", "orn_pineapple": "assets/orn_pineapple.webp", "pan0": "assets/pan0.webp", "pan1": "assets/pan1.webp", "pan2": "assets/pan2.webp", "pan3": "assets/pan3.webp", "panel": "assets/panel.webp", "perk_missile": "assets/perk_missile.webp", "perk_pierce": "assets/perk_pierce.webp", "perk_spread": "assets/perk_spread.webp", "perk_wing": "assets/perk_wing.webp", "pet_bunny": "assets/pet_bunny.webp", "pet_cat": "assets/pet_cat.webp", "pet_dog": "assets/pet_dog.webp", "pet_duck": "assets/pet_duck.webp", "pet_emblem": "assets/pet_emblem.webp", "pet_fox": "assets/pet_fox.webp", "pet_otter": "assets/pet_otter.webp", "pet_panda": "assets/pet_panda.webp", "pet_scene": "assets/pet_scene.webp", "petroom": "assets/petroom.webp", "pier": "assets/pier.webp", "plank": "assets/plank.webp", "plant0": "assets/plant0.webp", "plant1": "assets/plant1.webp", "plant2": "assets/plant2.webp", "plant3": "assets/plant3.webp", "plant4": "assets/plant4.webp", "plant5": "assets/plant5.webp", "plant6": "assets/plant6.webp", "plant7": "assets/plant7.webp", "plant8": "assets/plant8.webp", "potNew13": "assets/potNew13.webp", "potNew14": "assets/potNew14.webp", "potNew15": "assets/potNew15.webp", "pottery_1": "assets/pottery_1.webp", "pottery_10": "assets/pottery_10.webp", "pottery_11": "assets/pottery_11.webp", "pottery_12": "assets/pottery_12.webp", "pottery_2": "assets/pottery_2.webp", "pottery_3": "assets/pottery_3.webp", "pottery_4": "assets/pottery_4.webp", "pottery_5": "assets/pottery_5.webp", "pottery_6": "assets/pottery_6.webp", "pottery_7": "assets/pottery_7.webp", "pottery_8": "assets/pottery_8.webp", "pottery_9": "assets/pottery_9.webp", "prop_chain_wand": "assets/prop_chain_wand.webp", "prop_copy_mirror": "assets/prop_copy_mirror.webp", "prop_frenzy_card": "assets/prop_frenzy_card.webp", "prop_golden_dice": "assets/prop_golden_dice.webp", "prop_magnet_cube": "assets/prop_magnet_cube.webp", "prop_mystery_box": "assets/prop_mystery_box.webp", "prop_mythic_catalyst": "assets/prop_mythic_catalyst.webp", "prop_rain_horn": "assets/prop_rain_horn.webp", "prop_refresh_watch": "assets/prop_refresh_watch.webp", "prop_royal_bell": "assets/prop_royal_bell.webp", "prop_split_scissors": "assets/prop_split_scissors.webp", "prop_stamina_feast": "assets/prop_stamina_feast.webp", "prop_ticket_bundle": "assets/prop_ticket_bundle.webp", "prop_time_hourglass": "assets/prop_time_hourglass.webp", "prop_upgrade_star": "assets/prop_upgrade_star.webp", "prop_vip_perfume": "assets/prop_vip_perfume.webp", "reef0": "assets/reef0.webp", "reef1": "assets/reef1.webp", "reef2": "assets/reef2.webp", "reef3": "assets/reef3.webp", "reef4": "assets/reef4.webp", "reef5": "assets/reef5.webp", "reef6": "assets/reef6.webp", "reef7": "assets/reef7.webp", "reef8": "assets/reef8.webp", "ring_scene": "assets/ring_scene.webp", "sailboat": "assets/sailboat.webp", "seafood_1": "assets/seafood_1.webp", "seafood_10": "assets/seafood_10.webp", "seafood_11": "assets/seafood_11.webp", "seafood_12": "assets/seafood_12.webp", "seafood_2": "assets/seafood_2.webp", "seafood_3": "assets/seafood_3.webp", "seafood_4": "assets/seafood_4.webp", "seafood_5": "assets/seafood_5.webp", "seafood_6": "assets/seafood_6.webp", "seafood_7": "assets/seafood_7.webp", "seafood_8": "assets/seafood_8.webp", "seafood_9": "assets/seafood_9.webp", "shell-ticket": "assets/shell-ticket.webp", "shell_1": "assets/shell_1.webp", "shell_10": "assets/shell_10.webp", "shell_11": "assets/shell_11.webp", "shell_12": "assets/shell_12.webp", "shell_2": "assets/shell_2.webp", "shell_3": "assets/shell_3.webp", "shell_4": "assets/shell_4.webp", "shell_5": "assets/shell_5.webp", "shell_6": "assets/shell_6.webp", "shell_7": "assets/shell_7.webp", "shell_8": "assets/shell_8.webp", "shell_9": "assets/shell_9.webp", "shrimp_cooked": "assets/shrimp_cooked.webp", "shrimp_raw": "assets/shrimp_raw.webp", "skin_bamboo": "assets/skin_bamboo.webp", "skin_coral": "assets/skin_coral.webp", "skin_royal": "assets/skin_royal.webp", "skin_sapphire": "assets/skin_sapphire.webp", "slot_777_crown": "assets/slot_777_crown.webp", "slot_cabinet": "assets/slot_cabinet.webp", "soil": "assets/soil.webp", "starlight": "assets/starlight.webp", "supply0": "assets/supply0.webp", "supply1": "assets/supply1.webp", "supply10": "assets/supply10.webp", "supply11": "assets/supply11.webp", "supply12": "assets/supply12.webp", "supply13": "assets/supply13.webp", "supply14": "assets/supply14.webp", "supply15": "assets/supply15.webp", "supply2": "assets/supply2.webp", "supply3": "assets/supply3.webp", "supply4": "assets/supply4.webp", "supply5": "assets/supply5.webp", "supply6": "assets/supply6.webp", "supply7": "assets/supply7.webp", "supply8": "assets/supply8.webp", "supply9": "assets/supply9.webp", "talent_arcade_stam": "assets/talent_arcade_stam.webp", "talent_crit_boost": "assets/talent_crit_boost.webp", "talent_merge_gold": "assets/talent_merge_gold.webp", "talent_order_gold": "assets/talent_order_gold.webp", "talent_vip_gem": "assets/talent_vip_gem.webp", "talent_wh_discount": "assets/talent_wh_discount.webp", "ticket-window": "assets/ticket-window.webp", "tide_basket": "assets/tide_basket.webp", "tide_scene": "assets/tide_scene.webp", "tool_gold_scraper": "assets/tool_gold_scraper.webp", "tool_luck_clover": "assets/tool_luck_clover.webp", "tool_xray_lens": "assets/tool_xray_lens.webp", "toyNew13": "assets/toyNew13.webp", "toyNew14": "assets/toyNew14.webp", "toyNew15": "assets/toyNew15.webp", "toy_1": "assets/toy_1.webp", "toy_10": "assets/toy_10.webp", "toy_11": "assets/toy_11.webp", "toy_12": "assets/toy_12.webp", "toy_2": "assets/toy_2.webp", "toy_3": "assets/toy_3.webp", "toy_4": "assets/toy_4.webp", "toy_5": "assets/toy_5.webp", "toy_6": "assets/toy_6.webp", "toy_7": "assets/toy_7.webp", "toy_8": "assets/toy_8.webp", "toy_9": "assets/toy_9.webp", "ui_bolt": "assets/ui_bolt.webp", "ui_book": "assets/ui_book.webp", "ui_check": "assets/ui_check.webp", "ui_chest": "assets/ui_chest.webp", "ui_coin": "assets/ui_coin.webp", "ui_crown_star": "assets/ui_crown_star.webp", "ui_fridge": "assets/ui_fridge.webp", "ui_gem": "assets/ui_gem.webp", "ui_mult_badge": "assets/ui_mult_badge.webp", "wheel-cabinet": "assets/wheel-cabinet.webp", "yard": "assets/yard.webp"};
 window.addEventListener('load', function(){
   var warm = ['cozy_bg','gen_shell','shell_1','shell_2','shell_3','shell_4','fighter','enemy','boss','tide_scene','grill_scene'];
   warm.forEach(function(k){ if(window.SPRITES[k]){ var i=new Image(); i.src=window.SPRITES[k]; } });
@@ -8437,25 +8913,28 @@ window.addEventListener('load', function(){
 window.GAME_DATA = {
   BOARD_COLS: 7,
   BOARD_ROWS: 9,
-  COIN_PER_DIAMOND: 100,
+
   INITIAL_WAREHOUSE_SLOTS: 6,
+  xpGoal(lv){return 80+45*(lv-1)},
+  shopFee(lv){return lv<=5 ? 30*2**(lv-1):480+160*(lv-5)},
+  starFee(id,lv){return Math.round(this.CHAINS[id].generator.upgradeBaseCost*2**lv)},
 
   // 仓库扩容基础费用（受【皇家仓储】永久天赋折扣减免）
   getWarehouseExpandCost(currentSlots, discountRatio = 0) {
     const extra = Math.max(0, currentSlots - 6);
-    const raw = Math.round(75 + extra * 45 + Math.pow(extra, 1.32) * 12);
+    const raw = Math.round(150 + extra * 90 + Math.pow(extra, 1.32) * 24);
     return Math.max(20, Math.round(raw * (1 - discountRatio)));
   },
 
   // 卖出物品金币回报（支持 1~12 级，受【皇家仓储】天赋加成）
   getSellPrice(level, bonusMult = 1) {
-    const table = [0, 1, 2, 3, 5, 9, 15, 25, 42, 70, 120, 210, 360];
+    const table = [0, 1, 1, 2, 3, 4, 7, 12, 20, 32, 54, 93, 160];
     return Math.max(1, Math.round((table[level] || 1) * bonusMult));
   },
 
   // 订单单项基础金币价值（支持 1~12 级神话大单）
   getOrderItemValue(level, chainUnlockIndex = 0) {
-    const base = [0, 7, 12, 20, 34, 56, 92, 150, 235, 370, 580, 940, 1520];
+    const base = [0, 2, 4, 7, 12, 19, 32, 53, 86, 135, 212, 345, 550];
     const chainBonus = 1 + chainUnlockIndex * 0.05;
     return Math.round((base[level] || 12) * chainBonus);
   },
@@ -8475,10 +8954,10 @@ window.GAME_DATA = {
   // 小店好评度 (0~100%) 决定神秘贵宾登场概率
   getMysteryChanceByRating(rating) {
     if (rating < 50) return 0;
-    if (rating < 70) return 0.10;
-    if (rating < 85) return 0.24;
-    if (rating < 95) return 0.38;
-    return 0.52;
+    if (rating < 70) return 0.015;
+    if (rating < 85) return 0.035;
+    if (rating < 95) return 0.06;
+    return 0.09;
   },
 
   // 5条独立单线生成器与各自的 1~10 级物品
@@ -8695,7 +9174,7 @@ window.GAME_DATA = {
     }
   ],
 
-  // 神秘皇室贵宾（小店好评度越高，出现概率越高，给予双倍以上金币+必掉钻石+必赠彩票+概率掉奇物！）
+  // 神秘皇室贵宾（小店好评度越高，出现概率越高，给予双倍以上金币+必掉钻石+概率掉奇物！）
   MYSTERY_CUSTOMERS: [
     {
       id: 'mystery_king',
@@ -8710,7 +9189,7 @@ window.GAME_DATA = {
       name: '深海人鱼贵妃',
       hello: ['慕名浮上海湾，想品鉴店里招牌~', '若能准时献上，必赠深海秘宝！'],
       readySay: ['哇～连珊瑚宫都难得一见呢！', '太美啦，快把珍珠美钻收下~'],
-      thanks: ['太惊艳啦！收下人鱼的钻石与彩券祝福！', '不愧是海湾口碑第一名店~'],
+      thanks: ['太惊艳啦！收下人鱼的祝福！', '不愧是海湾口碑第一名店~'],
       angry: ['潮水都要退了还没做好，差评咯…']
     },
     {
@@ -8718,7 +9197,7 @@ window.GAME_DATA = {
       name: '黄金宝藏船王',
       hello: ['整片七大洋都在夸你家口碑！', '准点交货，老子的宝石箱任你拿！'],
       readySay: ['哈哈！手脚真麻利，成色绝佳！', '好家伙，准备接我的大宝箱吧！'],
-      thanks: ['豪爽！翻倍金币加钻石彩券拿去花！', '好口碑名不虚传，痛快！'],
+      thanks: ['豪爽！这份谢礼请收下！', '好口碑名不虚传，痛快！'],
       angry: ['磨磨蹭蹭误了老子船期，差评！']
     }
   ],
@@ -8749,8 +9228,8 @@ window.GAME_DATA = {
       costCoins: 0,
       costGems: 2,
       luckAdd: 65,
-      ticketAdd: 1,
-      desc: '立即暴涨 +65 点幸运值并附赠 1 张彩票！提升金贝三连和钻石大奖机会。'
+      ticketAdd: 0,
+      desc: '立即暴涨 +65 点幸运值！提升金贝三连和钻石大奖机会。'
     },
     {
       id: 'xray_lens',
@@ -8771,7 +9250,7 @@ window.GAME_DATA = {
       cost: 1,
       tag: '免差评换单+体力',
       tagColor: '#5c6bc0',
-      desc: '点选任意一位顾客免差评礼貌换单，立刻招来满耐心且赏金 +25% 的新客人，并恢复 ⚡+15 体力！',
+      desc: '点选任意一位顾客免差评礼貌换单，立刻招来满耐心且赏金 +25% 的新客人，并恢复 ⚡+2 体力！',
       needTarget: 'order'
     },
     {
@@ -8787,9 +9266,9 @@ window.GAME_DATA = {
       id: 'stamina_feast',
       name: '海神能量圣杯',
       cost: 2,
-      tag: '秒充⚡60体力',
+      tag: '秒充⚡6体力',
       tagColor: '#0284c7',
-      desc: '饮下海神甘露，无需进小游戏，当场直接灌注 ⚡+60 满溢体力！',
+      desc: '饮下海神甘露，无需进小游戏，当场直接灌注 ⚡+6 满溢体力！',
       needTarget: 'instant'
     },
     {
@@ -8825,7 +9304,7 @@ window.GAME_DATA = {
       cost: 3,
       tag: '必招神秘贵宾',
       tagColor: '#db2777',
-      desc: '喷洒皇室香氛提升 ⭐+10% 好评度，并立即召唤一位双倍赏金+必送美钻彩票的【神秘皇室贵宾】入座！',
+      desc: '喷洒皇室香氛提升 ⭐+10% 好评度，并有剩余名额时召唤一位神秘顾客。',
       needTarget: 'instant'
     },
     {
@@ -8841,9 +9320,9 @@ window.GAME_DATA = {
       id: 'ticket_bundle',
       name: '黄金彩券礼匣',
       cost: 3,
-      tag: '5张彩票+满幸运',
+      tag: '幸运 +55',
       tagColor: '#ca8a04',
-      desc: '开启礼匣立即获得 5 张无上限幸运彩票，并暴涨 +55 点票亭幸运值！',
+      desc: '开启后增加 55 点票亭幸运值。',
       needTarget: 'instant'
     },
     {
@@ -8852,7 +9331,7 @@ window.GAME_DATA = {
       cost: 3,
       tag: '爆2~3件高阶',
       tagColor: '#1e88e5',
-      desc: '在棋盘空位惊喜开出 2～3 件已解锁系列的 4～7 级精品（优先命中订单需求），高概率附赠彩票！',
+      desc: '在棋盘空位惊喜开出 2～3 件已解锁系列的 4～7 级精品（优先命中订单需求）！',
       needTarget: 'instant'
     },
     {
@@ -8917,61 +9396,61 @@ window.GAME_DATA = {
       lv: 1,
       title: '海风启航小摊',
       unlockDesc: '开启 7×9 合成棋盘、海滨保鲜仓库、街机赚体力与票亭刮刮乐/老虎机/大轮盘',
-      rewards: { stamina: 20, coins: 80, diamonds: 1, tickets: 1 }
+      rewards: { stamina: 0, coins: 0, diamonds: 0, tickets: 0 }
     },
     {
       lv: 2,
       title: '新秀阳光甜水铺',
       unlockDesc: '解锁【×2 翻倍体力档（直出2级）】+ 票亭解锁【幽灵船灯塔寻宝】。可购买宠物间（80 金币）、珍珠记忆（90 金币）。',
-      rewards: { stamina: 35, coins: 160, diamonds: 2, tickets: 2 }
+      rewards: { stamina: 2, coins: 5, diamonds: 1, tickets: 0 }
     },
     {
       lv: 3,
       title: '海湾口碑人气店',
       unlockDesc: '正式开启【神秘皇室贵宾造访特权】+ 全店顾客耐心时间永久 +15秒。可用 150 金币开厨房。',
-      rewards: { stamina: 45, coins: 240, diamonds: 3, tickets: 2, prop: 'refresh_watch' }
+      rewards: { stamina: 2, coins: 8, diamonds: 1, tickets: 0, prop: 'refresh_watch' }
     },
     {
       lv: 4,
       title: '金龙潮音游艺馆',
-      unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【至尊龙王双区手抠金卡】。可购买珍珠湾（280 金币）、海湾接果子（180 金币）。',
-      rewards: { stamina: 55, coins: 340, diamonds: 4, tickets: 3, prop: 'magnet_cube' }
+      unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【月夜岔路】。可购买珍珠湾（280 金币）、海湾接果子（180 金币）。',
+      rewards: { stamina: 3, coins: 10, diamonds: 1, tickets: 0, prop: 'magnet_cube' }
     },
     {
       lv: 5,
       title: '星耀假日名厨坊',
       unlockDesc: '解锁【名店星级分红：所有订单金币永久 +10%】+ 免费赠送 1 个保鲜仓库槽位！',
-      rewards: { stamina: 70, coins: 480, diamonds: 5, tickets: 3, prop: 'mystery_box', whSlot: 1 }
+      rewards: { stamina: 3, coins: 12, diamonds: 1, tickets: 0, prop: 'mystery_box', whSlot: 1 }
     },
     {
       lv: 6,
       title: '碧海皇家珍宝阁',
-      unlockDesc: '解锁【神秘贵宾概率额外 +10%】+ 票亭等级幸运加成达到 +10。可用 480 金币建观星台。',
-      rewards: { stamina: 85, coins: 650, diamonds: 6, tickets: 4, prop: 'upgrade_star' }
+      unlockDesc: '解锁【神秘贵宾概率额外 +3%】+ 票亭等级幸运加成达到 +10。可用 480 金币建观星台。',
+      rewards: { stamina: 3, coins: 15, diamonds: 1, tickets: 0, prop: 'upgrade_star' }
     },
     {
       lv: 7,
       title: '深海狂飙传奇店',
       unlockDesc: '解锁【×8 神话狂飙档（耗8体力直出4级棋子！）】+ 免费再赠 1 个仓库槽位！',
-      rewards: { stamina: 100, coins: 850, diamonds: 8, tickets: 5, prop: 'copy_mirror', whSlot: 1 }
+      rewards: { stamina: 4, coins: 18, diamonds: 2, tickets: 0, prop: 'copy_mirror', whSlot: 1 }
     },
     {
       lv: 8,
       title: '亚特兰蒂斯商会',
       unlockDesc: '解锁【双神秘贵宾同台特权（吧台可同时坐2位神秘皇室土豪！）】+ 订单金币再 +15%！',
-      rewards: { stamina: 120, coins: 1100, diamonds: 10, tickets: 5, prop: 'royal_bell' }
+      rewards: { stamina: 4, coins: 20, diamonds: 2, tickets: 0, prop: 'royal_bell' }
     },
     {
       lv: 9,
       title: '黄金海王盛宴厅',
-      unlockDesc: '解锁【街机大师荣耀：所有小游戏结算体力额外 +20%】！',
-      rewards: { stamina: 140, coins: 1400, diamonds: 12, tickets: 6, prop: 'chain_wand' }
+      unlockDesc: '解锁【街机大师荣耀：所有小游戏结算体力额外 +10%】！',
+      rewards: { stamina: 4, coins: 24, diamonds: 2, tickets: 0, prop: 'chain_wand' }
     },
     {
       lv: 10,
       title: '四海至尊海王圣殿',
       unlockDesc: '解锁【海王金冕终极特权：全店订单金币再 +25% & 票亭等级幸运加成达到 +18】！',
-      rewards: { stamina: 180, coins: 2000, diamonds: 16, tickets: 8, prop: 'mythic_catalyst' }
+      rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0, prop: 'mythic_catalyst' }
     }
   ],
 
@@ -8981,8 +9460,8 @@ window.GAME_DATA = {
     return {
       lv,
       title: `海王巅峰殿堂 · ${lv}阶`,
-      unlockDesc: `巅峰荣耀加成：全店订单赏金累计额外 +${50 + (lv - 10) * 4}%！`,
-      rewards: { stamina: 100 + (lv - 10) * 10, coins: 800 + (lv - 10) * 120, diamonds: 8, tickets: 4 }
+      unlockDesc: `巅峰荣耀加成：全店订单赏金累计额外 +50%！`,
+      rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0 }
     };
   },
 
@@ -8996,8 +9475,8 @@ window.GAME_DATA = {
       tagColor: '#e68a00',
       maxLv: 5,
       costs: [3, 5, 8, 12, 18],
-      values: [0, 0.20, 0.40, 0.60, 0.80, 1.00],
-      formatEffect: (lv) => `所有顾客订单金币赏金永久 +${Math.round(lv * 20)}%`
+      values: [0, 0.1, 0.2, 0.3, 0.4, 0.5],
+      formatEffect: (lv) => `所有顾客订单金币赏金永久 +${Math.round(lv * 10)}%`
     },
     {
       id: 'arcade_stam',
@@ -9007,8 +9486,8 @@ window.GAME_DATA = {
       tagColor: '#00897b',
       maxLv: 5,
       costs: [3, 5, 8, 12, 16],
-      values: [0, 0.20, 0.40, 0.60, 0.80, 1.00],
-      formatEffect: (lv) => `所有街机闯关结算体力永久 +${Math.round(lv * 20)}%`
+      values: [0, 0.1, 0.2, 0.3, 0.4, 0.5],
+      formatEffect: (lv) => `所有街机闯关结算体力永久 +${Math.round(lv * 10)}%`
     },
     {
       id: 'crit_boost',
@@ -9029,8 +9508,8 @@ window.GAME_DATA = {
       tagColor: '#f57c00',
       maxLv: 5,
       costs: [3, 5, 7, 10, 14],
-      values: [0, 0.25, 0.40, 0.55, 0.70, 0.85],
-      formatEffect: (lv) => `每次合成有 ${[0, 25, 40, 55, 70, 85][lv]}% 概率当场爆出额外金币`
+      values: [0, 0.04, 0.08, 0.12, 0.16, 0.20],
+      formatEffect: (lv) => `每次合成有 ${[0, 4, 8, 12, 16, 20][lv]}% 概率当场爆出额外金币`
     },
     {
       id: 'wh_discount',
@@ -9047,12 +9526,12 @@ window.GAME_DATA = {
       id: 'vip_gem',
       name: '皇室贵宾',
       icon: 'talent_vip_gem',
-      tag: '交单赠钻与票券',
+      tag: '交单赠红钻',
       tagColor: '#ab47bc',
       maxLv: 5,
       costs: [4, 7, 10, 14, 20],
-      values: [0, 0.10, 0.20, 0.30, 0.40, 0.50],
-      formatEffect: (lv) => `亲手交付含 5 级以上物品的订单，额外获 1 红钻和 1 张票的概率 +${lv * 10}%`
+      values: [0, 0.02, 0.04, 0.06, 0.08, 0.10],
+      formatEffect: (lv) => `亲手交付含 5 级以上物品的订单，额外获 1 红钻的概率 +${lv * 2}%`
     },
     ...[
       ['patience','海风茶座','extra0','经营','新订单等待时间',6,' 秒',[2,3,5,7,10]],
@@ -9062,7 +9541,7 @@ window.GAME_DATA = {
       ['cooking','私房菜谱','pan0','厨房','料理体力',6,'%',[2,4,6,9,12]],
       ['pearls','养珠人','shell_9','海湾','珍珠体力和金币',8,'%',[2,3,5,7,9]],
       ['trail','近海航线','care4','伙伴','每次探险用时',-2,' 分钟',[2,4,6,9,12]],
-      ['treasure','寻宝笔记','care7','伙伴','每次探险金币',24,'',[1,2,3,4,6]]
+      ['treasure','寻宝笔记','care7','伙伴','每次探险金币',4,'',[1,2,3,4,6]]
     ].map(([id,name,icon,group,tag,step,unit,costs])=>({
       id,name,icon,group,tag,costs,maxLv:costs.length,
       values:Array.from({length:costs.length+1},(_,i)=>Math.abs(step)*i/(unit==='%'?100:1)),
@@ -9083,28 +9562,28 @@ window.GAME_DATA = {
       id: 'coral',
       name: '珊瑚珍珠粉晶盘',
       icon: 'skin_coral',
-      cost: 260,
+      cost: 390,
       desc: '梦幻樱花粉珍珠母贝格纹，搭配玫瑰金海星边框。'
     },
     {
       id: 'bamboo',
       name: '椰林假日原木盘',
       icon: 'skin_bamboo',
-      cost: 420,
+      cost: 630,
       desc: '阳光海岛暖木竹编质感棋盘，热带度假风情。'
     },
     {
       id: 'sapphire',
       name: '深海琉璃星夜盘',
       icon: 'skin_sapphire',
-      cost: 580,
+      cost: 870,
       desc: '静谧深海蓝宝石水晶棋盘，流转璀璨鎏金光泽。'
     },
     {
       id: 'royal',
       name: '皇室鎏金琥珀盘',
       icon: 'skin_royal',
-      cost: 920,
+      cost: 1380,
       desc: '尊贵暖金琥珀大理石纹棋盘，尽显皇家奢华气派。'
     }
   ],
@@ -10574,7 +11053,7 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 4) {
   const hud = document.createElement('header');
   hud.className = 'flight-instruments';
   const bars = '<i></i>'.repeat(maxHp);
-  hud.innerHTML = `<div class="flight-readout"><span>装甲</span><div class="flight-armor" aria-label="装甲">${bars}</div><b data-hp>${maxHp}/${maxHp}</b></div><div class="flight-readout flight-range"><span>坚持越久 · 奖励越高</span><b><i data-progress></i></b><small data-phase>旗舰拦截 · ${level} 区</small></div><div class="flight-readout flight-score"><span>累计奖励</span><b data-reward style="color:#ffe17f">⚡ +0</b><small>击落 <i data-kills style="font-style:normal">0</i></small></div>`;
+  hud.innerHTML = `<div class="flight-readout"><span>装甲</span><div class="flight-armor" aria-label="装甲">${bars}</div><b data-hp>${maxHp}/${maxHp}</b></div><div class="flight-readout flight-range"><span>航程</span><b><i data-progress></i></b><small data-phase>旗舰拦截 · ${level} 区</small></div><div class="flight-readout flight-score"><span>体力</span><b data-reward style="color:#ffe17f">⚡ +0</b><small>击落 <i data-kills style="font-style:normal">0</i></small></div>`;
   wrap.parentElement?.insertBefore(hud, wrap);
   if (topHud) topHud.hidden = true;
   else stat.hidden = true;
@@ -10589,18 +11068,31 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 4) {
   function draft(choices, mods, perks, onPick) {
     const panel = document.createElement('div');
     panel.className = 'flight-draft flight-draft-tactical';
-    panel.innerHTML = `<div class="flight-draft-head"><small>战术补给 · ${level} 区</small><h3>选择一项改装</h3><p>选定后立即投入战斗</p></div>` + choices.slice(0, 3).map((key, i) => {
-      const [title, description] = perks[key] || [key, ''];
-      const levelNow = (mods[key] || 0) + 1;
-      return `<button data-perk="${key}"><span class="flight-trajectory trajectory-${i}"><i></i><i></i><i></i></span><span class="flight-choice-copy"><small>挂载 ${String(i + 1).padStart(2, '0')} · 等级 ${levelNow}</small><b>${title}</b><em>${description}</em></span><strong>装配 ›</strong></button>`;
-    }).join('');
+    panel.innerHTML =
+      `<div class="flight-draft-head"><small>海隼飞行队　/　${level} 区</small><h3>空中补给</h3><p>选择一项，继续飞行</p></div>` +
+      choices
+        .slice(0, 3)
+        .map((key, i) => {
+          const [title, description] = perks[key] || [key, ''];
+          const levelNow = (mods[key] || 0) + 1;
+          return `<button data-perk="${key}" style="--i:${i}"><img alt="" src="${ART.getSrc('perk_' + key)}"><span class="flight-choice-copy"><b>${title} <small>Lv.${levelNow}</small></b><em>${description}</em></span><strong>›</strong></button>`;
+        })
+        .join('');
+    panel.style.setProperty('--air', 'url("' + ART.getSrc('landing') + '")');
     wrap.appendChild(panel);
     panel.onclick = (event) => {
       const button = event.target.closest('button[data-perk]');
       if (!button) return;
       const key = button.dataset.perk;
-      panel.remove();
-      onPick(key);
+      panel.onclick = null;
+      button.classList.add('picked');
+      SFX.cue('upgrade');
+      setTimeout(() => {
+        if (panel.isConnected) {
+          panel.remove();
+          onPick(key);
+        }
+      }, 190);
     };
     return panel;
   }
@@ -10619,9 +11111,9 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 4) {
 // 海隼突击 - 渐进升压的无尽弹幕生存战与周期旗舰战
 window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const { canvas, ctx } = arena;
-  const maxHp = 4;
+  const maxHp = 3;
   const hud = window.flightUI(arena, level, reward, maxHp);
-  const bossTime = 42;
+  const bossTime = 36;
   const difficulty = Math.max(0, level - 1);
   const survivalTier = () => Math.floor(v.t / 75);
   const player = { x: 195, y: 510, hp: maxHp, inv: 0 };
@@ -10638,10 +11130,10 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     shake: 0,
   };
   const perks = {
-    spread: ['扇形机炮', '主炮向两侧展开，每级再增加两道火线。'],
-    pierce: ['贯穿光矛', '主炮变为蓝白光矛，每级增加穿透数与直线伤害。'],
-    missile: ['寻敌蜂群', '发射追踪导弹，连续击落可追加齐射，间隔至少 1 秒。'],
-    wing: ['护航僚机', '两翼出动僚机，交叉火线覆盖两侧，每级提升僚机射速。'],
+    spread: ['扇形机炮', '左右各增加一道火线'],
+    pierce: ['贯穿光矛', '光束穿过机群，直线伤害提高'],
+    missile: ['寻敌蜂群', '自动追踪，连击时追加齐射'],
+    wing: ['护航僚机', '两侧僚机掩护，升级提高射速'],
   };
   let kills = 0,
     score = 0,
@@ -10842,11 +11334,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
 
   // 坚持越久奖励越高：按全程存活秒数 + 击坠战果实时递增体力。
   function calcLiveReward(beatBoss = false) {
-    const timeBonus = Math.floor(v.t * 0.65) + Math.floor(v.t / 30) * 6;
-    const killBonus = Math.min(14, Math.floor(kills / 7) + Math.floor(score / 18));
-    const zoneBonus = Math.round(Math.min(12, v.t / 40) * (difficulty + 1) * 0.35);
-    const bossJackpot = bossRound*16;
-    return Math.max(v.t >= 2.5 ? 1 : 0, timeBonus + killBonus + zoneBonus + bossJackpot);
+    return Math.min(12,Math.floor(v.t/10)+Math.min(2,Math.floor(kills/30))+bossRound);
   }
 
   const cashBtn = document.getElementById('flight-cashout');
@@ -10923,7 +11411,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     if (!bossStarted && v.t >= nextWave) {
       wave++;
       const heat = Math.min(3, v.t / bossTime); // 持续升温，无固定时限
-      nextWave = v.t + Math.max(0.74, 1.48 - heat * 0.62 - difficulty * 0.04);
+      nextWave = v.t + Math.max(0.74, 1.30 - heat * 0.62 - difficulty * 0.04);
       const x = wave === 1 ? 195 : 70 + Math.random() * 250;
       const lanes =
         wave % 4 === 2
@@ -10972,7 +11460,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     // 敌机密集火力压制系统
     if (v.t >= nextEnemyShot) {
       const heat = Math.min(2.3, v.t / bossTime);
-      nextEnemyShot = v.t + (bossStarted ? Math.max(0.34, (turretsAlive ? 0.62 : 0.54) - survivalTier() * 0.025) : Math.max(0.38, 1.24 - heat * 0.62 - (difficulty + survivalTier()) * 0.035));
+      nextEnemyShot = v.t + (bossStarted ? Math.max(0.34, (turretsAlive ? 0.62 : 0.54) - survivalTier() * 0.025) : Math.max(0.38, 1.07 - heat * 0.62 - (difficulty + survivalTier()) * 0.035));
       const shooters = v.foes.filter((e) => e.hp > 0 && e.y > 22 && e.y < 430);
       if (shooters.length) {
         // 优先让炮塔/核心/重甲炮艇开火，中后期可双机齐射
@@ -11138,7 +11626,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       : `已撑 ${Math.floor(v.t)}s · ${stageName} (${remainSec}s后第${bossRound + 1}波旗舰)`;
     const progress = bossStarted ? 1 : Math.min(1, v.t / nextBossTime);
     const liveReward = calcLiveReward(false);
-    hud.update(player.hp, kills, phase, progress, liveReward);
+    hud.update(player.hp, kills, phase, progress, GAME.arcadePayout("flight",liveReward));
     if(cashBtn)cashBtn.textContent="返航结算";
   }
 
@@ -11171,8 +11659,8 @@ window.MINIGAMES = (() => {
   let rafId = 0;
   let cleanupFn = null;
   let timers = new Set();
-  const COOLDOWN_MS = 60_000;
-  const COOLDOWN_KEY = 'arcadeMinigameCooldownUntil';
+  const COOLDOWN_MS = 120_000;
+  const COOLDOWN_KEY = 'arcadeRestV5';
   const cooldownUntil = () => {
     try { return Math.max(0, Number(localStorage.getItem(COOLDOWN_KEY)) || 0); }
     catch (_) { return 0; }
@@ -11295,7 +11783,7 @@ window.MINIGAMES = (() => {
         const stage=$('arcade-modal-body');
         stage.innerHTML='<section class="souvenir" style="background-image:url('+ART.getSrc(bg)+')"><div class="postcard"><img class="award" src="'+ART.getSrc('award'+icon)+'"><h2>'+heading+'</h2>'+
           '<p>'+(key==='flight'?'飞行 '+record+' 秒　·　击落 '+stats.kills+' 架':text)+'</p>'+
-          '<div class="payout"><img src="'+ART.getSrc('ui_bolt')+'"><b>+0</b> 体力'+(best?'<img src="'+ART.getSrc('ui_coin')+'"><strong>+25</strong>':'')+'</div>'+
+          '<div class="payout"><img src="'+ART.getSrc('ui_bolt')+'"><b>+0</b> 体力'+(best?'<img src="'+ART.getSrc('ui_coin')+'"><strong>+3</strong>':'')+'</div>'+
           '<small>'+(best?'刷新纪录！':'个人最佳 ')+Math.max(previousBest,record)+' '+unit+(finalEarned>earned?'　含加成 +'+(finalEarned-earned):'')+'</small>'+
           '<footer><button data-back>回小店</button><button data-again>'+(win?'下一关':'再来一局')+'</button></footer></div></section>';
         const counter=stage.querySelector('.payout b'),startTime=performance.now();
@@ -11355,7 +11843,7 @@ window.MINIGAMES = (() => {
       color: 'fire',
       desc: '盯住火候翻面，把不同食材烤到恰好上桌。',
       cta: null,
-      reward: (l) => 20 + Math.min(12, (l - 1) * 2),
+      reward: (l) => 2 + Math.min(2, Math.floor(l/3)),
     },
     {key:'memory',name:'珍珠记忆',icon:'✧',desc:'记住贝壳闪烁的顺序，逐一复现',cta:'顺序挑战',gate:[2,90],reward:()=>0},
     {key:'catch',name:'海湾接果子',icon:'✧',desc:'左右拖动果篮，接住水果、避开海星',cta:'连击加分',gate:[4,180],reward:()=>0},
@@ -11386,7 +11874,7 @@ window.MINIGAMES = (() => {
     function updateLobbyCooldown(){
       const ms=remainingCooldown(),secs=Math.ceil(ms/1000);
       $('arcade-modal-body').querySelectorAll('[data-game]').forEach(el=>{el.disabled=ms>0;});
-      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'';
+      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'今日小游戏还可补 '+GAME.playLeft()+'/12 体力';
       if(ms>0)cooldownTicker=setTimeout(updateLobbyCooldown,Math.min(1000,ms));
       else cooldownTicker=0;
     }
@@ -11446,7 +11934,7 @@ function memoryGame(level, game) {
       y = 174 + Math.floor(i / cols) * 154;
     return { x, y, w, h, key: icons[i], phase: 0 };
   });
-  const timeMax = Math.max(32, 43 - (level - 1) * 1.2);
+  const timeMax = Math.max(30, 38 - (level - 1) * 1.2);
   let left = timeMax,
     score = 0,
     seq = [],
@@ -11458,10 +11946,10 @@ function memoryGame(level, game) {
   let last = performance.now(),
     round = 0;
   const btn = $('memory-cash');
-  const stamina = (n) => (n <= 0 ? 0 : Math.min(60, n * 6 + Math.floor(n / 3)));
+  const stamina = (n) => (n <= 0 ? 0 : Math.min(10,n));
   function hud() {
     const v = stamina(score);
-    setReward(`⚡ +${v}`);
+    setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
     stat.textContent = `珍珠 ${score} 颗 · ${left.toFixed(1)}s`;
     if (btn && btn.textContent !== '收下珍珠') btn.textContent = '收下珍珠';
   }
@@ -11473,7 +11961,7 @@ function memoryGame(level, game) {
     input = 0;
     mode = 'show';
     flash = -1;
-    const delay = Math.max(260, 520 - (level - 1) * 16);
+    const delay = Math.max(260, 460 - (level - 1) * 16);
     seq.forEach((p, i) =>
       later(
         () => {
@@ -11700,10 +12188,10 @@ function catchGame(level, game) {
     spawn = 0,
     items = [],
     fx = [];
-  const stamina = (n) => (n <= 0 ? 0 : Math.min(42, Math.round(n * 1.65) + Math.floor(n / 4) * 2));
+  const stamina = (n) => (n <= 0 ? 0 : Math.floor(n/5));
   function hud() {
     const v = stamina(score);
-    setReward(`⚡ +${v}`);
+    setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
     stat.textContent = `得分 ${score} · 连击 ${combo} · ${left.toFixed(1)}s`;
     if (btn && btn.textContent !== '收好果篮') btn.textContent = '收好果篮';
   }
@@ -11714,7 +12202,7 @@ function catchGame(level, game) {
       return;
     }
     running = false;
-    const win = score >= Math.min(60, 21 + Math.floor((level - 1) * 1.5));
+    const win = score >= Math.min(45, 25 + Math.floor((level - 1) * 1.5));
     finish(
       win,
       timeout ? `时间到！得分 ${score}` : `满篮收摊！得分 ${score}`,
@@ -11754,9 +12242,9 @@ function catchGame(level, game) {
         x: 28 + Math.random() * 334,
         y: -34,
         r: 20 + Math.random() * 5,
-        v: 145 + Math.min(120, level * 6) + Math.random() * 48,
+        v: 178 + Math.min(120, level * 6) + Math.random() * 48,
         kind:
-          Math.random() < 0.16
+          Math.random() < 0.22
             ? 'bad'
             : ['fresh5', 'fresh6', 'fresh7', 'farm2', 'farm4'][Math.floor(Math.random() * 5)],
       });
@@ -11899,8 +12387,8 @@ function catchGame(level, game) {
       oy = 136;
 
     // 进阶参考线（达到后可解锁下一关 + 额外满篓奖，上不封顶：拿得越多体力越高！）
-    const passGoal = 27 + Math.min(15, (level - 1) * 2);
-    const tideMax = Math.max(19, 24 - (level - 1) * 0.45);
+    const passGoal = 30 + Math.min(12, (level - 1) * 2);
+    const tideMax = Math.max(16, 21 - (level - 1) * 0.45);
 
     let time = tideMax,
       cargo = 0,
@@ -11915,9 +12403,9 @@ function catchGame(level, game) {
 
     function calcTideStamina(c) {
       if (c <= 0) return 0;
-      const perUnit = 1.35 + Math.min(0.55, (level - 1) * 0.08);
-      const fullBonus = c >= passGoal ? 6 : 0;
-      return Math.max(2, Math.round(c * perUnit) + fullBonus);
+
+
+      return Math.floor(c/7)+(c>=passGoal?1:0);
     }
 
     // 铺满丰盛分层海货（总价值约 38~46 分，越往深海大货越多，贪心多捡奖励翻倍！）
@@ -12167,7 +12655,7 @@ function catchGame(level, game) {
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'left';
       ctx.font = 'bold 13.5px system-ui';
-      ctx.fillText(`竹篓 ${cargo} / ${passGoal}　体力 +${curStam}`, 34, 58);
+      ctx.fillText(`竹篓 ${cargo} / ${passGoal}　体力 +${GAME.arcadePayout(game.key,curStam)}`, 34, 58);
       // 进阶满篓奖励槽（超额继续暴涨体力）
       rounded(ctx, 34, 69, 202, 10, 5, 'rgba(255,255,255,0.18)');
       rounded(ctx, 34, 69, Math.max(8, 202 * fillRatio), 10, 5, cargo >= passGoal ? '#4ade80' : '#fbbf24');
@@ -12196,7 +12684,7 @@ function catchGame(level, game) {
           cargo,
         );
       } else {
-        const salvage = cargo > 0 ? Math.max(2, Math.floor(calcTideStamina(cargo) * 0.35)) : 0;
+        const salvage = cargo > 0 ? Math.max(0, Math.floor(calcTideStamina(cargo) * 0.35)) : 0;
         finish(
           false,
           '巨浪吞没浅滩，竹篓冲散大半！',
@@ -12249,7 +12737,7 @@ function catchGame(level, game) {
         if(it.trash)play('playError');else play('cue',it.pearl||it.gold?'rare':'splash',combo);
         if (cargo >= passGoal && !notifiedPass) {
           notifiedPass = true;play('cue','full');
-          toast('🎉 已获满篓奖(+6⚡)！继续多捡多得，记得退回底排上岸！');
+          toast('🎉 已满篓！回到底排上岸结算。');
         }
       } else {
         play('playTap');
@@ -12341,8 +12829,8 @@ function catchGame(level, game) {
     const OX = Math.round((390 - N * CELL) / 2); // 30
     const OY = 162;
 
-    const passGroups = 10 + Math.min(10, (level - 1) * 2);
-    const maxTime = 48;
+    const passGroups = 13 + Math.min(9, (level - 1) * 2);
+    const maxTime = 40;
 
     const s = stage(
       '滑动交换凑3消，消除组数越多体力奖励越高，随时可点下方按钮立即结算！',
@@ -12375,9 +12863,9 @@ function catchGame(level, game) {
     const settleBtn = $('pet-settle');
     function calcPetStamina(g) {
       if (g <= 0) return 0;
-      const base = g <= 12 ? g * 2 : 24 + Math.round((g - 12) * 1.8);
-      const lvBonus = Math.floor(g * Math.min(0.5, (level - 1) * 0.08));
-      return base + lvBonus + Math.floor(g/5)*3;
+
+
+      return Math.floor(g/3)+(g>=passGroups?1:0);
     }
 
     function syncPetHud() {
@@ -12608,7 +13096,7 @@ function catchGame(level, game) {
         notifiedPass = true;play('cue','full');
         toast('🎉 已达进阶组数！继续消组数越多体力越高，随时可结算！');
       } else if (chainStep >= 2) {
-        const bonusSec = Math.min(2.2, 0.75 * chainStep);
+        const bonusSec = Math.min(1.2, 0.4 * chainStep);
         timeLeft = Math.min(maxTime + 8, timeLeft + bonusSec);
         toast(`🔥 ${chainStep}连消！组数+${Math.max(1, groupCount) + bombExtraGroups} · 时间+${bonusSec.toFixed(1)}s`);
 
@@ -12793,7 +13281,7 @@ function catchGame(level, game) {
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'left';
       ctx.font = 'bold 13.5px system-ui';
-      ctx.fillText(`已消 ${groups} / ${passGroups} 组　体力 +${curStam}`, 34, 65);
+      ctx.fillText(`已消 ${groups} / ${passGroups} 组　体力 +${GAME.arcadePayout(game.key,curStam)}`, 34, 65);
       rounded(ctx, 34, 77, 204, 11, 6, 'rgba(255,255,255,0.18)');
       rounded(ctx, 34, 77, Math.max(8, 204 * ratio), 11, 6, ratio >= 1 ? '#4ade80' : '#f472b6');
 
@@ -12939,8 +13427,8 @@ function catchGame(level, game) {
       { name: '鱿鱼串', icon: '🦑', cust: 'cust_surfer', speed: 0.19 },
       { name: '玉米串', icon: '🌽', cust: 'cust_kid', speed: 0.15 },
     ];
-    const heatLow = .58;
-    const heatHigh = .90 - Math.min(.08,(level-1)*.008);
+    const heatLow = .63;
+    const heatHigh = .85 - Math.min(.08,(level-1)*.008);
     let rescues = 0;
     const count = Math.min(3, 2 + Math.floor(level / 3));
     const shuffled = [...items].sort(() => Math.random() - 0.5);
@@ -13091,7 +13579,7 @@ function catchGame(level, game) {
         finish(
           true,
           '火候精准，顾客吃得开心！',
-          reward + Math.max(0,3-rescues) + Math.min(12, bestStreak * 2),
+          reward + Number(!rescues) + Math.min(2, bestStreak),
           'water',
           level + 1,
           bestStreak,
@@ -13584,7 +14072,7 @@ window.TicketModule = (() => {
     };
     const read = () => ({
       tickets: Math.max(0, Number(state.tickets) || 0),
-      progress: (Number(state.ordersDone) || 0) % 3,
+      progress: Math.max(0, Math.min(9, Number(state.ticketProgress) || 0)),
       coins: Number(state.coins) || 0,
       gems: Number(state.diamonds) || 0,
       luck: clampLuck(state.luck),
@@ -13603,16 +14091,40 @@ window.TicketModule = (() => {
       return Math.min(100, clampLuck(state.luck) + Math.max(0, (Number(state.playerLv) || 1) - 1) * 2);
     }
     function boostChance() {
-      return effectiveLuck() / 220;
+      return Math.min(0.08, effectiveLuck() / 1250);
     }
-    function outcome(type, symbols, number, bet) {
-      const boosted = Math.random() < boostChance();
-      if (type === 'wheel') {
-        if (boosted && number === 9 && bet !== '18') number = bet === 'small' ? 8 : 10;
-        return number;
+    function shuffled(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
       }
-      if (boosted && new Set(symbols).size > 1) symbols = [symbols[0], symbols[0], symbols[0]];
-      return symbols;
+      return list;
+    }
+    function pattern(type) {
+      const p = shuffled([...PALETTE]),
+        roll = Math.random();
+      if (roll < 0.006 + boostChance() * 0.05) return Array(3).fill('金贝');
+      if (type === 'slot')
+        return roll < 0.09 + boostChance() ? Array(3).fill(p.find((x) => x !== '金贝')) : p.slice(0, 3);
+      if (roll < 0.035 + boostChance() * 0.25) return Array(3).fill(p.find((x) => x !== '金贝'));
+      return roll < Math.min(0.24, 0.18 + boostChance()) ? shuffled([p[0], p[0], p[1]]) : p.slice(0, 3);
+    }
+    function pickTicket(r, i) {
+      if (!Number.isInteger(i) || i < 0 || !r.puzzle || r.done) return false;
+      if (r.type === 'royal') {
+        if (i > 1 || r.picks.length >= 3) return false;
+        const ok = r.puzzle[r.picks.length] === i;
+        r.picks.push(i);
+        if (!ok || r.picks.length === 3) settle(r, ok ? 260 : 0, ok && r.jackpot ? 3 : 0);
+      } else {
+        if (i >= r.puzzle.length || r.picks.includes(i)) return false;
+        r.picks.push(i);
+        const ok = r.puzzle[i];
+        if (!ok || r.type === 'gold' || r.picks.length === 2)
+          settle(r, ok ? (r.type === 'gold' ? 55 : 105) : 0, ok && r.jackpot ? 1 : 0);
+      }
+      persist();
+      return true;
     }
     function buy(type, bet = 'small') {
       if (
@@ -13626,15 +14138,24 @@ window.TicketModule = (() => {
         return false;
       if (type === 'wheel' && !['small', 'big', '18'].includes(bet)) return false;
       busy = true;
-      const symbols = type === 'wheel' ? [] : Array.from({ length: 3 }, () => pickLine(PALETTE));
-      const number = type === 'wheel' ? 1 + Math.floor(Math.random() * 18) : 0;
-      const result = outcome(type, symbols, number, bet);
+      const symbols = ['scratch', 'slot'].includes(type) ? pattern(type) : [];
+      const puzzle =
+        type === 'gold'
+          ? shuffled([1, 0, 0, 0, 0])
+          : type === 'diamond'
+            ? shuffled([1, 1, 1, 0, 0, 0])
+            : type === 'royal'
+              ? Array.from({ length: 3 }, () => Math.floor(Math.random() * 2))
+              : null;
       state.ticketRound = {
         id: ++serial,
         type,
         bet,
-        number: type === 'wheel' ? result : 0,
-        symbols: type === 'wheel' ? [] : result,
+        number: type === 'wheel' ? 1 + Math.floor(Math.random() * 18) : 0,
+        symbols,
+        puzzle,
+        picks: [],
+        jackpot: Math.random() < 0.025 + boostChance() * 0.25,
         stage: 0,
         done: false,
         revealed: false,
@@ -13666,33 +14187,32 @@ window.TicketModule = (() => {
     }
     function reveal() {
       const r = state.ticketRound;
-      if (!r || r.done || r.revealed || busy) return false;
+      if (!r || r.puzzle || r.type === 'map' || r.done || r.revealed || busy) return false;
       busy = true;
       r.revealed = true;
       let coins = 0,
         gems = 0;
       if (r.type === 'wheel') {
-        if (r.bet === '18' && r.number === 18) coins = 240;
+        if (r.bet === '18' && r.number === 18) coins = 110;
         else if (
-          (r.bet === 'small' && r.number <= 8) ||
-          (r.bet === 'big' && r.number >= 10 && r.number <= 17)
+          (r.bet === 'small' && r.number <= 5) ||
+          (r.bet === 'big' && r.number >= 14 && r.number <= 18)
         )
-          coins = 35;
+          coins = 24;
       } else if (r.type === 'slot') {
         const same = new Set(r.symbols).size === 1;
         if (same) {
-          coins = r.symbols[0] === '金贝' ? 240 : 90;
+          coins = r.symbols[0] === '金贝' ? 160 : 70;
           if (r.symbols[0] === '金贝') gems = 2;
-        } else if (new Set(r.symbols).size === 2) coins = 20;
+        }
       } else {
         const distinct = new Set(r.symbols).size;
         const tier = r.type;
+        if (distinct === 2) coins = symbolPrices[tier][0];
         if (distinct === 1) {
-          if (r.symbols[0] === '金贝') {
-            coins = symbolPrices[tier][1];
-            gems = symbolPrices[tier][2];
-          } else coins = symbolPrices[tier][1];
-        } else if (distinct === 2) coins = symbolPrices[tier][0];
+          coins = symbolPrices[tier][1];
+          if (r.symbols[0] === '金贝') gems = symbolPrices[tier][2];
+        }
       }
       settle(r, coins, gems);
       busy = false;
@@ -13708,6 +14228,8 @@ window.TicketModule = (() => {
         persist();
         return true;
       }
+      if (typeof action === 'string' && /^pick:[0-5]$/.test(action))
+        return pickTicket(r, Number(action.slice(5)));
       if (action === 'reveal') return reveal();
       if (r.type !== 'map') return false;
       if (action === 'claim' && r.stage > 0 && !r.paid) {
@@ -13716,13 +14238,13 @@ window.TicketModule = (() => {
         return true;
       }
       if (action !== 'advance') return false;
-      if (r.stage && !r.xrayArmed && Math.random() >= Math.min(0.82, 0.45 + effectiveLuck() / 250)) {
+      if (!r.xrayArmed && Math.random() >= (r.stage === 0 ? 0.2 : 0.34) + boostChance()) {
         r.coins = r.gems = 0;
         r.done = true;
         r.paid = true;
       } else {
         r.stage++;
-        r.coins = [0, 12, 38, 100][r.stage];
+        r.coins = [0, 16, 39, 98][r.stage];
         r.gems = r.stage === 3 ? 2 : 0;
         if (r.stage === 3) settle(r, r.coins, r.gems);
       }
@@ -13736,7 +14258,7 @@ window.TicketModule = (() => {
     }
     function scratch(progress, paths) {
       const r = state.ticketRound;
-      if (!r || r.done || !['scratch', 'gold', 'diamond', 'royal'].includes(r.type)) return false;
+      if (!r || r.done || r.type !== 'scratch') return false;
       r.progress = Math.max(r.progress || 0, Math.min(1, Number(progress) || 0));
       if (Array.isArray(paths))
         r.scratchPaths = paths.map((path) => path.map((p) => [Number(p[0]), Number(p[1])]));
@@ -13751,7 +14273,7 @@ window.TicketModule = (() => {
         return false;
       }
       state.luck = clampLuck(state.luck + (cfg.luckAdd || 0));
-      state.tickets = Math.max(0, state.tickets + (cfg.ticketAdd || 0));
+      // Ticket booster fields from old configs are ignored: items cannot mint tickets.
       if (cfg.xrayAdd) state.propsBag.xray_charges = (state.propsBag.xray_charges || 0) + cfg.xrayAdd;
       persist();
       return true;
@@ -13777,12 +14299,6 @@ window.TicketModule = (() => {
       persist();
       return true;
     }
-    function creditTickets(n) {
-      const amount = Math.max(0, Math.floor(Number(n) || 0));
-      state.tickets += amount;
-      persist();
-      return state.tickets;
-    }
     return {
       read,
       buy,
@@ -13792,7 +14308,7 @@ window.TicketModule = (() => {
       useBooster,
       buyScraper,
       useXray,
-      creditTickets,
+
       celebrateKind: (r) => (r && (r.gems > 0 || r.coins >= 100) ? 'big' : 'normal'),
       odds: () => {
         const q = boostChance();
@@ -13815,21 +14331,21 @@ window.TicketModule = (() => {
 window.Lottery = (() => {
   const names = {
     scratch: '贝壳刮刮乐',
-    gold: '黄金刮刮乐',
-    diamond: '钻石刮刮乐',
-    royal: '皇家刮刮乐',
+    gold: '金贝寻宝',
+    diamond: '双珠潜水',
+    royal: '月夜岔路',
     wheel: '幸运轮盘',
     slot: '海神老虎机',
     map: '灯塔寻宝票',
   };
   const rules = {
     scratch: '两同得 12 金币，三同得 30 金币；三枚金贝得 30 金币和 1 钻石。',
-    wheel: '押小/大基础中奖率 8/18，押18为 1/18；押小/大时幸运强化可将9号转成对应中奖号。',
-    map: '第一站 12 金币，第二站累计 38 金币，第三站累计 100 金币和 2 钻石；可随时收下。',
-    slot: '三个相同图案基础概率 1/16，普通三连得 90 金币，金贝三连得 240 金币和 2 钻石。',
-    gold: '两同得 25 金币，三同得 75 金币；金贝三连得 75 金币和 2 钻石。',
-    diamond: '两同得 45 金币，三同得 140 金币；金贝三连得 140 金币和 4 钻石。',
-    royal: '两同得 100 金币，三同得 360 金币；金贝三连得 360 金币和 12 钻石。',
+    wheel: '小号 1–5、大号 14–18，猜中 24 金币；单押 18 号猜中 110 金币。',
+    map: '每一站都可能触礁。三站累计 16、39、98 金币，第三站另赠 2 红钻。',
+    slot: '三枚相同得 70 金币，金贝三连得 160 金币和 2 红钻。',
+    gold: '五只宝箱里有一枚金贝。只能开一只，找到得 55 金币。',
+    diamond: '六处礁石下藏着三枚珍珠。连续找到两枚得 105 金币，碰到海星即结束。',
+    royal: '每一站选左或右，连续三次选对航线得 260 金币。走错即结束。',
   };
   function render(host, api) {
     let bet = 'small';
@@ -14004,39 +14520,46 @@ window.Lottery = (() => {
     const reelIcon = (x) =>
       ART.getSrc({ 粉贝: 'shell_2', 蓝贝: 'shell_3', 紫贝: 'shell_4', 金贝: 'shell_7' }[x]);
     function spinSlot(r) {
-      const reels = host.querySelectorAll('.lb-slot-reels span');
+      const reels = [...host.querySelectorAll('.lb-slot-reels span')];
       if (!reels.length || r.done) return;
-      const start = performance.now(),
-        duration = reduced ? 320 : 1950;
-      const keys = ['粉贝', '蓝贝', '紫贝', '金贝'];
+      const symbols = ['粉贝', '蓝贝', '紫贝', '金贝'];
+      const start = performance.now();
       let last = -1;
+      const strips = reels.map((el, i) => {
+        const n = 14 + i * 5;
+        el.innerHTML =
+          '<div class="reel-strip">' +
+          Array.from(
+            { length: n + 2 },
+            (_, j) => '<img alt="" src="' + reelIcon(j === n ? r.symbols[i] : symbols[(j + i) % 4]) + '">',
+          ).join('') +
+          '</div>';
+        return { el: el.firstChild, n, stop: reduced ? 180 : 1550 + i * 520 };
+      });
       function tick(now) {
         if (!active) return;
-        const t = Math.min(1, (now - start) / duration);
-        reels.forEach((el, i) => {
-          const img = el.firstElementChild,
-            u = Math.min(1, t / (0.62 + i * 0.19));
-          const phase = (1 - (1 - u) ** 2) * (13 + i * 3),
-            step = Math.floor(phase);
-          if (u >= 1) {
-            if (el.dataset.locked) return;
+        let spinning = false;
+        strips.forEach(({ el, n, stop }, i) => {
+          const u = Math.min(1, (now - start) / stop);
+          if (u < 1) spinning = true;
+          const y = (1 - (1 - u) ** 2) * n;
+          el.style.transform = 'translateY(' + -y * 100 + '%)';
+          if (u === 1 && !el.dataset.locked) {
             el.dataset.locked = '1';
-            img.src = reelIcon(r.symbols[i]);
-            img.style.transform = 'none';
             SFX.playSlotStop(i);
-          } else {
-            if (img.dataset.step != step) {
-              img.src = reelIcon(keys[(step + i) % 4]);
-              img.dataset.step = step;
-            }
-            img.style.transform = 'translateY(' + (phase - step - 0.5) * 125 + '%)';
+            if (!reduced)
+              el.animate(
+                [{ translate: '0 0' }, { translate: '0 -7%' }, { translate: '0 4%' }, { translate: '0 0' }],
+                { duration: 240 },
+              );
           }
         });
-        if (Math.floor(t * 17) !== last) {
-          last = Math.floor(t * 17);
-          SFX.playSlotTick(last);
+        const step = Math.floor((now - start) / 95);
+        if (step !== last) {
+          last = step;
+          SFX.playSlotTick(step);
         }
-        if (t < 1) frame = requestAnimationFrame(tick);
+        if (spinning || now - start < strips[2].stop + 250) frame = requestAnimationFrame(tick);
         else act('reveal');
       }
       frame = requestAnimationFrame(tick);
@@ -14046,13 +14569,16 @@ window.Lottery = (() => {
     function lobby(s = api.read()) {
       const odds = api.odds?.() || { boost: 0, payout: 1 };
       const details = (type) => {
-        if (type === 'wheel') {
-          const chance = bet === '18' ? 1 / 18 : 8 / 18 + odds.boost / 18;
-          return `本注中奖率 ${(chance * 100).toFixed(1)}%`;
-        }
-        if (type === 'map')
-          return `下一站安全率 ${(Math.min(0.82, 0.45 + Math.min(100, (s.luck || 0) + Math.max(0, (s.playerLv || 1) - 1) * 2) / 250) * 100) | 0}%（首站必达）`;
-        return `本票任意有奖组合概率 ${((0.625 + 0.375 * odds.boost) * 100).toFixed(1)}%`;
+        const p = {
+          scratch: Math.min(0.24, 0.18 + odds.boost),
+          gold: 0.2,
+          diamond: 0.2,
+          royal: 0.125,
+          slot: 0.09 + odds.boost,
+          wheel: bet === '18' ? 1 / 18 : 5 / 18,
+          map: 0.2 + odds.boost,
+        }[type];
+        return (type === 'map' ? '首站安全率 ' : '中奖率 ') + (p * 100).toFixed(1) + '%';
       };
       const rows = Object.keys(names)
         .map((type, index) => {
@@ -14074,7 +14600,7 @@ window.Lottery = (() => {
 
             </div>
             <div class="lb-ticket-info"><div class="lb-ticket-heading"><h3>${names[type]}</h3></div>
-              <p>${rules[type]}<br/><small>${details(type)} · 强化率 ${Math.round(odds.boost * 100)}% · 金币结算 ×${odds.payout.toFixed(2)}</small></p>
+              <p>${rules[type]}<br/><small>${details(type)} · 金币结算 ×${odds.payout.toFixed(2)}</small></p>
               ${
                 type === 'wheel'
                   ? '<div class="lb-bets" aria-label="选择下注" >' +
@@ -14215,7 +14741,75 @@ window.Lottery = (() => {
         '</div>'
       );
     }
+    function choiceTicket(r) {
+      const route = r.type === 'royal',
+        dive = r.type === 'diamond';
+      const card = (i, key, label, disabled) =>
+        '<button data-action="pick:' +
+        i +
+        '" ' +
+        (disabled ? 'disabled' : '') +
+        '><img src="' +
+        ART.getSrc(key) +
+        '"><b>' +
+        label +
+        '</b></button>';
+      const choices = route
+        ? '<div class="moon-path">' +
+          [0, 1, 2]
+            .map(
+              (j) =>
+                '<span>' +
+                (j < r.picks.length ? (r.picks[j] === r.puzzle[j] ? '✓' : '×') : j + 1) +
+                '</span>',
+            )
+            .join('') +
+          '</div>' +
+          (r.done ? '' : card(0, 'azure6', '左航道') + card(1, 'azure9', '右航道'))
+        : r.puzzle
+            .map((win, i) => {
+              const chosen = r.picks.includes(i),
+                open = r.done || chosen;
+              return card(
+                i,
+                open ? (win ? (dive ? 'shell_6' : 'reef1') : 'reef4') : dive ? 'shell_3' : 'ui_chest',
+                chosen ? '已选' : open ? (win ? '宝藏' : '海星') : '第 ' + (i + 1) + ' 处',
+                open,
+              );
+            })
+            .join('');
+      return (
+        '<article class="paper-slip"><img class="ticket-print" src="' +
+        ART.getSrc('foil' + tiers.indexOf(r.type)) +
+        '"><header><b>' +
+        names[r.type] +
+        '</b><small>' +
+        (route ? '航程 ' + r.picks.length + '/3' : dive ? '潜水 ' + r.picks.length + '/2' : '五选一') +
+        '</small></header><p>' +
+        rules[r.type] +
+        '</p><div class="ticket-options ' +
+        r.type +
+        '">' +
+        choices +
+        '</div>' +
+        (r.done
+          ? '<div class="lb-result ' +
+            (r.coins ? 'paid' : '') +
+            '">' +
+            (r.coins
+              ? '金币 +' + r.coins + (r.gems ? ' · 红钻 +' + r.gems : '')
+              : route
+                ? '走错了航道'
+                : '这次遇到了海星') +
+            '</div>'
+          : '') +
+        '</article><div class="lb-actions">' +
+        (r.done ? button('close', '返回票亭') : '') +
+        '</div>'
+      );
+    }
     function game(r) {
+      if (r.puzzle) return choiceTicket(r);
       if (tiers.includes(r.type)) return printedTicket(r);
       let visual, actions;
       if (r.type === 'wheel') {
@@ -14228,7 +14822,7 @@ window.Lottery = (() => {
         const port = ports[r.stage];
         visual = `<div class="voyage-scene" aria-label="三座灯塔与启航码头"><div class="voyage-ship" style="left:${port[0]}%;top:${port[1]}%;transform:translate(-50%,-88%) scale(${1 - (82 - port[1]) * 0.006})"><i></i></div></div>
           <p class="voyage-caption">${r.done ? (r.coins ? '寻宝奖励已收下' : '船在近岸触礁，本票寻宝结束') : r.stage ? '已停靠第 ' + r.stage + ' 座灯塔 · ' + r.coins + ' 金币' : '小船已在码头就绪'}</p>
-          <p>第一站 12 金币 · 第二站累计 38 金币 · 第三站累计 100 金币和 2 钻石</p>`;
+          <p>首站也可能触礁 · 成功停靠后可提前收下</p>`;
         actions =
           button('advance', r.stage ? '继续寻宝' : '点亮第一座灯塔') +
           (r.stage ? button('claim', '收下 ' + r.coins + ' 金币') : '') +
@@ -14243,8 +14837,8 @@ window.Lottery = (() => {
     function draw() {
       const s = api.read();
       balances(s);
-      host.innerHTML = `<section class="lottery-booth ${s.round ? '' : 'ticket-office'}" style="--ticket-window:url('${safeUrl(asset('ticket_window', 'ticket-window.webp'))}');--wheel-cabinet:url('${safeUrl(asset('wheel_cabinet', 'wheel-cabinet.webp'))}');--scratch-ticket:url('${safeUrl(asset('shell_ticket', 'shell-ticket.webp'))}');--lighthouse-sea:url('${safeUrl(asset('lighthouse_sea', 'lighthouse-sea.webp'))}');--sailboat:url('${safeUrl(asset('sailboat', 'sailboat.webp'))}')"><div class="lb-counter"><span>购票机会</span><strong>${s.tickets}</strong><small>服务进度 ${s.progress}/3</small></div>${s.round ? game(s.round) : lobby(s)}<p class="lb-notice" role="status">${notice}</p></section>`;
-      if (['scratch', 'gold', 'diamond', 'royal'].includes(s.round?.type) && !s.round.done) bindScratch();
+      host.innerHTML = `<section class="lottery-booth ${s.round ? '' : 'ticket-office'}" style="--ticket-window:url('${safeUrl(asset('ticket_window', 'ticket-window.webp'))}');--wheel-cabinet:url('${safeUrl(asset('wheel_cabinet', 'wheel-cabinet.webp'))}');--scratch-ticket:url('${safeUrl(asset('shell_ticket', 'shell-ticket.webp'))}');--lighthouse-sea:url('${safeUrl(asset('lighthouse_sea', 'lighthouse-sea.webp'))}');--sailboat:url('${safeUrl(asset('sailboat', 'sailboat.webp'))}')"><div class="lb-counter"><span>购票机会</span><strong>${s.tickets}</strong><small>服务进度 ${s.progress}/10</small></div>${s.round ? game(s.round) : lobby(s)}<p class="lb-notice" role="status">${notice}</p></section>`;
+      if (s.round?.type === 'scratch' && !s.round.done) bindScratch();
     }
     function bindScratch() {
       const canvas = host.querySelector('.scratch-film'),
@@ -14395,17 +14989,38 @@ window.Lottery = (() => {
       if (!b) return;
       const s = api.read();
       notice = '';
-      if(b.dataset.stake)return GAME.openPoker(Number(b.dataset.stake));
-      if(b.hasAttribute('data-poker')){
-        if(GAME.pokerLabel()==='继续牌局')return GAME.openPoker();
-        const panel=host.querySelector('.buyin');
-        if(panel){panel.remove();return}
-        b.insertAdjacentHTML('afterend','<div class="buyin"><b>每手带入小店金币</b><p>共三手，每手结束退回桌上余额。输光最多损失当手带入额。当前余额 '+s.coins+' 金币。</p>'+[300,1000,3000].map(n=>'<button data-stake="'+n+'" '+(s.coins<n?'disabled':'')+'>'+n+' 金币</button>').join('')+'</div>');
+      if (b.dataset.stake) return GAME.openPoker(Number(b.dataset.stake));
+      if (b.hasAttribute('data-poker')) {
+        if (GAME.pokerLabel() === '继续牌局') return GAME.openPoker();
+        const panel = host.querySelector('.buyin');
+        if (panel) {
+          panel.remove();
+          return;
+        }
+        b.insertAdjacentHTML(
+          'afterend',
+          '<div class="buyin"><b>每手带入小店金币</b><p>共三手，每手结束退回桌上余额。输光最多损失当手带入额。当前余额 ' +
+            s.coins +
+            ' 金币。</p>' +
+            [300, 1000, 3000]
+              .map(
+                (n) =>
+                  '<button data-stake="' +
+                  n +
+                  '" ' +
+                  (s.coins < n ? 'disabled' : '') +
+                  '>' +
+                  n +
+                  ' 金币</button>',
+              )
+              .join('') +
+            '</div>',
+        );
         return;
       }
       if (b.dataset.type) {
         if (!api.buy(b.dataset.type, bet))
-          notice = s.tickets < 1 ? '服务满三位顾客后再来购票。' : '请检查金币余额和票面等级。';
+          notice = s.tickets < 1 ? '服务满十位顾客后再来购票。' : '请检查金币余额和票面等级。';
       } else if (b.dataset.bet) bet = b.dataset.bet;
       else if (b.dataset.tool) {
         if (!api.useBooster?.(b.dataset.tool)) notice = '背包中没有该道具，或当前票局尚未结束。';
@@ -14464,7 +15079,7 @@ window.Lottery = (() => {
 // ===== game.js =====
 // 海滨假日集市 - 全动态鲜活角色动画 + 7×9核心合成棋盘 + 严密数值平衡引擎
 window.GAME = (function () {
-  const SAVE_KEY = 'seaside_merge_holiday_v3';
+  const SAVE_KEY = 'seaside_merge_holiday_v5';
   const COLS = GAME_DATA.BOARD_COLS; // 7
   const ROWS = GAME_DATA.BOARD_ROWS; // 9
   const TOTAL_CELLS = COLS * ROWS;   // 63
@@ -14512,9 +15127,9 @@ window.GAME = (function () {
     board[16] = { uid: nextUid(), kind: 'item', chainId: 'shell', level: 3 };
 
     const s = {
-      stamina: 45,
-      coins: 40,
-      diamonds: 2,
+      stamina: 24,
+      coins: 20,
+      diamonds: 1,
       playerLv: 1,
       xp: 0,
       multiplier: 1,
@@ -14529,7 +15144,7 @@ window.GAME = (function () {
       discovered: { shell: [1, 2, 3] },
       orders: [],
       ordersDone: 0,
-      tickets: 0,
+      tickets: 0,ticketProgress:0,
       ticketRound: null,
       miniLevels: { bubble: 1, water: 1, flight: 1 }
     };
@@ -14565,10 +15180,30 @@ const cropsMore = [
 ];
 for (const [id, n, minutes, p] of cropsMore)
   GARDEN_CROPS.push({ id, n, t: minutes * 60, p, xp: Math.ceil(p / 2) });
-const harvestEnergy = [12, 16, 22, 30, 38, 56, 105, 17, 14, 24, 21, 28, 33, 26, 46, 34, 51, 13, 19];
+for (const c of GARDEN_CROPS) c.p = Math.max(1, Math.round(Math.sqrt(c.p) * 1.25));
+const harvestEnergy = [1, 1, 2, 2, 3, 4, 7, 1, 1, 2, 1, 2, 2, 2, 3, 2, 4, 1, 1];
+function homeAvailable(n) {
+  return Math.max(0, Math.min(n, 16 - (state?.homeEnergy || 0)));
+}
+function grantHome(n) {
+  const amount = homeAvailable(n);
+  state.homeEnergy += amount;
+  state.stamina += amount;
+  return amount;
+}
+function petLevel(p) {
+  return Math.min(12, 1 + Math.floor(p.aff / 30));
+}
+function petPower(p) {
+  return +(1 + (petLevel(p) - 1) * 0.08).toFixed(2);
+}
+
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
-  return [Math.round(harvestEnergy[i] * factor*(1+talent('harvest'))), Math.ceil(GARDEN_CROPS[i].p * 0.35 * factor)];
+  return [
+    homeAvailable(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest')))),
+    Math.ceil(GARDEN_CROPS[i].p * 0.35 * factor),
+  ];
 }
 const produceKey = (i) => (i < 7 ? 'farm' + i : 'fresh' + (i - 7));
 const dishKey = (i) => ['farm', 'fresh', 'grow', 'supply'][Math.floor(i / 4)] + (12 + (i % 4));
@@ -14604,8 +15239,8 @@ const furniture =
 const decorKey = (i) => (i >= 16 ? 'azure' + (i - 15) : 'decor' + i);
 const recipes = [
   ['草莓奶昔', [2], ''],
-  ['田园沙拉', [0, 1], '暴击 +10% 持续 5 分钟'],
-  ['热带果汁', [3, 4], '全体顾客耐心 +120 秒'],
+  ['田园沙拉', [0, 1], '暴击 +10% 持续 45 秒'],
+  ['热带果汁', [3, 4], '全体顾客耐心 +30 秒'],
   ['黄金蛋糕', [6], '幸运 +50'],
 ];
 recipes.push(
@@ -14614,18 +15249,18 @@ recipes.push(
   ['炭烤彩蔬', [9, 10], '暴击产出 8 次'],
   ['蜜桃挞', [11, 2], '双倍订单 1 次'],
   ['鲜榨葡萄汁', [12], '幸运 +12'],
-  ['薄荷柠檬水', [13, 17], '全员耐心 +90 秒'],
+  ['薄荷柠檬水', [13, 17], '全员耐心 +25 秒'],
   ['椰香布丁', [14], '速生种子 +4'],
-  ['蓝莓芝士蛋糕', [15, 2], '彩票 +2'],
+  ['蓝莓芝士蛋糕', [15, 2], '幸运 +8'],
   ['火龙果冰沙', [16, 14], ''],
   ['奶油菌菇汤', [18, 7], ''],
   ['南瓜派', [5, 7], '双倍订单 2 次'],
   ['薄荷茶', [17], ''],
 );
-const mealEnergy = [60, 36, 85, 180, 52, 32, 55, 65, 57, 49, 75, 84, 145, 65, 110, 25];
+const mealEnergy = [3, 2, 4, 8, 3, 2, 3, 3, 3, 2, 4, 4, 7, 3, 6, 1];
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
-const petAge = (p) => (p.aff >= 100 ? 2 : p.aff >= 30 ? 1 : 0);
+const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
 const ageName = (p) => ['幼崽', '少年', '成年'][petAge(p)];
 const petFrame = (p, n = 0) => (petAge(p) === 2 ? 'adult' : 'cub') + (p.i * 4 + n);
 const escapeName = (t) => String(t).replace(/[<>&"']/g, '');
@@ -14636,7 +15271,7 @@ function gardenBonus(k) {
   let v = builds.reduce((a, b, i) => a + (g.builds.includes(i) && b[2] === k ? b[3] : 0), 0);
   for (const p of g.pets) {
     if (!p.active || p.end) continue;
-    const f = 1 + 0.5 * petAge(p);
+    const f = petPower(p);
     v +=
       {
         treasure: [0, 1],
@@ -14653,40 +15288,45 @@ function gardenBonus(k) {
   }
   return v + (k === 'crit' && g.salad > Date.now() ? 0.1 : 0);
 }
-function mealReward(i){return Math.round(mealEnergy[i]*(1+talent('cooking')+(ownsBlue(10)?.1:0)))}
-function pearlReward(i){
- const f=1+talent('pearls');
- return [Math.round([12,26,50][i]*f),Math.round([10,35,115][i]*f)];
+function mealReward(i) {
+  return homeAvailable(Math.round(mealEnergy[i] * (1 + talent('cooking') + (ownsBlue(10) ? 0.1 : 0))));
 }
-function cropSeconds(i){
- const reduction=Math.min(.5,gardenBonus('farm')+talent('farm_time')+(ownsBlue(11)?.1:0));
- return Math.round(GARDEN_CROPS[i].t*(1-reduction));
+function pearlReward(i) {
+  const f = 1 + talent('pearls');
+  return [homeAvailable(Math.round([1, 2, 3][i] * f)), Math.round([2, 5, 12][i] * f)];
 }
-function expeditionMinutes(){return 30-talent('trail')}
-function expeditionGold(){return 120+talent('treasure')}
+function cropSeconds(i) {
+  const reduction = Math.min(0.5, gardenBonus('farm') + talent('farm_time') + (ownsBlue(11) ? 0.1 : 0));
+  return Math.round(GARDEN_CROPS[i].t * (1 - reduction));
+}
+function expeditionMinutes() {
+  return 30 - talent('trail');
+}
+function expeditionGold() {
+  return 18 + talent('treasure');
+}
 function gardenRewards() {
   const g = state.garden;
   if (!g) return;
   const now = Date.now(),
-    n = Math.min(24, Math.floor((now - g.last) / 300000));
+    n = Math.min(4, Math.floor((now - g.last) / 300000));
   if (n > 0) {
     g.last = now;
-    state.coins += Math.round(12 * n * gardenBonus('treasure'));
-    state.stamina += Math.round(4 * n * gardenBonus('energy'));
-    if (gardenBonus('treasure') && Math.random() < 0.15 * n) give('mystery_box');
+    state.coins += Math.round(2 * n * gardenBonus('treasure'));
+    grantHome(Math.round(n * gardenBonus('energy')));
+    if (gardenBonus('treasure') && Math.random() < 0.01 * n) give('mystery_box');
   }
   for (const p of g.pets)
     if (p.end && now >= p.end) {
       p.end = 0;
-      p.aff += 25;
+      p.aff = Math.min(330, p.aff + 5);
       state.blue++;
       growthGems(p);
       state.coins += expeditionGold();
-      state.diamonds++;
-      g.seeds += 4;
+      g.seeds += 1;
       const i = Math.floor(Math.random() * 16);
       g.decor.push({ i, stored: true });
-      showToast(p.name + ' 探险归来 · 1 蓝钻、' +expeditionGold()+' 金币、1 红钻、4 粒种子和' + furniture[i]);
+      showToast(p.name + ' 探险归来 · 1 蓝钻、' + expeditionGold() + ' 金币、1 粒种子和' + furniture[i]);
       SFX.playWinStage();
     }
 }
@@ -14810,7 +15450,7 @@ function lagoonView(g) {
     shells
       .map((end, i) => {
         const mins = [3, 10, 30][i],
-          [energy,gold]=pearlReward(i);
+          [energy, gold] = pearlReward(i);
         return button(
           '<span class="oyster" data-kind="' +
             i +
@@ -14834,7 +15474,7 @@ function lagoonView(g) {
               return;
             }
             if (remain(shells[i])) return showToast('珍珠正在长大，等它开壳吧');
-            state.stamina += energy;
+            grantHome(energy);
             state.coins += gold;
             shells[i] = 0;
             SFX.playDiamond();
@@ -14953,7 +15593,9 @@ function petActor(p, i, room = false) {
     '</small></button>'
   );
 }
-const yardWidths = [40, 46, 53, 34, 27, 27, 21, 16, 23, 18, 17, 15, 39, 13, 25, 17, 14, 29, 22, 32, 30, 34, 42, 41, 36];
+const yardWidths = [
+  40, 46, 53, 34, 27, 27, 21, 16, 23, 18, 17, 15, 39, 13, 25, 17, 14, 29, 22, 32, 30, 34, 42, 41, 36,
+];
 function sizeTools(pos) {
   const change = (n) => {
     pos.zoom = Math.max(60, Math.min(150, n));
@@ -15032,7 +15674,7 @@ function yardView(g) {
                 sheet,
                 row(
                   decorKey(g.decor[chosen].i),
-                  [...furniture, ...blueGoods.slice(0,9).map(t=>t.name)][g.decor[chosen].i],
+                  [...furniture, ...blueGoods.slice(0, 9).map((t) => t.name)][g.decor[chosen].i],
                   '拖动摆放，点百分比恢复原大小',
                   button('收回', () => {
                     g.decor[chosen].stored = true;
@@ -15145,7 +15787,7 @@ function farmView(g) {
   const C = GARDEN_CROPS;
   function plant(i) {
     if (g.plots[i]) return;
-    let delay = cropSeconds(g.crop)*1000;
+    let delay = cropSeconds(g.crop) * 1000;
     if (g.seeds) {
       delay *= 0.5;
       g.seeds--;
@@ -15169,7 +15811,7 @@ function farmView(g) {
       n = r < 0.04 ? 5 : r < 0.15 ? 3 : 1;
     const total = n + (g.extraHarvest > 0 ? 1 : 0);
     const [e, c] = harvestPrize(t.i, total);
-    state.stamina += e;
+    grantHome(e);
     state.coins += c;
     units += total;
     energy += e;
@@ -15214,7 +15856,7 @@ function farmView(g) {
               pic(produceKey(i)) +
                 c.n +
                 '<small>' +
-                +(cropSeconds(i)/60).toFixed(2) +
+                +(cropSeconds(i) / 60).toFixed(2) +
                 ' 分<br>体力 +' +
                 harvestPrize(i)[0] +
                 '<br>金币 +' +
@@ -15326,8 +15968,8 @@ function farmView(g) {
       'farm7',
       '扩建田地',
       '永久增加 1 块可种植土地',
-      button(g.plots.length * 25 + ' 金币', () =>
-        pay(g.plots.length * 25, 0, () => {
+      button(g.plots.length * 50 + ' 金币', () =>
+        pay(g.plots.length * 50, 0, () => {
           g.plots.push(null);
           sheet = '';
         }),
@@ -15371,7 +16013,7 @@ function plantStage(t) {
 }
 function react(p, mood, amount) {
   const age = petAge(p);
-  p.aff += amount;
+  p.aff = Math.min(330, p.aff + amount);
   p.mood = mood;
   p.until = Date.now() + (mood === 3 ? 7000 : 2100);
   SFX.pet(p.i, mood);
@@ -15391,31 +16033,32 @@ function kitchenView(g) {
   const missing = ids.filter((j) => !g.stock[j]);
   const machine = [0, 1, 0, 2, 3, 1, 6, 2, 0, 4, 5, 2, 0, 3, 2, 4][i];
   const group = Object.keys(menuGroups).find((k) => menuGroups[k].includes(i));
-  const first = g.tastingDay !== state.day || !g.tasted?.includes(i);
+  const first = g.tastingDay !== state.day && i === 3;
   const bonus = '体力 +' + mealReward(i) + (first ? ' · 今日首份红钻 +1' : '');
   const caption = ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
   function cook() {
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
+      if (!homeAvailable(1)) return showToast('今日家园体力已领完，料理可留到明天');
       [
         null,
-        () => (g.salad = Math.max(Date.now(), g.salad || 0) + 300000),
-        () => state.orders.forEach((o) => (o.left += 120)),
+        () => (g.salad = Date.now() + 45000),
+        () => state.orders.forEach((o) => (o.left += 30)),
         () => (state.luck = Math.min(100, state.luck + 50)),
         null,
         () => (state.rating = Math.min(100, state.rating + 4)),
         () => (state.frenzyCharges += 8),
         () => (state.double = (state.double || 0) + 1),
         () => (state.luck = Math.min(100, state.luck + 12)),
-        () => state.orders.forEach((o) => (o.left += 90)),
+        () => state.orders.forEach((o) => (o.left += 25)),
         () => (g.seeds += 4),
-        () => (state.tickets += 2),
+        () => (state.luck = Math.min(100, state.luck + 8)),
         null,
         null,
         () => (state.double = (state.double || 0) + 2),
         null,
       ][i]?.();
-      state.stamina += mealReward(i);
+      grantHome(mealReward(i));
       if (first) {
         if (g.tastingDay !== state.day) g.tasted = [];
         g.tastingDay = state.day;
@@ -15431,6 +16074,7 @@ function kitchenView(g) {
       setTimeout(() => thanks.remove(), 1800);
       return;
     }
+    if (!homeAvailable(1)) return showToast('今日家园体力已领完，明天再做吧');
     if (missing.length) {
       g.crop = missing[0];
       g.tab = 1;
@@ -15524,7 +16168,7 @@ function kitchenBind(el, g) {
   }, 65);
 }
 
-const dailyPetLimit = 6;
+const dailyPetLimit = 5;
 const petWishes = [
   ['有点失落', '摸摸头', '梦见你坐船走了……摸摸我的头好吗？', '原来你一直在，心里暖暖的。'],
   ['肚子饿', '喂食', '闻到厨房的香味了，能分我一小口吗？', '吃饱了！留一口给你……咦，吃完了。'],
@@ -15553,9 +16197,9 @@ function spendVisit(p, action) {
     v.wish = -1;
     v.happy = true;
     p.say = wish[3];
-    react(p, action === '睡觉' ? 3 : 2, 3);
+    react(p, action === '睡觉' ? 3 : 2, 2);
     SFX.cue('upgrade');
-    showToast('达成心愿 · 额外亲密度 +3');
+    showToast('达成心愿 · 额外亲密度 +2');
   } else if (wish && v.used === 3) p.say = wish[2];
   if (v.used >= dailyPetLimit && !p.end) p.say = '今天一起玩了好多次，明天见呀。';
 }
@@ -15567,7 +16211,7 @@ function petView(g) {
     '<div class="petroom">' + (p ? petActor(p, g.pet, true) : '') + '<div class="pet-effects"></div></div>';
   if (!p)
     return room + button('免费领养', () => (sheet = '领养')) + (sheet ? popup('领养', adoption(g)) : '');
-  const target = p.aff < 30 ? 30 : p.aff < 100 ? 100 : Math.floor(p.aff / 10) * 10 + 10;
+  const target = Math.min(330, petLevel(p) * 30);
   const name = escapeName(p.name);
   const profile =
     '<div class="pet-profile">' +
@@ -15575,7 +16219,9 @@ function petView(g) {
     '<small>' +
     ageName(p) +
     ' · Lv.' +
-    (1 + Math.floor(p.aff / 10)) +
+    petLevel(p) +
+    ' · 帮忙 ×' +
+    petPower(p) +
     '</small><small class="pet-mind">' +
     (visit.used >= dailyPetLimit
       ? '休息中'
@@ -15584,7 +16230,15 @@ function petView(g) {
         : visit.happy
           ? '心花怒放'
           : '心情不错') +
-    '<br>今日互动 ' +
+    '<br>' +
+    (petLevel(p) >= 6
+      ? p.end
+        ? '探险中'
+        : p.active
+          ? '送货 ' + (60 - (g.shift || 0)) + ' 秒'
+          : '休息中'
+      : 'Lv.6 送货') +
+    ' · 互动 ' +
     visit.used +
     ' / ' +
     dailyPetLimit +
@@ -15653,7 +16307,7 @@ function petView(g) {
     act(action, food);
   }
   function act(action, food) {
-    if (action === '探险') p.end = Date.now() + expeditionMinutes()*60000;
+    if (action === '探险') p.end = Date.now() + expeditionMinutes() * 60000;
     if (action === '休息' || action === '帮忙') {
       p.active = action === '帮忙';
       if (p.visit.used >= dailyPetLimit) return;
@@ -15672,7 +16326,7 @@ function petView(g) {
       react(
         p,
         ['睡觉', '休息'].includes(action) ? 3 : 2,
-        { 摸摸头: 2, 喂食: 12, 散步: 4, 睡觉: 1 }[action] || 0,
+        { 摸摸头: 1, 喂食: 3, 散步: 2, 睡觉: 1 }[action] || 0,
       );
     }
     sheet = '';
@@ -15686,8 +16340,8 @@ function petView(g) {
         '海岸探险',
         row(
           'care4',
-          '出发 '+expeditionMinutes()+' 分钟',
-          '途中暂停帮忙。归来带回 '+expeditionGold()+' 金币、1 蓝钻、1 红钻、种子和家具。',
+          '出发 ' + expeditionMinutes() + ' 分钟',
+          '途中暂停帮忙。归来带回 ' + expeditionGold() + ' 金币、1 蓝钻、种子和家具。',
           button('出发', () => act('探险')),
         ),
       )
@@ -15720,7 +16374,7 @@ function petView(g) {
           '<p>' +
           petSkills[p.i] +
           ' · 能力 ×' +
-          (1 + 0.5 * petAge(p)) +
+          petPower(p) +
           '</p>',
       )
     );
@@ -15830,7 +16484,7 @@ function animateCompanion(b, p, frames) {
   b.onclick = () => {
     if (p.end || !canPlay(p)) return;
     caring = true;
-    react(p, 2, 2);
+    react(p, 2, 1);
     p.say = '嗯，就是这里！';
     spendVisit(p, '摸摸头');
     pendingPet = { action: '摸摸头' };
@@ -16039,18 +16693,18 @@ function gardenBind(el) {
 
 // 百分比坐标随视窗缩放；旧版的六个格位仅在迁移时使用。
 const roomItems = [
-  ['贝壳床', 0, '睡到明天 · 体力 +60', 44, 22, 23],
-  ['珊瑚沙发', 0, '歇脚 · 体力 +15', 39, 64, 49],
+  ['贝壳床', 0, '睡到明天 · 体力 +8', 44, 22, 23],
+  ['珊瑚沙发', 0, '歇脚 · 体力 +1', 39, 64, 49],
   ['留声机', 125, '听唱片 · 幸运 +10', 17, 70, 24],
-  ['小海湾鱼缸', 180, '喂鱼 · 金币 +30', 19, 15, 53],
+  ['小海湾鱼缸', 180, '喂鱼 · 金币 +3', 19, 15, 53],
   ['散尾葵', 60, '浇花 · 速生种子 +1', 25, 87, 15],
-  ['午茶桌', 95, '下午茶 · 体力 +12', 23, 58, 67],
-  ['橡木书柜', 210, '读游记 · 彩票 +1', 29, 51, 14],
+  ['午茶桌', 95, '下午茶 · 体力 +1', 23, 58, 67],
+  ['橡木书柜', 210, '读游记 · 幸运 +3', 29, 51, 14],
   ['暖光落地灯', 80, '开灯 · 幸运 +5', 28, 42, 36],
-  ['花织毯', 75, '伸展 · 体力 +8', 58, 58, 64],
+  ['花织毯', 75, '伸展 · 体力 +1', 58, 58, 64],
   ['鎏金穿衣镜', 245, '整理仪容 · 好评 +2', 26, 89, 39],
-  ['绣球花篮', 90, '摘花 · 金币 +12', 13, 32, 59],
-  ['海风钢琴', 320, '弹奏 · 体力 +25', 33, 19, 80],
+  ['绣球花篮', 90, '摘花 · 金币 +2', 13, 32, 59],
+  ['海风钢琴', 320, '弹奏 · 体力 +2', 33, 19, 80],
   ['童梦宝箱', 390, '寻宝 · 红钻 +1', 18, 83, 81],
 ];
 let roomEffect = null,
@@ -16073,6 +16727,8 @@ function arrangeTray(home) {
 }
 
 function passNight() {
+  if (state.openSeconds < 240)
+    return showToast('今天还需营业 ' + (240 - state.openSeconds) + ' 秒才能提前打烊');
   const curtain = document.createElement('div');
   curtain.className = 'goodnight';
   const pet = state.garden.pets[state.garden.pet];
@@ -16145,7 +16801,7 @@ function cottageView(g) {
           row(
             'indoor0',
             '结束第 ' + state.day + ' 天',
-            '今天会提前打烊，睡醒补充 60 体力，订单保留。',
+            '营业满 4 分钟可提前打烊。睡醒补充 8 体力，订单保留。',
             button('睡到明天', passNight),
           ),
         )
@@ -16316,18 +16972,22 @@ function cottageBind(el, g) {
 
       return;
     }
+    if ([1, 5, 8, 11].includes(i) && !homeAvailable(1)) {
+      animate(b, i);
+      return showToast('今日家园体力已领完');
+    }
     home.used.push(i);
-    if (i < 2) state.stamina += i ? 15 : 20;
+    if (i < 2) grantHome(1);
     if (i === 2) state.luck = Math.min(100, state.luck + 10);
-    if (i === 3) state.coins += 30;
+    if (i === 3) state.coins += 3;
     if (i === 4) g.seeds++;
-    if (i === 5) state.stamina += 12;
-    if (i === 6) state.tickets++;
+    if (i === 5) grantHome(1);
+    if (i === 6) state.luck = Math.min(100, state.luck + 3);
     if (i === 7) state.luck = Math.min(100, state.luck + 5);
-    if (i === 8) state.stamina += 8;
+    if (i === 8) grantHome(1);
     if (i === 9) state.rating = Math.min(100, state.rating + 2);
-    if (i === 10) state.coins += 12;
-    if (i === 11) state.stamina += 25;
+    if (i === 10) state.coins += 2;
+    if (i === 11) grantHome(2);
     if (i === 12) state.diamonds++;
     roomEffect = i;
     saveState();
@@ -16372,6 +17032,81 @@ function cottageBind(el, g) {
       use(i, b);
     });
   });
+}
+
+// Track only seconds in the open shop. Keep one pending delivery until a cell is free.
+function petShift() {
+  const g = state.garden;
+  if (!g) return;
+  const helpers = g.pets.filter((p) => p.active && !p.end && petLevel(p) >= 6);
+  if (!helpers.length) return;
+  g.shift = Math.min(60, (g.shift || 0) + 1);
+  if (g.shift < 60) return;
+  const index = findNearestEmptyCell(3);
+  if (index < 0) return;
+  const missing = computeOrderMatches().orderStatuses.flatMap((status, i) =>
+    servingLocks[i]
+      ? []
+      : status.reqMatches.flatMap((cell, j) => (cell < 0 ? [state.orders[i].reqs[j]] : [])),
+  );
+  const item = missing.sort((a, b) => a.level - b.level)[0];
+  if (!item) return;
+  const pet = helpers[(g.helperIndex || 0) % helpers.length];
+  g.helperIndex = (g.helperIndex || 0) + 1;
+  g.shift = 0;
+  const moving = motionAllowed();
+  const tile = (state.board[index] = {
+    kind: 'item',
+    uid: nextUid(),
+    chainId: item.chainId,
+    level: item.level,
+    inFlight: moving,
+  });
+  markDiscovered(tile.chainId, tile.level);
+  renderAll();
+  saveState();
+  if (!moving) return;
+  const actor = document.createElement('div');
+  actor.className = 'counter-helper';
+  actor.innerHTML = pic(petFrame(pet, 1));
+  const img = actor.firstChild;
+  $('app-shell').append(actor);
+  const board = $('board-frame').getBoundingClientRect(),
+    shell = $('app-shell').getBoundingClientRect();
+  actor.style.top = board.top - shell.top - 54 + 'px';
+  actor.animate(
+    [
+      { transform: 'translateX(-115%)' },
+      { transform: 'translateX(7vw) translateY(-8px)', offset: 0.24 },
+      { transform: 'translateX(7vw) scale(.91)', offset: 0.37 },
+      { transform: 'translateX(7vw) translateY(-9px) scale(1.09)', offset: 0.45 },
+      { transform: 'translateX(7vw)', offset: 0.72 },
+      { transform: 'translateX(-115%)' },
+    ],
+    { duration: 1950, fill: 'both' },
+  ).onfinish = () => actor.remove();
+  const frames = [0, 1, 0, 1, 5, 5, 2, 2, 0, 1, 0];
+  frames.forEach((n, j) =>
+    setTimeout(() => {
+      img.src = SPRITES[n >= 4 ? 'motion' + (pet.i * 4 + n - 4) : petFrame(pet, n)];
+    }, j * 160),
+  );
+  const land = () => {
+    if (state.board[index] !== tile || !tile.inFlight) return;
+    tile.inFlight = false;
+    tile.justLanded = true;
+    renderAll();
+    spring(getCellEl(index));
+    saveState();
+  };
+  setTimeout(() => {
+    if (state.board[index] !== tile || !tile.inFlight) return;
+    const pos = centerOf(actor);
+    if (!pos || document.querySelector('.scene-page.open,.modal-mask.open')) return land();
+    SFX.pet(pet.i, 2);
+    animateFlySVG(pos, getCellEl(index), ART.renderItem(tile.chainId, tile.level), 510, land, 54);
+  }, 790);
+  setTimeout(land, 1850);
 }
 
 const $ = (id) => document.getElementById(id),
@@ -16544,7 +17279,8 @@ function bluePanel() {
     '<article class="blue-guide">' +
     pic('azure0') +
     '<div><b>蓝钻收藏馆</b><p>亲手完成神秘订单、观星或探险各得 1 颗。伙伴长到少年、成年分别得 1、2 颗。</p></div></article>' +
-    filters(['全部', '常用器具', '花园', '补给']) +
+    filters(['全部', '贵宾', '常用器具', '花园', '补给']) +
+    (['全部', '贵宾'].includes(shopGroup) ? vipRows(state) : '') +
     [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14]
       .map((i) => {
         const t = blueGoods[i];
@@ -16585,7 +17321,7 @@ function validate(s) {
   if (
     !s ||
     s.board?.length !== TOTAL_CELLS ||
-    !s.board.every((t) => !t || valid(t)) ||
+    !s.board.every((t) => !t || valid(t) || (t.kind === 'crack' && (!t.inside || valid(t.inside)))) ||
     s.orders?.length !== 3 ||
     !s.orders.every(
       (o) =>
@@ -16596,7 +17332,7 @@ function validate(s) {
     ![s.coins, s.diamonds, s.stamina, s.playerLv].every(Number.isSafeInteger) ||
     s.playerLv < 1 ||
     s.playerLv > 100000 ||
-    s.schema > 4
+    s.schema !== 5
   )
     throw Error('无法识别存档');
   if (
@@ -16620,7 +17356,14 @@ function validate(s) {
 }
 function loadState() {
   state = Object.assign(createInitialState(), {
-    schema: 4,
+    schema: 5,
+    vipToday: 0,
+    invites: 0,
+    seats: 0,
+    playEnergy: 0,
+    homeEnergy: 0,
+    openSeconds: 0,
+    reviews: [],
     blue: 0,
     blueOwned: [],
     day: 1,
@@ -16648,14 +17391,15 @@ function loadState() {
     volume: [65, 78, 25],
   });
   try {
+    for (const suffix of ['', '.original', '.previous', '.restore'])
+      localStorage.removeItem('seaside_merge_holiday_v3' + suffix);
     let raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const old = validate(JSON.parse(raw));
       lastSave = raw;
-      if (!old.schema) localStorage.setItem(SAVE_KEY + '.original', raw);
+
       Object.assign(state, old);
-      state.tickets = old.tickets ?? Math.floor(old.ordersDone / 3);
-      if (!old.schema) state.earned = Math.max(old.coins, old.earned || 0);
+
       state.board.forEach((t) => {
         if (t) t.inFlight = t.justLanded = t.justMerged = t.justSpawned = false;
       });
@@ -16712,6 +17456,119 @@ function milestones() {
 }
 function give(id) {
   state.propsBag[id] = (state.propsBag[id] || 0) + 1;
+}
+const vipTools = [
+  {
+    id: 'invites',
+    name: '烫金请柬',
+    icon: 'ui_book',
+    costs: [4, 8, 14],
+    effect: (lv) => '到访率 +' + 2 * lv + '%',
+  },
+  {
+    id: 'seats',
+    name: '留座铜铃',
+    icon: 'prop_royal_bell',
+    costs: [10, 20],
+    effect: (lv) => '每日最多 ' + (1 + lv) + ' 位',
+  },
+];
+function vipLimit(s) {
+  return 1 + (s.seats || 0);
+}
+function vipRate(s) {
+  return s.playerLv < 3 || s.rating < 50
+    ? 0
+    : Math.min(
+        0.22,
+        D.getMysteryChanceByRating(s.rating) +
+          (s.playerLv >= 6 ? 0.03 : 0) +
+          bonus('vip') +
+          0.02 * (s.invites || 0),
+      );
+}
+function vipChance(s) {
+  return (s.vipToday || 0) >= vipLimit(s) || s.orders.filter((o) => o.vip).length >= (s.playerLv >= 8 ? 2 : 1)
+    ? 0
+    : vipRate(s);
+}
+function buyVip(s, t) {
+  const lv = s[t.id] || 0,
+    price = t.costs[lv];
+  if (!price || s.blue < price) return false;
+  s.blue -= price;
+  s[t.id] = lv + 1;
+  return true;
+}
+function vipRows(s) {
+  return vipTools
+    .map((t) => {
+      const n = s[t.id] || 0,
+        c = t.costs[n];
+      return row(
+        t.icon,
+        t.name + ' · Lv.' + n,
+        t.effect(n) + (c ? ' → ' + t.effect(n + 1) : ''),
+        !c
+          ? '已满级'
+          : button(c + ' 蓝钻', () => {
+              if (!buyVip(s, t)) return showToast('还差 ' + (c - s.blue) + ' 蓝钻');
+              SFX.cue('upgrade');
+              showToast(t.name + ' · ' + t.effect(n + 1));
+            }),
+      );
+    })
+    .join('');
+}
+function issueTicket(s) {
+  if (++s.ticketProgress < 10) return false;
+  s.ticketProgress = 0;
+  s.tickets++;
+  return true;
+}
+function review(o, delta) {
+  const old = state.rating;
+  state.rating = Math.max(0, Math.min(100, old + delta));
+  const log = (state.reviews ??= []);
+  log.unshift({ day: state.day, customer: o.customerId, good: delta > 0, change: state.rating - old });
+  log.length = Math.min(log.length, 6);
+}
+function ratingPage(s) {
+  const chance = Math.round(vipChance(s) * 100);
+  const full = s.orders.filter((o) => o.vip).length >= (s.playerLv >= 8 ? 2 : 1);
+  return (
+    '<section class="ratings"><h2>★ ' +
+    s.rating +
+    ' / 100</h2><p>按时交单 +2　超时 −8　护盾可挡一次差评</p><p>' +
+    (s.playerLv < 3
+      ? '小店 3 级开启神秘顾客，每天最多 1 位'
+      : '神秘顾客 · 今日到访 ' +
+        s.vipToday +
+        '/' +
+        vipLimit(s) +
+        ' 位，剩 ' +
+        (vipLimit(s) - s.vipToday) +
+        ' 位<br>当前到访率 ' +
+        chance +
+        '%' +
+        (s.vipToday >= vipLimit(s) ? ' · 今日已满' : full ? ' · 贵宾席已满' : ' · 好评越高越容易遇见') +
+        '<br>常规到访率 ' +
+        Math.round(vipRate(s) * 100) +
+        '% · 蓝钻商店可升级') +
+    '</p><h3>最近评价</h3>' +
+    (s.reviews
+      .map((r) => {
+        const c = getCustomerCfg(r.customer);
+        return row(
+          c.face == null ? 'cust_' + c.id : 'face' + (c.face * 4 + (r.good ? 1 : 2)),
+          c.name,
+          '第 ' + r.day + ' 天 · ' + (r.good ? '按时收到' : '超时离开'),
+          '<b>' + (r.change > 0 ? '+' : '') + r.change + '</b>',
+        );
+      })
+      .join('') || '<p>还没有顾客留下评价。</p>') +
+    '</section>'
+  );
 }
 function patience(o) {
   return (
@@ -16771,12 +17628,8 @@ function generateOrder(s, i = 0, force = null, vip = false) {
     reqs.push({ chainId, level });
   }
   const others = s.orders.filter((o, k) => k !== i);
-  vip =
-    vip ||
-    (!force &&
-      lv >= 3 &&
-      others.filter((o) => o.vip).length < (lv >= 8 ? 2 : 1) &&
-      Math.random() < D.getMysteryChanceByRating(s.rating) + (lv >= 6 ? 0.1 : 0) + bonus('vip'));
+  vip = !force && vipChance(s) > 0 && (vip || Math.random() < vipChance(s));
+  if (vip) s.vipToday = (s.vipToday || 0) + 1;
   const list = vip ? D.MYSTERY_CUSTOMERS : D.CUSTOMERS;
   const customerId =
     !s.ordersDone && i === 1 && !force
@@ -16791,8 +17644,8 @@ function generateOrder(s, i = 0, force = null, vip = false) {
   const coins = Math.round(
     reqs.reduce((a, r) => a + D.getOrderItemValue(r.level, D.CHAINS[r.chainId].index), 0) *
       (1 + 0.1 * (count - 1)) *
-      (cruise ? 2 : 1) *
-      (vip ? 2 + Math.floor(Math.random() * 4) : 1),
+      (cruise ? 1.3 : 1) *
+      (vip ? 1.6 : 1),
   );
   const o = {
     id: nextUid(),
@@ -16800,7 +17653,7 @@ function generateOrder(s, i = 0, force = null, vip = false) {
     customerId,
     reqs,
     coins,
-    diamonds: reqs.reduce((a, r) => a + Math.max(0, r.level - 7), vip ? 2 : 0),
+    diamonds: reqs.reduce((a, r) => a + Math.max(0, r.level - 7), vip ? 1 : 0),
     vip,
     cruise,
   };
@@ -16815,12 +17668,12 @@ function basePayout(o) {
   const l = state.playerLv;
   return Math.round(
     o.coins *
-      (state.special?.startsWith('岛民节') ? 1.2 : 1) *
+      (state.festival > 0 ? 1.1 : 1) *
       (1 +
         talent('order_gold') +
         (l >= 5 ? 0.1 : 0) +
         (l >= 8 ? 0.15 : 0) +
-        (l >= 10 ? 0.25 + 0.04 * (l - 10) : 0) +
+        (l >= 10 ? 0.25 : 0) +
         (o.reqs.some((r) => r.chainId === 'drink') ? bonus('drink') : 0)) *
       (state.double > 0 || state.event === '双倍金币' ? 2 : 1),
   );
@@ -16836,7 +17689,7 @@ function complete(o, c, free = false) {
   state.today++;
   if (state.trays) state.trays--;
   state.earned += c;
-  state.rating = Math.min(100, state.rating + 3);
+  review(o, 2);
   state.streak++;
   const visits = (state.regulars[o.customerId] = (state.regulars[o.customerId] || 0) + 1);
   state.tipJar += Math.ceil(
@@ -16847,34 +17700,34 @@ function complete(o, c, free = false) {
         bonus('tip') +
         D.COUNTER_ORNAMENTS.reduce((a, t) => a + (state.owned.includes(t.id) ? t.tipBonus : 0), 0)),
   );
-  if (visits % 5 === 0) {
+  if (visits % 12 === 0) {
     give('mystery_box');
     showToast('熟客赠送了一只礼盒');
   }
   if (state.double > 0) state.double--;
   if (o.vip) {
     if (!free) state.blue++;
-    state.tickets++;
+
     if (Math.random() < 0.3) give('magnet_cube');
   }
   if (!free && o.reqs.some((r) => r.level >= 5) && Math.random() < talent('vip_gem')) {
     state.diamonds++;
-    state.tickets++;
   }
   if ([3, 5, 10].includes(state.streak) || state.streak % 10 === 0) {
-    state.coins += state.streak * 5;
-    state.tickets++;
-    showToast('连续好评 ' + state.streak + ' 次 · 金币 +' + state.streak * 5 + '，彩票 +1');
+    state.coins += 4;
+
+    showToast('连续好评 ' + state.streak + ' 次 · 金币 +4');
   }
   if (o.reqs.some((r) => r.level >= 10) || o.cruise || state.streak % 10 === 0) celebrate();
-  if (Math.random() < 0.12) {
+  if (Math.random() < 0.035) {
     give('mystery_box');
     showToast('漂流瓶送来一只神秘宝箱');
   }
-  if (!state.event && Math.random() < 0.12) {
+  if (!state.event && Math.random() < 0.035) {
     state.event = pickLine(['免费体力', '双倍金币', '暴击时刻']);
-    state.eventTime = 60;
-    showToast('黄金时刻 · ' + state.event + ' 60 秒');
+    state.eventTime = 12;
+    if (state.event === '免费体力') state.freeUses = 4;
+    showToast('黄金时刻 · ' + state.event + ' 12 秒');
   }
 }
 function celebrate(count = 72) {
@@ -16930,9 +17783,109 @@ function clocks() {
         ? state.event + ' ' + state.eventTime
         : '';
 }
+const swordPrice = 240,
+  repairPrice = 480;
+function wardOff() {
+  if (!state.intruder) return showToast('现在没有伪人，照影剑已保留');
+  if (state.propsBag.moon_sword > 0) state.propsBag.moon_sword--;
+  else if (state.coins >= swordPrice) state.coins -= swordPrice;
+  else return showToast('还差 ' + (swordPrice - state.coins) + ' 金币，照影剑可在金币商店购买');
+  state.intruder = 0;
+  saveState();
+  SFX.cue('upgrade');
+  const node = $('mask-guest');
+  if (node && motionAllowed()) {
+    node.querySelector('button').disabled = true;
+    node.classList.add('banishing');
+    setTimeout(() => node.remove(), 680);
+  } else node?.remove();
+  renderAll();
+  showToast('照影剑驱散了伪人，棋盘完好');
+}
+function showIntruder() {
+  if (!state.intruder) return;
+  let node = $('mask-guest');
+  if (!node) {
+    node = document.createElement('div');
+    node.id = 'mask-guest';
+    node.innerHTML =
+      pic('face40') +
+      '<span><b></b><small>超时损坏 3 格 · 每格修理 480 金币</small></span>' +
+      pic('charm0') +
+      '<button></button>';
+    $('app-shell').append(node);
+    node.querySelector('button').onclick = wardOff;
+  }
+  node.querySelector('b').textContent = '伪人现身　' + state.intruder + ' 秒';
+  node.querySelector('img').src = SPRITES['face' + (state.intruder % 4 === 1 ? 42 : 40)];
+  node.querySelector('button').textContent = state.propsBag.moon_sword
+    ? '使用照影剑'
+    : swordPrice + ' 金币驱散';
+}
+function tickIntruder() {
+  if (!state.intruder) {
+    if (
+      state.playerLv < 3 ||
+      state.maskDay === state.day ||
+      state.seconds < 40 ||
+      state.openSeconds % 60 ||
+      Math.random() >= 0.1 ||
+      state.board.some((t) => t?.kind === 'crack')
+    )
+      return;
+    state.maskDay = state.day;
+    state.intruder = 25;
+    SFX.playBadReview();
+    saveState();
+  } else state.intruder--;
+  if (state.intruder) {
+    showIntruder();
+    return;
+  }
+  $('mask-guest')?.remove();
+  const cells = state.board
+    .map((t, i) => ({ t, i }))
+    .filter(
+      ({ t, i }) => (!t || (t.kind === 'item' && !t.inFlight)) && i !== drag.srcIdx && i !== selectedIdx,
+    );
+  const chosen = cells
+    .filter((c) => !c.t)
+    .concat(cells.filter((c) => c.t))
+    .slice(0, 3);
+  for (const { i, t } of chosen) state.board[i] = { kind: 'crack', uid: nextUid(), inside: t || null };
+  SFX.playError();
+  saveState();
+  renderAll();
+  showToast('伪人损坏了 ' + chosen.length + ' 格，点裂纹可修复');
+}
+let repairIndex = -1;
+function repairPanel() {
+  const tile = state.board[repairIndex];
+  if (tile?.kind !== 'crack') return '';
+  return row(
+    'charm3',
+    '修复裂格',
+    tile.inside ? '原棋子仍在格内，修好即可拿回。' : '修复后可重新放置棋子。',
+    button(repairPrice + ' 金币', () => {
+      if (state.board[repairIndex] !== tile) return;
+      pay(repairPrice, 0, () => {
+        state.board[repairIndex] = tile.inside;
+        closeAllModals();
+        spring(getCellEl(repairIndex));
+        SFX.cue('upgrade');
+      });
+    }),
+  );
+}
+
 function tick() {
   if (document.hidden || document.querySelector('.modal-mask.open,.scene-page.open')) return;
   if (state.night) return;
+  state.openSeconds++;
+  if (state.festival && !--state.festival) {
+    state.special = '风平浪静';
+    renderAll();
+  }
   if (--state.seconds === 60) showToast('还有一分钟入夜，点天数可以延时');
   if (state.seconds <= 0) {
     state.night = true;
@@ -16955,7 +17908,7 @@ function tick() {
         state.shield--;
         showToast('保护卡抵消了一次差评');
       } else {
-        state.rating = Math.max(0, state.rating - 8);
+        review(o, -8);
         state.streak = 0;
         SFX.playBadReview();
         showToast(getCustomerCfg(o.customerId).name + ' 等太久离开了 · 好评度 −8');
@@ -16963,6 +17916,8 @@ function tick() {
       state.orders[i] = generateOrder(state, i);
       redraw = true;
     });
+  tickIntruder();
+  petShift();
   ticks++;
   if (ticks % 30 === 0 && state.garden) {
     gardenRewards();
@@ -16977,7 +17932,7 @@ const extra = [
   ['double', '双倍赏金', '接下来三单金币翻倍'],
   ['wish', '许愿贝壳', '选择一类商品替换首单'],
   ['shield', '好评护盾', '免除下一次差评'],
-  ['free', '活力汽水', '60 秒免费产出'],
+  ['free', '活力汽水', '12 秒内免费产出 4 次，每次 1 倍'],
   ['sort', '整理扫帚', '按品类和等级整理棋盘'],
 ].map(([id, name, desc], i) => ({ id, name, desc, icon: 'extra' + i, cost: [2, 4, 1, 1, 3, 1][i] }));
 const supplies = [
@@ -16985,14 +17940,14 @@ const supplies = [
   ['自动喷淋', 80, '接下来 8 株播种时自动浇水，减少 20% 等待。'],
   ['丰收篮', 150, '接下来 4 次收获各额外得到一份作物。'],
   ['金色种袋', 120, '获得 4 颗速生种子，下次播种自动使用。'],
-  ['骨头饼干', 90, '为当前作伴的宠物增加 8 点亲密度。'],
+  ['骨头饼干', 90, '为当前作伴的宠物增加 3 点亲密度。'],
   ['花朵领结', 180, '当前宠物亲密度增加 15 点。'],
   ['探险罗盘', 160, '当前探险中的伙伴提前 10 分钟回来。'],
   ['归家哨', 320, '让正在探险的伙伴立即带着收获回家。'],
-  ['岛民票夹', 240, '补充 2 张购票机会。'],
+  ['岛民票夹', 240, '幸运值 +20，不增加票数。'],
   ['银色托盘', 190, '下一单额外增加 30% 金币，最高加 250 金币。'],
   ['绯红沙漏', 110, '最着急的一位顾客多等 90 秒。'],
-  ['轻快鞋', 140, '恢复 25 体力，再增加 5 次狂暴产出。'],
+  ['轻快鞋', 140, '恢复 3 体力，再增加 5 次狂暴产出。'],
 ].map(([name, costCoins, desc], i) => ({
   id: 'supply' + i,
   name,
@@ -17044,7 +17999,7 @@ function useSupply(id) {
     case 4:
     case 5:
       if (!canPlay(p)) return;
-      react(p, 2, i === 4 ? 8 : 15);
+      react(p, 2, i === 4 ? 3 : 5);
       spendVisit(p, i === 4 ? '喂食' : '送礼');
       break;
     case 6:
@@ -17055,7 +18010,7 @@ function useSupply(id) {
       break;
     }
     case 8:
-      state.tickets += 2;
+      state.luck = Math.min(100, state.luck + 20);
       break;
     case 9:
       state.trays = (state.trays || 0) + 1;
@@ -17064,7 +18019,7 @@ function useSupply(id) {
       state.orders.reduce((a, b) => (a.left < b.left ? a : b)).left += 90;
       break;
     case 11:
-      state.stamina += 25;
+      state.stamina += 3;
       state.frenzyCharges += 5;
       break;
   }
@@ -17072,13 +18027,26 @@ function useSupply(id) {
   SFX.cue('upgrade');
   showToast(supplies[i].name + ' · ' + supplies[i].desc);
 }
-const products = [...D.DIAMOND_SHOP_ITEMS, ...extra, ...D.LOTTERY_BOOSTERS, ...supplies];
+const products = [
+  {
+    id: 'moon_sword',
+    name: '照影剑',
+    icon: 'charm0',
+    group: '经营',
+    costCoins: swordPrice / 1.5,
+    desc: '伪人出现时使用，保护棋盘。每次消耗一把，未遇到伪人时不会消耗。',
+  },
+  ...D.DIAMOND_SHOP_ITEMS,
+  ...extra,
+  ...D.LOTTERY_BOOSTERS,
+  ...supplies,
+];
 function refreshOrder(i) {
   if (servingLocks[i]) return;
   const o = generateOrder(state, i);
   o.coins = Math.round(o.coins * 1.25);
   state.orders[i] = o;
-  state.stamina += 15;
+  state.stamina += 2;
   state.propsBag.refresh_watch--;
   activeProp = null;
   saveState();
@@ -17118,11 +18086,14 @@ function sortTiles(merge) {
         i = 0;
       } else i++;
     }
-  state.board = state.board.map((t) => (t?.kind === 'generator' ? t : items.shift() || null));
+  state.board = state.board.map((t) =>
+    ['generator', 'crack'].includes(t?.kind) ? t : items.shift() || null,
+  );
   selectedIdx = -1;
 }
 function use(id) {
   if (!state.propsBag[id]) return;
+  if (id === 'moon_sword') return wardOff();
   if (id.startsWith('supply')) return useSupply(id);
   if (D.LOTTERY_BOOSTERS.some((p) => p.id === id)) {
     showToast(ticketApi.useBooster(id) ? '已用于票亭' : '请先完成票局');
@@ -17139,7 +18110,8 @@ function use(id) {
       state.shield = (state.shield || 0) + 1;
       break;
     case 'free':
-      state.free += 60;
+      state.free = 12;
+      state.freeUses = 4;
       break;
     case 'wish':
       return page('许愿');
@@ -17152,14 +18124,14 @@ function use(id) {
       state.rating = Math.min(100, state.rating + 8);
       break;
     case 'stamina_feast':
-      state.stamina += 60;
+      state.stamina += 6;
       break;
     case 'vip_perfume':
+      if (state.orders[2].vip || !vipChance(state)) return showToast('请先确认贵宾名额、好评度和第三位席位');
       state.rating = Math.min(100, state.rating + 10);
       state.orders[2] = generateOrder(state, 2, null, true);
       break;
     case 'ticket_bundle':
-      state.tickets += 5;
       state.luck = Math.min(100, state.luck + 55);
       break;
     case 'rain_horn':
@@ -17173,7 +18145,7 @@ function use(id) {
         state.board[state.board.indexOf(null)] = { uid: nextUid(), kind: 'item', chainId, level };
         markDiscovered(chainId, level);
       }
-      if (box && Math.random() < 0.7) state.tickets++;
+
       break;
     }
     default:
@@ -17186,7 +18158,7 @@ function use(id) {
   showToast('已使用 ' + products.find((p) => p.id === id).name);
 }
 const pic = (k) => '<img draggable="false" alt="" src="' + SPRITES[k] + '">';
-const shopTabs = ['道具', '天赋', '装饰', '工坊', '蓝钻'],
+const shopTabs = ['金币', '红钻', '蓝钻', '天赋', '装饰', '工坊'],
   myTabs = ['背包', '成长', '成就', '图鉴', '存档'];
 let handlers = [],
   details = [],
@@ -17210,7 +18182,7 @@ function button(label, fn) {
   return '<button data-do="' + (handlers.push(fn) - 1) + '">' + label + '</button>';
 }
 function row(icon, name, desc, action = '') {
-  if (['天赋', '道具', '背包', '装饰', '工坊'].includes(current)) {
+  if (['天赋', '金币', '红钻', '背包', '装饰', '工坊'].includes(current)) {
     const info =
       '<div class="detail">' + pic(icon) + '<h3>' + name + '</h3><p>' + desc + '</p>' + action + '</div>';
     return (
@@ -17251,6 +18223,26 @@ function pay(c, d, fn) {
 }
 function content() {
   const s = state;
+  if (current === '修理') return repairPanel();
+  if (current === '随身道具') {
+    const items = products.filter((p) => s.propsBag[p.id] > 0);
+    return items.length
+      ? items
+          .map((p) =>
+            row(
+              p.icon || 'prop_' + p.id,
+              p.name + ' ×' + s.propsBag[p.id],
+              p.desc,
+              button('使用', () => {
+                closeAllModals();
+                use(p.id);
+              }),
+            ),
+          )
+          .join('')
+      : '<p>背包里还没有道具。</p>' + button('去商店', () => page('金币'));
+  }
+  if (current === '评分') return ratingPage(s);
   if (current === '蓝钻') return bluePanel();
   if (current === '手记') return storyCard();
   if (current === '家园') return gardenHTML();
@@ -17269,11 +18261,18 @@ function content() {
         ),
       )
       .join('');
-  if (current === '道具' || current === '背包') {
+  if (['金币', '红钻', '背包'].includes(current)) {
     const bag = current === '背包';
     return (
       '<div class="groups">' +
-      ['全部', '经营', '合成', '农场', '伙伴', '票亭'].map((t) => button(t, () => (shopGroup = t))).join('') +
+      (bag
+        ? ['全部', '经营', '合成', '农场', '伙伴', '票亭']
+        : current === '金币'
+          ? ['全部', '经营', '农场', '伙伴', '票亭']
+          : ['全部', '经营', '合成', '票亭']
+      )
+        .map((t) => button(t, () => (shopGroup = t)))
+        .join('') +
       '</div>' +
       (!['全部', '经营'].includes(shopGroup)
         ? ''
@@ -17293,29 +18292,29 @@ function content() {
                 openWarehouseModal();
               }),
             )
-          : row(
-              'prop_time_hourglass',
-              '延时沙漏',
-              '立即延长今天的营业时间 3 分钟。',
-              button('80 金币', () =>
-                pay(80, 0, () => {
-                  state.seconds += 180;
-                  state.night = false;
-                  showToast('营业时间 +3 分钟');
-                }),
-              ),
-            ) +
-            row(
-              'ui_gem',
-              '兑换钻石',
-              '用 100 金币兑换 1 颗钻石。',
-              button('100 金币', () => exchangeCoinsForDiamonds(1)),
-            )) +
+          : current === '红钻'
+            ? ''
+            : row(
+                'prop_time_hourglass',
+                '延时沙漏',
+                '立即延长今天的营业时间 3 分钟。',
+                button('160 金币', () =>
+                  pay(160, 0, () => {
+                    state.seconds += 180;
+                    state.night = false;
+                    showToast('营业时间 +3 分钟');
+                  }),
+                ),
+              )) +
       (products
-        .filter((p) => (shopGroup === '全部' || propGroup(p) === shopGroup) && (!bag || s.propsBag[p.id]))
+        .filter(
+          (p) =>
+            (shopGroup === '全部' || propGroup(p) === shopGroup) &&
+            (bag ? s.propsBag[p.id] : current === '金币' ? !!p.costCoins : !p.costCoins),
+        )
         .map((p) => {
-          const c = p.costCoins || 0,
-            d = p.costGems || p.cost || 0;
+          const c = Math.ceil((p.costCoins || 0) * 1.5),
+            d = Math.ceil((p.costGems || p.cost || 0) * 1.5);
           return row(
             p.icon || 'prop_' + p.id,
             p.name + (s.propsBag[p.id] ? ' ×' + s.propsBag[p.id] : ''),
@@ -17361,7 +18360,7 @@ function content() {
         l = s.genLevels[id],
         has = s.unlockedChains.includes(id),
         m = cap(id),
-        c = m === 10 ? 850 : 1600;
+        c = m === 10 ? 1700 : 3400;
       return (
         row(
           'gen_' + id,
@@ -17372,7 +18371,7 @@ function content() {
           !has
             ? button(g.unlockCost + ' 金币', () => unlockNewGenerator(id))
             : l < 3
-              ? button('升星 ' + Math.round(g.upgradeBaseCost * l), () => upgradeGenerator(id))
+              ? button('升星 ' + D.starFee(id, l), () => upgradeGenerator(id))
               : '满星',
         ) +
         (has && m < 12
@@ -17390,24 +18389,23 @@ function content() {
       '<p>好评 ' +
       s.rating +
       '%　·　' +
-      (s.playerLv >= 3
-        ? '贵宾基础概率 ' +
-          Math.round(
-            Math.min(1, D.getMysteryChanceByRating(s.rating) + (s.playerLv >= 6 ? 0.1 : 0) + bonus('vip')) *
-              100,
-          ) +
-          '%'
-        : '3 级开启神秘顾客') +
+      (s.playerLv >= 3 ? '贵宾当前概率 ' + Math.round(vipChance(s) * 100) + '%' : '3 级开启神秘顾客') +
       '</p>' +
       '<p>Lv.' +
       s.playerLv +
       '　经验 ' +
       s.xp +
       ' / ' +
-      (30 + (s.playerLv - 1) * 24) +
+      D.xpGoal(s.playerLv) +
       '　连续好评 ' +
       s.streak +
       '</p>' +
+      row(
+        'ui_crown_star',
+        '升级小店',
+        '经验满后可用金币升级，超出经验保留。',
+        button(D.shopFee(s.playerLv) + ' 金币升级', upgradeShop),
+      ) +
       row(
         'ui_coin',
         '小费罐 · ' + s.tipJar,
@@ -17432,9 +18430,7 @@ function content() {
               ' · 体力 ' +
               m.rewards.stamina +
               ' · 钻石 ' +
-              m.rewards.diamonds +
-              ' · 票 ' +
-              m.rewards.tickets,
+              m.rewards.diamonds,
             m.lv <= s.playerLv ? '已发放' : '',
           ),
         )
@@ -17498,7 +18494,7 @@ function content() {
       '<input hidden type=file id=import-save accept=".json">' +
       [
         [backup, '上一份'],
-        [SAVE_KEY + '.original', '更新前'],
+
         [SAVE_KEY + '.restore', '导入前'],
       ]
         .map(([k, n]) => button('恢复' + n, () => restore(localStorage.getItem(k))))
@@ -17553,7 +18549,7 @@ function page(name) {
   const route = name === '家园' ? 1 : shop ? 3 : 4;
   const mask = $('modal-shop');
   mask.dataset.page = name;
-  if (name === '设置' || name === '手记') {
+  if (['修理', '随身道具', '评分', '设置', '手记'].includes(name)) {
     mask.className = 'modal-mask open';
     document.body.append(mask);
   } else enterScene('shop', route);
@@ -17578,9 +18574,14 @@ function refreshPage() {
     state.diamonds +
     (shop || current === '背包' ? pic('azure0') + state.blue : '') +
     '</small>';
+  if (current === '家园' && [1, 4, 7].includes(state.garden?.tab))
+    $('shop-modal-title').firstChild.textContent = '今日可补 ' + homeAvailable(16) + '/16';
+  if (current === '修理') $('shop-modal-title').textContent = '棋盘修理';
+  if (current === '随身道具') $('shop-modal-title').textContent = '随身道具';
+  if (current === '评分') $('shop-modal-title').textContent = '店铺评分';
   if (current === '设置') $('shop-modal-title').textContent = '游戏设置';
   host.innerHTML =
-    (['家园', '手记', '设置'].includes(current)
+    (['家园', '手记', '设置', '评分', '随身道具', '修理'].includes(current)
       ? ''
       : '<nav class="is-tabs">' +
         (shop ? shopTabs : myTabs).map((n) => button(n, () => page(n))).join('') +
@@ -17630,7 +18631,8 @@ function refreshPage() {
     .forEach((b) => b.classList.toggle('current', b.textContent === shopGroup));
   const icons = {
     蓝钻: 'azure0',
-    道具: 'prop_mystery_box',
+    金币: 'ui_coin',
+    红钻: 'ui_gem',
     天赋: 'talent_order_gold',
     装饰: 'orn_mermaid',
     工坊: 'hud2',
@@ -17678,8 +18680,14 @@ function refreshPage() {
 }
 function islandHUD() {
   clocks();
+  showIntruder();
   document.body.classList.toggle('quiet-touch', !!state.noHaptics);
-  $('board-frame').dataset.skin = state.skin;
+  const frame = $('board-frame');
+  if (frame.dataset.skin !== state.skin) {
+    frame.dataset.skin = state.skin;
+    if (state.skin === 'jade') frame.style.removeProperty('--surface');
+    else frame.style.setProperty('--surface', 'url("' + SPRITES['skin_' + state.skin] + '")');
+  }
   $('nav').lastElementChild.classList.toggle(
     'notify',
     state.tipJar >= 50 || (state.ordersDone >= 10 && !state.badges.includes(7)),
@@ -17706,6 +18714,8 @@ function setupIsland() {
   for (const k of ['yard', 'panel', 'board', 'dock', 'plank', 'meadowWide', 'petroom', 'loft'])
     document.documentElement.style.setProperty('--' + k, 'url("' + SPRITES[k] + '")');
   $('settings').innerHTML = pic('gear');
+  $('quick-props').innerHTML = pic('ui_chest') + '道具';
+  $('quick-props').onclick = () => page('随身道具');
   $('settings').onclick = () => page('设置');
   $('fps-pill').hidden = !state.showFPS;
   $('day').onclick = () => page('手记');
@@ -17812,6 +18822,81 @@ cast.forEach(([id, name, bio, lines, thanks, angry], i) => {
   });
   SPRITES['cust_' + id] = SPRITES['face' + i * 4];
 });
+// 普通来客独立于贵宾名额。瓷面客仅在限时事件中出现。
+const visitors = [
+  [
+    'bun',
+    '栗子师傅',
+    '小熊猫面包师，尾巴上总沾着面粉。',
+    '有烤箱能借我五分钟吗？|这袋红豆怎么少了一半？|小心，我的面包还烫着。',
+    '开炉了，第一只给你！|明早留个菠萝包给你。',
+    '面团要发过头啦！',
+  ],
+  [
+    'owl',
+    '白羽船长',
+    '只在夜间掌舵的雪鸮。',
+    '昨夜有条鲸来借路。|嘘，白天是我的睡觉时间。|我把北极星画在船帆上了。',
+    '今晚顺风，谢了。|留个窗边的座，下次还来。',
+    '快起雾了，得走。',
+  ],
+  [
+    'cyclops',
+    '大眼泡泡',
+    '独眼海怪，喜欢收集瓶盖。',
+    '老板，你看见我的眼镜了吗？|我只有一只眼，眨一下就天黑。|这里的玻璃瓶能带走吗？',
+    '这个瓶盖正好当帽子！|嘿，我看见啦！',
+    '眼睛都等干啦。',
+  ],
+  [
+    'jelly',
+    '灯灯',
+    '海月水母精，紧张时会闪光。',
+    '我没有脸红，那是灯。|能把灯关小点吗？|水里下雨是什么样？',
+    '给你照到门口吧。|今天亮到天明！',
+    '我的光要用完了。',
+  ],
+  [
+    'unicorn',
+    '月桂',
+    '会把月光酿成糖的独角兽。',
+    '角上那点亮光是糖霜。|我想打包一小片海。|闻到桂花香了吗？',
+    '这一口像满月。|留一粒糖在你手心。',
+    '月亮要下山了。',
+  ],
+  [
+    'moss',
+    '苔团',
+    '住在老石阶缝里的山精。',
+    '我在等一场很小的雨。|你鞋底有一粒种子。|我能在窗台上扎根吗？',
+    '长出一片新叶子了！|手心给我，送你一颗松子。',
+    '叶子蔫啦，先回去了。',
+  ],
+  ['mask', '瓷面客', '影子比本人早半拍。', '我……上次是怎么笑的？', '又见面了。', '咔嚓。'],
+  [
+    'imp',
+    '雷豆',
+    '收集雷声的小魔怪，打嗝会冒电。',
+    '刚才那声雷是我打嗝。|借个罐子装乌云。|我的闪电藏哪儿了？',
+    '噼啪！我说的是谢谢！|明天送你一场太阳雨。',
+    '有点憋不住雷了！',
+  ],
+];
+visitors.forEach(([id, name, bio, hello, thanks, angry], i) => {
+  if (id === 'mask') return;
+  D.CUSTOMERS.push({
+    id,
+    name,
+    bio,
+    hello: hello.split('|'),
+    readySay: ['是我的那份吗？', thanks.split('|')[0]],
+    thanks: thanks.split('|'),
+    angry: [angry],
+    face: 4 + i,
+  });
+  SPRITES['cust_' + id] = SPRITES['face' + (16 + i * 4)];
+});
+
 const chapters = [
   [
     0,
@@ -17923,7 +19008,7 @@ function talk(p) {
     ),
   ];
   p.say = pickLine(pool.filter((x) => x !== p.say));
-  react(p, 2, 2);
+  react(p, 2, 1);
 }
 function storyCard() {
   const s = state,
@@ -17958,9 +19043,9 @@ function storyCard() {
       : (chapter ? chapter.slice(3) : ['招待点心', '交换见闻'])
           .map((t, j) =>
             button(t, () => {
-              s.diary[d] = t + (j ? ' · 获得幸运票' : ' · 获得 35 金币');
-              if (j) s.tickets++;
-              else s.coins += 35;
+              s.diary[d] = t + (j ? ' · 幸运 +3' : ' · 获得 4 金币');
+              if (j) s.luck = Math.min(100, s.luck + 3);
+              else s.coins += 4;
               SFX.playOrderBell();
             }),
           )
@@ -17974,10 +19059,10 @@ function storyCard() {
       ? button('回家聊聊', () => {
           if (s.garden) s.garden.tab = 0;
           page('家园');
-        }) + button('睡到明天 · 体力 +60', sleepNight)
+        }) + button('睡到明天 · 体力 +8', sleepNight)
       : '<p>小店营业时计时，入夜后订单保留。</p>') +
-    button('延时沙漏 · 80 金币', () =>
-      pay(80, 0, () => {
+    button('延时沙漏 · 160 金币', () =>
+      pay(160, 0, () => {
         s.seconds += 180;
         s.night = false;
         closeAllModals();
@@ -18006,32 +19091,40 @@ function sleepNight() {
   const s = state;
   s.day++;
   s.today = 0;
+  s.vipToday = 0;
   s.night = false;
   s.seconds = 480;
-  s.stamina += 60;
+  s.stamina += 8;
+  s.playEnergy = 0;
+  s.homeEnergy = 0;
+  s.openSeconds = 0;
+  s.event = null;
+  s.free = 0;
+  s.festival = 0;
   s.special = '风平浪静';
-  if (Math.random() < 0.4 || s.day === 2) {
+  if (Math.random() < 0.2 || s.day === 2) {
     const n = Math.floor(Math.random() * 4);
     s.special = [
       '清晨细雨 · 作物提前成熟',
-      '邮船来信 · 赠票 3 张',
-      '海星潮 · 幸运 +35',
-      '岛民节 · 今日订单多付 20%',
+      '邮船来信 · 金币 +6',
+      '海星潮 · 幸运 +8',
+      '岛民节 · 30 秒内订单多付 10%',
     ][n];
     if (n === 0) {
       s.garden?.plots.forEach((t) => {
         if (t) t.end = Date.now();
       });
-      s.stamina += 10;
+      s.stamina += 1;
     }
-    if (n === 1) s.tickets += 3;
-    if (n === 2) s.luck = Math.min(100, s.luck + 35);
+    if (n === 1) s.coins += 6;
+    if (n === 3) s.festival = 30;
+    if (n === 2) s.luck = Math.min(100, s.luck + 8);
   }
   s.orders.forEach((o) => (o.left = Math.max(o.left, patience(o))));
   SFX.playWinStage();
   saveState();
   page('手记');
-  showToast('早安！体力 +60 · ' + s.special);
+  showToast('早安！体力 +8 · ' + s.special);
 }
 function dayClock() {
   $('day-label').dataset.short = state.day + '日';
@@ -18121,7 +19214,7 @@ function rememberAction(b) {
     plots: current === '家园' && g?.tab === 1 ? g.plots.map((t) => t && { ...t }) : null,
     furniture: g?.decor.map((d) => d.stored),
     builds: g?.builds.length,
-    bag: current === '道具' ? { ...state.propsBag } : null,
+    bag: ['金币','红钻'].includes(current) ? { ...state.propsBag } : null,
   };
 }
 function actionFeedback(before, host) {
@@ -18604,7 +19697,7 @@ function openPoker(stake) {
       state.discovered[chainId].push(level);
       state.discovered[chainId].sort((a, b) => a - b);
       const bonusTable = { 5: 12, 6: 20, 7: 35, 8: 60, 9: 100, 10: 180, 11:320, 12:520 };
-      const bonus = bonusTable[level] || 0;
+      const bonus = Math.floor((bonusTable[level] || 0)/4);
       if (bonus > 0) {
         state.coins += bonus;
         const gemGift = level >= 10 ? level-8 : level === 9 ? 1 : 0;
@@ -18617,11 +19710,14 @@ function openPoker(stake) {
   }
 
   function addXp(amount) {
+    const goal=D.xpGoal(state.playerLv);
+    if(state.xp<goal&&state.xp+amount>=goal)showToast('经验已满，点左上角等级升级小店');
     state.xp+=amount;
-    while(state.xp>=30+(state.playerLv-1)*24){
-      state.xp-=30+(state.playerLv-1)*24;
-      state.playerLv++;milestones();SFX.playWinStage();
-    }
+  }
+  function upgradeShop(){
+    const lv=state.playerLv,goal=D.xpGoal(lv),fee=D.shopFee(lv);
+    if(state.xp<goal)return showToast('还差 '+(goal-state.xp)+' 经验');
+    pay(fee,0,()=>{state.xp-=goal;state.playerLv++;milestones();SFX.playWinStage()});
   }
   function findNearestEmptyCell(originIdx) {
     const r0 = Math.floor(originIdx / COLS);
@@ -18664,10 +19760,10 @@ function openPoker(stake) {
     }
 
     let mult = state.multiplier;
-    const free=state.free>0||state.event==='免费体力'; if (!free&&state.stamina <= 0) {
+    const free=(state.free>0||state.event==='免费体力')&&state.freeUses>0;if(free){mult=1;state.freeUses--;if(!state.freeUses){state.free=0;if(state.event==='免费体力')state.event=null}} if (!free&&state.stamina <= 0) {
       SFX.playError();
       pulsePill('pill-stamina');
-      showToast('体力用完啦！玩一局益智小游戏立刻赚满体力！', {
+      showToast('体力用完啦！去菜地、厨房或游乐场补充体力。', {
         btnText: '去赚体力',
         onClick: () => openArcadeModal()
       });
@@ -18744,8 +19840,8 @@ function openPoker(stake) {
 
     const newLv = Math.min(cap(b.chainId),b.level+1+(Math.random()<.025+bonus('crit')?1:0));
     state.merges++;
-    if(state.merges%25===0){state.tickets++;state.diamonds++;showToast('合成宝箱 · 钻石和彩票各 +1')}
-    if(Math.random()<talent('merge_gold'))state.coins+=newLv;
+    if(state.merges%100===0){state.diamonds++;showToast('合成 100 次 · 红钻 +1')}
+    if(Math.random()<talent('merge_gold'))state.coins+=1;
 
     state.board[srcIdx] = null;
     state.board[dstIdx] = {
@@ -18757,7 +19853,7 @@ function openPoker(stake) {
     };
     selectedIdx = dstIdx;
 
-    const combo = SFX.playMerge(newLv); if(combo>=3)state.coins+=Math.min(combo,10);
+    const combo = SFX.playMerge(newLv);
     const dstEl = getCellEl(dstIdx);
     spawnShockwave(dstEl);
     spawnBurstParticles(dstEl, newLv >= 8 ? '#ffd54f' : GAME_DATA.CHAINS[b.chainId].badgeColor, newLv === 10 ? 26 : 14);
@@ -18771,7 +19867,7 @@ function openPoker(stake) {
     }
 
     markDiscovered(b.chainId, newLv, dstEl);
-    addXp(Math.max(1, Math.floor(newLv * 1.3)));
+    if(newLv>=4)addXp(1);
     saveState();
     renderAll();
   }
@@ -18858,12 +19954,11 @@ function openPoker(stake) {
     state.coins += finalCoins;
     state.diamonds += finalGems;
     state.ordersDone += 1;
-    if (state.ordersDone % 3 === 0) {
-      state.tickets++;
+    if (issueTicket(state)) {
       $('nav').children[2].animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
-      showToast('已服务三位顾客，获得一次购票机会！');
+      showToast('已服务十位顾客，获得一次购票机会！');
     }
-    addXp(10 + ord.reqs.reduce((s, r) => s + r.level * 2, 0));
+    addXp(6 + ord.reqs.reduce((s,r)=>s+r.level,0));
     const welcome=orderIdx===0&&state.welcomeChain;
     state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx,welcome||null);
     if(welcome)state.welcomeChain=null;
@@ -19072,7 +20167,7 @@ function openPoker(stake) {
   function upgradeGenerator(chainId) {
     const curLv = state.genLevels[chainId] || 1;
     if (curLv >= 3) return;
-    const cost = Math.round(GAME_DATA.CHAINS[chainId].generator.upgradeBaseCost * curLv);
+    const cost = GAME_DATA.starFee(chainId,curLv);
     if (state.coins < cost) {
       SFX.playError();
       showToast(`金币不足，还需要 ${cost - state.coins} 金币`);
@@ -19089,24 +20184,6 @@ function openPoker(stake) {
     renderWorkshopModal();
     renderAll();
   }
-
-  function exchangeCoinsForDiamonds(gemCount) {
-    const cost = gemCount * GAME_DATA.COIN_PER_DIAMOND;
-    if (state.coins < cost) {
-      SFX.playError();
-      showToast(`兑换 ${gemCount} 颗钻石需要 ${cost} 金币哦～`);
-      return;
-    }
-    state.coins -= cost;
-    state.diamonds += gemCount;
-    SFX.playDiamond();
-    pulsePill('pill-diamond');
-    showToast(`成功用 ${cost} 金币兑换了 ${gemCount} 颗钻石！`);
-    saveState();
-    renderDiamondShopModal();
-    renderAll();
-  }
-
 
   function activatePropTargeting(propId) {
     if ((state.propsBag[propId] || 0) <= 0) return;
@@ -19218,10 +20295,15 @@ function openPoker(stake) {
     showToast('皇冠免单铃生效！订单直接秒杀并获得双倍金币！');
   }
 
+  function arcadePayout(key,base){
+    const mult=1+talent('arcade_stam')+(state.playerLv>=9?.1:0)+bonus('arcade')+(key==='bubble'?bonus('sea'):0);
+    return Math.max(0,Math.min(12-state.playEnergy,Math.round(base*mult)));
+  }
   function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0) {
-    const reward=Math.round(earnedStamina*(1+talent('arcade_stam')+(state.playerLv>=9?.2:0)+bonus('arcade')+(gameKey==='bubble'?bonus('sea'):0)));
+    const reward=arcadePayout(gameKey,earnedStamina);
+    state.playEnergy+=reward;
     state.stamina+=reward;
-    if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=25}
+    if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=3}
 
     if (clearedLevel) {
       state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + 1;
@@ -19435,6 +20517,8 @@ function openPoker(stake) {
     }
 
     document.querySelector('.top-bar').classList.toggle('dense',state.day>99||[state.stamina,state.coins,state.diamonds].reduce((a,n)=>a+String(n).length,0)>8);
+    $('rating-number').textContent=state.rating;
+    $('lv-crest-btn').classList.toggle('can-level',state.xp>=D.xpGoal(state.playerLv));
     $('mult-label').textContent='×'+state.multiplier;
     const nextLockedChain = GAME_DATA.CHAIN_ORDER.find((cid) => !state.unlockedChains.includes(cid));
     const canAffordNextGen = nextLockedChain && state.coins >= GAME_DATA.CHAINS[nextLockedChain].generator.unlockCost;
@@ -19606,6 +20690,11 @@ function openPoker(stake) {
 
       cell.className = `cell${isAlt ? ' alt' : ''}${isOrderMet ? ' order-needed' : ''}${isSel ? ' selected' : ''}${isPropValid ? ' prop-valid' : ''}`;
 
+      if(tile?.kind==='crack'){
+        cell.classList.add('cracked');
+        if(cell.dataset.rkey!=='crack'){cell.dataset.rkey='crack';cell.innerHTML=pic('charm2')}
+        continue;
+      }
       if (!tile) {
         if (cell.dataset.rkey) {
           cell.innerHTML = '';
@@ -19657,7 +20746,7 @@ function openPoker(stake) {
   function renderBottomInfo(nextLockedChain, canAffordNextGen) {
     document.getElementById('wh-cap-txt').textContent = `${state.warehouse.length}/${state.warehouseSlots}`;
 
-    const tile = state.board[selectedIdx];
+    const tile = state.board[selectedIdx]?.kind==='crack'?null:state.board[selectedIdx];
     $('inspect').disabled=!tile;
     $('inspect').textContent=tile?(tile.kind==='item'?D.CHAINS[tile.chainId].items[tile.level-1].name+'  ·  Lv.'+tile.level:D.CHAINS[tile.chainId].generator.name)+'  ›':'';
     $('inspect').hidden=!tile;
@@ -19797,6 +20886,7 @@ function openPoker(stake) {
       if (!cell) return;
       const idx = Number(cell.dataset.idx);
       const tile = state.board[idx];
+      if(tile?.kind==='crack'){repairIndex=idx;page('修理');return}
       if (!tile || tile.inFlight) {
         if (!tile) {
           selectedIdx = -1;
@@ -19968,7 +21058,7 @@ function openPoker(stake) {
           } else if (canMerge(srcTile, dstTile)) {
             performMerge(srcIdx, dstIdx);
             return;
-          } else if (!dstTile.inFlight) {
+          } else if (dstTile.kind!=='crack'&&!dstTile.inFlight) {
             // 双棋子丝滑交叉换位滑行！
             srcTile.inFlight = true;
             dstTile.inFlight = true;
@@ -20069,7 +21159,7 @@ function openPoker(stake) {
     document.getElementById('btn-wh-expand').onclick = () => expandWarehouseSlot();
   }
 
-  function openDiamondShopModal(){ page('道具') }
+  function openDiamondShopModal(){ page('金币') }
   function openWorkshopModal(){ page('工坊') }
   function renderWorkshopModal(){refreshPage()}
   function renderDiamondShopModal(){refreshPage()}
@@ -20202,12 +21292,13 @@ function openPoker(stake) {
     window.addEventListener('pointerdown', () => SFX.unlock(), { passive: true });
 
     document.getElementById('pill-stamina').onclick = () => openArcadeModal();
-    document.getElementById('pill-diamond').onclick = () => openDiamondShopModal();
+    document.getElementById('pill-diamond').onclick = () => page('红钻');
     document.getElementById('pill-coin').onclick = () => openWorkshopModal();
     $('shop-workshop').onclick=openWorkshopModal;
     const info=document.querySelector('.info-card');
     $('inspect').onclick=()=>info.classList.toggle('show');
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('.info-card,#inspect'))info.classList.remove('show')});
+    $('shop-rating').onclick=()=>page('评分');
     $('lv-crest-btn').onclick=()=>page('成长');
     document.getElementById('warehouse-dock-btn').onclick = () => openWarehouseModal();
 
@@ -20246,7 +21337,7 @@ function openPoker(stake) {
     sceneLife,
     init,
     recordStat:(key,value)=>{if(value>(state.records[key]||0)){state.records[key]=value;saveState()}},
-    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame,
+    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout, playLeft:()=>12-state.playEnergy,
     openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
     bestScore:key=>state.records[key]||0,
     gameUnlocked:key=>!!state.gamesOpen?.includes(key),

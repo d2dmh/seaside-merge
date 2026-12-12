@@ -3,8 +3,8 @@ window.MINIGAMES = (() => {
   let rafId = 0;
   let cleanupFn = null;
   let timers = new Set();
-  const COOLDOWN_MS = 60_000;
-  const COOLDOWN_KEY = 'arcadeMinigameCooldownUntil';
+  const COOLDOWN_MS = 120_000;
+  const COOLDOWN_KEY = 'arcadeRestV5';
   const cooldownUntil = () => {
     try { return Math.max(0, Number(localStorage.getItem(COOLDOWN_KEY)) || 0); }
     catch (_) { return 0; }
@@ -127,7 +127,7 @@ window.MINIGAMES = (() => {
         const stage=$('arcade-modal-body');
         stage.innerHTML='<section class="souvenir" style="background-image:url('+ART.getSrc(bg)+')"><div class="postcard"><img class="award" src="'+ART.getSrc('award'+icon)+'"><h2>'+heading+'</h2>'+
           '<p>'+(key==='flight'?'飞行 '+record+' 秒　·　击落 '+stats.kills+' 架':text)+'</p>'+
-          '<div class="payout"><img src="'+ART.getSrc('ui_bolt')+'"><b>+0</b> 体力'+(best?'<img src="'+ART.getSrc('ui_coin')+'"><strong>+25</strong>':'')+'</div>'+
+          '<div class="payout"><img src="'+ART.getSrc('ui_bolt')+'"><b>+0</b> 体力'+(best?'<img src="'+ART.getSrc('ui_coin')+'"><strong>+3</strong>':'')+'</div>'+
           '<small>'+(best?'刷新纪录！':'个人最佳 ')+Math.max(previousBest,record)+' '+unit+(finalEarned>earned?'　含加成 +'+(finalEarned-earned):'')+'</small>'+
           '<footer><button data-back>回小店</button><button data-again>'+(win?'下一关':'再来一局')+'</button></footer></div></section>';
         const counter=stage.querySelector('.payout b'),startTime=performance.now();
@@ -187,7 +187,7 @@ window.MINIGAMES = (() => {
       color: 'fire',
       desc: '盯住火候翻面，把不同食材烤到恰好上桌。',
       cta: null,
-      reward: (l) => 20 + Math.min(12, (l - 1) * 2),
+      reward: (l) => 2 + Math.min(2, Math.floor(l/3)),
     },
     {key:'memory',name:'珍珠记忆',icon:'✧',desc:'记住贝壳闪烁的顺序，逐一复现',cta:'顺序挑战',gate:[2,90],reward:()=>0},
     {key:'catch',name:'海湾接果子',icon:'✧',desc:'左右拖动果篮，接住水果、避开海星',cta:'连击加分',gate:[4,180],reward:()=>0},
@@ -218,7 +218,7 @@ window.MINIGAMES = (() => {
     function updateLobbyCooldown(){
       const ms=remainingCooldown(),secs=Math.ceil(ms/1000);
       $('arcade-modal-body').querySelectorAll('[data-game]').forEach(el=>{el.disabled=ms>0;});
-      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'';
+      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'今日小游戏还可补 '+GAME.playLeft()+'/12 体力';
       if(ms>0)cooldownTicker=setTimeout(updateLobbyCooldown,Math.min(1000,ms));
       else cooldownTicker=0;
     }
@@ -291,8 +291,8 @@ window.MINIGAMES = (() => {
       oy = 136;
 
     // 进阶参考线（达到后可解锁下一关 + 额外满篓奖，上不封顶：拿得越多体力越高！）
-    const passGoal = 27 + Math.min(15, (level - 1) * 2);
-    const tideMax = Math.max(19, 24 - (level - 1) * 0.45);
+    const passGoal = 30 + Math.min(12, (level - 1) * 2);
+    const tideMax = Math.max(16, 21 - (level - 1) * 0.45);
 
     let time = tideMax,
       cargo = 0,
@@ -307,9 +307,9 @@ window.MINIGAMES = (() => {
 
     function calcTideStamina(c) {
       if (c <= 0) return 0;
-      const perUnit = 1.35 + Math.min(0.55, (level - 1) * 0.08);
-      const fullBonus = c >= passGoal ? 6 : 0;
-      return Math.max(2, Math.round(c * perUnit) + fullBonus);
+
+
+      return Math.floor(c/7)+(c>=passGoal?1:0);
     }
 
     // 铺满丰盛分层海货（总价值约 38~46 分，越往深海大货越多，贪心多捡奖励翻倍！）
@@ -559,7 +559,7 @@ window.MINIGAMES = (() => {
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'left';
       ctx.font = 'bold 13.5px system-ui';
-      ctx.fillText(`竹篓 ${cargo} / ${passGoal}　体力 +${curStam}`, 34, 58);
+      ctx.fillText(`竹篓 ${cargo} / ${passGoal}　体力 +${GAME.arcadePayout(game.key,curStam)}`, 34, 58);
       // 进阶满篓奖励槽（超额继续暴涨体力）
       rounded(ctx, 34, 69, 202, 10, 5, 'rgba(255,255,255,0.18)');
       rounded(ctx, 34, 69, Math.max(8, 202 * fillRatio), 10, 5, cargo >= passGoal ? '#4ade80' : '#fbbf24');
@@ -588,7 +588,7 @@ window.MINIGAMES = (() => {
           cargo,
         );
       } else {
-        const salvage = cargo > 0 ? Math.max(2, Math.floor(calcTideStamina(cargo) * 0.35)) : 0;
+        const salvage = cargo > 0 ? Math.max(0, Math.floor(calcTideStamina(cargo) * 0.35)) : 0;
         finish(
           false,
           '巨浪吞没浅滩，竹篓冲散大半！',
@@ -641,7 +641,7 @@ window.MINIGAMES = (() => {
         if(it.trash)play('playError');else play('cue',it.pearl||it.gold?'rare':'splash',combo);
         if (cargo >= passGoal && !notifiedPass) {
           notifiedPass = true;play('cue','full');
-          toast('🎉 已获满篓奖(+6⚡)！继续多捡多得，记得退回底排上岸！');
+          toast('🎉 已满篓！回到底排上岸结算。');
         }
       } else {
         play('playTap');
@@ -733,8 +733,8 @@ window.MINIGAMES = (() => {
     const OX = Math.round((390 - N * CELL) / 2); // 30
     const OY = 162;
 
-    const passGroups = 10 + Math.min(10, (level - 1) * 2);
-    const maxTime = 48;
+    const passGroups = 13 + Math.min(9, (level - 1) * 2);
+    const maxTime = 40;
 
     const s = stage(
       '滑动交换凑3消，消除组数越多体力奖励越高，随时可点下方按钮立即结算！',
@@ -767,9 +767,9 @@ window.MINIGAMES = (() => {
     const settleBtn = $('pet-settle');
     function calcPetStamina(g) {
       if (g <= 0) return 0;
-      const base = g <= 12 ? g * 2 : 24 + Math.round((g - 12) * 1.8);
-      const lvBonus = Math.floor(g * Math.min(0.5, (level - 1) * 0.08));
-      return base + lvBonus + Math.floor(g/5)*3;
+
+
+      return Math.floor(g/3)+(g>=passGroups?1:0);
     }
 
     function syncPetHud() {
@@ -1000,7 +1000,7 @@ window.MINIGAMES = (() => {
         notifiedPass = true;play('cue','full');
         toast('🎉 已达进阶组数！继续消组数越多体力越高，随时可结算！');
       } else if (chainStep >= 2) {
-        const bonusSec = Math.min(2.2, 0.75 * chainStep);
+        const bonusSec = Math.min(1.2, 0.4 * chainStep);
         timeLeft = Math.min(maxTime + 8, timeLeft + bonusSec);
         toast(`🔥 ${chainStep}连消！组数+${Math.max(1, groupCount) + bombExtraGroups} · 时间+${bonusSec.toFixed(1)}s`);
 
@@ -1185,7 +1185,7 @@ window.MINIGAMES = (() => {
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'left';
       ctx.font = 'bold 13.5px system-ui';
-      ctx.fillText(`已消 ${groups} / ${passGroups} 组　体力 +${curStam}`, 34, 65);
+      ctx.fillText(`已消 ${groups} / ${passGroups} 组　体力 +${GAME.arcadePayout(game.key,curStam)}`, 34, 65);
       rounded(ctx, 34, 77, 204, 11, 6, 'rgba(255,255,255,0.18)');
       rounded(ctx, 34, 77, Math.max(8, 204 * ratio), 11, 6, ratio >= 1 ? '#4ade80' : '#f472b6');
 
@@ -1331,8 +1331,8 @@ window.MINIGAMES = (() => {
       { name: '鱿鱼串', icon: '🦑', cust: 'cust_surfer', speed: 0.19 },
       { name: '玉米串', icon: '🌽', cust: 'cust_kid', speed: 0.15 },
     ];
-    const heatLow = .58;
-    const heatHigh = .90 - Math.min(.08,(level-1)*.008);
+    const heatLow = .63;
+    const heatHigh = .85 - Math.min(.08,(level-1)*.008);
     let rescues = 0;
     const count = Math.min(3, 2 + Math.floor(level / 3));
     const shuffled = [...items].sort(() => Math.random() - 0.5);
@@ -1483,7 +1483,7 @@ window.MINIGAMES = (() => {
         finish(
           true,
           '火候精准，顾客吃得开心！',
-          reward + Math.max(0,3-rescues) + Math.min(12, bestStreak * 2),
+          reward + Number(!rescues) + Math.min(2, bestStreak),
           'water',
           level + 1,
           bestStreak,

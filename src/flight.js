@@ -1,9 +1,9 @@
 // 海隼突击 - 渐进升压的无尽弹幕生存战与周期旗舰战
 window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const { canvas, ctx } = arena;
-  const maxHp = 4;
+  const maxHp = 3;
   const hud = window.flightUI(arena, level, reward, maxHp);
-  const bossTime = 42;
+  const bossTime = 36;
   const difficulty = Math.max(0, level - 1);
   const survivalTier = () => Math.floor(v.t / 75);
   const player = { x: 195, y: 510, hp: maxHp, inv: 0 };
@@ -20,10 +20,10 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     shake: 0,
   };
   const perks = {
-    spread: ['扇形机炮', '主炮向两侧展开，每级再增加两道火线。'],
-    pierce: ['贯穿光矛', '主炮变为蓝白光矛，每级增加穿透数与直线伤害。'],
-    missile: ['寻敌蜂群', '发射追踪导弹，连续击落可追加齐射，间隔至少 1 秒。'],
-    wing: ['护航僚机', '两翼出动僚机，交叉火线覆盖两侧，每级提升僚机射速。'],
+    spread: ['扇形机炮', '左右各增加一道火线'],
+    pierce: ['贯穿光矛', '光束穿过机群，直线伤害提高'],
+    missile: ['寻敌蜂群', '自动追踪，连击时追加齐射'],
+    wing: ['护航僚机', '两侧僚机掩护，升级提高射速'],
   };
   let kills = 0,
     score = 0,
@@ -224,11 +224,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
 
   // 坚持越久奖励越高：按全程存活秒数 + 击坠战果实时递增体力。
   function calcLiveReward(beatBoss = false) {
-    const timeBonus = Math.floor(v.t * 0.65) + Math.floor(v.t / 30) * 6;
-    const killBonus = Math.min(14, Math.floor(kills / 7) + Math.floor(score / 18));
-    const zoneBonus = Math.round(Math.min(12, v.t / 40) * (difficulty + 1) * 0.35);
-    const bossJackpot = bossRound*16;
-    return Math.max(v.t >= 2.5 ? 1 : 0, timeBonus + killBonus + zoneBonus + bossJackpot);
+    return Math.min(12,Math.floor(v.t/10)+Math.min(2,Math.floor(kills/30))+bossRound);
   }
 
   const cashBtn = document.getElementById('flight-cashout');
@@ -305,7 +301,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     if (!bossStarted && v.t >= nextWave) {
       wave++;
       const heat = Math.min(3, v.t / bossTime); // 持续升温，无固定时限
-      nextWave = v.t + Math.max(0.74, 1.48 - heat * 0.62 - difficulty * 0.04);
+      nextWave = v.t + Math.max(0.74, 1.30 - heat * 0.62 - difficulty * 0.04);
       const x = wave === 1 ? 195 : 70 + Math.random() * 250;
       const lanes =
         wave % 4 === 2
@@ -354,7 +350,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     // 敌机密集火力压制系统
     if (v.t >= nextEnemyShot) {
       const heat = Math.min(2.3, v.t / bossTime);
-      nextEnemyShot = v.t + (bossStarted ? Math.max(0.34, (turretsAlive ? 0.62 : 0.54) - survivalTier() * 0.025) : Math.max(0.38, 1.24 - heat * 0.62 - (difficulty + survivalTier()) * 0.035));
+      nextEnemyShot = v.t + (bossStarted ? Math.max(0.34, (turretsAlive ? 0.62 : 0.54) - survivalTier() * 0.025) : Math.max(0.38, 1.07 - heat * 0.62 - (difficulty + survivalTier()) * 0.035));
       const shooters = v.foes.filter((e) => e.hp > 0 && e.y > 22 && e.y < 430);
       if (shooters.length) {
         // 优先让炮塔/核心/重甲炮艇开火，中后期可双机齐射
@@ -520,7 +516,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       : `已撑 ${Math.floor(v.t)}s · ${stageName} (${remainSec}s后第${bossRound + 1}波旗舰)`;
     const progress = bossStarted ? 1 : Math.min(1, v.t / nextBossTime);
     const liveReward = calcLiveReward(false);
-    hud.update(player.hp, kills, phase, progress, liveReward);
+    hud.update(player.hp, kills, phase, progress, GAME.arcadePayout("flight",liveReward));
     if(cashBtn)cashBtn.textContent="返航结算";
   }
 

@@ -1637,23 +1637,498 @@ body.eco .sky-point.beacon:before {
     animation-iteration-count: 1 !important;
   }
 }
-.talent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:10px;max-width:1100px;margin:auto}
-.talent-list article{display:grid;grid-template-columns:clamp(40px,12vw,64px) 1fr auto;align-items:center;gap:9px;padding:13px 10px;border-radius:16px;background:#fffef7;box-shadow:0 2px #e5d6ba;color:#285453;font-size:12px;line-height:1.45}
-.talent-list article>img{width:100%;aspect-ratio:1;object-fit:contain}
-.talent-list b{font-size:15px;color:#204845}
-.talent-list small{font-size:11px;color:#90612c}
-.talent-list button img{width:18px;vertical-align:middle;margin-right:3px}
-#app-shell .talent-list button{background:#167c72;color:#fff8e5;font-weight:800;border:0;box-shadow:0 2px #104e49;border-radius:14px;min-width:57px;padding:7px}
-.talent-list button span{display:block;font-size:12px;margin-top:3px}
-.notches{display:flex;gap:4px;max-width:156px;margin:5px 0 6px}
-.notches i{flex:1;border-radius:6px;background:#e9e3d4;height:5px}
-.notches i.lit{background:linear-gradient(90deg,#d9973a,#ffcc66)}
-.talent-list strong{color:#9b6613}
-#app-shell .arcade-game:is([data-score="bubble"],[data-score="pets"]) .arcade-hud,#app-shell .arcade-kicker,#app-shell .arcade-game[data-score="water"] .arcade-controls{display:none}
-#app-shell .arcade-game{gap:6px}
-#app-shell .arcade-game .arcade-hud{width:min(100%,430px);margin:auto;padding:5px 12px;border:0;background:none;box-shadow:none}
-#app-shell .arcade-game .arcade-controls{justify-content:center}
-#app-shell .arcade-game .arcade-action{background:linear-gradient(#ffdc91,#efa451)!important;color:#54300f;box-shadow:0 3px #b16932;border:none}
-#app-shell .arcade-game .arcade-exit{background:#204b56;border:1px solid #548586}
-#app-shell .arcade-game .arcade-controls button{min-height:38px;font-size:14px;border-radius:22px}
-#app-shell .arcade-game .arcade-hint{font-size:11px;line-height:1.45}
+.talent-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(365px, 100%), 1fr));
+  gap: 10px;
+  max-width: 1100px;
+  margin: auto;
+}
+.talent-list article {
+  display: grid;
+  grid-template-columns: clamp(40px, 12vw, 64px) 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 10px;
+  border-radius: 16px;
+  background: #fffef7;
+  box-shadow: 0 2px #e5d6ba;
+  color: #285453;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.talent-list article > img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.talent-list b {
+  font-size: 15px;
+  color: #204845;
+}
+.talent-list small {
+  font-size: 11px;
+  color: #90612c;
+}
+.talent-list button img {
+  width: 18px;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+#app-shell .talent-list button {
+  background: #167c72;
+  color: #fff8e5;
+  font-weight: 800;
+  border: 0;
+  box-shadow: 0 2px #104e49;
+  border-radius: 14px;
+  min-width: 57px;
+  padding: 7px;
+}
+.talent-list button span {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.notches {
+  display: flex;
+  gap: 4px;
+  max-width: 156px;
+  margin: 5px 0 6px;
+}
+.notches i {
+  flex: 1;
+  border-radius: 6px;
+  background: #e9e3d4;
+  height: 5px;
+}
+.notches i.lit {
+  background: linear-gradient(90deg, #d9973a, #ffcc66);
+}
+.talent-list strong {
+  color: #9b6613;
+}
+#app-shell .arcade-game:is([data-score='bubble'], [data-score='pets']) .arcade-hud,
+#app-shell .arcade-kicker,
+#app-shell .arcade-game[data-score='water'] .arcade-controls {
+  display: none;
+}
+#app-shell .arcade-game {
+  gap: 6px;
+}
+#app-shell .arcade-game .arcade-hud {
+  width: min(100%, 430px);
+  margin: auto;
+  padding: 5px 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#app-shell .arcade-game .arcade-controls {
+  justify-content: center;
+}
+#app-shell .arcade-game .arcade-action {
+  background: linear-gradient(#ffdc91, #efa451) !important;
+  color: #54300f;
+  box-shadow: 0 3px #b16932;
+  border: none;
+}
+#app-shell .arcade-game .arcade-exit {
+  background: #204b56;
+  border: 1px solid #548586;
+}
+#app-shell .arcade-game .arcade-controls button {
+  min-height: 38px;
+  font-size: 14px;
+  border-radius: 22px;
+}
+#app-shell .arcade-game .arcade-hint {
+  font-size: 11px;
+  line-height: 1.45;
+}
+#app-shell .top-bar #shop-rating {
+  flex-direction: column;
+  line-height: 1.05;
+  color: #754a25;
+  font-weight: 800;
+  min-width: 24px;
+  font-size: 11px;
+}
+#shop-rating span {
+  color: #d68321;
+  font-size: 14px;
+}
+#app-shell .top-bar #day {
+  flex-direction: column;
+  border: 0;
+  gap: 1px;
+  height: auto;
+  padding: 0 3px;
+}
+#app-shell .top-bar .res-group {
+  margin: 0;
+  gap: 1.2cqw;
+}
+#app-shell .top-bar #day-label {
+  font-size: 10px;
+}
+#app-shell .top-bar .res-val {
+  font-size: clamp(10px, 2.9cqw, 16px);
+}
+#app-shell #lv-crest-btn.can-level:after {
+  content: '↑';
+  position: absolute;
+  right: -2px;
+  top: 0;
+  width: 13px;
+  border-radius: 50%;
+  background: #da5124;
+  color: white;
+  font-size: 11px;
+}
+#app-shell #quick-props {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: #0b514f;
+  color: #ffefbc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 9px;
+  white-space: nowrap;
+  font: 700 12px system-ui;
+  flex: none;
+  box-shadow: none;
+  pointer-events: auto;
+}
+#quick-props img {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+}
+#app-shell .counter-ledge #inspect {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app-shell .counter-ledge:has(#cancel-prop-btn) #quick-props {
+  display: none;
+}
+.counter-helper {
+  position: absolute;
+  left: 0;
+  width: 82px;
+  height: 82px;
+  pointer-events: none;
+  z-index: 100;
+  filter: drop-shadow(0 4px 6px #67421f60);
+}
+.counter-helper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#app-shell #board-frame:not([data-skin='jade']) {
+  background: var(--surface) center/100% 100%;
+  padding: clamp(7px, 2.6vw, 18px);
+  gap: 1px;
+}
+#app-shell #board-frame:not([data-skin='jade']) .cell:not(.selected, .order-needed, .prop-valid) {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 0 0 1px #ffffff75,
+    inset 0 -2px 4px #522a2430;
+}
+#app-shell #board-frame:not([data-skin='jade']) .cell.alt:not(.selected, .order-needed, .prop-valid) {
+  background: rgba(63, 27, 27, 0.11);
+}
+#app-shell #board-frame:not([data-skin='jade']) .cell.order-needed {
+  box-shadow:
+    inset 0 0 0 2px #baff9a,
+    inset 0 0 15px #47ca93;
+}
+#modal-shop[data-page='装饰'] .detail > img {
+  max-width: 190px;
+  width: 55%;
+  height: auto;
+  border-radius: 14px;
+}
+#app-shell .arcade-canvas-wrap:has(.flight-draft) {
+  container-type: size;
+}
+#app-shell .flight-draft-tactical {
+  display: grid;
+  align-content: center;
+  grid-template-rows: auto repeat(3, minmax(0, 22cqh));
+  gap: min(2cqh, 12px);
+  padding: 3cqw;
+  background:
+    linear-gradient(#092945bb, #0b233ed9),
+    var(--air) center/cover;
+  overflow: auto;
+}
+#app-shell .flight-draft-head h3 {
+  font:
+    800 clamp(16px, 5cqh, 25px) 'Songti SC',
+    serif;
+  color: #fff1c3;
+  margin: 2px;
+}
+#app-shell .flight-draft-head p {
+  color: white;
+}
+#app-shell .flight-draft-tactical button {
+  min-height: 0;
+  width: min(92cqw, 470px);
+  margin: auto;
+  height: 100%;
+  background: linear-gradient(115deg, #fffcef, #ffe6b8);
+  color: #133e4d;
+  border-radius: 14px;
+  border: 2px solid #ffeac1;
+  grid-template-columns: min(21cqw, 18cqh) minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 5px 11px 5px 5px;
+  box-shadow:
+    0 3px #ad713d,
+    0 7px 14px #07202f44;
+  animation: flyChoice 0.38s both;
+  animation-delay: calc(0.08s * var(--i));
+}
+.flight-draft-tactical button img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 18cqh;
+  object-fit: cover;
+  border-radius: 10px;
+}
+#app-shell .flight-choice-copy b {
+  font-size: clamp(14px, 4cqw, 19px);
+}
+#app-shell .flight-choice-copy small,
+#app-shell .flight-draft-tactical button strong {
+  color: #a05023;
+}
+#app-shell .flight-choice-copy em {
+  color: #455a5a;
+  font-size: clamp(11px, 3.4cqw, 14px);
+}
+#app-shell .flight-draft-tactical button strong {
+  font-size: 24px;
+}
+#app-shell .flight-draft-tactical button.picked {
+  filter: brightness(1.13);
+  scale: 1.04;
+}
+@keyframes flyChoice {
+  from {
+    opacity: 0;
+    translate: 22px 0;
+  }
+}
+@container (max-height:370px) {
+  .flight-draft-head small,
+  .flight-draft-head p {
+    display: none;
+  }
+  #app-shell .flight-choice-copy em {
+    font-size: 10px;
+  }
+}
+.lb-slot .lb-slot-reels span {
+  display: block;
+  position: relative;
+  min-height: 0;
+}
+.lb-slot .lb-slot-reels span > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.reel-strip {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.lb-slot-reels .reel-strip img {
+  width: 96%;
+  height: 100%;
+  margin: auto;
+  display: block;
+  object-fit: contain;
+}
+.ticket-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+}
+.ticket-options button {
+  width: 29%;
+  display: grid;
+  justify-items: center;
+  padding: 8px 4px;
+  background: #ffe4ad;
+  border-radius: 12px;
+  color: #774e28;
+  border: 1px solid #bd9153;
+  cursor: pointer;
+}
+.ticket-options button img {
+  width: 94%;
+  height: clamp(44px, 10dvh, 82px);
+  object-fit: contain;
+  animation: peek 0.36s both;
+}
+.ticket-options button:disabled {
+  opacity: 1;
+  background: #fff7d6;
+}
+.ticket-options.royal button {
+  width: 42%;
+  background: #2c3757;
+  color: white;
+}
+.moon-path {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: linear-gradient(#a46b32, #a46b32) center/72% 1px no-repeat;
+}
+.moon-path span {
+  border-radius: 50%;
+  background: #293851;
+  color: #ffedc2;
+  padding: 9px;
+  width: 38px;
+  text-align: center;
+}
+@keyframes peek {
+  from {
+    opacity: 0.3;
+    transform: rotateY(74deg);
+  }
+}
+#app-shell:not([data-scene='0']) #mask-guest {
+  display: none;
+}
+#mask-guest {
+  position: absolute;
+  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: min(97%, 460px);
+  display: grid;
+  grid-template-columns: 15% 1fr 11% auto;
+  align-items: center;
+  gap: 3px;
+  text-align: left;
+  background: linear-gradient(105deg, #201a41, #42336b);
+  border: 1px solid #ead1ff;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px #1d083b87;
+  color: white;
+  padding: 6px;
+  z-index: 20;
+  cursor: pointer;
+  animation: maskArrive 0.52s both;
+}
+#mask-guest img {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 4px #c795ed);
+}
+#mask-guest img:first-child {
+  animation: glitchMask 2.3s infinite;
+}
+#mask-guest b,
+#mask-guest button {
+  font-size: clamp(11px, 3.4vw, 14px);
+  white-space: nowrap;
+}
+#mask-guest small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #e6daf7;
+}
+#mask-guest button {
+  color: #ffe19a;
+  padding-right: 4px;
+}
+#mask-guest.banishing {
+  animation: maskOut 0.68s forwards;
+}
+#mask-guest.banishing img:last-of-type {
+  animation: ward 0.55s forwards;
+}
+#app-shell #board-frame .cell.cracked img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  animation: crackIn 0.38s ease-out;
+}
+@keyframes maskArrive {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes glitchMask {
+  0%,
+  92%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  95% {
+    transform: rotate(10deg) translateX(-3px);
+    filter: hue-rotate(140deg);
+  }
+}
+@keyframes ward {
+  to {
+    transform: translateX(-430%) rotate(-100deg) scale(2);
+    filter: brightness(2);
+  }
+}
+@keyframes maskOut {
+  60% {
+    filter: brightness(2);
+  }
+  100% {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+@keyframes crackIn {
+  from {
+    scale: 1.4;
+    filter: brightness(3);
+  }
+}
+
+#mask-guest button {
+  background: #68479a;
+  border: 1px solid #d8b1fc;
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 360px) {
+  #app-shell .top-bar .res-group {
+    gap: 2px;
+  }
+  #app-shell .top-bar #shop-rating {
+    min-width: 20px;
+    font-size: 10px;
+  }
+  #app-shell .top-bar :is(#warehouse-dock-btn, #shop-workshop, #btn-mult, #settings) {
+    width: 24px;
+  }
+}

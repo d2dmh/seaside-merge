@@ -2,25 +2,28 @@
 window.GAME_DATA = {
   BOARD_COLS: 7,
   BOARD_ROWS: 9,
-  COIN_PER_DIAMOND: 100,
+
   INITIAL_WAREHOUSE_SLOTS: 6,
+  xpGoal(lv){return 80+45*(lv-1)},
+  shopFee(lv){return lv<=5 ? 30*2**(lv-1):480+160*(lv-5)},
+  starFee(id,lv){return Math.round(this.CHAINS[id].generator.upgradeBaseCost*2**lv)},
 
   // 仓库扩容基础费用（受【皇家仓储】永久天赋折扣减免）
   getWarehouseExpandCost(currentSlots, discountRatio = 0) {
     const extra = Math.max(0, currentSlots - 6);
-    const raw = Math.round(75 + extra * 45 + Math.pow(extra, 1.32) * 12);
+    const raw = Math.round(150 + extra * 90 + Math.pow(extra, 1.32) * 24);
     return Math.max(20, Math.round(raw * (1 - discountRatio)));
   },
 
   // 卖出物品金币回报（支持 1~12 级，受【皇家仓储】天赋加成）
   getSellPrice(level, bonusMult = 1) {
-    const table = [0, 1, 2, 3, 5, 9, 15, 25, 42, 70, 120, 210, 360];
+    const table = [0, 1, 1, 2, 3, 4, 7, 12, 20, 32, 54, 93, 160];
     return Math.max(1, Math.round((table[level] || 1) * bonusMult));
   },
 
   // 订单单项基础金币价值（支持 1~12 级神话大单）
   getOrderItemValue(level, chainUnlockIndex = 0) {
-    const base = [0, 7, 12, 20, 34, 56, 92, 150, 235, 370, 580, 940, 1520];
+    const base = [0, 2, 4, 7, 12, 19, 32, 53, 86, 135, 212, 345, 550];
     const chainBonus = 1 + chainUnlockIndex * 0.05;
     return Math.round((base[level] || 12) * chainBonus);
   },
@@ -40,10 +43,10 @@ window.GAME_DATA = {
   // 小店好评度 (0~100%) 决定神秘贵宾登场概率
   getMysteryChanceByRating(rating) {
     if (rating < 50) return 0;
-    if (rating < 70) return 0.10;
-    if (rating < 85) return 0.24;
-    if (rating < 95) return 0.38;
-    return 0.52;
+    if (rating < 70) return 0.015;
+    if (rating < 85) return 0.035;
+    if (rating < 95) return 0.06;
+    return 0.09;
   },
 
   // 5条独立单线生成器与各自的 1~10 级物品
@@ -260,7 +263,7 @@ window.GAME_DATA = {
     }
   ],
 
-  // 神秘皇室贵宾（小店好评度越高，出现概率越高，给予双倍以上金币+必掉钻石+必赠彩票+概率掉奇物！）
+  // 神秘皇室贵宾（小店好评度越高，出现概率越高，给予双倍以上金币+必掉钻石+概率掉奇物！）
   MYSTERY_CUSTOMERS: [
     {
       id: 'mystery_king',
@@ -275,7 +278,7 @@ window.GAME_DATA = {
       name: '深海人鱼贵妃',
       hello: ['慕名浮上海湾，想品鉴店里招牌~', '若能准时献上，必赠深海秘宝！'],
       readySay: ['哇～连珊瑚宫都难得一见呢！', '太美啦，快把珍珠美钻收下~'],
-      thanks: ['太惊艳啦！收下人鱼的钻石与彩券祝福！', '不愧是海湾口碑第一名店~'],
+      thanks: ['太惊艳啦！收下人鱼的祝福！', '不愧是海湾口碑第一名店~'],
       angry: ['潮水都要退了还没做好，差评咯…']
     },
     {
@@ -283,7 +286,7 @@ window.GAME_DATA = {
       name: '黄金宝藏船王',
       hello: ['整片七大洋都在夸你家口碑！', '准点交货，老子的宝石箱任你拿！'],
       readySay: ['哈哈！手脚真麻利，成色绝佳！', '好家伙，准备接我的大宝箱吧！'],
-      thanks: ['豪爽！翻倍金币加钻石彩券拿去花！', '好口碑名不虚传，痛快！'],
+      thanks: ['豪爽！这份谢礼请收下！', '好口碑名不虚传，痛快！'],
       angry: ['磨磨蹭蹭误了老子船期，差评！']
     }
   ],
@@ -314,8 +317,8 @@ window.GAME_DATA = {
       costCoins: 0,
       costGems: 2,
       luckAdd: 65,
-      ticketAdd: 1,
-      desc: '立即暴涨 +65 点幸运值并附赠 1 张彩票！提升金贝三连和钻石大奖机会。'
+      ticketAdd: 0,
+      desc: '立即暴涨 +65 点幸运值！提升金贝三连和钻石大奖机会。'
     },
     {
       id: 'xray_lens',
@@ -336,7 +339,7 @@ window.GAME_DATA = {
       cost: 1,
       tag: '免差评换单+体力',
       tagColor: '#5c6bc0',
-      desc: '点选任意一位顾客免差评礼貌换单，立刻招来满耐心且赏金 +25% 的新客人，并恢复 ⚡+15 体力！',
+      desc: '点选任意一位顾客免差评礼貌换单，立刻招来满耐心且赏金 +25% 的新客人，并恢复 ⚡+2 体力！',
       needTarget: 'order'
     },
     {
@@ -352,9 +355,9 @@ window.GAME_DATA = {
       id: 'stamina_feast',
       name: '海神能量圣杯',
       cost: 2,
-      tag: '秒充⚡60体力',
+      tag: '秒充⚡6体力',
       tagColor: '#0284c7',
-      desc: '饮下海神甘露，无需进小游戏，当场直接灌注 ⚡+60 满溢体力！',
+      desc: '饮下海神甘露，无需进小游戏，当场直接灌注 ⚡+6 满溢体力！',
       needTarget: 'instant'
     },
     {
@@ -390,7 +393,7 @@ window.GAME_DATA = {
       cost: 3,
       tag: '必招神秘贵宾',
       tagColor: '#db2777',
-      desc: '喷洒皇室香氛提升 ⭐+10% 好评度，并立即召唤一位双倍赏金+必送美钻彩票的【神秘皇室贵宾】入座！',
+      desc: '喷洒皇室香氛提升 ⭐+10% 好评度，并有剩余名额时召唤一位神秘顾客。',
       needTarget: 'instant'
     },
     {
@@ -406,9 +409,9 @@ window.GAME_DATA = {
       id: 'ticket_bundle',
       name: '黄金彩券礼匣',
       cost: 3,
-      tag: '5张彩票+满幸运',
+      tag: '幸运 +55',
       tagColor: '#ca8a04',
-      desc: '开启礼匣立即获得 5 张无上限幸运彩票，并暴涨 +55 点票亭幸运值！',
+      desc: '开启后增加 55 点票亭幸运值。',
       needTarget: 'instant'
     },
     {
@@ -417,7 +420,7 @@ window.GAME_DATA = {
       cost: 3,
       tag: '爆2~3件高阶',
       tagColor: '#1e88e5',
-      desc: '在棋盘空位惊喜开出 2～3 件已解锁系列的 4～7 级精品（优先命中订单需求），高概率附赠彩票！',
+      desc: '在棋盘空位惊喜开出 2～3 件已解锁系列的 4～7 级精品（优先命中订单需求）！',
       needTarget: 'instant'
     },
     {
@@ -482,61 +485,61 @@ window.GAME_DATA = {
       lv: 1,
       title: '海风启航小摊',
       unlockDesc: '开启 7×9 合成棋盘、海滨保鲜仓库、街机赚体力与票亭刮刮乐/老虎机/大轮盘',
-      rewards: { stamina: 20, coins: 80, diamonds: 1, tickets: 1 }
+      rewards: { stamina: 0, coins: 0, diamonds: 0, tickets: 0 }
     },
     {
       lv: 2,
       title: '新秀阳光甜水铺',
       unlockDesc: '解锁【×2 翻倍体力档（直出2级）】+ 票亭解锁【幽灵船灯塔寻宝】。可购买宠物间（80 金币）、珍珠记忆（90 金币）。',
-      rewards: { stamina: 35, coins: 160, diamonds: 2, tickets: 2 }
+      rewards: { stamina: 2, coins: 5, diamonds: 1, tickets: 0 }
     },
     {
       lv: 3,
       title: '海湾口碑人气店',
       unlockDesc: '正式开启【神秘皇室贵宾造访特权】+ 全店顾客耐心时间永久 +15秒。可用 150 金币开厨房。',
-      rewards: { stamina: 45, coins: 240, diamonds: 3, tickets: 2, prop: 'refresh_watch' }
+      rewards: { stamina: 2, coins: 8, diamonds: 1, tickets: 0, prop: 'refresh_watch' }
     },
     {
       lv: 4,
       title: '金龙潮音游艺馆',
-      unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【至尊龙王双区手抠金卡】。可购买珍珠湾（280 金币）、海湾接果子（180 金币）。',
-      rewards: { stamina: 55, coins: 340, diamonds: 4, tickets: 3, prop: 'magnet_cube' }
+      unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【月夜岔路】。可购买珍珠湾（280 金币）、海湾接果子（180 金币）。',
+      rewards: { stamina: 3, coins: 10, diamonds: 1, tickets: 0, prop: 'magnet_cube' }
     },
     {
       lv: 5,
       title: '星耀假日名厨坊',
       unlockDesc: '解锁【名店星级分红：所有订单金币永久 +10%】+ 免费赠送 1 个保鲜仓库槽位！',
-      rewards: { stamina: 70, coins: 480, diamonds: 5, tickets: 3, prop: 'mystery_box', whSlot: 1 }
+      rewards: { stamina: 3, coins: 12, diamonds: 1, tickets: 0, prop: 'mystery_box', whSlot: 1 }
     },
     {
       lv: 6,
       title: '碧海皇家珍宝阁',
-      unlockDesc: '解锁【神秘贵宾概率额外 +10%】+ 票亭等级幸运加成达到 +10。可用 480 金币建观星台。',
-      rewards: { stamina: 85, coins: 650, diamonds: 6, tickets: 4, prop: 'upgrade_star' }
+      unlockDesc: '解锁【神秘贵宾概率额外 +3%】+ 票亭等级幸运加成达到 +10。可用 480 金币建观星台。',
+      rewards: { stamina: 3, coins: 15, diamonds: 1, tickets: 0, prop: 'upgrade_star' }
     },
     {
       lv: 7,
       title: '深海狂飙传奇店',
       unlockDesc: '解锁【×8 神话狂飙档（耗8体力直出4级棋子！）】+ 免费再赠 1 个仓库槽位！',
-      rewards: { stamina: 100, coins: 850, diamonds: 8, tickets: 5, prop: 'copy_mirror', whSlot: 1 }
+      rewards: { stamina: 4, coins: 18, diamonds: 2, tickets: 0, prop: 'copy_mirror', whSlot: 1 }
     },
     {
       lv: 8,
       title: '亚特兰蒂斯商会',
       unlockDesc: '解锁【双神秘贵宾同台特权（吧台可同时坐2位神秘皇室土豪！）】+ 订单金币再 +15%！',
-      rewards: { stamina: 120, coins: 1100, diamonds: 10, tickets: 5, prop: 'royal_bell' }
+      rewards: { stamina: 4, coins: 20, diamonds: 2, tickets: 0, prop: 'royal_bell' }
     },
     {
       lv: 9,
       title: '黄金海王盛宴厅',
-      unlockDesc: '解锁【街机大师荣耀：所有小游戏结算体力额外 +20%】！',
-      rewards: { stamina: 140, coins: 1400, diamonds: 12, tickets: 6, prop: 'chain_wand' }
+      unlockDesc: '解锁【街机大师荣耀：所有小游戏结算体力额外 +10%】！',
+      rewards: { stamina: 4, coins: 24, diamonds: 2, tickets: 0, prop: 'chain_wand' }
     },
     {
       lv: 10,
       title: '四海至尊海王圣殿',
       unlockDesc: '解锁【海王金冕终极特权：全店订单金币再 +25% & 票亭等级幸运加成达到 +18】！',
-      rewards: { stamina: 180, coins: 2000, diamonds: 16, tickets: 8, prop: 'mythic_catalyst' }
+      rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0, prop: 'mythic_catalyst' }
     }
   ],
 
@@ -546,8 +549,8 @@ window.GAME_DATA = {
     return {
       lv,
       title: `海王巅峰殿堂 · ${lv}阶`,
-      unlockDesc: `巅峰荣耀加成：全店订单赏金累计额外 +${50 + (lv - 10) * 4}%！`,
-      rewards: { stamina: 100 + (lv - 10) * 10, coins: 800 + (lv - 10) * 120, diamonds: 8, tickets: 4 }
+      unlockDesc: `巅峰荣耀加成：全店订单赏金累计额外 +50%！`,
+      rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0 }
     };
   },
 
@@ -561,8 +564,8 @@ window.GAME_DATA = {
       tagColor: '#e68a00',
       maxLv: 5,
       costs: [3, 5, 8, 12, 18],
-      values: [0, 0.20, 0.40, 0.60, 0.80, 1.00],
-      formatEffect: (lv) => `所有顾客订单金币赏金永久 +${Math.round(lv * 20)}%`
+      values: [0, 0.1, 0.2, 0.3, 0.4, 0.5],
+      formatEffect: (lv) => `所有顾客订单金币赏金永久 +${Math.round(lv * 10)}%`
     },
     {
       id: 'arcade_stam',
@@ -572,8 +575,8 @@ window.GAME_DATA = {
       tagColor: '#00897b',
       maxLv: 5,
       costs: [3, 5, 8, 12, 16],
-      values: [0, 0.20, 0.40, 0.60, 0.80, 1.00],
-      formatEffect: (lv) => `所有街机闯关结算体力永久 +${Math.round(lv * 20)}%`
+      values: [0, 0.1, 0.2, 0.3, 0.4, 0.5],
+      formatEffect: (lv) => `所有街机闯关结算体力永久 +${Math.round(lv * 10)}%`
     },
     {
       id: 'crit_boost',
@@ -594,8 +597,8 @@ window.GAME_DATA = {
       tagColor: '#f57c00',
       maxLv: 5,
       costs: [3, 5, 7, 10, 14],
-      values: [0, 0.25, 0.40, 0.55, 0.70, 0.85],
-      formatEffect: (lv) => `每次合成有 ${[0, 25, 40, 55, 70, 85][lv]}% 概率当场爆出额外金币`
+      values: [0, 0.04, 0.08, 0.12, 0.16, 0.20],
+      formatEffect: (lv) => `每次合成有 ${[0, 4, 8, 12, 16, 20][lv]}% 概率当场爆出额外金币`
     },
     {
       id: 'wh_discount',
@@ -612,12 +615,12 @@ window.GAME_DATA = {
       id: 'vip_gem',
       name: '皇室贵宾',
       icon: 'talent_vip_gem',
-      tag: '交单赠钻与票券',
+      tag: '交单赠红钻',
       tagColor: '#ab47bc',
       maxLv: 5,
       costs: [4, 7, 10, 14, 20],
-      values: [0, 0.10, 0.20, 0.30, 0.40, 0.50],
-      formatEffect: (lv) => `亲手交付含 5 级以上物品的订单，额外获 1 红钻和 1 张票的概率 +${lv * 10}%`
+      values: [0, 0.02, 0.04, 0.06, 0.08, 0.10],
+      formatEffect: (lv) => `亲手交付含 5 级以上物品的订单，额外获 1 红钻的概率 +${lv * 2}%`
     },
     ...[
       ['patience','海风茶座','extra0','经营','新订单等待时间',6,' 秒',[2,3,5,7,10]],
@@ -627,7 +630,7 @@ window.GAME_DATA = {
       ['cooking','私房菜谱','pan0','厨房','料理体力',6,'%',[2,4,6,9,12]],
       ['pearls','养珠人','shell_9','海湾','珍珠体力和金币',8,'%',[2,3,5,7,9]],
       ['trail','近海航线','care4','伙伴','每次探险用时',-2,' 分钟',[2,4,6,9,12]],
-      ['treasure','寻宝笔记','care7','伙伴','每次探险金币',24,'',[1,2,3,4,6]]
+      ['treasure','寻宝笔记','care7','伙伴','每次探险金币',4,'',[1,2,3,4,6]]
     ].map(([id,name,icon,group,tag,step,unit,costs])=>({
       id,name,icon,group,tag,costs,maxLv:costs.length,
       values:Array.from({length:costs.length+1},(_,i)=>Math.abs(step)*i/(unit==='%'?100:1)),
@@ -648,28 +651,28 @@ window.GAME_DATA = {
       id: 'coral',
       name: '珊瑚珍珠粉晶盘',
       icon: 'skin_coral',
-      cost: 260,
+      cost: 390,
       desc: '梦幻樱花粉珍珠母贝格纹，搭配玫瑰金海星边框。'
     },
     {
       id: 'bamboo',
       name: '椰林假日原木盘',
       icon: 'skin_bamboo',
-      cost: 420,
+      cost: 630,
       desc: '阳光海岛暖木竹编质感棋盘，热带度假风情。'
     },
     {
       id: 'sapphire',
       name: '深海琉璃星夜盘',
       icon: 'skin_sapphire',
-      cost: 580,
+      cost: 870,
       desc: '静谧深海蓝宝石水晶棋盘，流转璀璨鎏金光泽。'
     },
     {
       id: 'royal',
       name: '皇室鎏金琥珀盘',
       icon: 'skin_royal',
-      cost: 920,
+      cost: 1380,
       desc: '尊贵暖金琥珀大理石纹棋盘，尽显皇家奢华气派。'
     }
   ],

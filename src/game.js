@@ -1,6 +1,6 @@
 // 海滨假日集市 - 全动态鲜活角色动画 + 7×9核心合成棋盘 + 严密数值平衡引擎
 window.GAME = (function () {
-  const SAVE_KEY = 'seaside_merge_holiday_v3';
+  const SAVE_KEY = 'seaside_merge_holiday_v5';
   const COLS = GAME_DATA.BOARD_COLS; // 7
   const ROWS = GAME_DATA.BOARD_ROWS; // 9
   const TOTAL_CELLS = COLS * ROWS;   // 63
@@ -48,9 +48,9 @@ window.GAME = (function () {
     board[16] = { uid: nextUid(), kind: 'item', chainId: 'shell', level: 3 };
 
     const s = {
-      stamina: 45,
-      coins: 40,
-      diamonds: 2,
+      stamina: 24,
+      coins: 20,
+      diamonds: 1,
       playerLv: 1,
       xp: 0,
       multiplier: 1,
@@ -65,7 +65,7 @@ window.GAME = (function () {
       discovered: { shell: [1, 2, 3] },
       orders: [],
       ordersDone: 0,
-      tickets: 0,
+      tickets: 0,ticketProgress:0,
       ticketRound: null,
       miniLevels: { bubble: 1, water: 1, flight: 1 }
     };
@@ -115,7 +115,7 @@ window.GAME = (function () {
       state.discovered[chainId].push(level);
       state.discovered[chainId].sort((a, b) => a - b);
       const bonusTable = { 5: 12, 6: 20, 7: 35, 8: 60, 9: 100, 10: 180, 11:320, 12:520 };
-      const bonus = bonusTable[level] || 0;
+      const bonus = Math.floor((bonusTable[level] || 0)/4);
       if (bonus > 0) {
         state.coins += bonus;
         const gemGift = level >= 10 ? level-8 : level === 9 ? 1 : 0;
@@ -128,11 +128,14 @@ window.GAME = (function () {
   }
 
   function addXp(amount) {
+    const goal=D.xpGoal(state.playerLv);
+    if(state.xp<goal&&state.xp+amount>=goal)showToast('经验已满，点左上角等级升级小店');
     state.xp+=amount;
-    while(state.xp>=30+(state.playerLv-1)*24){
-      state.xp-=30+(state.playerLv-1)*24;
-      state.playerLv++;milestones();SFX.playWinStage();
-    }
+  }
+  function upgradeShop(){
+    const lv=state.playerLv,goal=D.xpGoal(lv),fee=D.shopFee(lv);
+    if(state.xp<goal)return showToast('还差 '+(goal-state.xp)+' 经验');
+    pay(fee,0,()=>{state.xp-=goal;state.playerLv++;milestones();SFX.playWinStage()});
   }
   function findNearestEmptyCell(originIdx) {
     const r0 = Math.floor(originIdx / COLS);
@@ -175,10 +178,10 @@ window.GAME = (function () {
     }
 
     let mult = state.multiplier;
-    const free=state.free>0||state.event==='免费体力'; if (!free&&state.stamina <= 0) {
+    const free=(state.free>0||state.event==='免费体力')&&state.freeUses>0;if(free){mult=1;state.freeUses--;if(!state.freeUses){state.free=0;if(state.event==='免费体力')state.event=null}} if (!free&&state.stamina <= 0) {
       SFX.playError();
       pulsePill('pill-stamina');
-      showToast('体力用完啦！玩一局益智小游戏立刻赚满体力！', {
+      showToast('体力用完啦！去菜地、厨房或游乐场补充体力。', {
         btnText: '去赚体力',
         onClick: () => openArcadeModal()
       });
@@ -255,8 +258,8 @@ window.GAME = (function () {
 
     const newLv = Math.min(cap(b.chainId),b.level+1+(Math.random()<.025+bonus('crit')?1:0));
     state.merges++;
-    if(state.merges%25===0){state.tickets++;state.diamonds++;showToast('合成宝箱 · 钻石和彩票各 +1')}
-    if(Math.random()<talent('merge_gold'))state.coins+=newLv;
+    if(state.merges%100===0){state.diamonds++;showToast('合成 100 次 · 红钻 +1')}
+    if(Math.random()<talent('merge_gold'))state.coins+=1;
 
     state.board[srcIdx] = null;
     state.board[dstIdx] = {
@@ -268,7 +271,7 @@ window.GAME = (function () {
     };
     selectedIdx = dstIdx;
 
-    const combo = SFX.playMerge(newLv); if(combo>=3)state.coins+=Math.min(combo,10);
+    const combo = SFX.playMerge(newLv);
     const dstEl = getCellEl(dstIdx);
     spawnShockwave(dstEl);
     spawnBurstParticles(dstEl, newLv >= 8 ? '#ffd54f' : GAME_DATA.CHAINS[b.chainId].badgeColor, newLv === 10 ? 26 : 14);
@@ -282,7 +285,7 @@ window.GAME = (function () {
     }
 
     markDiscovered(b.chainId, newLv, dstEl);
-    addXp(Math.max(1, Math.floor(newLv * 1.3)));
+    if(newLv>=4)addXp(1);
     saveState();
     renderAll();
   }
@@ -369,12 +372,11 @@ window.GAME = (function () {
     state.coins += finalCoins;
     state.diamonds += finalGems;
     state.ordersDone += 1;
-    if (state.ordersDone % 3 === 0) {
-      state.tickets++;
+    if (issueTicket(state)) {
       $('nav').children[2].animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
-      showToast('已服务三位顾客，获得一次购票机会！');
+      showToast('已服务十位顾客，获得一次购票机会！');
     }
-    addXp(10 + ord.reqs.reduce((s, r) => s + r.level * 2, 0));
+    addXp(6 + ord.reqs.reduce((s,r)=>s+r.level,0));
     const welcome=orderIdx===0&&state.welcomeChain;
     state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx,welcome||null);
     if(welcome)state.welcomeChain=null;
@@ -583,7 +585,7 @@ window.GAME = (function () {
   function upgradeGenerator(chainId) {
     const curLv = state.genLevels[chainId] || 1;
     if (curLv >= 3) return;
-    const cost = Math.round(GAME_DATA.CHAINS[chainId].generator.upgradeBaseCost * curLv);
+    const cost = GAME_DATA.starFee(chainId,curLv);
     if (state.coins < cost) {
       SFX.playError();
       showToast(`金币不足，还需要 ${cost - state.coins} 金币`);
@@ -600,24 +602,6 @@ window.GAME = (function () {
     renderWorkshopModal();
     renderAll();
   }
-
-  function exchangeCoinsForDiamonds(gemCount) {
-    const cost = gemCount * GAME_DATA.COIN_PER_DIAMOND;
-    if (state.coins < cost) {
-      SFX.playError();
-      showToast(`兑换 ${gemCount} 颗钻石需要 ${cost} 金币哦～`);
-      return;
-    }
-    state.coins -= cost;
-    state.diamonds += gemCount;
-    SFX.playDiamond();
-    pulsePill('pill-diamond');
-    showToast(`成功用 ${cost} 金币兑换了 ${gemCount} 颗钻石！`);
-    saveState();
-    renderDiamondShopModal();
-    renderAll();
-  }
-
 
   function activatePropTargeting(propId) {
     if ((state.propsBag[propId] || 0) <= 0) return;
@@ -729,10 +713,15 @@ window.GAME = (function () {
     showToast('皇冠免单铃生效！订单直接秒杀并获得双倍金币！');
   }
 
+  function arcadePayout(key,base){
+    const mult=1+talent('arcade_stam')+(state.playerLv>=9?.1:0)+bonus('arcade')+(key==='bubble'?bonus('sea'):0);
+    return Math.max(0,Math.min(12-state.playEnergy,Math.round(base*mult)));
+  }
   function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0) {
-    const reward=Math.round(earnedStamina*(1+talent('arcade_stam')+(state.playerLv>=9?.2:0)+bonus('arcade')+(gameKey==='bubble'?bonus('sea'):0)));
+    const reward=arcadePayout(gameKey,earnedStamina);
+    state.playEnergy+=reward;
     state.stamina+=reward;
-    if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=25}
+    if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=3}
 
     if (clearedLevel) {
       state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + 1;
@@ -946,6 +935,8 @@ window.GAME = (function () {
     }
 
     document.querySelector('.top-bar').classList.toggle('dense',state.day>99||[state.stamina,state.coins,state.diamonds].reduce((a,n)=>a+String(n).length,0)>8);
+    $('rating-number').textContent=state.rating;
+    $('lv-crest-btn').classList.toggle('can-level',state.xp>=D.xpGoal(state.playerLv));
     $('mult-label').textContent='×'+state.multiplier;
     const nextLockedChain = GAME_DATA.CHAIN_ORDER.find((cid) => !state.unlockedChains.includes(cid));
     const canAffordNextGen = nextLockedChain && state.coins >= GAME_DATA.CHAINS[nextLockedChain].generator.unlockCost;
@@ -1117,6 +1108,11 @@ window.GAME = (function () {
 
       cell.className = `cell${isAlt ? ' alt' : ''}${isOrderMet ? ' order-needed' : ''}${isSel ? ' selected' : ''}${isPropValid ? ' prop-valid' : ''}`;
 
+      if(tile?.kind==='crack'){
+        cell.classList.add('cracked');
+        if(cell.dataset.rkey!=='crack'){cell.dataset.rkey='crack';cell.innerHTML=pic('charm2')}
+        continue;
+      }
       if (!tile) {
         if (cell.dataset.rkey) {
           cell.innerHTML = '';
@@ -1168,7 +1164,7 @@ window.GAME = (function () {
   function renderBottomInfo(nextLockedChain, canAffordNextGen) {
     document.getElementById('wh-cap-txt').textContent = `${state.warehouse.length}/${state.warehouseSlots}`;
 
-    const tile = state.board[selectedIdx];
+    const tile = state.board[selectedIdx]?.kind==='crack'?null:state.board[selectedIdx];
     $('inspect').disabled=!tile;
     $('inspect').textContent=tile?(tile.kind==='item'?D.CHAINS[tile.chainId].items[tile.level-1].name+'  ·  Lv.'+tile.level:D.CHAINS[tile.chainId].generator.name)+'  ›':'';
     $('inspect').hidden=!tile;
@@ -1308,6 +1304,7 @@ window.GAME = (function () {
       if (!cell) return;
       const idx = Number(cell.dataset.idx);
       const tile = state.board[idx];
+      if(tile?.kind==='crack'){repairIndex=idx;page('修理');return}
       if (!tile || tile.inFlight) {
         if (!tile) {
           selectedIdx = -1;
@@ -1479,7 +1476,7 @@ window.GAME = (function () {
           } else if (canMerge(srcTile, dstTile)) {
             performMerge(srcIdx, dstIdx);
             return;
-          } else if (!dstTile.inFlight) {
+          } else if (dstTile.kind!=='crack'&&!dstTile.inFlight) {
             // 双棋子丝滑交叉换位滑行！
             srcTile.inFlight = true;
             dstTile.inFlight = true;
@@ -1580,7 +1577,7 @@ window.GAME = (function () {
     document.getElementById('btn-wh-expand').onclick = () => expandWarehouseSlot();
   }
 
-  function openDiamondShopModal(){ page('道具') }
+  function openDiamondShopModal(){ page('金币') }
   function openWorkshopModal(){ page('工坊') }
   function renderWorkshopModal(){refreshPage()}
   function renderDiamondShopModal(){refreshPage()}
@@ -1713,12 +1710,13 @@ window.GAME = (function () {
     window.addEventListener('pointerdown', () => SFX.unlock(), { passive: true });
 
     document.getElementById('pill-stamina').onclick = () => openArcadeModal();
-    document.getElementById('pill-diamond').onclick = () => openDiamondShopModal();
+    document.getElementById('pill-diamond').onclick = () => page('红钻');
     document.getElementById('pill-coin').onclick = () => openWorkshopModal();
     $('shop-workshop').onclick=openWorkshopModal;
     const info=document.querySelector('.info-card');
     $('inspect').onclick=()=>info.classList.toggle('show');
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('.info-card,#inspect'))info.classList.remove('show')});
+    $('shop-rating').onclick=()=>page('评分');
     $('lv-crest-btn').onclick=()=>page('成长');
     document.getElementById('warehouse-dock-btn').onclick = () => openWarehouseModal();
 
@@ -1757,7 +1755,7 @@ window.GAME = (function () {
     sceneLife,
     init,
     recordStat:(key,value)=>{if(value>(state.records[key]||0)){state.records[key]=value;saveState()}},
-    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame,
+    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout, playLeft:()=>12-state.playEnergy,
     openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
     bestScore:key=>state.records[key]||0,
     gameUnlocked:key=>!!state.gamesOpen?.includes(key),

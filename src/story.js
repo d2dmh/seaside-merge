@@ -56,6 +56,81 @@ cast.forEach(([id, name, bio, lines, thanks, angry], i) => {
   });
   SPRITES['cust_' + id] = SPRITES['face' + i * 4];
 });
+// 普通来客独立于贵宾名额。瓷面客仅在限时事件中出现。
+const visitors = [
+  [
+    'bun',
+    '栗子师傅',
+    '小熊猫面包师，尾巴上总沾着面粉。',
+    '有烤箱能借我五分钟吗？|这袋红豆怎么少了一半？|小心，我的面包还烫着。',
+    '开炉了，第一只给你！|明早留个菠萝包给你。',
+    '面团要发过头啦！',
+  ],
+  [
+    'owl',
+    '白羽船长',
+    '只在夜间掌舵的雪鸮。',
+    '昨夜有条鲸来借路。|嘘，白天是我的睡觉时间。|我把北极星画在船帆上了。',
+    '今晚顺风，谢了。|留个窗边的座，下次还来。',
+    '快起雾了，得走。',
+  ],
+  [
+    'cyclops',
+    '大眼泡泡',
+    '独眼海怪，喜欢收集瓶盖。',
+    '老板，你看见我的眼镜了吗？|我只有一只眼，眨一下就天黑。|这里的玻璃瓶能带走吗？',
+    '这个瓶盖正好当帽子！|嘿，我看见啦！',
+    '眼睛都等干啦。',
+  ],
+  [
+    'jelly',
+    '灯灯',
+    '海月水母精，紧张时会闪光。',
+    '我没有脸红，那是灯。|能把灯关小点吗？|水里下雨是什么样？',
+    '给你照到门口吧。|今天亮到天明！',
+    '我的光要用完了。',
+  ],
+  [
+    'unicorn',
+    '月桂',
+    '会把月光酿成糖的独角兽。',
+    '角上那点亮光是糖霜。|我想打包一小片海。|闻到桂花香了吗？',
+    '这一口像满月。|留一粒糖在你手心。',
+    '月亮要下山了。',
+  ],
+  [
+    'moss',
+    '苔团',
+    '住在老石阶缝里的山精。',
+    '我在等一场很小的雨。|你鞋底有一粒种子。|我能在窗台上扎根吗？',
+    '长出一片新叶子了！|手心给我，送你一颗松子。',
+    '叶子蔫啦，先回去了。',
+  ],
+  ['mask', '瓷面客', '影子比本人早半拍。', '我……上次是怎么笑的？', '又见面了。', '咔嚓。'],
+  [
+    'imp',
+    '雷豆',
+    '收集雷声的小魔怪，打嗝会冒电。',
+    '刚才那声雷是我打嗝。|借个罐子装乌云。|我的闪电藏哪儿了？',
+    '噼啪！我说的是谢谢！|明天送你一场太阳雨。',
+    '有点憋不住雷了！',
+  ],
+];
+visitors.forEach(([id, name, bio, hello, thanks, angry], i) => {
+  if (id === 'mask') return;
+  D.CUSTOMERS.push({
+    id,
+    name,
+    bio,
+    hello: hello.split('|'),
+    readySay: ['是我的那份吗？', thanks.split('|')[0]],
+    thanks: thanks.split('|'),
+    angry: [angry],
+    face: 4 + i,
+  });
+  SPRITES['cust_' + id] = SPRITES['face' + (16 + i * 4)];
+});
+
 const chapters = [
   [
     0,
@@ -167,7 +242,7 @@ function talk(p) {
     ),
   ];
   p.say = pickLine(pool.filter((x) => x !== p.say));
-  react(p, 2, 2);
+  react(p, 2, 1);
 }
 function storyCard() {
   const s = state,
@@ -202,9 +277,9 @@ function storyCard() {
       : (chapter ? chapter.slice(3) : ['招待点心', '交换见闻'])
           .map((t, j) =>
             button(t, () => {
-              s.diary[d] = t + (j ? ' · 获得幸运票' : ' · 获得 35 金币');
-              if (j) s.tickets++;
-              else s.coins += 35;
+              s.diary[d] = t + (j ? ' · 幸运 +3' : ' · 获得 4 金币');
+              if (j) s.luck = Math.min(100, s.luck + 3);
+              else s.coins += 4;
               SFX.playOrderBell();
             }),
           )
@@ -218,10 +293,10 @@ function storyCard() {
       ? button('回家聊聊', () => {
           if (s.garden) s.garden.tab = 0;
           page('家园');
-        }) + button('睡到明天 · 体力 +60', sleepNight)
+        }) + button('睡到明天 · 体力 +8', sleepNight)
       : '<p>小店营业时计时，入夜后订单保留。</p>') +
-    button('延时沙漏 · 80 金币', () =>
-      pay(80, 0, () => {
+    button('延时沙漏 · 160 金币', () =>
+      pay(160, 0, () => {
         s.seconds += 180;
         s.night = false;
         closeAllModals();
@@ -250,32 +325,40 @@ function sleepNight() {
   const s = state;
   s.day++;
   s.today = 0;
+  s.vipToday = 0;
   s.night = false;
   s.seconds = 480;
-  s.stamina += 60;
+  s.stamina += 8;
+  s.playEnergy = 0;
+  s.homeEnergy = 0;
+  s.openSeconds = 0;
+  s.event = null;
+  s.free = 0;
+  s.festival = 0;
   s.special = '风平浪静';
-  if (Math.random() < 0.4 || s.day === 2) {
+  if (Math.random() < 0.2 || s.day === 2) {
     const n = Math.floor(Math.random() * 4);
     s.special = [
       '清晨细雨 · 作物提前成熟',
-      '邮船来信 · 赠票 3 张',
-      '海星潮 · 幸运 +35',
-      '岛民节 · 今日订单多付 20%',
+      '邮船来信 · 金币 +6',
+      '海星潮 · 幸运 +8',
+      '岛民节 · 30 秒内订单多付 10%',
     ][n];
     if (n === 0) {
       s.garden?.plots.forEach((t) => {
         if (t) t.end = Date.now();
       });
-      s.stamina += 10;
+      s.stamina += 1;
     }
-    if (n === 1) s.tickets += 3;
-    if (n === 2) s.luck = Math.min(100, s.luck + 35);
+    if (n === 1) s.coins += 6;
+    if (n === 3) s.festival = 30;
+    if (n === 2) s.luck = Math.min(100, s.luck + 8);
   }
   s.orders.forEach((o) => (o.left = Math.max(o.left, patience(o))));
   SFX.playWinStage();
   saveState();
   page('手记');
-  showToast('早安！体力 +60 · ' + s.special);
+  showToast('早安！体力 +8 · ' + s.special);
 }
 function dayClock() {
   $('day-label').dataset.short = state.day + '日';
