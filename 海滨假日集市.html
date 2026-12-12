@@ -6626,9 +6626,9 @@ body {
     bottom: 4%;
   }
 }
-.cook-bottom:has(.drink-rule) {text-align:center}
+.cook-bottom:has(.meal-rule) {text-align:center}
 .cook-bottom button:disabled {background:#485e65;box-shadow:0 3px #263d45;color:#fff6dc}
-.drink-rule {display:block;margin-top:7px;white-space:nowrap;color:#fff8df;font:600 12px/1.6 system-ui;background:#452911ba;padding:1px 10px;border-radius:12px}
+.meal-rule {display:block;margin-top:7px;white-space:nowrap;color:#fff8df;font:600 12px/1.6 system-ui;background:#452911ba;padding:1px 10px;border-radius:12px}
 
 /* 小店的单行工具栏 */
 #app-shell .cafe-header-scene {
@@ -16294,11 +16294,12 @@ function react(p, mood, amount) {
 }
 let caring = false,
   pendingPet = null;
-const drinkInterval = 5 * 60 * 1000;
+const mealInterval = 5 * 60 * 1000;
 // 薄荷柠檬水、薄荷茶保留原来的轻食菜单位置。
 const isDrink = i => menuGroups.饮品.includes(i) || i === 9 || i === 15;
-function drinkWait(g, i, now = Date.now()) {
-  return isDrink(i) ? Math.max(0, Math.ceil(((g.nextDrinkAt || 0) - now) / 1000)) : 0;
+// 沿用旧存档的时间戳，四类料理共用同一个计时器。
+function mealWait(g, now = Date.now()) {
+  return Math.max(0, Math.ceil(((g.nextDrinkAt || 0) - now) / 1000));
 }
 function kitchenView(g) {
   const i = g.meal || 0,
@@ -16315,7 +16316,7 @@ function kitchenView(g) {
   const bonus = (mix?.quality ? mix.quality+' · ' : '')+'体力 +' + mealReward(i,perfect) + ' · 金币 +' + mealCoins(i) + (first ? ' · 今日首份红钻 +1' : '');
   const caption = timing ? (isDrink(i)?'停在金区 · 装杯':'停在金区 · 出锅') : ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
   function cook() {
-    if (drinkWait(g, i)) return;
+    if (!timing && mealWait(g)) return;
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
       if (timing) {
@@ -16345,7 +16346,7 @@ function kitchenView(g) {
         () => (state.double = (state.double || 0) + 2),
         null,
       ][i]?.();
-      if (isDrink(i)) g.nextDrinkAt = Date.now() + drinkInterval;
+      g.nextDrinkAt = Date.now() + mealInterval;
       grantHome(mealReward(i,perfect));
       state.coins += mealCoins(i);
       if (first) {
@@ -16425,7 +16426,7 @@ function kitchenView(g) {
     '</div><div class="cook-bottom">' +
     (timing ? '<div class="heat-track"><b style="inset-inline:'+(ownsBlue(20)?32:38)+'%"></b><i></i></div>' : '') +
     (mix && !ready ? '<progress max="3400" value="0"></progress>' : button(caption, cook)) +
-    (isDrink(i) && !timing ? '<small class="drink-rule">所有饮品每 5 分钟可喝一杯</small>' : '') +
+    (!timing ? '<small class="meal-rule">全厨房每 5 分钟可享用一份</small>' : '') +
     '</div></section>'
   );
 }
@@ -16938,13 +16939,13 @@ function gardenBind(el) {
       }
     }, 140);
   });
-  const drinkButton = root.querySelector('.cook-bottom:has(.drink-rule) button');
-  const drinkCaption = drinkButton?.textContent;
+  const mealButton = root.querySelector('.cook-bottom:has(.meal-rule) button');
+  const mealCaption = mealButton?.textContent;
   function update() {
-    if (drinkButton) {
-      const t = drinkWait(g, g.meal || 0);
-      drinkButton.disabled = t > 0;
-      drinkButton.textContent = t ? '下一杯 ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') : drinkCaption;
+    if (mealButton) {
+      const t = mealWait(g);
+      mealButton.disabled = t > 0;
+      mealButton.textContent = t ? '下一份 ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') : mealCaption;
     }
     const hint = root.querySelector('.farm-hint');
     if (hint) hint.textContent = farmMessage.until > Date.now() ? farmMessage.text : farmHint;
