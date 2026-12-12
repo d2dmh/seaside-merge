@@ -218,7 +218,7 @@ window.MINIGAMES = (() => {
     function updateLobbyCooldown(){
       const ms=remainingCooldown(),secs=Math.ceil(ms/1000);
       $('arcade-modal-body').querySelectorAll('[data-game]').forEach(el=>{el.disabled=ms>0;});
-      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'通关得 50–100 体力 · 提前结算按表现计奖';
+      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'表现越好，体力越多 · 单局不封顶';
       if(ms>0)cooldownTicker=setTimeout(updateLobbyCooldown,Math.min(1000,ms));
       else cooldownTicker=0;
     }
@@ -1319,7 +1319,7 @@ window.MINIGAMES = (() => {
       '同时照看多串 · 火候合适时翻面，再拖给对应顾客',
       game,
       level,
-      '通关 50–100 体力',
+      '体力奖励不封顶',
       '烤好订单食材',
       '0 / 3 份上桌',
       `<span class="grill-tip">点烤串翻面 · 拖成品给顾客</span>`,

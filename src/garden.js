@@ -40,7 +40,7 @@ function petPower(p) {
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
   return [
-    Math.round(harvestEnergy[i] * factor * (1 + talent('harvest'))),
+    Math.round(harvestEnergy[i] * factor * (1 + talent('harvest') + decorBonus('harvest'))),
     Math.ceil(GARDEN_CROPS[i].p * 0.9 * factor),
   ];
 }
@@ -97,7 +97,7 @@ recipes.push(
   ['薄荷茶', [17], ''],
 );
 const mealEnergy = [78,55,112,240,65,50,80,92,85,66,105,115,185,82,145,40];
-const mealCoins = i => Math.ceil(mealEnergy[i] / 5);
+const mealCoins = i => Math.ceil(mealEnergy[i] / 4);
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
 const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
@@ -105,6 +105,60 @@ const ageName = (p) => ['幼崽', '少年', '成年'][petAge(p)];
 const petFrame = (p, n = 0) => (petAge(p) === 2 ? 'adult' : 'cub') + (p.i * 4 + n);
 const escapeName = (t) => String(t).replace(/[<>&"']/g, '');
 const remain = (t) => Math.max(0, Math.ceil((t - Date.now()) / 1000));
+const effectLabels = {
+  patience:'新客耐心', tip:'小费率', crit:'暴击率', harvest:'收获体力', cooking:'料理体力',
+  arcade:'小游戏体力', sea:'赶海体力', sleep:'睡醒体力', gold:'订单金币', pearls:'珍珠收益',
+  farm:'生长加速', delivery:'送货提速'
+};
+const shopEffects = {
+  jade:['patience',5], coral:['crit',.03], bamboo:['harvest',.12], sapphire:['arcade',.12], royal:['gold',.1],
+  cat:['gold',.04], pineapple:['cooking',.10], jelly:['patience',18], helm:['sea',.18], mermaid:['pearls',.15]
+};
+const yardEffects = [
+  ['tip',.01],['sleep',12],['gold',.06],['harvest',.06],['farm',.05],['patience',8],
+  ['patience',4],['tip',.01],['sea',.05],['sleep',4],['sea',.04],['cooking',.04],
+  ['arcade',.08],['harvest',.03],['arcade',.04],['delivery',2],
+  ['patience',10],['crit',.02],['sleep',20],['tip',.03],['arcade',.06],['pearls',.12],
+  ['gold',.05],['harvest',.15],['sea',.15]
+];
+function effectText([key,value]) {
+  return effectLabels[key]+' +'+(value<1?Math.round(value*100)+'%':value+(key==='sleep'?'':'秒'));
+}
+function furnitureRank(key) {
+  return state?.garden?.ranks?.[key] || 1;
+}
+function yardEffect(i,lv=furnitureRank('yard'+i)) {
+  const [key,base]=yardEffects[i];
+  return [key, base+(lv-1)*(base<1?.01:key==='sleep'?3:1)];
+}
+function rankUp(key,lv) {
+  if (lv>=10 || lv!==furnitureRank(key)) return;
+  if (state.blue<lv) return showToast('还差 '+(lv-state.blue)+' 颗蓝钻');
+  state.blue-=lv;
+  (state.garden.ranks??={})[key]=lv+1;
+  SFX.cue('upgrade');
+  showToast('家具升到 '+(lv+1)+' 级');
+}
+function rankPanel(key,label) {
+  const lv=furnitureRank(key);
+  return '<div class="rank-panel"><b>Lv.'+lv+' · '+label(lv)+'</b>'+
+    (lv===10?'已满级':'<small>下一级 · '+label(lv+1)+'</small>'+button('升级 · '+lv+' 蓝钻',()=>rankUp(key,lv)))+'</div>';
+}
+function yardRank(i) {
+  return rankPanel('yard'+i,lv=>effectText(yardEffect(i,lv)));
+}
+function decorBonus(key) {
+  const value = effect => effect?.[0]===key ? effect[1] : 0;
+  let total=value(shopEffects[state?.skin])+value(shopEffects[state?.orn]);
+  const seen=new Set();
+  for (const d of state?.garden?.decor || []) {
+    if (d.stored || seen.has(d.i) || d.i>=16) continue;
+    seen.add(d.i);
+    total+=value(yardEffect(d.i));
+  }
+  for (const i of state?.blueOwned||[]) if(i<9) total+=value(yardEffect(16+i));
+  return total;
+}
 function gardenBonus(k) {
   const g = state.garden;
   if (!g) return 0;
@@ -128,16 +182,17 @@ function gardenBonus(k) {
   }
   return v + (k === 'crit' && g.salad > Date.now() ? 0.1 : 0);
 }
-function mealReward(i) {
-  return Math.round(mealEnergy[i] * (1 + talent('cooking') + (ownsBlue(10) ? 0.1 : 0)));
+function mealReward(i, perfect=false) {
+  const base=Math.round(mealEnergy[i]*1.25*(1+talent('cooking')+decorBonus('cooking')+(ownsBlue(10)?0.1:0)));
+  return perfect ? Math.round(base*1.5) : base;
 }
 function pearlReward(i) {
-  const f = 1 + talent('pearls');
+  const f = 1 + talent('pearls') + decorBonus('pearls');
   return [Math.round([15,30,60][i]*f), Math.round([2, 5, 12][i] * f)];
 }
 function cropSeconds(i) {
   const reduction = Math.min(0.5, gardenBonus('farm') + talent('farm_time') + (ownsBlue(11) ? 0.1 : 0));
-  return Math.round(GARDEN_CROPS[i].t * (1 - reduction));
+  return Math.round(GARDEN_CROPS[i].t * (1 - reduction) * (1-decorBonus('farm')));
 }
 function expeditionMinutes() {
   return 30 - talent('trail');
@@ -278,6 +333,7 @@ function gardenHTML() {
     button('‹ 庭院', () => enter(0)) +
     '</nav>' +
     view(g) +
+    ([6,8].includes(g.tab) ? fortuneView(g) : '') +
     '</section>'
   );
 }
@@ -326,6 +382,35 @@ function lagoonView(g) {
       .join('') +
     '</div></div>'
   );
+}
+const fortunes = [
+  [0,'初识','小店主',5,['水晶球里只有几片叶子。先种下去，明天再来看。','我还认不出你家的屋顶。窗边种一簇花吧。']],
+  [40,'熟悉','老街坊',10,['我认得那条小路了。昨晚有只小螃蟹，沿路爬到了你家门口。','我路过你家时闻到了花香。明天给我留把椅子？']],
+  [120,'信任','好朋友',18,['你把这片荒地照顾得这么好，我那袋月光种子也放心交给你了。','水晶球里有个人提着灯回家。你猜怎么着？那是我，正去找你喝茶呢。']],
+  [300,'知己','我的知己',30,['来，把手放到水晶球上。这次换你告诉我，明年的海湾是什么模样。','今天我没带星盘。坐在你家花园里，听听风就知道明天是好天气。']]
+];
+function fortuneTier(g) {
+  return fortunes.filter(f=>g.xp>=f[0]).length-1;
+}
+function fortuneView(g) {
+  const level=fortuneTier(g), [,bond,title,luck,lines]=fortunes[level];
+  const claimed=g.fortuneDay===state.day;
+  const next=fortunes[level+1];
+  const icon='<div class="seer-link '+(g.tab===8?'by-sky':'')+'">'+button(pic('tide_oracle')+'<span>占卜</span>',()=>{sheet='占卜';SFX.cue('star',1);})+'</div>';
+  if (sheet!=='占卜') return icon;
+  const gift='幸运 +'+luck+(level>=2?' · 速生种子 +'+(level-1):'');
+  return icon+popup('占卜师 · 潮汐婆婆','<div class="seer-card">'+pic('tide_oracle')+
+    '<b>'+bond+' · 繁荣度 '+g.xp+'</b><p>“'+title+'，'+lines[state.day%lines.length]+'”</p>'+
+    '<small>'+(next?'繁荣度到 '+next[0]+' 时成为「'+next[1]+'」':'已是最亲近的朋友')+'</small>'+
+    (claimed?'<p>今天的祝福已领，明天再来吧。</p>':button('领取祝福 · '+gift,()=>{
+      if(g.fortuneDay===state.day) return;
+      if(state.luck>=100 && level<2) return showToast('幸运已满，稍后再来吧');
+      g.fortuneDay=state.day;
+      state.luck=Math.min(100,state.luck+luck);
+      g.seeds+=Math.max(0,level-1);
+      SFX.cue('rare');
+      showToast('潮汐婆婆的祝福 · '+gift);
+    }))+'</div>');
 }
 function skyView(g) {
   const constellations = [
@@ -493,17 +578,16 @@ function yardView(g) {
     (sheet === '家具箱'
       ? popup(
           sheet,
-          '<div class="gd-grid">' +
+          '<p>蓝钻余额 '+state.blue+' · 同款共享等级，效果不叠加</p>' +
             g.decor
               .map((d, i) =>
-                button(pic(decorKey(d.i)) + (d.stored ? '摆放' : '收回'), () => {
+                row(decorKey(d.i), (d.i<16?furniture[d.i]:blueGoods[d.i-16].name)+(d.i>=16?' · 永久':' · 摆放生效'),yardRank(d.i),button(d.stored?'摆放':'收回', () => {
                   if (d.stored) place(g, d);
                   else d.stored = true;
                   sheet = '';
-                }),
+                })),
               )
-              .join('') +
-            '</div>',
+              .join(''),
         )
       : sheet === '建设'
         ? popup(sheet, buildView(g))
@@ -515,7 +599,7 @@ function yardView(g) {
                 row(
                   decorKey(g.decor[chosen].i),
                   [...furniture, ...blueGoods.slice(0, 9).map((t) => t.name)][g.decor[chosen].i],
-                  '拖动摆放，点百分比恢复原大小',
+                  yardRank(g.decor[chosen].i),
                   button('收回', () => {
                     g.decor[chosen].stored = true;
                     sheet = '';
@@ -578,13 +662,13 @@ function buildView(g) {
   return (
     '<p>繁荣度 ' +
     g.xp +
-    ' · 每添一件家具 +10，每座建筑 +40</p><div class="gd-grid">' +
+    ' · 家具 +10，建筑 +40。摆放后生效，同款只算一次。</p><div class="gd-grid">' +
     furniture
       .map((n, i) => {
         const cost = [80, 480, 950, 180, 260, 160, 70, 60, 90, 65, 75, 90, 350, 50, 210, 95][i],
           need = i === 2 ? 80 : i === 1 || i === 12 ? 30 : 0;
         return button(
-          pic('decor' + i) + n + '<small>' + (need > g.xp ? '需繁荣度 ' + need : cost + ' 金币') + '</small>',
+          pic('decor' + i) + n + '<small>'+effectText(yardEffect(i))+'<br>' + (need > g.xp ? '需繁荣度 ' + need : cost + ' 金币') + '</small>',
           () => {
             if (need > g.xp) return showToast('先提升繁荣度');
             pay(cost, 0, () => {
@@ -622,9 +706,73 @@ function buildView(g) {
   );
 }
 let farmMessage = { text: '', until: 0 };
-const farmHint = '点泥土播种，点幼苗浇水，成熟后轻点收获';
+const farmHint = '左右滑动换田 · 点幼苗浇水，再点拔草和施肥';
+const fieldNames = ['晨露田','海风田','晚霞田'];
+const careJobs = {
+  water: ['浇水',20,'extra4'],
+  weed: ['拔草',10,'farm7'],
+  feed: ['施肥',15,'supply0'],
+};
+function tendCrop(t,job,now = Date.now()) {
+  if (!t || t[job] || t.end <= now) return 0;
+  const saved = Math.ceil((t.end-now)*careJobs[job][1]/100);
+  t.end -= saved;
+  t[job] = true;
+  return saved;
+}
+function plotIds(g) {
+  return g.plots.flatMap((_,i) => (g.plotPages?.[i] || 0) === (g.fieldPage || 0) ? [i] : []);
+}
+function farmEffect(i, job, pet) {
+  if (!motionAllowed()) return;
+  requestAnimationFrame(() => {
+    const cell = document.querySelector('[data-soil="'+i+'"]');
+    if (!cell) return;
+    const art = document.createElement('span');
+    art.className = 'care-fx ' + job;
+    art.innerHTML = pic(job==='dig'?'garden_spade':careJobs[job][2]);
+    cell.append(art);
+    if (pet && document.querySelector('.field-helper')) {
+      const actor = document.createElement('span');
+      actor.className='farm-runner';
+      actor.innerHTML=pic(petFrame(pet,1));
+      cell.append(actor);
+      const start = document.querySelector('.field-helper').getBoundingClientRect(), end=cell.getBoundingClientRect();
+      const from='translate('+(start.left-end.left)+'px,'+(start.top-end.top)+'px)';
+      actor.animate([{transform:from},{transform:'translate(0,-12px)',offset:.28},{transform:'translate(0,0)',offset:.7},{transform:from}],{duration:1800}).onfinish=()=>actor.remove();
+      [0,1,2,1,0].forEach((n,k)=>setTimeout(()=>actor.firstChild.src=SPRITES[petFrame(pet,n)],k*310));
+      art.style.animationDelay='.42s';
+    }
+    for (let n=0;n<9;n++) {
+      const fleck=document.createElement('i');
+      fleck.className='soil-fleck '+job;
+      cell.append(fleck);
+      const x=(n-4)*9;
+      fleck.animate([{opacity:0},{opacity:1,transform:'translate('+x/2+'px,'+(-20-n%3*9)+'px)'},{opacity:0,transform:'translate('+x+'px,12px)'}],{duration:600,delay:(pet?780:350)+n*28,fill:'both'}).onfinish=()=>fleck.remove();
+    }
+    setTimeout(()=>art.remove(),1700);
+  });
+}
+function careFor(g,i,job,pet) {
+  const saved=tendCrop(g.plots[i],job);
+  if (!saved) return;
+  if (job==='water') SFX.playWaterPour(); else SFX.cue('plant');
+  farmEffect(i,job,pet);
+  const seconds=Math.ceil(saved/1000);
+  showToast((pet?pet.name+'帮忙':'')+careJobs[job][0]+' · 提前 '+(seconds>=60?Math.floor(seconds/60)+'分':'')+seconds%60+'秒');
+}
 function farmView(g) {
   const C = GARDEN_CROPS;
+  const pageIndex=g.fieldPage || 0, ids=plotIds(g);
+  const helper=g.pets.find(p=>p.active && !p.end);
+  function turn(dir) {
+    g.fieldPage=(pageIndex+dir+fieldNames.length)%fieldNames.length;
+    sheet='';
+    SFX.playTap();
+    requestAnimationFrame(()=>{
+      if (motionAllowed()) document.querySelector('.furrows')?.animate([{translate:dir*65+'% 0',opacity:0},{translate:'0 0',opacity:1}],{duration:310,easing:'ease-out'});
+    });
+  }
   function plant(i) {
     if (g.plots[i]) return;
     let delay = cropSeconds(g.crop) * 1000;
@@ -674,14 +822,6 @@ function farmView(g) {
     );
     return total;
   }
-  function water(t) {
-    if (t && !t.water && remain(t.end)) {
-      t.end -= remain(t.end) * 200;
-      t.water = true;
-      return 1;
-    }
-    return 0;
-  }
   let panel = '';
   if (sheet === '选种')
     panel =
@@ -705,7 +845,7 @@ function farmView(g) {
                 '</small>',
               () => {
                 g.crop = i;
-                if (chosen === -1) g.plots.forEach((_, j) => plant(j));
+                if (chosen === -1) ids.forEach(plant);
                 else if (chosen >= 0) plant(chosen);
                 sheet = '';
                 SFX.playSpawn();
@@ -715,15 +855,11 @@ function farmView(g) {
       '</div>';
   if (sheet === '照料') {
     const t = g.plots[chosen];
-    panel = row(
-      produceKey(t.i),
-      cropName(t.i),
-      '<span data-end="' + t.end + '"></span> ' + (t.water ? '已浇水' : ''),
-      button('浇水 / 收获', () => {
-        if (!harvest(chosen) && !water(t)) showToast('已浇过水');
-        sheet = '';
-      }),
-    );
+    panel = Object.entries(careJobs).map(([key,[name,percent,icon]]) =>
+      row(icon,name,'剩余时间缩短 '+percent+'%',t[key]?'已完成':button(name,()=>{
+        sheet='';
+        if (!harvest(chosen)) careFor(g,chosen,key);
+      }))).join('');
   }
   if (sheet === '仓库')
     panel =
@@ -744,9 +880,9 @@ function farmView(g) {
             ),
       ).join('') || '<p>还没有收成，先去田里种些作物吧。</p>';
   const order = [5, 6, 9, 10, 1, 2, 4, 7, 8, 11, 13, 14, 0, 3, 12, 15];
-  const plots = g.plots
-    .map((t, i) => {
-      const cell = order[i],
+  const plots = ids
+    .map((i, slot) => {
+      const t=g.plots[i], cell = order[slot],
         label = t ? cropName(t.i) : '播种' + cropName(g.crop);
       const action = () => {
         if (!t) {
@@ -755,16 +891,12 @@ function farmView(g) {
           return;
         }
         if (harvest(i)) return;
-        if (water(t)) {
-          SFX.playWaterPour();
-          showToast(cropName(t.i) + ' 已浇水，生长加快');
-          return;
-        }
+        if (!t.water) return careFor(g,i,'water');
         chosen = i;
         sheet = '照料';
       };
       return (
-        '<div class="plot" style="grid-area:' +
+        '<div class="plot" data-soil="' + i + '" style="grid-area:' +
         (1 + Math.floor(cell / 4)) +
         ' / ' +
         (1 + (cell % 4)) +
@@ -784,6 +916,7 @@ function farmView(g) {
                 t.end +
                 '"></small>'
               : '') +
+            (t && remain(t.end) && !t.weed ? '<span class="weed-mark">'+pic('farm7')+'</span>' : '') +
             '<span class="sr-only">' +
             label +
             '</span>',
@@ -793,7 +926,7 @@ function farmView(g) {
       );
     })
     .join('');
-  const next = order[g.plots.length];
+  const next = order[ids.length];
   const unlock =
     next == null
       ? ''
@@ -802,16 +935,19 @@ function farmView(g) {
         ' / ' +
         (1 + (next % 4)) +
         '">' +
-        button('＋ 开垦', () => (sheet = '开垦')) +
+        button(pic('garden_spade')+'开垦', () => (sheet = '开垦')) +
         '</div>';
   if (sheet === '开垦')
     panel = row(
-      'farm7',
-      '扩建田地',
-      '永久增加 1 块可种植土地',
+      'garden_spade',
+      '开垦'+fieldNames[pageIndex],
+      '用园艺铲永久开出一块田，铲子可反复使用。',
       button(g.plots.length * 50 + ' 金币', () =>
         pay(g.plots.length * 50, 0, () => {
+          (g.plotPages ??= {})[g.plots.length] = pageIndex;
           g.plots.push(null);
+          farmEffect(g.plots.length-1,'dig');
+          SFX.cue('plant');
           sheet = '';
         }),
       ),
@@ -820,6 +956,8 @@ function farmView(g) {
     '<div class="field" style="background-image:url(' +
     SPRITES.meadow +
     ')">' +
+    '<div class="field-pages">'+button('‹',()=>turn(-1))+'<span>'+fieldNames[pageIndex]+' · '+(pageIndex+1)+'/3</span>'+button('›',()=>turn(1))+'</div>'+
+    (helper?'<div class="field-helper">'+button(pic(petFrame(helper,0))+'<span>巡田</span>',()=>patrol(g,helper,true))+'</div>':'')+
     '<div class="furrows">' +
     plots +
     unlock +
@@ -833,19 +971,64 @@ function farmView(g) {
     '<div class="farm-hint" aria-live="polite">点泥土播种，点幼苗浇水，成熟后轻点收获</div></div>' +
     '<div class="farm-tools">' +
     button(pic('farm7') + '一键播种', () => {
+      if (!ids.length) { sheet='开垦'; return; }
       chosen = -1;
       sheet = '选种';
     }) +
     button(pic('extra4') + '浇水', () =>
-      showToast(g.plots.map(water).reduce((a, b) => a + b, 0) ? '剩余时间缩短 20%' : '每株可浇水一次'),
+      showToast(ids.map(i=>tendCrop(g.plots[i],'water')).some(Boolean) ? '剩余时间缩短 20%' : '每株可浇水一次'),
     ) +
     button(pic('tide_basket') + '全部收获', () => {
-      if (!g.plots.map((_, i) => harvest(i)).some(Boolean)) showToast('还没有成熟的作物');
+      if (!ids.map(harvest).some(Boolean)) showToast('还没有成熟的作物');
     }) +
     button(pic('ui_chest') + '仓库', () => (sheet = '仓库')) +
     '</div>' +
     (panel ? popup(sheet, panel) : '')
   );
+}
+function patrol(g,pet,manual=false) {
+  const now=Date.now();
+  if (g.patrolAt>now) {
+    if (manual) showToast('再过 '+remain(g.patrolAt)+' 秒就能巡田');
+    return;
+  }
+  const ids=plotIds(g).filter(i=>g.plots[i] && remain(g.plots[i].end));
+  const jobs=Object.keys(careJobs);
+  for(let j=0;j<jobs.length;j++){
+    const k=((g.careIndex||0)+j)%jobs.length, job=jobs[k];
+    const i=ids.find(i=>!g.plots[i][job]);
+    if (i===undefined) continue;
+    g.careIndex=k+1;
+    g.patrolAt=now+Math.max(15,40-2*petLevel(pet))*1000;
+    careFor(g,i,job,pet);
+    if (ownsBlue(17)) {
+      const second=ids.find(j=>j!==i && jobs.some(k=>!g.plots[j][k]));
+      if (second!==undefined) {
+        const task=jobs.find(k=>!g.plots[second][k]);
+        careFor(g,second,task);
+        showToast(pet.name+' 照料了两株 · '+careJobs[job][0]+'和'+careJobs[task][0]);
+      }
+    }
+    saveState();
+    if (!manual) refreshPage();
+    return;
+  }
+  if (manual) showToast('这片田暂时不用照料');
+}
+function bindField(root,g) {
+  const field=root.querySelector('.field');
+  const arrows=field.querySelectorAll('.field-pages button');
+  let start=null;
+  field.addEventListener('pointerdown',e=>{ start=[e.clientX,e.clientY]; });
+  field.addEventListener('pointercancel',()=>start=null);
+  field.addEventListener('pointerup',e=>{
+    if(!start) return;
+    const dx=e.clientX-start[0],dy=e.clientY-start[1];
+    start=null;
+    if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.4) {
+      arrows[dx<0?1:0].click();
+    }
+  });
 }
 function plantStage(t) {
   if (!remain(t.end)) return t.i < 7 ? 'plant' + t.i : 'grow' + (t.i - 7);
@@ -877,16 +1060,28 @@ function kitchenView(g) {
     [name, ids, tip] = recipes[i];
   const mix = g.cooking,
     ready = mix && mix.end <= Date.now();
-  const missing = ids.filter((j) => !g.stock[j]);
+  const needed = j => j === ids[0] ? 2 : 1;
+  const missing = ids.filter(j => g.stock[j] < needed(j));
+  const timing = ready && mix.interactive && !mix.quality;
+  const perfect = mix?.quality === '完美';
   const machine = [0, 1, 0, 2, 3, 1, 6, 2, 0, 4, 5, 2, 0, 3, 2, 4][i];
   const group = Object.keys(menuGroups).find((k) => menuGroups[k].includes(i));
   const first = g.tastingDay !== state.day && i === 3;
-  const bonus = '体力 +' + mealReward(i) + ' · 金币 +' + mealCoins(i) + (first ? ' · 今日首份红钻 +1' : '');
-  const caption = ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
+  const bonus = (mix?.quality ? mix.quality+' · ' : '')+'体力 +' + mealReward(i,perfect) + ' · 金币 +' + mealCoins(i) + (first ? ' · 今日首份红钻 +1' : '');
+  const caption = timing ? (isDrink(i)?'停在金区 · 装杯':'停在金区 · 出锅') : ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
   function cook() {
     if (drinkWait(g, i)) return;
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
+      if (timing) {
+        const marker=document.querySelector('.heat-track i').getBoundingClientRect();
+        const zone=document.querySelector('.heat-track b').getBoundingClientRect();
+        const hit=marker.left+marker.width/2;
+        const won=hit>=zone.left && hit<=zone.right;
+        mix.quality=won?'完美':'家常';
+        SFX.cue(won?'rare':'harvest');
+        return;
+      }
       [
         null,
         () => (g.salad = Date.now() + 45000),
@@ -906,7 +1101,7 @@ function kitchenView(g) {
         null,
       ][i]?.();
       if (isDrink(i)) g.nextDrinkAt = Date.now() + drinkInterval;
-      grantHome(mealReward(i));
+      grantHome(mealReward(i,perfect));
       state.coins += mealCoins(i);
       if (first) {
         if (g.tastingDay !== state.day) g.tasted = [];
@@ -929,14 +1124,14 @@ function kitchenView(g) {
       return;
     }
     $('toast-box').replaceChildren();
-    ids.forEach((j) => g.stock[j]--);
+    ids.forEach(j => g.stock[j] -= needed(j));
     SFX.cue(['blend', 'stir', 'oven', 'soup', 'stir', 'stir', 'grill'][machine]);
-    g.cooking = { end: Date.now() + 3400 };
+    g.cooking = { end: Date.now() + 3400, interactive:true };
     SFX.playWaterPour();
   }
   return (
     '<section class="kitchen ' +
-    (ready ? 'served' : mix ? 'mixing' : 'prep') +
+    (timing ? 'mixing finishing' : ready ? 'served'+(perfect?' masterpiece':'') : mix ? 'mixing' : 'prep') +
     '" style="background-image:url(' +
     SPRITES.kitchen +
     ')">' +
@@ -967,12 +1162,12 @@ function kitchenView(g) {
     bonus +
     '</div>' +
     '<div>' +
-    ids.map((j) => pic(produceKey(j)) + cropName(j) + ' ×' + g.stock[j]).join(' ') +
+    (mix ? (mix.quality ? (perfect?'金区命中 · 体力多得 50%':'料理完成') : '命中金区可得 '+mealReward(i,true)+' 体力') : ids.map(j => pic(produceKey(j)) + cropName(j) + ' ' + g.stock[j]+'/'+needed(j)).join(' ')) +
     '</div></div>' +
     '<div class="worktop tool' +
     machine +
     '">' +
-    (ready
+    (ready && !timing
       ? pic(dishKey(i)) + ([2, 3, 4, 6].includes(machine) ? '<i></i><i></i><i></i>' : '')
       : pic(machine <= 2 ? 'cook' + machine : 'pan' + (machine - 3)) +
         (mix
@@ -983,8 +1178,9 @@ function kitchenView(g) {
             ([1, 3].includes(machine) ? '<em>' + pic('cook3') + '</em>' : '')
           : '')) +
     '</div><div class="cook-bottom">' +
+    (timing ? '<div class="heat-track"><b style="inset-inline:'+(ownsBlue(20)?32:38)+'%"></b><i></i></div>' : '') +
     (mix && !ready ? '<progress max="3400" value="0"></progress>' : button(caption, cook)) +
-    (isDrink(i) ? '<small class="drink-rule">所有饮品每 5 分钟可喝一杯</small>' : '') +
+    (isDrink(i) && !timing ? '<small class="drink-rule">所有饮品每 5 分钟可喝一杯</small>' : '') +
     '</div></section>'
   );
 }
@@ -1080,13 +1276,13 @@ function petView(g) {
           ? '心花怒放'
           : '心情不错') +
     '<br>' +
-    (petLevel(p) >= 6
+    (petLevel(p) >= deliveryLevel()
       ? p.end
         ? '探险中'
         : p.active
-          ? '送货 ' + (60 - (g.shift || 0)) + ' 秒'
+          ? '送货 ' + Math.max(0,deliveryInterval() - (g.shift || 0)) + ' 秒'
           : '休息中'
-      : 'Lv.6 送货') +
+      : 'Lv.'+deliveryLevel()+' 送货') +
     ' · 互动 ' +
     visit.used +
     ' / ' +
@@ -1446,6 +1642,7 @@ function gardenBind(el) {
     });
   });
   const root = el.querySelector('.garden');
+  if (g.tab===1) bindField(root,g);
   root.querySelectorAll('[data-actor]').forEach((b) => {
     const p = g.pets[b.dataset.actor],
       frames = b.querySelectorAll('img'),
@@ -1539,6 +1736,15 @@ function gardenBind(el) {
   const timer = setInterval(() => {
     if (!root.isConnected || !$('modal-shop').classList.contains('open')) return clearInterval(timer);
     update();
+    if (g.tab===1 && !sheet && !document.hidden) {
+      const pet=g.pets.find(p=>p.active&&!p.end);
+      if (pet) {
+        const badge=root.querySelector('.field-helper span');
+        if(badge) badge.textContent=remain(g.patrolAt||0)?remain(g.patrolAt)+'秒':'巡田';
+        if (!g.patrolAt) {g.patrolAt=Date.now()+6000;saveState();}
+        if (g.patrolAt<=Date.now()) patrol(g,pet);
+      }
+    }
     if (g.pets.some((p) => p.end && !remain(p.end))) {
       gardenRewards();
       saveState();
@@ -1548,14 +1754,19 @@ function gardenBind(el) {
 }
 
 // 百分比坐标随视窗缩放；旧版的六个格位仅在迁移时使用。
-function furnitureEnergy(i) {
-  const base = {1: 8, 5: 10, 8: 6, 11: 15}[i];
-  return base ? base + 2 * Math.floor(state.playerLv / 5) : 0;
+function furnitureEnergy(i,lv=furnitureRank('room'+i)) {
+  const base={1:8,5:10,8:6,11:15}[i];
+  return base ? base+2*Math.floor(state.playerLv/5)+(lv-1)*3 : 0;
 }
-function furnitureLabel(i) {
-  if (i === 0) return sleepLabel();
-  const amount = furnitureEnergy(i);
-  return roomItems[i][2] + (amount ? ' · 体力 +' + amount : '');
+function roomYield(i,lv=furnitureRank('room'+i)) {
+  const n=lv-1;
+  return [sleepEnergy(lv),0,10+2*n,3+n,1+n,0,3+n,5+n,0,10+3*n,2+n,0,5*n][i];
+}
+function furnitureLabel(i,lv=furnitureRank('room'+i)) {
+  const energy=furnitureEnergy(i,lv);
+  const n=roomYield(i,lv);
+  const label=energy?'体力 +'+energy:['体力 +'+n,'','幸运 +'+n,'金币 +'+n,'速生种子 +'+n,'','幸运 +'+n,'幸运 +'+n,'','全员耐心 +'+n+' 秒','金币 +'+n,'','红钻 +1'+(n?'、体力 +'+n:'')][i];
+  return roomItems[i][2].split(' · ')[0]+' · '+label;
 }
 const roomItems = [
   ['贝壳床', 0, '睡到明天', 44, 22, 23],
@@ -1672,14 +1883,14 @@ function cottageView(g) {
         )
       : sheet === '屋内家具'
         ? popup(
-            '小屋家具',
+            '小屋家具 · '+state.blue+' 蓝钻',
             roomItems
               .map(([name, price, , , x, y], i) => {
                 const pos = home.positions[i];
                 return row(
                   'indoor' + i,
                   name,
-                  furnitureLabel(i),
+                  pos ? rankPanel('room'+i, lv=>furnitureLabel(i,lv)) : furnitureLabel(i),
                   pos
                     ? button(i === 0 ? '床归位' : pos.stored ? '摆放' : '收回', () => {
                         if (!i || pos.stored) {
@@ -1839,14 +2050,12 @@ function cottageBind(el, g) {
     }
     home.used.push(i);
     if (furnitureEnergy(i)) grantHome(furnitureEnergy(i));
-    if (i === 2) state.luck = Math.min(100, state.luck + 10);
-    if (i === 3) state.coins += 3;
-    if (i === 4) g.seeds++;
-    if (i === 6) state.luck = Math.min(100, state.luck + 3);
-    if (i === 7) state.luck = Math.min(100, state.luck + 5);
-    if (i === 9) state.orders.forEach(o=>o.left+=10);
-    if (i === 10) state.coins += 2;
-    if (i === 12) state.diamonds++;
+    const n=roomYield(i);
+    if ([2,6,7].includes(i)) state.luck=Math.min(100,state.luck+n);
+    if (i===3 || i===10) state.coins+=n;
+    if (i===4) g.seeds+=n;
+    if (i===9) state.orders.forEach(o=>o.left+=n);
+    if (i===12) {state.diamonds++;grantHome(n);}
     roomEffect = i;
     saveState();
     renderAll();
@@ -1893,13 +2102,16 @@ function cottageBind(el, g) {
 }
 
 // Track only seconds in the open shop. Keep one pending delivery until a cell is free.
+function deliveryLevel(){ return ownsBlue(15)?3:6; }
+function deliveryInterval(){ return 60-talent('courier')-decorBonus('delivery'); }
 function petShift() {
   const g = state.garden;
   if (!g) return;
-  const helpers = g.pets.filter((p) => p.active && !p.end && petLevel(p) >= 6);
+  const helpers = g.pets.filter((p) => p.active && !p.end && petLevel(p) >= deliveryLevel());
   if (!helpers.length) return;
-  g.shift = Math.min(60, (g.shift || 0) + 1);
-  if (g.shift < 60) return;
+  const interval = deliveryInterval();
+  g.shift = Math.min(interval, (g.shift || 0) + 1);
+  if (g.shift < interval) return;
   const index = findNearestEmptyCell(3);
   if (index < 0) return;
   const missing = computeOrderMatches().orderStatuses.flatMap((status, i) =>
@@ -1907,11 +2119,15 @@ function petShift() {
       ? []
       : status.reqMatches.flatMap((cell, j) => (cell < 0 ? [state.orders[i].reqs[j]] : [])),
   );
-  const item = missing.sort((a, b) => a.level - b.level)[0];
+  const item = missing.sort((a,b) => ownsBlue(16)?b.level-a.level:a.level-b.level)[0];
   if (!item) return;
   const pet = helpers[(g.helperIndex || 0) % helpers.length];
   g.helperIndex = (g.helperIndex || 0) + 1;
   g.shift = 0;
+  const extra=talent('comfort');
+  const urgent=state.orders.filter((o,i)=>!servingLocks[i]).sort((a,b)=>a.left-b.left)[0];
+  if (extra && urgent) urgent.left+=extra;
+  showToast(pet.name+' 找到了'+D.CHAINS[item.chainId].items[item.level-1].name+'！'+(extra?' · 急单 +'+extra+'秒':''));
   const moving = motionAllowed();
   const tile = (state.board[index] = {
     kind: 'item',
@@ -1928,6 +2144,9 @@ function petShift() {
   actor.className = 'counter-helper';
   actor.innerHTML = pic(petFrame(pet, 1));
   const img = actor.firstChild;
+  const bubble=document.createElement('b');
+  bubble.textContent='接好！';
+  actor.append(bubble);
   $('app-shell').append(actor);
   const board = $('board-frame').getBoundingClientRect(),
     shell = $('app-shell').getBoundingClientRect();

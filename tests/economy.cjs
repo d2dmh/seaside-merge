@@ -7,7 +7,7 @@ const source = html
   .slice(html.indexOf('// ===== data.js'), html.indexOf("window.addEventListener('DOMContentLoaded'"))
   .replace(
     '    init,\n    recordStat:',
-    `    inject(s){state=s;showToast=celebrate=()=>{}},soldToday,purchaseOnce,budgetRate,weightedStars,review,usesLeft,spendSkill,replacement,issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,sleepEnergy,furnitureEnergy,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
+    `    inject(s){state=s;showToast=celebrate=()=>{}},soldToday,purchaseOnce,budgetRate,weightedStars,review,usesLeft,spendSkill,replacement,issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,decorBonus,rankUp,fortuneTier,deliveryLevel,deliveryInterval,plotIds,tendCrop,sleepEnergy,furnitureEnergy,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
     init,
     recordStat:`,
   );
@@ -33,7 +33,7 @@ const fresh = () => ({
   unlockedChains: d.CHAIN_ORDER,
   board: [],
   caps: {},
-  rating: 3.8,
+  rating: 7.6,
   today: 0,
   coins: 0,
   tipJar: 0,
@@ -57,8 +57,8 @@ for (const lv of [1, 2, 5, 10, 15, 20, 30]) {
 }
 const s = fresh();
 game.inject(s);
-assert.equal(game.blueGoods.length, 15);
-assert.equal(d.PERMANENT_TALENTS.length, 19);
+assert.equal(game.blueGoods.length, 21);
+assert.equal(d.PERMANENT_TALENTS.length, 23);
 let total = 0,
   red = 0;
 for (const [i, t] of game.blueGoods.entries()) {
@@ -84,7 +84,8 @@ assert.equal(s.garden.extraHarvest, 24);
 assert.equal(s.propsBag.double, 4);
 for (const t of d.PERMANENT_TALENTS) {
   assert(fs.existsSync('assets/' + t.icon + '.webp'));
-  assert.equal(t.maxLv, 5);
+  assert.equal(t.maxLv, 10);
+  assert(!t.formatEffect(10).includes("undefined"));
   for (let i = 0; i < t.maxLv; i++) {
     assert(t.values[i + 1] > t.values[i]);
     s.diamonds = t.costs[i] - 1;
@@ -100,14 +101,18 @@ for (const t of d.PERMANENT_TALENTS) {
 }
 s.garden.pets = [{ active: true, i: 2, aff: 330 }];
 s.garden.builds = [0];
-assert.equal(game.cropSeconds(0), 67);
-assert.equal(game.harvestPrize(0)[0], 16);
-assert.equal(game.mealReward(3), 336);
-assert.deepEqual([...game.pearlReward(2)], [84, 17]);
-assert.equal(game.expeditionMinutes(), 20);
-assert.equal(game.expeditionGold(), 38);
+assert.equal(game.cropSeconds(0), 60);
+assert.equal(game.harvestPrize(0)[0], 21);
+assert.equal(game.mealReward(3), 510);
+assert.equal(game.mealReward(3,true),765);
+assert(d.flightReward(180,100,2)>200);
+assert(d.grillReward(12,0,9)>100);
+assert.deepEqual([...game.pearlReward(2)], [115, 23]);
+assert.equal(game.expeditionMinutes(), 10);
+assert.equal(game.expeditionGold(), 58);
+s.blue = 0;
 const o = { vip: true, reqs: [{ level: 5 }], customerId: 'test', coins: 100 };
-assert.equal(game.patience(o), d.getOrderPatienceSeconds(o.reqs, true) + 90);
+assert.equal(game.patience(o), d.getOrderPatienceSeconds(o.reqs, true) + 160);
 for (let i = 0; i < 100; i++) game.complete(o, 100, true);
 assert.equal(s.blue, 0);
 assert.equal(s.diamonds, 99);
@@ -126,7 +131,7 @@ for (let j = 0; j < 5; j++) {
   assert.equal(game.grantHome(60), 60);
   for (const key of ['memory', 'catch', 'pets', 'bubble', 'water', 'flight']) {
     assert(game.arcadePayout(key, 55) >= 50);
-    assert.equal(game.arcadePayout(key, 250), 100);
+    assert(game.arcadePayout(key, 250) >= 250);
     assert.equal(game.arcadePayout(key, 0), 0);
   }
 }
@@ -134,7 +139,7 @@ assert.equal(s.stamina, 324);
 for (const goal of [30, 13, 5, 25]) {
   assert.equal(d.progressReward(0, goal), 0);
   assert.equal(d.progressReward(goal, goal), 55);
-  assert.equal(d.progressReward(goal * 2, goal), 100);
+  assert.equal(d.progressReward(goal * 2, goal), 110);
 }
 assert.equal(d.grillReward(1, 20, 0), 50);
 assert(d.flightReward(36, 10, 1) >= 50);
@@ -162,7 +167,7 @@ for (const [level, rating] of [
 ]) {
   const a = fresh();
   a.playerLv = level;
-  a.rating = rating / 20;
+  a.rating = rating / 10;
   game.inject(a);
   let gold = 0,
     vip = 0;
@@ -207,27 +212,34 @@ assert.equal(restored.coins, 5);
 assert.equal(delivered, 4);
 
 assert.equal(game.budgetRate(1), 0.7);
-assert.equal(game.budgetRate(4), 1);
-assert.equal(game.budgetRate(5), 1.2);
+assert.equal(game.budgetRate(8), 1);
+assert.equal(game.budgetRate(10), 1.2);
 const ratingState = fresh();
 game.inject(ratingState);
 const order = { reqs: [{}, {}], patience: 100, left: 100 };
 for (const [time, stars] of [
-  [100, 5],
-  [40, 4],
-  [20, 3],
-  [8, 2],
+  [100, 10],
+  [40, 8],
+  [20, 6],
+  [8, 4],
   [0, 1],
 ]) {
   order.left = time;
   assert.equal(game.review(order, time > 0), stars);
 }
-assert.equal(ratingState.rating, 3);
+assert(ratingState.rating < 7.6);
+for (let i = 0; i < 100; i++) {
+  const before = ratingState.rating;
+  game.review({...order, left:100}, true);
+  assert(ratingState.rating - before <= 0.05001);
+}
+assert.equal(ratingState.rating, 10);
+ratingState.rating = 7.6;
 const base = { stars: 5, weight: 1 };
 assert.equal(game.weightedStars([{ stars: 1, weight: 1.4 }, base, base, base, base, base]), 4.1);
 const locked = game.generateOrder(ratingState, 0, 'shell');
 const original = locked.coins;
-ratingState.rating = 5;
+ratingState.rating = 10;
 assert.equal(locked.coins, original);
 assert(game.generateOrder(ratingState, 0, 'shell').coins > original);
 
@@ -235,6 +247,8 @@ const skills = fresh();
 game.inject(skills);
 skills.talents = { substitute: 1, reroll: 2, irrigate: 1, shortbreak: 5 };
 assert.equal(game.restSeconds(), 60);
+skills.talents.shortbreak=10;
+assert.equal(game.restSeconds(),30);
 const req = { chainId: 'shell', level: 3 };
 skills.board = [{ kind: 'item', chainId: 'shell', level: 2 }];
 assert.equal(game.replacement({ reqs: [req] }, { reqMatches: [-1] }).index, 0);
@@ -244,3 +258,31 @@ assert(!game.spendSkill('substitute'));
 assert.equal(game.usesLeft('reroll'), 2);
 skills.day++;
 assert.equal(game.usesLeft('substitute'), 1);
+
+const home=fresh();
+game.inject(home);
+home.blue=8;
+home.garden.decor=[{i:4},{i:4},{i:18,stored:true}];
+assert.equal(game.decorBonus('farm'),0.05);
+game.rankUp('yard4',1);
+assert.equal(home.blue,7);
+assert(Math.abs(game.decorBonus('farm')-.06)<1e-8);
+game.rankUp('yard4',1);
+assert.equal(home.blue,7);
+home.garden.decor.forEach(d=>d.stored=true);
+assert.equal(game.decorBonus('farm'),0);
+assert.equal(game.deliveryLevel(),6);
+home.blueOwned=[2,15,19];
+assert.equal(game.deliveryLevel(),3);
+assert.equal(game.decorBonus('sleep'),20);
+assert.equal(game.sleepEnergy(),125);
+game.rankUp('room0',1);
+assert.equal(game.sleepEnergy(),130);
+for(const [xp,tier] of [[0,0],[39,0],[40,1],[120,2],[300,3]]) assert.equal(game.fortuneTier({xp}),tier);
+const crop={end:100000};
+for(const key of ['water','weed','feed']){
+  assert(game.tendCrop(crop,key,0)>0);
+  assert.equal(game.tendCrop(crop,key,0),0);
+}
+assert.equal(crop.end,61200);
+assert.deepEqual([...game.plotIds({plots:[null,null,null],fieldPage:1,plotPages:{2:1}})],[2]);

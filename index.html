@@ -8769,6 +8769,55 @@ body.eco .sky-point.beacon:before {
 #modal-shop[data-page="随身道具"] .is-row img {width:39px;height:40px}
 #modal-shop[data-page="随身道具"] .is-row button {flex:none;min-height:34px;padding:4px 10px}
 #pocket-back {color:#fff3be;font-size:14px}
+#app-shell .garden .field {touch-action:pan-y;overflow:hidden}
+.field-pages,.field-helper{position:absolute;z-index:4}
+.field-pages{top:19%;left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;border:1px solid #ffe4a3;background:#174e41e6;border-radius:22px;color:ivory;font:700 13px system-ui;white-space:nowrap;box-shadow:0 3px 6px #36200a42}
+#app-shell .field-pages button{width:36px;height:34px;color:#ffe49e;background:none;font:700 24px/1 system-ui;padding:0;box-shadow:none;border:0}
+#app-shell .field .new-land button{top:6%;height:88%;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:16px;background:#25492594}
+#app-shell .field .new-land button img{height:62%;width:75%;object-fit:contain;filter:drop-shadow(0 2px 2px #292211);animation:dig-ready 2s ease-in-out infinite}
+@keyframes dig-ready{50%{translate:0 -3px;rotate:9deg}}
+.field-helper{top:25%;left:76%}
+#app-shell .field .field-helper button{background:none;padding:0;width:60px;height:65px;box-shadow:none;border:0;display:grid;justify-items:center}
+#app-shell .field .field-helper img{width:55px;height:53px;object-fit:contain;animation:dig-ready 2.4s infinite}
+.field-helper span,.counter-helper b{background:#fff5d5;color:#594126;padding:2px 9px;border-radius:14px;font:700 11px system-ui;white-space:nowrap}
+.counter-helper b{position:absolute;left:82%;top:5%}
+#app-shell .field .weed-mark{position:absolute;width:26%;bottom:21%;right:1%;pointer-events:none}
+#app-shell .field .weed-mark img{width:100%;height:auto}
+.care-fx,.farm-runner,.soil-fleck{position:absolute;pointer-events:none;z-index:8}
+.care-fx{inset:-42% -14% 15% 15%;transform-origin:80% 15%;animation:soil-turn 1.1s both}
+#app-shell .field :is(.care-fx,.farm-runner) img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #522c1d66)}
+.farm-runner{width:60px;height:60px;bottom:0;left:-14px}
+.soil-fleck{width:7px;height:6px;background:#914a21;border-radius:45%;top:58%;left:45%}
+.soil-fleck.weed{background:#b4dc54}.soil-fleck.water{background:#80f6ff}.soil-fleck.feed{background:#ffe583}
+@keyframes soil-turn{0%{opacity:0;transform:translateY(-40%) rotate(42deg)}17%,59%{opacity:1;transform:translateY(-10%) rotate(25deg)}34%,74%{transform:translateY(13%) rotate(-32deg)}100%{opacity:0;transform:translateY(-32%) rotate(12deg)}}
+.kitchen .cook-bottom {text-align:center}
+.heat-track{width:min(225px,60vw);height:19px;margin:0 auto 12px;position:relative;border:3px solid #fff2ca;border-radius:20px;box-shadow:0 2px 6px #582e19;background:#116054}
+.heat-track b{position:absolute;inset:0 38%;background:linear-gradient(#fff6b6,#ffb320);box-shadow:0 0 12px #ffce60}
+.heat-track i{position:absolute;top:-6px;bottom:-6px;width:6px;background:white;box-shadow:0 1px 4px #56270c;border-radius:5px;animation:heat-timing 1.25s linear infinite alternate}
+@keyframes heat-timing{from{left:0}to{left:calc(100% - 6px)}}
+.kitchen.masterpiece .worktop{filter:drop-shadow(0 0 14px #fff397);animation:perfect-serve .65s ease-out}
+@keyframes perfect-serve{0%{scale:.55;rotate:-12deg}55%{scale:1.16;rotate:5deg}100%{scale:1;rotate:0deg}}
+.kitchen.masterpiece .meal-reward{color:#ffe187}
+.seed-pour,.seed-grain {position:absolute;pointer-events:none;z-index:10}
+.seed-pour {width:72%;height:82%;left:25%;top:-12%}
+#app-shell .field .seed-pour img {width:100%;height:100%;object-fit:contain}
+.seed-grain {width:6px;height:9px;left:47%;top:47%;background:#ffda78;border:1px solid #935321;border-radius:80% 25%;box-shadow:1px 1px 3px #633d12}
+.notches i:nth-child(6){margin-left:3px}
+.notches i.lit:nth-child(n+6){background:linear-gradient(#56cbb3,#0d847c)}
+.rank-panel{display:grid;justify-items:start;gap:3px;line-height:1.35}
+.rank-panel b{color:#246963}
+#app-shell .rank-panel button {font-size:11px;background:linear-gradient(#358eb6,#1c6595);box-shadow:0 2px #124468;padding:6px 10px}
+.seer-link{position:absolute;left:50%;translate:-50% 0;top:5%;z-index:6}
+#app-shell:not([data-scene="0"]) .counter-helper{display:none}
+.seer-link.by-sky{top:auto;bottom:9%;left:auto;translate:none;right:6%}
+#app-shell .seer-link button{background:none;border:0;box-shadow:none;padding:0;display:grid;justify-items:center}
+.seer-link img{width:clamp(52px,9dvh,78px);filter:drop-shadow(0 3px 4px #11214e85);animation:dig-ready 4s ease-in-out infinite}
+.seer-link span{margin-top:-5px;position:relative;padding:2px 13px;background:#393369;border:1px solid #ffdd97;border-radius:16px;color:#fff7c4;font:700 12px system-ui}
+.seer-card{text-align:center;padding:6px 14px 16px;color:#403469}
+#app-shell .seer-card>img{display:block;width:min(43%,19dvh);height:auto;margin:0 auto 8px;filter:drop-shadow(0 0 9px #69dfcf);animation:perfect-serve .65s ease-out}
+.seer-card p{font:600 14px/1.65 system-ui;color:#4a445b}
+.seer-card small{display:block;margin-bottom:14px}
+#app-shell .seer-card button{padding:10px 14px;border-radius:18px;background:#494178;color:#fff1bf;font-size:13px}
 
   </style>
 </head>
@@ -8785,7 +8834,7 @@ body.eco .sky-point.beacon:before {
           <span class="juicy-num" id="ui-lv">1</span>
         </button>
 
-        <button id="shop-rating" aria-label="店铺评分"><span>★</span><b id="rating-number">4.0</b></button>
+        <button id="shop-rating" aria-label="店铺评分"><span>★</span><b id="rating-number">8.0</b></button>
         <div class="res-group">
           <div class="res-pill" id="pill-stamina" title="去游乐场补充体力">
             <span class="res-art" id="top-bolt-icon"></span>
@@ -8910,7 +8959,7 @@ body.eco .sky-point.beacon:before {
   </div>
 
   <script>
-window.SPRITES = {"action0": "assets/action0.webp", "action1": "assets/action1.webp", "action2": "assets/action2.webp", "action3": "assets/action3.webp", "action4": "assets/action4.webp", "action5": "assets/action5.webp", "action6": "assets/action6.webp", "action7": "assets/action7.webp", "action8": "assets/action8.webp", "adult0": "assets/adult0.webp", "adult1": "assets/adult1.webp", "adult10": "assets/adult10.webp", "adult11": "assets/adult11.webp", "adult12": "assets/adult12.webp", "adult13": "assets/adult13.webp", "adult14": "assets/adult14.webp", "adult15": "assets/adult15.webp", "adult16": "assets/adult16.webp", "adult17": "assets/adult17.webp", "adult18": "assets/adult18.webp", "adult19": "assets/adult19.webp", "adult2": "assets/adult2.webp", "adult20": "assets/adult20.webp", "adult21": "assets/adult21.webp", "adult22": "assets/adult22.webp", "adult23": "assets/adult23.webp", "adult24": "assets/adult24.webp", "adult25": "assets/adult25.webp", "adult26": "assets/adult26.webp", "adult27": "assets/adult27.webp", "adult28": "assets/adult28.webp", "adult29": "assets/adult29.webp", "adult3": "assets/adult3.webp", "adult30": "assets/adult30.webp", "adult31": "assets/adult31.webp", "adult4": "assets/adult4.webp", "adult5": "assets/adult5.webp", "adult6": "assets/adult6.webp", "adult7": "assets/adult7.webp", "adult8": "assets/adult8.webp", "adult9": "assets/adult9.webp", "award0": "assets/award0.webp", "award1": "assets/award1.webp", "award2": "assets/award2.webp", "award3": "assets/award3.webp", "azure0": "assets/azure0.webp", "azure1": "assets/azure1.webp", "azure10": "assets/azure10.webp", "azure11": "assets/azure11.webp", "azure12": "assets/azure12.webp", "azure2": "assets/azure2.webp", "azure3": "assets/azure3.webp", "azure4": "assets/azure4.webp", "azure5": "assets/azure5.webp", "azure6": "assets/azure6.webp", "azure7": "assets/azure7.webp", "azure8": "assets/azure8.webp", "azure9": "assets/azure9.webp", "bakery_1": "assets/bakery_1.webp", "bakery_10": "assets/bakery_10.webp", "bakery_11": "assets/bakery_11.webp", "bakery_12": "assets/bakery_12.webp", "bakery_2": "assets/bakery_2.webp", "bakery_3": "assets/bakery_3.webp", "bakery_4": "assets/bakery_4.webp", "bakery_5": "assets/bakery_5.webp", "bakery_6": "assets/bakery_6.webp", "bakery_7": "assets/bakery_7.webp", "bakery_8": "assets/bakery_8.webp", "bakery_9": "assets/bakery_9.webp", "baymap": "assets/baymap.webp", "baysign": "assets/baysign.webp", "board": "assets/board.webp", "boss": "assets/boss.webp", "build0": "assets/build0.webp", "build1": "assets/build1.webp", "build2": "assets/build2.webp", "build3": "assets/build3.webp", "build4": "assets/build4.webp", "build5": "assets/build5.webp", "build6": "assets/build6.webp", "build7": "assets/build7.webp", "build8": "assets/build8.webp", "cafe": "assets/cafe.webp", "care0": "assets/care0.webp", "care1": "assets/care1.webp", "care2": "assets/care2.webp", "care3": "assets/care3.webp", "care4": "assets/care4.webp", "care5": "assets/care5.webp", "care6": "assets/care6.webp", "care7": "assets/care7.webp", "care8": "assets/care8.webp", "charm0": "assets/charm0.webp", "charm1": "assets/charm1.webp", "charm2": "assets/charm2.webp", "charm3": "assets/charm3.webp", "cook0": "assets/cook0.webp", "cook1": "assets/cook1.webp", "cook2": "assets/cook2.webp", "cook3": "assets/cook3.webp", "cottage": "assets/cottage.webp", "cozy_bg": "assets/cozy_bg.webp", "cub0": "assets/cub0.webp", "cub1": "assets/cub1.webp", "cub10": "assets/cub10.webp", "cub11": "assets/cub11.webp", "cub12": "assets/cub12.webp", "cub13": "assets/cub13.webp", "cub14": "assets/cub14.webp", "cub15": "assets/cub15.webp", "cub16": "assets/cub16.webp", "cub17": "assets/cub17.webp", "cub18": "assets/cub18.webp", "cub19": "assets/cub19.webp", "cub2": "assets/cub2.webp", "cub20": "assets/cub20.webp", "cub21": "assets/cub21.webp", "cub22": "assets/cub22.webp", "cub23": "assets/cub23.webp", "cub24": "assets/cub24.webp", "cub25": "assets/cub25.webp", "cub26": "assets/cub26.webp", "cub27": "assets/cub27.webp", "cub28": "assets/cub28.webp", "cub29": "assets/cub29.webp", "cub3": "assets/cub3.webp", "cub30": "assets/cub30.webp", "cub31": "assets/cub31.webp", "cub4": "assets/cub4.webp", "cub5": "assets/cub5.webp", "cub6": "assets/cub6.webp", "cub7": "assets/cub7.webp", "cub8": "assets/cub8.webp", "cub9": "assets/cub9.webp", "cust_captain": "assets/cust_captain.webp", "cust_chef": "assets/cust_chef.webp", "cust_girl": "assets/cust_girl.webp", "cust_grandma": "assets/cust_grandma.webp", "cust_kid": "assets/cust_kid.webp", "cust_lady": "assets/cust_lady.webp", "cust_mystery_king": "assets/cust_mystery_king.webp", "cust_mystery_mermaid": "assets/cust_mystery_mermaid.webp", "cust_mystery_pirate": "assets/cust_mystery_pirate.webp", "cust_raccoon": "assets/cust_raccoon.webp", "cust_surfer": "assets/cust_surfer.webp", "decor0": "assets/decor0.webp", "decor1": "assets/decor1.webp", "decor10": "assets/decor10.webp", "decor11": "assets/decor11.webp", "decor12": "assets/decor12.webp", "decor13": "assets/decor13.webp", "decor14": "assets/decor14.webp", "decor15": "assets/decor15.webp", "decor2": "assets/decor2.webp", "decor3": "assets/decor3.webp", "decor4": "assets/decor4.webp", "decor5": "assets/decor5.webp", "decor6": "assets/decor6.webp", "decor7": "assets/decor7.webp", "decor8": "assets/decor8.webp", "decor9": "assets/decor9.webp", "dock": "assets/dock.webp", "drink_1": "assets/drink_1.webp", "drink_10": "assets/drink_10.webp", "drink_11": "assets/drink_11.webp", "drink_12": "assets/drink_12.webp", "drink_2": "assets/drink_2.webp", "drink_3": "assets/drink_3.webp", "drink_4": "assets/drink_4.webp", "drink_5": "assets/drink_5.webp", "drink_6": "assets/drink_6.webp", "drink_7": "assets/drink_7.webp", "drink_8": "assets/drink_8.webp", "drink_9": "assets/drink_9.webp", "enemy": "assets/enemy.webp", "extra0": "assets/extra0.webp", "extra1": "assets/extra1.webp", "extra2": "assets/extra2.webp", "extra3": "assets/extra3.webp", "extra4": "assets/extra4.webp", "extra5": "assets/extra5.webp", "extra6": "assets/extra6.webp", "extra7": "assets/extra7.webp", "extra8": "assets/extra8.webp", "face0": "assets/face0.webp", "face1": "assets/face1.webp", "face10": "assets/face10.webp", "face11": "assets/face11.webp", "face12": "assets/face12.webp", "face13": "assets/face13.webp", "face14": "assets/face14.webp", "face15": "assets/face15.webp", "face16": "assets/face16.webp", "face17": "assets/face17.webp", "face18": "assets/face18.webp", "face19": "assets/face19.webp", "face2": "assets/face2.webp", "face20": "assets/face20.webp", "face21": "assets/face21.webp", "face22": "assets/face22.webp", "face23": "assets/face23.webp", "face24": "assets/face24.webp", "face25": "assets/face25.webp", "face26": "assets/face26.webp", "face27": "assets/face27.webp", "face28": "assets/face28.webp", "face29": "assets/face29.webp", "face3": "assets/face3.webp", "face30": "assets/face30.webp", "face31": "assets/face31.webp", "face32": "assets/face32.webp", "face33": "assets/face33.webp", "face34": "assets/face34.webp", "face35": "assets/face35.webp", "face36": "assets/face36.webp", "face37": "assets/face37.webp", "face38": "assets/face38.webp", "face39": "assets/face39.webp", "face4": "assets/face4.webp", "face40": "assets/face40.webp", "face41": "assets/face41.webp", "face42": "assets/face42.webp", "face43": "assets/face43.webp", "face44": "assets/face44.webp", "face45": "assets/face45.webp", "face46": "assets/face46.webp", "face47": "assets/face47.webp", "face5": "assets/face5.webp", "face6": "assets/face6.webp", "face7": "assets/face7.webp", "face8": "assets/face8.webp", "face9": "assets/face9.webp", "farm0": "assets/farm0.webp", "farm1": "assets/farm1.webp", "farm10": "assets/farm10.webp", "farm11": "assets/farm11.webp", "farm12": "assets/farm12.webp", "farm13": "assets/farm13.webp", "farm14": "assets/farm14.webp", "farm15": "assets/farm15.webp", "farm2": "assets/farm2.webp", "farm3": "assets/farm3.webp", "farm4": "assets/farm4.webp", "farm5": "assets/farm5.webp", "farm6": "assets/farm6.webp", "farm7": "assets/farm7.webp", "farm8": "assets/farm8.webp", "farm9": "assets/farm9.webp", "felt": "assets/felt.webp", "field": "assets/field.webp", "fighter": "assets/fighter.webp", "floraNew13": "assets/floraNew13.webp", "floraNew14": "assets/floraNew14.webp", "floraNew15": "assets/floraNew15.webp", "flora_1": "assets/flora_1.webp", "flora_10": "assets/flora_10.webp", "flora_11": "assets/flora_11.webp", "flora_12": "assets/flora_12.webp", "flora_2": "assets/flora_2.webp", "flora_3": "assets/flora_3.webp", "flora_4": "assets/flora_4.webp", "flora_5": "assets/flora_5.webp", "flora_6": "assets/flora_6.webp", "flora_7": "assets/flora_7.webp", "flora_8": "assets/flora_8.webp", "flora_9": "assets/flora_9.webp", "foil0": "assets/foil0.webp", "foil1": "assets/foil1.webp", "foil2": "assets/foil2.webp", "foil3": "assets/foil3.webp", "fresh0": "assets/fresh0.webp", "fresh1": "assets/fresh1.webp", "fresh10": "assets/fresh10.webp", "fresh11": "assets/fresh11.webp", "fresh12": "assets/fresh12.webp", "fresh13": "assets/fresh13.webp", "fresh14": "assets/fresh14.webp", "fresh15": "assets/fresh15.webp", "fresh2": "assets/fresh2.webp", "fresh3": "assets/fresh3.webp", "fresh4": "assets/fresh4.webp", "fresh5": "assets/fresh5.webp", "fresh6": "assets/fresh6.webp", "fresh7": "assets/fresh7.webp", "fresh8": "assets/fresh8.webp", "fresh9": "assets/fresh9.webp", "gear": "assets/gear.webp", "gen_bakery": "assets/gen_bakery.webp", "gen_drink": "assets/gen_drink.webp", "gen_flora": "assets/gen_flora.webp", "gen_jewelry": "assets/gen_jewelry.webp", "gen_music": "assets/gen_music.webp", "gen_pottery": "assets/gen_pottery.webp", "gen_seafood": "assets/gen_seafood.webp", "gen_shell": "assets/gen_shell.webp", "gen_toy": "assets/gen_toy.webp", "grill_scene": "assets/grill_scene.webp", "grow0": "assets/grow0.webp", "grow1": "assets/grow1.webp", "grow10": "assets/grow10.webp", "grow11": "assets/grow11.webp", "grow12": "assets/grow12.webp", "grow13": "assets/grow13.webp", "grow14": "assets/grow14.webp", "grow15": "assets/grow15.webp", "grow2": "assets/grow2.webp", "grow3": "assets/grow3.webp", "grow4": "assets/grow4.webp", "grow5": "assets/grow5.webp", "grow6": "assets/grow6.webp", "grow7": "assets/grow7.webp", "grow8": "assets/grow8.webp", "grow9": "assets/grow9.webp", "hud0": "assets/hud0.webp", "hud1": "assets/hud1.webp", "hud2": "assets/hud2.webp", "hud3": "assets/hud3.webp", "icon_block": "assets/icon_block.webp", "icon_bubble": "assets/icon_bubble.webp", "icon_water": "assets/icon_water.webp", "indoor0": "assets/indoor0.webp", "indoor1": "assets/indoor1.webp", "indoor10": "assets/indoor10.webp", "indoor11": "assets/indoor11.webp", "indoor12": "assets/indoor12.webp", "indoor2": "assets/indoor2.webp", "indoor3": "assets/indoor3.webp", "indoor4": "assets/indoor4.webp", "indoor5": "assets/indoor5.webp", "indoor6": "assets/indoor6.webp", "indoor7": "assets/indoor7.webp", "indoor8": "assets/indoor8.webp", "indoor9": "assets/indoor9.webp", "jewelry_1": "assets/jewelry_1.webp", "jewelry_10": "assets/jewelry_10.webp", "jewelry_11": "assets/jewelry_11.webp", "jewelry_12": "assets/jewelry_12.webp", "jewelry_2": "assets/jewelry_2.webp", "jewelry_3": "assets/jewelry_3.webp", "jewelry_4": "assets/jewelry_4.webp", "jewelry_5": "assets/jewelry_5.webp", "jewelry_6": "assets/jewelry_6.webp", "jewelry_7": "assets/jewelry_7.webp", "jewelry_8": "assets/jewelry_8.webp", "jewelry_9": "assets/jewelry_9.webp", "kitchen": "assets/kitchen.webp", "lagoon": "assets/lagoon.webp", "landing": "assets/landing.webp", "lighthouse-sea": "assets/lighthouse-sea.webp", "loft": "assets/loft.webp", "lottery_royal_card": "assets/lottery_royal_card.webp", "lottery_slot_machine": "assets/lottery_slot_machine.webp", "meadow": "assets/meadow.webp", "meadowWide": "assets/meadowWide.webp", "motion0": "assets/motion0.webp", "motion1": "assets/motion1.webp", "motion10": "assets/motion10.webp", "motion11": "assets/motion11.webp", "motion12": "assets/motion12.webp", "motion13": "assets/motion13.webp", "motion14": "assets/motion14.webp", "motion15": "assets/motion15.webp", "motion16": "assets/motion16.webp", "motion17": "assets/motion17.webp", "motion18": "assets/motion18.webp", "motion19": "assets/motion19.webp", "motion2": "assets/motion2.webp", "motion20": "assets/motion20.webp", "motion21": "assets/motion21.webp", "motion22": "assets/motion22.webp", "motion23": "assets/motion23.webp", "motion24": "assets/motion24.webp", "motion25": "assets/motion25.webp", "motion26": "assets/motion26.webp", "motion27": "assets/motion27.webp", "motion28": "assets/motion28.webp", "motion29": "assets/motion29.webp", "motion3": "assets/motion3.webp", "motion30": "assets/motion30.webp", "motion31": "assets/motion31.webp", "motion4": "assets/motion4.webp", "motion5": "assets/motion5.webp", "motion6": "assets/motion6.webp", "motion7": "assets/motion7.webp", "motion8": "assets/motion8.webp", "motion9": "assets/motion9.webp", "musicNew13": "assets/musicNew13.webp", "musicNew14": "assets/musicNew14.webp", "musicNew15": "assets/musicNew15.webp", "music_1": "assets/music_1.webp", "music_10": "assets/music_10.webp", "music_11": "assets/music_11.webp", "music_12": "assets/music_12.webp", "music_2": "assets/music_2.webp", "music_3": "assets/music_3.webp", "music_4": "assets/music_4.webp", "music_5": "assets/music_5.webp", "music_6": "assets/music_6.webp", "music_7": "assets/music_7.webp", "music_8": "assets/music_8.webp", "music_9": "assets/music_9.webp", "nightyard": "assets/nightyard.webp", "orn_cat": "assets/orn_cat.webp", "orn_helm": "assets/orn_helm.webp", "orn_jelly": "assets/orn_jelly.webp", "orn_mermaid": "assets/orn_mermaid.webp", "orn_pineapple": "assets/orn_pineapple.webp", "pan0": "assets/pan0.webp", "pan1": "assets/pan1.webp", "pan2": "assets/pan2.webp", "pan3": "assets/pan3.webp", "panel": "assets/panel.webp", "perk_missile": "assets/perk_missile.webp", "perk_pierce": "assets/perk_pierce.webp", "perk_spread": "assets/perk_spread.webp", "perk_wing": "assets/perk_wing.webp", "pet_bunny": "assets/pet_bunny.webp", "pet_cat": "assets/pet_cat.webp", "pet_dog": "assets/pet_dog.webp", "pet_duck": "assets/pet_duck.webp", "pet_emblem": "assets/pet_emblem.webp", "pet_fox": "assets/pet_fox.webp", "pet_otter": "assets/pet_otter.webp", "pet_panda": "assets/pet_panda.webp", "pet_scene": "assets/pet_scene.webp", "petroom": "assets/petroom.webp", "pier": "assets/pier.webp", "plank": "assets/plank.webp", "plant0": "assets/plant0.webp", "plant1": "assets/plant1.webp", "plant2": "assets/plant2.webp", "plant3": "assets/plant3.webp", "plant4": "assets/plant4.webp", "plant5": "assets/plant5.webp", "plant6": "assets/plant6.webp", "plant7": "assets/plant7.webp", "plant8": "assets/plant8.webp", "potNew13": "assets/potNew13.webp", "potNew14": "assets/potNew14.webp", "potNew15": "assets/potNew15.webp", "pottery_1": "assets/pottery_1.webp", "pottery_10": "assets/pottery_10.webp", "pottery_11": "assets/pottery_11.webp", "pottery_12": "assets/pottery_12.webp", "pottery_2": "assets/pottery_2.webp", "pottery_3": "assets/pottery_3.webp", "pottery_4": "assets/pottery_4.webp", "pottery_5": "assets/pottery_5.webp", "pottery_6": "assets/pottery_6.webp", "pottery_7": "assets/pottery_7.webp", "pottery_8": "assets/pottery_8.webp", "pottery_9": "assets/pottery_9.webp", "prop_chain_wand": "assets/prop_chain_wand.webp", "prop_copy_mirror": "assets/prop_copy_mirror.webp", "prop_frenzy_card": "assets/prop_frenzy_card.webp", "prop_golden_dice": "assets/prop_golden_dice.webp", "prop_magnet_cube": "assets/prop_magnet_cube.webp", "prop_mystery_box": "assets/prop_mystery_box.webp", "prop_mythic_catalyst": "assets/prop_mythic_catalyst.webp", "prop_rain_horn": "assets/prop_rain_horn.webp", "prop_refresh_watch": "assets/prop_refresh_watch.webp", "prop_royal_bell": "assets/prop_royal_bell.webp", "prop_split_scissors": "assets/prop_split_scissors.webp", "prop_stamina_feast": "assets/prop_stamina_feast.webp", "prop_ticket_bundle": "assets/prop_ticket_bundle.webp", "prop_time_hourglass": "assets/prop_time_hourglass.webp", "prop_upgrade_star": "assets/prop_upgrade_star.webp", "prop_vip_perfume": "assets/prop_vip_perfume.webp", "reef0": "assets/reef0.webp", "reef1": "assets/reef1.webp", "reef2": "assets/reef2.webp", "reef3": "assets/reef3.webp", "reef4": "assets/reef4.webp", "reef5": "assets/reef5.webp", "reef6": "assets/reef6.webp", "reef7": "assets/reef7.webp", "reef8": "assets/reef8.webp", "ring_scene": "assets/ring_scene.webp", "sailboat": "assets/sailboat.webp", "seafood_1": "assets/seafood_1.webp", "seafood_10": "assets/seafood_10.webp", "seafood_11": "assets/seafood_11.webp", "seafood_12": "assets/seafood_12.webp", "seafood_2": "assets/seafood_2.webp", "seafood_3": "assets/seafood_3.webp", "seafood_4": "assets/seafood_4.webp", "seafood_5": "assets/seafood_5.webp", "seafood_6": "assets/seafood_6.webp", "seafood_7": "assets/seafood_7.webp", "seafood_8": "assets/seafood_8.webp", "seafood_9": "assets/seafood_9.webp", "shell-ticket": "assets/shell-ticket.webp", "shell_1": "assets/shell_1.webp", "shell_10": "assets/shell_10.webp", "shell_11": "assets/shell_11.webp", "shell_12": "assets/shell_12.webp", "shell_2": "assets/shell_2.webp", "shell_3": "assets/shell_3.webp", "shell_4": "assets/shell_4.webp", "shell_5": "assets/shell_5.webp", "shell_6": "assets/shell_6.webp", "shell_7": "assets/shell_7.webp", "shell_8": "assets/shell_8.webp", "shell_9": "assets/shell_9.webp", "shrimp_cooked": "assets/shrimp_cooked.webp", "shrimp_raw": "assets/shrimp_raw.webp", "skin_bamboo": "assets/skin_bamboo.webp", "skin_coral": "assets/skin_coral.webp", "skin_royal": "assets/skin_royal.webp", "skin_sapphire": "assets/skin_sapphire.webp", "slot_777_crown": "assets/slot_777_crown.webp", "slot_cabinet": "assets/slot_cabinet.webp", "soil": "assets/soil.webp", "starlight": "assets/starlight.webp", "supply0": "assets/supply0.webp", "supply1": "assets/supply1.webp", "supply10": "assets/supply10.webp", "supply11": "assets/supply11.webp", "supply12": "assets/supply12.webp", "supply13": "assets/supply13.webp", "supply14": "assets/supply14.webp", "supply15": "assets/supply15.webp", "supply2": "assets/supply2.webp", "supply3": "assets/supply3.webp", "supply4": "assets/supply4.webp", "supply5": "assets/supply5.webp", "supply6": "assets/supply6.webp", "supply7": "assets/supply7.webp", "supply8": "assets/supply8.webp", "supply9": "assets/supply9.webp", "talent_arcade_stam": "assets/talent_arcade_stam.webp", "talent_crit_boost": "assets/talent_crit_boost.webp", "talent_merge_gold": "assets/talent_merge_gold.webp", "talent_order_gold": "assets/talent_order_gold.webp", "talent_vip_gem": "assets/talent_vip_gem.webp", "talent_wh_discount": "assets/talent_wh_discount.webp", "ticket-window": "assets/ticket-window.webp", "tide_basket": "assets/tide_basket.webp", "tide_scene": "assets/tide_scene.webp", "tool_gold_scraper": "assets/tool_gold_scraper.webp", "tool_luck_clover": "assets/tool_luck_clover.webp", "tool_xray_lens": "assets/tool_xray_lens.webp", "toyNew13": "assets/toyNew13.webp", "toyNew14": "assets/toyNew14.webp", "toyNew15": "assets/toyNew15.webp", "toy_1": "assets/toy_1.webp", "toy_10": "assets/toy_10.webp", "toy_11": "assets/toy_11.webp", "toy_12": "assets/toy_12.webp", "toy_2": "assets/toy_2.webp", "toy_3": "assets/toy_3.webp", "toy_4": "assets/toy_4.webp", "toy_5": "assets/toy_5.webp", "toy_6": "assets/toy_6.webp", "toy_7": "assets/toy_7.webp", "toy_8": "assets/toy_8.webp", "toy_9": "assets/toy_9.webp", "ui_bolt": "assets/ui_bolt.webp", "ui_book": "assets/ui_book.webp", "ui_check": "assets/ui_check.webp", "ui_chest": "assets/ui_chest.webp", "ui_coin": "assets/ui_coin.webp", "ui_crown_star": "assets/ui_crown_star.webp", "ui_fridge": "assets/ui_fridge.webp", "ui_gem": "assets/ui_gem.webp", "ui_mult_badge": "assets/ui_mult_badge.webp", "wheel-cabinet": "assets/wheel-cabinet.webp", "yard": "assets/yard.webp"};
+window.SPRITES = {"action0": "assets/action0.webp", "action1": "assets/action1.webp", "action2": "assets/action2.webp", "action3": "assets/action3.webp", "action4": "assets/action4.webp", "action5": "assets/action5.webp", "action6": "assets/action6.webp", "action7": "assets/action7.webp", "action8": "assets/action8.webp", "adult0": "assets/adult0.webp", "adult1": "assets/adult1.webp", "adult10": "assets/adult10.webp", "adult11": "assets/adult11.webp", "adult12": "assets/adult12.webp", "adult13": "assets/adult13.webp", "adult14": "assets/adult14.webp", "adult15": "assets/adult15.webp", "adult16": "assets/adult16.webp", "adult17": "assets/adult17.webp", "adult18": "assets/adult18.webp", "adult19": "assets/adult19.webp", "adult2": "assets/adult2.webp", "adult20": "assets/adult20.webp", "adult21": "assets/adult21.webp", "adult22": "assets/adult22.webp", "adult23": "assets/adult23.webp", "adult24": "assets/adult24.webp", "adult25": "assets/adult25.webp", "adult26": "assets/adult26.webp", "adult27": "assets/adult27.webp", "adult28": "assets/adult28.webp", "adult29": "assets/adult29.webp", "adult3": "assets/adult3.webp", "adult30": "assets/adult30.webp", "adult31": "assets/adult31.webp", "adult4": "assets/adult4.webp", "adult5": "assets/adult5.webp", "adult6": "assets/adult6.webp", "adult7": "assets/adult7.webp", "adult8": "assets/adult8.webp", "adult9": "assets/adult9.webp", "award0": "assets/award0.webp", "award1": "assets/award1.webp", "award2": "assets/award2.webp", "award3": "assets/award3.webp", "azure0": "assets/azure0.webp", "azure1": "assets/azure1.webp", "azure10": "assets/azure10.webp", "azure11": "assets/azure11.webp", "azure12": "assets/azure12.webp", "azure2": "assets/azure2.webp", "azure3": "assets/azure3.webp", "azure4": "assets/azure4.webp", "azure5": "assets/azure5.webp", "azure6": "assets/azure6.webp", "azure7": "assets/azure7.webp", "azure8": "assets/azure8.webp", "azure9": "assets/azure9.webp", "bakery_1": "assets/bakery_1.webp", "bakery_10": "assets/bakery_10.webp", "bakery_11": "assets/bakery_11.webp", "bakery_12": "assets/bakery_12.webp", "bakery_2": "assets/bakery_2.webp", "bakery_3": "assets/bakery_3.webp", "bakery_4": "assets/bakery_4.webp", "bakery_5": "assets/bakery_5.webp", "bakery_6": "assets/bakery_6.webp", "bakery_7": "assets/bakery_7.webp", "bakery_8": "assets/bakery_8.webp", "bakery_9": "assets/bakery_9.webp", "baymap": "assets/baymap.webp", "baysign": "assets/baysign.webp", "board": "assets/board.webp", "boss": "assets/boss.webp", "build0": "assets/build0.webp", "build1": "assets/build1.webp", "build2": "assets/build2.webp", "build3": "assets/build3.webp", "build4": "assets/build4.webp", "build5": "assets/build5.webp", "build6": "assets/build6.webp", "build7": "assets/build7.webp", "build8": "assets/build8.webp", "cafe": "assets/cafe.webp", "care0": "assets/care0.webp", "care1": "assets/care1.webp", "care2": "assets/care2.webp", "care3": "assets/care3.webp", "care4": "assets/care4.webp", "care5": "assets/care5.webp", "care6": "assets/care6.webp", "care7": "assets/care7.webp", "care8": "assets/care8.webp", "charm0": "assets/charm0.webp", "charm1": "assets/charm1.webp", "charm2": "assets/charm2.webp", "charm3": "assets/charm3.webp", "cook0": "assets/cook0.webp", "cook1": "assets/cook1.webp", "cook2": "assets/cook2.webp", "cook3": "assets/cook3.webp", "cottage": "assets/cottage.webp", "cozy_bg": "assets/cozy_bg.webp", "cub0": "assets/cub0.webp", "cub1": "assets/cub1.webp", "cub10": "assets/cub10.webp", "cub11": "assets/cub11.webp", "cub12": "assets/cub12.webp", "cub13": "assets/cub13.webp", "cub14": "assets/cub14.webp", "cub15": "assets/cub15.webp", "cub16": "assets/cub16.webp", "cub17": "assets/cub17.webp", "cub18": "assets/cub18.webp", "cub19": "assets/cub19.webp", "cub2": "assets/cub2.webp", "cub20": "assets/cub20.webp", "cub21": "assets/cub21.webp", "cub22": "assets/cub22.webp", "cub23": "assets/cub23.webp", "cub24": "assets/cub24.webp", "cub25": "assets/cub25.webp", "cub26": "assets/cub26.webp", "cub27": "assets/cub27.webp", "cub28": "assets/cub28.webp", "cub29": "assets/cub29.webp", "cub3": "assets/cub3.webp", "cub30": "assets/cub30.webp", "cub31": "assets/cub31.webp", "cub4": "assets/cub4.webp", "cub5": "assets/cub5.webp", "cub6": "assets/cub6.webp", "cub7": "assets/cub7.webp", "cub8": "assets/cub8.webp", "cub9": "assets/cub9.webp", "cust_captain": "assets/cust_captain.webp", "cust_chef": "assets/cust_chef.webp", "cust_girl": "assets/cust_girl.webp", "cust_grandma": "assets/cust_grandma.webp", "cust_kid": "assets/cust_kid.webp", "cust_lady": "assets/cust_lady.webp", "cust_mystery_king": "assets/cust_mystery_king.webp", "cust_mystery_mermaid": "assets/cust_mystery_mermaid.webp", "cust_mystery_pirate": "assets/cust_mystery_pirate.webp", "cust_raccoon": "assets/cust_raccoon.webp", "cust_surfer": "assets/cust_surfer.webp", "decor0": "assets/decor0.webp", "decor1": "assets/decor1.webp", "decor10": "assets/decor10.webp", "decor11": "assets/decor11.webp", "decor12": "assets/decor12.webp", "decor13": "assets/decor13.webp", "decor14": "assets/decor14.webp", "decor15": "assets/decor15.webp", "decor2": "assets/decor2.webp", "decor3": "assets/decor3.webp", "decor4": "assets/decor4.webp", "decor5": "assets/decor5.webp", "decor6": "assets/decor6.webp", "decor7": "assets/decor7.webp", "decor8": "assets/decor8.webp", "decor9": "assets/decor9.webp", "dock": "assets/dock.webp", "drink_1": "assets/drink_1.webp", "drink_10": "assets/drink_10.webp", "drink_11": "assets/drink_11.webp", "drink_12": "assets/drink_12.webp", "drink_2": "assets/drink_2.webp", "drink_3": "assets/drink_3.webp", "drink_4": "assets/drink_4.webp", "drink_5": "assets/drink_5.webp", "drink_6": "assets/drink_6.webp", "drink_7": "assets/drink_7.webp", "drink_8": "assets/drink_8.webp", "drink_9": "assets/drink_9.webp", "enemy": "assets/enemy.webp", "extra0": "assets/extra0.webp", "extra1": "assets/extra1.webp", "extra2": "assets/extra2.webp", "extra3": "assets/extra3.webp", "extra4": "assets/extra4.webp", "extra5": "assets/extra5.webp", "extra6": "assets/extra6.webp", "extra7": "assets/extra7.webp", "extra8": "assets/extra8.webp", "face0": "assets/face0.webp", "face1": "assets/face1.webp", "face10": "assets/face10.webp", "face11": "assets/face11.webp", "face12": "assets/face12.webp", "face13": "assets/face13.webp", "face14": "assets/face14.webp", "face15": "assets/face15.webp", "face16": "assets/face16.webp", "face17": "assets/face17.webp", "face18": "assets/face18.webp", "face19": "assets/face19.webp", "face2": "assets/face2.webp", "face20": "assets/face20.webp", "face21": "assets/face21.webp", "face22": "assets/face22.webp", "face23": "assets/face23.webp", "face24": "assets/face24.webp", "face25": "assets/face25.webp", "face26": "assets/face26.webp", "face27": "assets/face27.webp", "face28": "assets/face28.webp", "face29": "assets/face29.webp", "face3": "assets/face3.webp", "face30": "assets/face30.webp", "face31": "assets/face31.webp", "face32": "assets/face32.webp", "face33": "assets/face33.webp", "face34": "assets/face34.webp", "face35": "assets/face35.webp", "face36": "assets/face36.webp", "face37": "assets/face37.webp", "face38": "assets/face38.webp", "face39": "assets/face39.webp", "face4": "assets/face4.webp", "face40": "assets/face40.webp", "face41": "assets/face41.webp", "face42": "assets/face42.webp", "face43": "assets/face43.webp", "face44": "assets/face44.webp", "face45": "assets/face45.webp", "face46": "assets/face46.webp", "face47": "assets/face47.webp", "face5": "assets/face5.webp", "face6": "assets/face6.webp", "face7": "assets/face7.webp", "face8": "assets/face8.webp", "face9": "assets/face9.webp", "farm0": "assets/farm0.webp", "farm1": "assets/farm1.webp", "farm10": "assets/farm10.webp", "farm11": "assets/farm11.webp", "farm12": "assets/farm12.webp", "farm13": "assets/farm13.webp", "farm14": "assets/farm14.webp", "farm15": "assets/farm15.webp", "farm2": "assets/farm2.webp", "farm3": "assets/farm3.webp", "farm4": "assets/farm4.webp", "farm5": "assets/farm5.webp", "farm6": "assets/farm6.webp", "farm7": "assets/farm7.webp", "farm8": "assets/farm8.webp", "farm9": "assets/farm9.webp", "felt": "assets/felt.webp", "field": "assets/field.webp", "fighter": "assets/fighter.webp", "floraNew13": "assets/floraNew13.webp", "floraNew14": "assets/floraNew14.webp", "floraNew15": "assets/floraNew15.webp", "flora_1": "assets/flora_1.webp", "flora_10": "assets/flora_10.webp", "flora_11": "assets/flora_11.webp", "flora_12": "assets/flora_12.webp", "flora_2": "assets/flora_2.webp", "flora_3": "assets/flora_3.webp", "flora_4": "assets/flora_4.webp", "flora_5": "assets/flora_5.webp", "flora_6": "assets/flora_6.webp", "flora_7": "assets/flora_7.webp", "flora_8": "assets/flora_8.webp", "flora_9": "assets/flora_9.webp", "foil0": "assets/foil0.webp", "foil1": "assets/foil1.webp", "foil2": "assets/foil2.webp", "foil3": "assets/foil3.webp", "fresh0": "assets/fresh0.webp", "fresh1": "assets/fresh1.webp", "fresh10": "assets/fresh10.webp", "fresh11": "assets/fresh11.webp", "fresh12": "assets/fresh12.webp", "fresh13": "assets/fresh13.webp", "fresh14": "assets/fresh14.webp", "fresh15": "assets/fresh15.webp", "fresh2": "assets/fresh2.webp", "fresh3": "assets/fresh3.webp", "fresh4": "assets/fresh4.webp", "fresh5": "assets/fresh5.webp", "fresh6": "assets/fresh6.webp", "fresh7": "assets/fresh7.webp", "fresh8": "assets/fresh8.webp", "fresh9": "assets/fresh9.webp", "garden_spade": "assets/garden_spade.webp", "gear": "assets/gear.webp", "gen_bakery": "assets/gen_bakery.webp", "gen_drink": "assets/gen_drink.webp", "gen_flora": "assets/gen_flora.webp", "gen_jewelry": "assets/gen_jewelry.webp", "gen_music": "assets/gen_music.webp", "gen_pottery": "assets/gen_pottery.webp", "gen_seafood": "assets/gen_seafood.webp", "gen_shell": "assets/gen_shell.webp", "gen_toy": "assets/gen_toy.webp", "grill_scene": "assets/grill_scene.webp", "grow0": "assets/grow0.webp", "grow1": "assets/grow1.webp", "grow10": "assets/grow10.webp", "grow11": "assets/grow11.webp", "grow12": "assets/grow12.webp", "grow13": "assets/grow13.webp", "grow14": "assets/grow14.webp", "grow15": "assets/grow15.webp", "grow2": "assets/grow2.webp", "grow3": "assets/grow3.webp", "grow4": "assets/grow4.webp", "grow5": "assets/grow5.webp", "grow6": "assets/grow6.webp", "grow7": "assets/grow7.webp", "grow8": "assets/grow8.webp", "grow9": "assets/grow9.webp", "hud0": "assets/hud0.webp", "hud1": "assets/hud1.webp", "hud2": "assets/hud2.webp", "hud3": "assets/hud3.webp", "icon_block": "assets/icon_block.webp", "icon_bubble": "assets/icon_bubble.webp", "icon_water": "assets/icon_water.webp", "indoor0": "assets/indoor0.webp", "indoor1": "assets/indoor1.webp", "indoor10": "assets/indoor10.webp", "indoor11": "assets/indoor11.webp", "indoor12": "assets/indoor12.webp", "indoor2": "assets/indoor2.webp", "indoor3": "assets/indoor3.webp", "indoor4": "assets/indoor4.webp", "indoor5": "assets/indoor5.webp", "indoor6": "assets/indoor6.webp", "indoor7": "assets/indoor7.webp", "indoor8": "assets/indoor8.webp", "indoor9": "assets/indoor9.webp", "jewelry_1": "assets/jewelry_1.webp", "jewelry_10": "assets/jewelry_10.webp", "jewelry_11": "assets/jewelry_11.webp", "jewelry_12": "assets/jewelry_12.webp", "jewelry_2": "assets/jewelry_2.webp", "jewelry_3": "assets/jewelry_3.webp", "jewelry_4": "assets/jewelry_4.webp", "jewelry_5": "assets/jewelry_5.webp", "jewelry_6": "assets/jewelry_6.webp", "jewelry_7": "assets/jewelry_7.webp", "jewelry_8": "assets/jewelry_8.webp", "jewelry_9": "assets/jewelry_9.webp", "kitchen": "assets/kitchen.webp", "lagoon": "assets/lagoon.webp", "landing": "assets/landing.webp", "lighthouse-sea": "assets/lighthouse-sea.webp", "loft": "assets/loft.webp", "lottery_royal_card": "assets/lottery_royal_card.webp", "lottery_slot_machine": "assets/lottery_slot_machine.webp", "meadow": "assets/meadow.webp", "meadowWide": "assets/meadowWide.webp", "motion0": "assets/motion0.webp", "motion1": "assets/motion1.webp", "motion10": "assets/motion10.webp", "motion11": "assets/motion11.webp", "motion12": "assets/motion12.webp", "motion13": "assets/motion13.webp", "motion14": "assets/motion14.webp", "motion15": "assets/motion15.webp", "motion16": "assets/motion16.webp", "motion17": "assets/motion17.webp", "motion18": "assets/motion18.webp", "motion19": "assets/motion19.webp", "motion2": "assets/motion2.webp", "motion20": "assets/motion20.webp", "motion21": "assets/motion21.webp", "motion22": "assets/motion22.webp", "motion23": "assets/motion23.webp", "motion24": "assets/motion24.webp", "motion25": "assets/motion25.webp", "motion26": "assets/motion26.webp", "motion27": "assets/motion27.webp", "motion28": "assets/motion28.webp", "motion29": "assets/motion29.webp", "motion3": "assets/motion3.webp", "motion30": "assets/motion30.webp", "motion31": "assets/motion31.webp", "motion4": "assets/motion4.webp", "motion5": "assets/motion5.webp", "motion6": "assets/motion6.webp", "motion7": "assets/motion7.webp", "motion8": "assets/motion8.webp", "motion9": "assets/motion9.webp", "musicNew13": "assets/musicNew13.webp", "musicNew14": "assets/musicNew14.webp", "musicNew15": "assets/musicNew15.webp", "music_1": "assets/music_1.webp", "music_10": "assets/music_10.webp", "music_11": "assets/music_11.webp", "music_12": "assets/music_12.webp", "music_2": "assets/music_2.webp", "music_3": "assets/music_3.webp", "music_4": "assets/music_4.webp", "music_5": "assets/music_5.webp", "music_6": "assets/music_6.webp", "music_7": "assets/music_7.webp", "music_8": "assets/music_8.webp", "music_9": "assets/music_9.webp", "nightyard": "assets/nightyard.webp", "orn_cat": "assets/orn_cat.webp", "orn_helm": "assets/orn_helm.webp", "orn_jelly": "assets/orn_jelly.webp", "orn_mermaid": "assets/orn_mermaid.webp", "orn_pineapple": "assets/orn_pineapple.webp", "pan0": "assets/pan0.webp", "pan1": "assets/pan1.webp", "pan2": "assets/pan2.webp", "pan3": "assets/pan3.webp", "panel": "assets/panel.webp", "perk_missile": "assets/perk_missile.webp", "perk_pierce": "assets/perk_pierce.webp", "perk_spread": "assets/perk_spread.webp", "perk_wing": "assets/perk_wing.webp", "pet_bunny": "assets/pet_bunny.webp", "pet_cat": "assets/pet_cat.webp", "pet_dog": "assets/pet_dog.webp", "pet_duck": "assets/pet_duck.webp", "pet_emblem": "assets/pet_emblem.webp", "pet_fox": "assets/pet_fox.webp", "pet_otter": "assets/pet_otter.webp", "pet_panda": "assets/pet_panda.webp", "pet_scene": "assets/pet_scene.webp", "petroom": "assets/petroom.webp", "pier": "assets/pier.webp", "plank": "assets/plank.webp", "plant0": "assets/plant0.webp", "plant1": "assets/plant1.webp", "plant2": "assets/plant2.webp", "plant3": "assets/plant3.webp", "plant4": "assets/plant4.webp", "plant5": "assets/plant5.webp", "plant6": "assets/plant6.webp", "plant7": "assets/plant7.webp", "plant8": "assets/plant8.webp", "potNew13": "assets/potNew13.webp", "potNew14": "assets/potNew14.webp", "potNew15": "assets/potNew15.webp", "pottery_1": "assets/pottery_1.webp", "pottery_10": "assets/pottery_10.webp", "pottery_11": "assets/pottery_11.webp", "pottery_12": "assets/pottery_12.webp", "pottery_2": "assets/pottery_2.webp", "pottery_3": "assets/pottery_3.webp", "pottery_4": "assets/pottery_4.webp", "pottery_5": "assets/pottery_5.webp", "pottery_6": "assets/pottery_6.webp", "pottery_7": "assets/pottery_7.webp", "pottery_8": "assets/pottery_8.webp", "pottery_9": "assets/pottery_9.webp", "prop_chain_wand": "assets/prop_chain_wand.webp", "prop_copy_mirror": "assets/prop_copy_mirror.webp", "prop_frenzy_card": "assets/prop_frenzy_card.webp", "prop_golden_dice": "assets/prop_golden_dice.webp", "prop_magnet_cube": "assets/prop_magnet_cube.webp", "prop_mystery_box": "assets/prop_mystery_box.webp", "prop_mythic_catalyst": "assets/prop_mythic_catalyst.webp", "prop_rain_horn": "assets/prop_rain_horn.webp", "prop_refresh_watch": "assets/prop_refresh_watch.webp", "prop_royal_bell": "assets/prop_royal_bell.webp", "prop_split_scissors": "assets/prop_split_scissors.webp", "prop_stamina_feast": "assets/prop_stamina_feast.webp", "prop_ticket_bundle": "assets/prop_ticket_bundle.webp", "prop_time_hourglass": "assets/prop_time_hourglass.webp", "prop_upgrade_star": "assets/prop_upgrade_star.webp", "prop_vip_perfume": "assets/prop_vip_perfume.webp", "reef0": "assets/reef0.webp", "reef1": "assets/reef1.webp", "reef2": "assets/reef2.webp", "reef3": "assets/reef3.webp", "reef4": "assets/reef4.webp", "reef5": "assets/reef5.webp", "reef6": "assets/reef6.webp", "reef7": "assets/reef7.webp", "reef8": "assets/reef8.webp", "ring_scene": "assets/ring_scene.webp", "sailboat": "assets/sailboat.webp", "seafood_1": "assets/seafood_1.webp", "seafood_10": "assets/seafood_10.webp", "seafood_11": "assets/seafood_11.webp", "seafood_12": "assets/seafood_12.webp", "seafood_2": "assets/seafood_2.webp", "seafood_3": "assets/seafood_3.webp", "seafood_4": "assets/seafood_4.webp", "seafood_5": "assets/seafood_5.webp", "seafood_6": "assets/seafood_6.webp", "seafood_7": "assets/seafood_7.webp", "seafood_8": "assets/seafood_8.webp", "seafood_9": "assets/seafood_9.webp", "shell-ticket": "assets/shell-ticket.webp", "shell_1": "assets/shell_1.webp", "shell_10": "assets/shell_10.webp", "shell_11": "assets/shell_11.webp", "shell_12": "assets/shell_12.webp", "shell_2": "assets/shell_2.webp", "shell_3": "assets/shell_3.webp", "shell_4": "assets/shell_4.webp", "shell_5": "assets/shell_5.webp", "shell_6": "assets/shell_6.webp", "shell_7": "assets/shell_7.webp", "shell_8": "assets/shell_8.webp", "shell_9": "assets/shell_9.webp", "shrimp_cooked": "assets/shrimp_cooked.webp", "shrimp_raw": "assets/shrimp_raw.webp", "skin_bamboo": "assets/skin_bamboo.webp", "skin_coral": "assets/skin_coral.webp", "skin_royal": "assets/skin_royal.webp", "skin_sapphire": "assets/skin_sapphire.webp", "slot_777_crown": "assets/slot_777_crown.webp", "slot_cabinet": "assets/slot_cabinet.webp", "soil": "assets/soil.webp", "starlight": "assets/starlight.webp", "supply0": "assets/supply0.webp", "supply1": "assets/supply1.webp", "supply10": "assets/supply10.webp", "supply11": "assets/supply11.webp", "supply12": "assets/supply12.webp", "supply13": "assets/supply13.webp", "supply14": "assets/supply14.webp", "supply15": "assets/supply15.webp", "supply2": "assets/supply2.webp", "supply3": "assets/supply3.webp", "supply4": "assets/supply4.webp", "supply5": "assets/supply5.webp", "supply6": "assets/supply6.webp", "supply7": "assets/supply7.webp", "supply8": "assets/supply8.webp", "supply9": "assets/supply9.webp", "talent_arcade_stam": "assets/talent_arcade_stam.webp", "talent_crit_boost": "assets/talent_crit_boost.webp", "talent_merge_gold": "assets/talent_merge_gold.webp", "talent_order_gold": "assets/talent_order_gold.webp", "talent_vip_gem": "assets/talent_vip_gem.webp", "talent_wh_discount": "assets/talent_wh_discount.webp", "ticket-window": "assets/ticket-window.webp", "tide_basket": "assets/tide_basket.webp", "tide_oracle": "assets/tide_oracle.webp", "tide_scene": "assets/tide_scene.webp", "tool_gold_scraper": "assets/tool_gold_scraper.webp", "tool_luck_clover": "assets/tool_luck_clover.webp", "tool_xray_lens": "assets/tool_xray_lens.webp", "toyNew13": "assets/toyNew13.webp", "toyNew14": "assets/toyNew14.webp", "toyNew15": "assets/toyNew15.webp", "toy_1": "assets/toy_1.webp", "toy_10": "assets/toy_10.webp", "toy_11": "assets/toy_11.webp", "toy_12": "assets/toy_12.webp", "toy_2": "assets/toy_2.webp", "toy_3": "assets/toy_3.webp", "toy_4": "assets/toy_4.webp", "toy_5": "assets/toy_5.webp", "toy_6": "assets/toy_6.webp", "toy_7": "assets/toy_7.webp", "toy_8": "assets/toy_8.webp", "toy_9": "assets/toy_9.webp", "ui_bolt": "assets/ui_bolt.webp", "ui_book": "assets/ui_book.webp", "ui_check": "assets/ui_check.webp", "ui_chest": "assets/ui_chest.webp", "ui_coin": "assets/ui_coin.webp", "ui_crown_star": "assets/ui_crown_star.webp", "ui_fridge": "assets/ui_fridge.webp", "ui_gem": "assets/ui_gem.webp", "ui_mult_badge": "assets/ui_mult_badge.webp", "wheel-cabinet": "assets/wheel-cabinet.webp", "yard": "assets/yard.webp"};
 window.addEventListener('load', function(){
   var warm = ['cozy_bg','gen_shell','shell_1','shell_2','shell_3','shell_4','fighter','enemy','boss','tide_scene','grill_scene'];
   warm.forEach(function(k){ if(window.SPRITES[k]){ var i=new Image(); i.src=window.SPRITES[k]; } });
@@ -8925,13 +8974,13 @@ window.GAME_DATA = {
   INITIAL_WAREHOUSE_SLOTS: 6,
   progressReward(score,goal){
     if(score<=0)return 0;
-    return Math.min(100,Math.max(1,Math.floor(55*score/goal)));
+    return Math.max(1,Math.floor(55*score/goal));
   },
   flightReward(seconds,kills,waves){
-    return Math.min(100,Math.max(waves?55:0,Math.floor(seconds*1.3)+Math.floor(kills/4)+waves*8));
+    return Math.max(waves?55:0,Math.floor(seconds*1.3)+Math.floor(kills/4)+waves*8);
   },
   grillReward(level,rescues,streak){
-    return Math.min(100,50+Math.min(15,level-1)+Math.max(0,15-rescues*5)+Math.min(20,streak*5));
+    return 50+Math.max(0,level-1)+Math.max(0,15-rescues*5)+streak*5;
   },
   xpGoal(lv){return 80+45*(lv-1)},
   shopFee(lv){return lv<=5 ? 30*2**(lv-1):480+160*(lv-5)},
@@ -9153,7 +9202,7 @@ window.GAME_DATA = {
       name: '海岛女孩莉莉',
       hello: ['海滩姐妹派对大采购！', '想点几样超好看的招牌~'],
       readySay: ['哇，颜值满分！', '快给我打包吧~'],
-      thanks: ['拍照太出片啦，爱你！', '五星好评，超开心！']
+      thanks: ['拍照太出片啦，爱你！', '满分好评，超开心！']
     },
     {
       id: 'surfer',
@@ -9199,7 +9248,7 @@ window.GAME_DATA = {
       name: '蒙面皇室收藏家',
       hello: ['听闻贵店好评如潮，特来寻宝~', '按时备齐珍品，皇室重金双倍奉上！'],
       readySay: ['妙极！这成色果真名不虚传！', '快呈上来，黄金美钻都归你！'],
-      thanks: ['痛快！巨额赏金与美钻彩券请收好！', '五星名店！本王还会再临！'],
+      thanks: ['痛快！巨额赏金与美钻彩券请收好！', '满分名店！本王还会再临！'],
       angry: ['久等无果，实在有负盛名，差评！']
     },
     {
@@ -9493,7 +9542,7 @@ window.GAME_DATA = {
       ['shortbreak','快速返场','extra0',[10,20,30,40,60],[2,4,7,10,15],n=>'每局后休息 '+(120-n)+' 秒']
     ].map(([id,name,icon,levels,costs,describe])=>{
       const values=[0,...levels];
-      return {id,name,icon,maxLv:5,costs,values,formatEffect:lv=>describe(values[lv])};
+      return {id,name,icon,maxLv:5,costs,values,formatEffect(lv){return describe(this.values[lv])}};
     }),
 
     {
@@ -9538,7 +9587,7 @@ window.GAME_DATA = {
       maxLv: 5,
       costs: [3, 5, 7, 10, 14],
       values: [0, 0.04, 0.08, 0.12, 0.16, 0.20],
-      formatEffect: (lv) => `每次合成有 ${[0, 4, 8, 12, 16, 20][lv]}% 概率当场爆出额外金币`
+      formatEffect: (lv) => `每次合成有 ${lv*4}% 概率当场爆出额外金币`
     },
     {
       id: 'wh_discount',
@@ -9549,7 +9598,7 @@ window.GAME_DATA = {
       maxLv: 5,
       costs: [2, 4, 6, 9, 12],
       values: [0, 0.15, 0.28, 0.40, 0.50, 0.60],
-      formatEffect: (lv) => `仓库扩容费立减 ${[0, 15, 28, 40, 50, 60][lv]}%，卖出棋子金币 +${lv * 40}%`
+      formatEffect: (lv) => `仓库扩容费立减 ${[0,15,28,40,50,60,65,70,75,80,85][lv]}%，卖出棋子金币 +${lv * 40}%`
     },
     {
       id: 'vip_gem',
@@ -9569,14 +9618,27 @@ window.GAME_DATA = {
       ['harvest','丰收季','supply2','农场','收获体力',6,'%',[2,4,6,9,12]],
       ['cooking','私房菜谱','pan0','厨房','料理体力',6,'%',[2,4,6,9,12]],
       ['pearls','养珠人','shell_9','海湾','珍珠体力和金币',8,'%',[2,3,5,7,9]],
+      ['courier','快爪配送','care5','伙伴','送货伙伴送货间隔',-3,' 秒',[2,4,6,9,12]],
+      ['welcome','门口迎宾','care0','伙伴','有伙伴在岗时，新客等待时间',3,' 秒',[1,2,4,6,9]],
+      ['charm_tip','招牌卖萌','care2','伙伴','有伙伴在岗时，小费率',1,'%',[2,3,5,7,10]],
+      ['comfort','急单安抚','care3','伙伴','送货伙伴每次送货，最急一单续时',2,' 秒',[2,4,6,9,12]],
       ['trail','近海航线','care4','伙伴','每次探险用时',-2,' 分钟',[2,4,6,9,12]],
       ['treasure','寻宝笔记','care7','伙伴','每次探险金币',4,'',[1,2,3,4,6]]
     ].map(([id,name,icon,group,tag,step,unit,costs])=>({
       id,name,icon,group,tag,costs,maxLv:costs.length,
       values:Array.from({length:costs.length+1},(_,i)=>Math.abs(step)*i/(unit==='%'?100:1)),
-      formatEffect:lv=>tag+' '+(step<0?'−':'+')+Math.abs(step)*lv+unit
+      formatEffect:lv=>tag+' '+(step<0&&lv?'−':'+')+Math.abs(step)*lv+unit
     }))
-  ],
+  ].map(t => {
+    // Keep levels 1–5 and their original prices for existing saves.
+    const tail = {
+      shortbreak:[66,72,78,84,90],
+      irrigate:[15,18,22,26,32],
+      wh_discount:[.65,.70,.75,.80,.85]
+    }[t.id] || Array.from({length:5}, (_,i) => +(t.values[5]*(6+i)/5).toFixed(3));
+    return {...t, maxLv:10, values:[...t.values,...tail],
+      costs:[...t.costs,...[1.25,1.55,1.9,2.3,2.8].map(f=>Math.ceil(t.costs[4]*f))]};
+  }),
 
   // 金币装扮精品：5套定制棋盘主题 + 5款动态吧台招财摆件
   BOARD_SKINS: [
@@ -11903,7 +11965,7 @@ window.MINIGAMES = (() => {
     function updateLobbyCooldown(){
       const ms=remainingCooldown(),secs=Math.ceil(ms/1000);
       $('arcade-modal-body').querySelectorAll('[data-game]').forEach(el=>{el.disabled=ms>0;});
-      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'通关得 50–100 体力 · 提前结算按表现计奖';
+      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'表现越好，体力越多 · 单局不封顶';
       if(ms>0)cooldownTicker=setTimeout(updateLobbyCooldown,Math.min(1000,ms));
       else cooldownTicker=0;
     }
@@ -13445,7 +13507,7 @@ function catchGame(level, game) {
       '同时照看多串 · 火候合适时翻面，再拖给对应顾客',
       game,
       level,
-      '通关 50–100 体力',
+      '体力奖励不封顶',
       '烤好订单食材',
       '0 / 3 份上桌',
       `<span class="grill-tip">点烤串翻面 · 拖成品给顾客</span>`,
@@ -15226,7 +15288,7 @@ function petPower(p) {
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
   return [
-    Math.round(harvestEnergy[i] * factor * (1 + talent('harvest'))),
+    Math.round(harvestEnergy[i] * factor * (1 + talent('harvest') + decorBonus('harvest'))),
     Math.ceil(GARDEN_CROPS[i].p * 0.9 * factor),
   ];
 }
@@ -15283,7 +15345,7 @@ recipes.push(
   ['薄荷茶', [17], ''],
 );
 const mealEnergy = [78,55,112,240,65,50,80,92,85,66,105,115,185,82,145,40];
-const mealCoins = i => Math.ceil(mealEnergy[i] / 5);
+const mealCoins = i => Math.ceil(mealEnergy[i] / 4);
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
 const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
@@ -15291,6 +15353,60 @@ const ageName = (p) => ['幼崽', '少年', '成年'][petAge(p)];
 const petFrame = (p, n = 0) => (petAge(p) === 2 ? 'adult' : 'cub') + (p.i * 4 + n);
 const escapeName = (t) => String(t).replace(/[<>&"']/g, '');
 const remain = (t) => Math.max(0, Math.ceil((t - Date.now()) / 1000));
+const effectLabels = {
+  patience:'新客耐心', tip:'小费率', crit:'暴击率', harvest:'收获体力', cooking:'料理体力',
+  arcade:'小游戏体力', sea:'赶海体力', sleep:'睡醒体力', gold:'订单金币', pearls:'珍珠收益',
+  farm:'生长加速', delivery:'送货提速'
+};
+const shopEffects = {
+  jade:['patience',5], coral:['crit',.03], bamboo:['harvest',.12], sapphire:['arcade',.12], royal:['gold',.1],
+  cat:['gold',.04], pineapple:['cooking',.10], jelly:['patience',18], helm:['sea',.18], mermaid:['pearls',.15]
+};
+const yardEffects = [
+  ['tip',.01],['sleep',12],['gold',.06],['harvest',.06],['farm',.05],['patience',8],
+  ['patience',4],['tip',.01],['sea',.05],['sleep',4],['sea',.04],['cooking',.04],
+  ['arcade',.08],['harvest',.03],['arcade',.04],['delivery',2],
+  ['patience',10],['crit',.02],['sleep',20],['tip',.03],['arcade',.06],['pearls',.12],
+  ['gold',.05],['harvest',.15],['sea',.15]
+];
+function effectText([key,value]) {
+  return effectLabels[key]+' +'+(value<1?Math.round(value*100)+'%':value+(key==='sleep'?'':'秒'));
+}
+function furnitureRank(key) {
+  return state?.garden?.ranks?.[key] || 1;
+}
+function yardEffect(i,lv=furnitureRank('yard'+i)) {
+  const [key,base]=yardEffects[i];
+  return [key, base+(lv-1)*(base<1?.01:key==='sleep'?3:1)];
+}
+function rankUp(key,lv) {
+  if (lv>=10 || lv!==furnitureRank(key)) return;
+  if (state.blue<lv) return showToast('还差 '+(lv-state.blue)+' 颗蓝钻');
+  state.blue-=lv;
+  (state.garden.ranks??={})[key]=lv+1;
+  SFX.cue('upgrade');
+  showToast('家具升到 '+(lv+1)+' 级');
+}
+function rankPanel(key,label) {
+  const lv=furnitureRank(key);
+  return '<div class="rank-panel"><b>Lv.'+lv+' · '+label(lv)+'</b>'+
+    (lv===10?'已满级':'<small>下一级 · '+label(lv+1)+'</small>'+button('升级 · '+lv+' 蓝钻',()=>rankUp(key,lv)))+'</div>';
+}
+function yardRank(i) {
+  return rankPanel('yard'+i,lv=>effectText(yardEffect(i,lv)));
+}
+function decorBonus(key) {
+  const value = effect => effect?.[0]===key ? effect[1] : 0;
+  let total=value(shopEffects[state?.skin])+value(shopEffects[state?.orn]);
+  const seen=new Set();
+  for (const d of state?.garden?.decor || []) {
+    if (d.stored || seen.has(d.i) || d.i>=16) continue;
+    seen.add(d.i);
+    total+=value(yardEffect(d.i));
+  }
+  for (const i of state?.blueOwned||[]) if(i<9) total+=value(yardEffect(16+i));
+  return total;
+}
 function gardenBonus(k) {
   const g = state.garden;
   if (!g) return 0;
@@ -15314,16 +15430,17 @@ function gardenBonus(k) {
   }
   return v + (k === 'crit' && g.salad > Date.now() ? 0.1 : 0);
 }
-function mealReward(i) {
-  return Math.round(mealEnergy[i] * (1 + talent('cooking') + (ownsBlue(10) ? 0.1 : 0)));
+function mealReward(i, perfect=false) {
+  const base=Math.round(mealEnergy[i]*1.25*(1+talent('cooking')+decorBonus('cooking')+(ownsBlue(10)?0.1:0)));
+  return perfect ? Math.round(base*1.5) : base;
 }
 function pearlReward(i) {
-  const f = 1 + talent('pearls');
+  const f = 1 + talent('pearls') + decorBonus('pearls');
   return [Math.round([15,30,60][i]*f), Math.round([2, 5, 12][i] * f)];
 }
 function cropSeconds(i) {
   const reduction = Math.min(0.5, gardenBonus('farm') + talent('farm_time') + (ownsBlue(11) ? 0.1 : 0));
-  return Math.round(GARDEN_CROPS[i].t * (1 - reduction));
+  return Math.round(GARDEN_CROPS[i].t * (1 - reduction) * (1-decorBonus('farm')));
 }
 function expeditionMinutes() {
   return 30 - talent('trail');
@@ -15464,6 +15581,7 @@ function gardenHTML() {
     button('‹ 庭院', () => enter(0)) +
     '</nav>' +
     view(g) +
+    ([6,8].includes(g.tab) ? fortuneView(g) : '') +
     '</section>'
   );
 }
@@ -15512,6 +15630,35 @@ function lagoonView(g) {
       .join('') +
     '</div></div>'
   );
+}
+const fortunes = [
+  [0,'初识','小店主',5,['水晶球里只有几片叶子。先种下去，明天再来看。','我还认不出你家的屋顶。窗边种一簇花吧。']],
+  [40,'熟悉','老街坊',10,['我认得那条小路了。昨晚有只小螃蟹，沿路爬到了你家门口。','我路过你家时闻到了花香。明天给我留把椅子？']],
+  [120,'信任','好朋友',18,['你把这片荒地照顾得这么好，我那袋月光种子也放心交给你了。','水晶球里有个人提着灯回家。你猜怎么着？那是我，正去找你喝茶呢。']],
+  [300,'知己','我的知己',30,['来，把手放到水晶球上。这次换你告诉我，明年的海湾是什么模样。','今天我没带星盘。坐在你家花园里，听听风就知道明天是好天气。']]
+];
+function fortuneTier(g) {
+  return fortunes.filter(f=>g.xp>=f[0]).length-1;
+}
+function fortuneView(g) {
+  const level=fortuneTier(g), [,bond,title,luck,lines]=fortunes[level];
+  const claimed=g.fortuneDay===state.day;
+  const next=fortunes[level+1];
+  const icon='<div class="seer-link '+(g.tab===8?'by-sky':'')+'">'+button(pic('tide_oracle')+'<span>占卜</span>',()=>{sheet='占卜';SFX.cue('star',1);})+'</div>';
+  if (sheet!=='占卜') return icon;
+  const gift='幸运 +'+luck+(level>=2?' · 速生种子 +'+(level-1):'');
+  return icon+popup('占卜师 · 潮汐婆婆','<div class="seer-card">'+pic('tide_oracle')+
+    '<b>'+bond+' · 繁荣度 '+g.xp+'</b><p>“'+title+'，'+lines[state.day%lines.length]+'”</p>'+
+    '<small>'+(next?'繁荣度到 '+next[0]+' 时成为「'+next[1]+'」':'已是最亲近的朋友')+'</small>'+
+    (claimed?'<p>今天的祝福已领，明天再来吧。</p>':button('领取祝福 · '+gift,()=>{
+      if(g.fortuneDay===state.day) return;
+      if(state.luck>=100 && level<2) return showToast('幸运已满，稍后再来吧');
+      g.fortuneDay=state.day;
+      state.luck=Math.min(100,state.luck+luck);
+      g.seeds+=Math.max(0,level-1);
+      SFX.cue('rare');
+      showToast('潮汐婆婆的祝福 · '+gift);
+    }))+'</div>');
 }
 function skyView(g) {
   const constellations = [
@@ -15679,17 +15826,16 @@ function yardView(g) {
     (sheet === '家具箱'
       ? popup(
           sheet,
-          '<div class="gd-grid">' +
+          '<p>蓝钻余额 '+state.blue+' · 同款共享等级，效果不叠加</p>' +
             g.decor
               .map((d, i) =>
-                button(pic(decorKey(d.i)) + (d.stored ? '摆放' : '收回'), () => {
+                row(decorKey(d.i), (d.i<16?furniture[d.i]:blueGoods[d.i-16].name)+(d.i>=16?' · 永久':' · 摆放生效'),yardRank(d.i),button(d.stored?'摆放':'收回', () => {
                   if (d.stored) place(g, d);
                   else d.stored = true;
                   sheet = '';
-                }),
+                })),
               )
-              .join('') +
-            '</div>',
+              .join(''),
         )
       : sheet === '建设'
         ? popup(sheet, buildView(g))
@@ -15701,7 +15847,7 @@ function yardView(g) {
                 row(
                   decorKey(g.decor[chosen].i),
                   [...furniture, ...blueGoods.slice(0, 9).map((t) => t.name)][g.decor[chosen].i],
-                  '拖动摆放，点百分比恢复原大小',
+                  yardRank(g.decor[chosen].i),
                   button('收回', () => {
                     g.decor[chosen].stored = true;
                     sheet = '';
@@ -15764,13 +15910,13 @@ function buildView(g) {
   return (
     '<p>繁荣度 ' +
     g.xp +
-    ' · 每添一件家具 +10，每座建筑 +40</p><div class="gd-grid">' +
+    ' · 家具 +10，建筑 +40。摆放后生效，同款只算一次。</p><div class="gd-grid">' +
     furniture
       .map((n, i) => {
         const cost = [80, 480, 950, 180, 260, 160, 70, 60, 90, 65, 75, 90, 350, 50, 210, 95][i],
           need = i === 2 ? 80 : i === 1 || i === 12 ? 30 : 0;
         return button(
-          pic('decor' + i) + n + '<small>' + (need > g.xp ? '需繁荣度 ' + need : cost + ' 金币') + '</small>',
+          pic('decor' + i) + n + '<small>'+effectText(yardEffect(i))+'<br>' + (need > g.xp ? '需繁荣度 ' + need : cost + ' 金币') + '</small>',
           () => {
             if (need > g.xp) return showToast('先提升繁荣度');
             pay(cost, 0, () => {
@@ -15808,9 +15954,73 @@ function buildView(g) {
   );
 }
 let farmMessage = { text: '', until: 0 };
-const farmHint = '点泥土播种，点幼苗浇水，成熟后轻点收获';
+const farmHint = '左右滑动换田 · 点幼苗浇水，再点拔草和施肥';
+const fieldNames = ['晨露田','海风田','晚霞田'];
+const careJobs = {
+  water: ['浇水',20,'extra4'],
+  weed: ['拔草',10,'farm7'],
+  feed: ['施肥',15,'supply0'],
+};
+function tendCrop(t,job,now = Date.now()) {
+  if (!t || t[job] || t.end <= now) return 0;
+  const saved = Math.ceil((t.end-now)*careJobs[job][1]/100);
+  t.end -= saved;
+  t[job] = true;
+  return saved;
+}
+function plotIds(g) {
+  return g.plots.flatMap((_,i) => (g.plotPages?.[i] || 0) === (g.fieldPage || 0) ? [i] : []);
+}
+function farmEffect(i, job, pet) {
+  if (!motionAllowed()) return;
+  requestAnimationFrame(() => {
+    const cell = document.querySelector('[data-soil="'+i+'"]');
+    if (!cell) return;
+    const art = document.createElement('span');
+    art.className = 'care-fx ' + job;
+    art.innerHTML = pic(job==='dig'?'garden_spade':careJobs[job][2]);
+    cell.append(art);
+    if (pet && document.querySelector('.field-helper')) {
+      const actor = document.createElement('span');
+      actor.className='farm-runner';
+      actor.innerHTML=pic(petFrame(pet,1));
+      cell.append(actor);
+      const start = document.querySelector('.field-helper').getBoundingClientRect(), end=cell.getBoundingClientRect();
+      const from='translate('+(start.left-end.left)+'px,'+(start.top-end.top)+'px)';
+      actor.animate([{transform:from},{transform:'translate(0,-12px)',offset:.28},{transform:'translate(0,0)',offset:.7},{transform:from}],{duration:1800}).onfinish=()=>actor.remove();
+      [0,1,2,1,0].forEach((n,k)=>setTimeout(()=>actor.firstChild.src=SPRITES[petFrame(pet,n)],k*310));
+      art.style.animationDelay='.42s';
+    }
+    for (let n=0;n<9;n++) {
+      const fleck=document.createElement('i');
+      fleck.className='soil-fleck '+job;
+      cell.append(fleck);
+      const x=(n-4)*9;
+      fleck.animate([{opacity:0},{opacity:1,transform:'translate('+x/2+'px,'+(-20-n%3*9)+'px)'},{opacity:0,transform:'translate('+x+'px,12px)'}],{duration:600,delay:(pet?780:350)+n*28,fill:'both'}).onfinish=()=>fleck.remove();
+    }
+    setTimeout(()=>art.remove(),1700);
+  });
+}
+function careFor(g,i,job,pet) {
+  const saved=tendCrop(g.plots[i],job);
+  if (!saved) return;
+  if (job==='water') SFX.playWaterPour(); else SFX.cue('plant');
+  farmEffect(i,job,pet);
+  const seconds=Math.ceil(saved/1000);
+  showToast((pet?pet.name+'帮忙':'')+careJobs[job][0]+' · 提前 '+(seconds>=60?Math.floor(seconds/60)+'分':'')+seconds%60+'秒');
+}
 function farmView(g) {
   const C = GARDEN_CROPS;
+  const pageIndex=g.fieldPage || 0, ids=plotIds(g);
+  const helper=g.pets.find(p=>p.active && !p.end);
+  function turn(dir) {
+    g.fieldPage=(pageIndex+dir+fieldNames.length)%fieldNames.length;
+    sheet='';
+    SFX.playTap();
+    requestAnimationFrame(()=>{
+      if (motionAllowed()) document.querySelector('.furrows')?.animate([{translate:dir*65+'% 0',opacity:0},{translate:'0 0',opacity:1}],{duration:310,easing:'ease-out'});
+    });
+  }
   function plant(i) {
     if (g.plots[i]) return;
     let delay = cropSeconds(g.crop) * 1000;
@@ -15860,14 +16070,6 @@ function farmView(g) {
     );
     return total;
   }
-  function water(t) {
-    if (t && !t.water && remain(t.end)) {
-      t.end -= remain(t.end) * 200;
-      t.water = true;
-      return 1;
-    }
-    return 0;
-  }
   let panel = '';
   if (sheet === '选种')
     panel =
@@ -15891,7 +16093,7 @@ function farmView(g) {
                 '</small>',
               () => {
                 g.crop = i;
-                if (chosen === -1) g.plots.forEach((_, j) => plant(j));
+                if (chosen === -1) ids.forEach(plant);
                 else if (chosen >= 0) plant(chosen);
                 sheet = '';
                 SFX.playSpawn();
@@ -15901,15 +16103,11 @@ function farmView(g) {
       '</div>';
   if (sheet === '照料') {
     const t = g.plots[chosen];
-    panel = row(
-      produceKey(t.i),
-      cropName(t.i),
-      '<span data-end="' + t.end + '"></span> ' + (t.water ? '已浇水' : ''),
-      button('浇水 / 收获', () => {
-        if (!harvest(chosen) && !water(t)) showToast('已浇过水');
-        sheet = '';
-      }),
-    );
+    panel = Object.entries(careJobs).map(([key,[name,percent,icon]]) =>
+      row(icon,name,'剩余时间缩短 '+percent+'%',t[key]?'已完成':button(name,()=>{
+        sheet='';
+        if (!harvest(chosen)) careFor(g,chosen,key);
+      }))).join('');
   }
   if (sheet === '仓库')
     panel =
@@ -15930,9 +16128,9 @@ function farmView(g) {
             ),
       ).join('') || '<p>还没有收成，先去田里种些作物吧。</p>';
   const order = [5, 6, 9, 10, 1, 2, 4, 7, 8, 11, 13, 14, 0, 3, 12, 15];
-  const plots = g.plots
-    .map((t, i) => {
-      const cell = order[i],
+  const plots = ids
+    .map((i, slot) => {
+      const t=g.plots[i], cell = order[slot],
         label = t ? cropName(t.i) : '播种' + cropName(g.crop);
       const action = () => {
         if (!t) {
@@ -15941,16 +16139,12 @@ function farmView(g) {
           return;
         }
         if (harvest(i)) return;
-        if (water(t)) {
-          SFX.playWaterPour();
-          showToast(cropName(t.i) + ' 已浇水，生长加快');
-          return;
-        }
+        if (!t.water) return careFor(g,i,'water');
         chosen = i;
         sheet = '照料';
       };
       return (
-        '<div class="plot" style="grid-area:' +
+        '<div class="plot" data-soil="' + i + '" style="grid-area:' +
         (1 + Math.floor(cell / 4)) +
         ' / ' +
         (1 + (cell % 4)) +
@@ -15970,6 +16164,7 @@ function farmView(g) {
                 t.end +
                 '"></small>'
               : '') +
+            (t && remain(t.end) && !t.weed ? '<span class="weed-mark">'+pic('farm7')+'</span>' : '') +
             '<span class="sr-only">' +
             label +
             '</span>',
@@ -15979,7 +16174,7 @@ function farmView(g) {
       );
     })
     .join('');
-  const next = order[g.plots.length];
+  const next = order[ids.length];
   const unlock =
     next == null
       ? ''
@@ -15988,16 +16183,19 @@ function farmView(g) {
         ' / ' +
         (1 + (next % 4)) +
         '">' +
-        button('＋ 开垦', () => (sheet = '开垦')) +
+        button(pic('garden_spade')+'开垦', () => (sheet = '开垦')) +
         '</div>';
   if (sheet === '开垦')
     panel = row(
-      'farm7',
-      '扩建田地',
-      '永久增加 1 块可种植土地',
+      'garden_spade',
+      '开垦'+fieldNames[pageIndex],
+      '用园艺铲永久开出一块田，铲子可反复使用。',
       button(g.plots.length * 50 + ' 金币', () =>
         pay(g.plots.length * 50, 0, () => {
+          (g.plotPages ??= {})[g.plots.length] = pageIndex;
           g.plots.push(null);
+          farmEffect(g.plots.length-1,'dig');
+          SFX.cue('plant');
           sheet = '';
         }),
       ),
@@ -16006,6 +16204,8 @@ function farmView(g) {
     '<div class="field" style="background-image:url(' +
     SPRITES.meadow +
     ')">' +
+    '<div class="field-pages">'+button('‹',()=>turn(-1))+'<span>'+fieldNames[pageIndex]+' · '+(pageIndex+1)+'/3</span>'+button('›',()=>turn(1))+'</div>'+
+    (helper?'<div class="field-helper">'+button(pic(petFrame(helper,0))+'<span>巡田</span>',()=>patrol(g,helper,true))+'</div>':'')+
     '<div class="furrows">' +
     plots +
     unlock +
@@ -16019,19 +16219,64 @@ function farmView(g) {
     '<div class="farm-hint" aria-live="polite">点泥土播种，点幼苗浇水，成熟后轻点收获</div></div>' +
     '<div class="farm-tools">' +
     button(pic('farm7') + '一键播种', () => {
+      if (!ids.length) { sheet='开垦'; return; }
       chosen = -1;
       sheet = '选种';
     }) +
     button(pic('extra4') + '浇水', () =>
-      showToast(g.plots.map(water).reduce((a, b) => a + b, 0) ? '剩余时间缩短 20%' : '每株可浇水一次'),
+      showToast(ids.map(i=>tendCrop(g.plots[i],'water')).some(Boolean) ? '剩余时间缩短 20%' : '每株可浇水一次'),
     ) +
     button(pic('tide_basket') + '全部收获', () => {
-      if (!g.plots.map((_, i) => harvest(i)).some(Boolean)) showToast('还没有成熟的作物');
+      if (!ids.map(harvest).some(Boolean)) showToast('还没有成熟的作物');
     }) +
     button(pic('ui_chest') + '仓库', () => (sheet = '仓库')) +
     '</div>' +
     (panel ? popup(sheet, panel) : '')
   );
+}
+function patrol(g,pet,manual=false) {
+  const now=Date.now();
+  if (g.patrolAt>now) {
+    if (manual) showToast('再过 '+remain(g.patrolAt)+' 秒就能巡田');
+    return;
+  }
+  const ids=plotIds(g).filter(i=>g.plots[i] && remain(g.plots[i].end));
+  const jobs=Object.keys(careJobs);
+  for(let j=0;j<jobs.length;j++){
+    const k=((g.careIndex||0)+j)%jobs.length, job=jobs[k];
+    const i=ids.find(i=>!g.plots[i][job]);
+    if (i===undefined) continue;
+    g.careIndex=k+1;
+    g.patrolAt=now+Math.max(15,40-2*petLevel(pet))*1000;
+    careFor(g,i,job,pet);
+    if (ownsBlue(17)) {
+      const second=ids.find(j=>j!==i && jobs.some(k=>!g.plots[j][k]));
+      if (second!==undefined) {
+        const task=jobs.find(k=>!g.plots[second][k]);
+        careFor(g,second,task);
+        showToast(pet.name+' 照料了两株 · '+careJobs[job][0]+'和'+careJobs[task][0]);
+      }
+    }
+    saveState();
+    if (!manual) refreshPage();
+    return;
+  }
+  if (manual) showToast('这片田暂时不用照料');
+}
+function bindField(root,g) {
+  const field=root.querySelector('.field');
+  const arrows=field.querySelectorAll('.field-pages button');
+  let start=null;
+  field.addEventListener('pointerdown',e=>{ start=[e.clientX,e.clientY]; });
+  field.addEventListener('pointercancel',()=>start=null);
+  field.addEventListener('pointerup',e=>{
+    if(!start) return;
+    const dx=e.clientX-start[0],dy=e.clientY-start[1];
+    start=null;
+    if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.4) {
+      arrows[dx<0?1:0].click();
+    }
+  });
 }
 function plantStage(t) {
   if (!remain(t.end)) return t.i < 7 ? 'plant' + t.i : 'grow' + (t.i - 7);
@@ -16063,16 +16308,28 @@ function kitchenView(g) {
     [name, ids, tip] = recipes[i];
   const mix = g.cooking,
     ready = mix && mix.end <= Date.now();
-  const missing = ids.filter((j) => !g.stock[j]);
+  const needed = j => j === ids[0] ? 2 : 1;
+  const missing = ids.filter(j => g.stock[j] < needed(j));
+  const timing = ready && mix.interactive && !mix.quality;
+  const perfect = mix?.quality === '完美';
   const machine = [0, 1, 0, 2, 3, 1, 6, 2, 0, 4, 5, 2, 0, 3, 2, 4][i];
   const group = Object.keys(menuGroups).find((k) => menuGroups[k].includes(i));
   const first = g.tastingDay !== state.day && i === 3;
-  const bonus = '体力 +' + mealReward(i) + ' · 金币 +' + mealCoins(i) + (first ? ' · 今日首份红钻 +1' : '');
-  const caption = ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
+  const bonus = (mix?.quality ? mix.quality+' · ' : '')+'体力 +' + mealReward(i,perfect) + ' · 金币 +' + mealCoins(i) + (first ? ' · 今日首份红钻 +1' : '');
+  const caption = timing ? (isDrink(i)?'停在金区 · 装杯':'停在金区 · 出锅') : ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
   function cook() {
     if (drinkWait(g, i)) return;
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
+      if (timing) {
+        const marker=document.querySelector('.heat-track i').getBoundingClientRect();
+        const zone=document.querySelector('.heat-track b').getBoundingClientRect();
+        const hit=marker.left+marker.width/2;
+        const won=hit>=zone.left && hit<=zone.right;
+        mix.quality=won?'完美':'家常';
+        SFX.cue(won?'rare':'harvest');
+        return;
+      }
       [
         null,
         () => (g.salad = Date.now() + 45000),
@@ -16092,7 +16349,7 @@ function kitchenView(g) {
         null,
       ][i]?.();
       if (isDrink(i)) g.nextDrinkAt = Date.now() + drinkInterval;
-      grantHome(mealReward(i));
+      grantHome(mealReward(i,perfect));
       state.coins += mealCoins(i);
       if (first) {
         if (g.tastingDay !== state.day) g.tasted = [];
@@ -16115,14 +16372,14 @@ function kitchenView(g) {
       return;
     }
     $('toast-box').replaceChildren();
-    ids.forEach((j) => g.stock[j]--);
+    ids.forEach(j => g.stock[j] -= needed(j));
     SFX.cue(['blend', 'stir', 'oven', 'soup', 'stir', 'stir', 'grill'][machine]);
-    g.cooking = { end: Date.now() + 3400 };
+    g.cooking = { end: Date.now() + 3400, interactive:true };
     SFX.playWaterPour();
   }
   return (
     '<section class="kitchen ' +
-    (ready ? 'served' : mix ? 'mixing' : 'prep') +
+    (timing ? 'mixing finishing' : ready ? 'served'+(perfect?' masterpiece':'') : mix ? 'mixing' : 'prep') +
     '" style="background-image:url(' +
     SPRITES.kitchen +
     ')">' +
@@ -16153,12 +16410,12 @@ function kitchenView(g) {
     bonus +
     '</div>' +
     '<div>' +
-    ids.map((j) => pic(produceKey(j)) + cropName(j) + ' ×' + g.stock[j]).join(' ') +
+    (mix ? (mix.quality ? (perfect?'金区命中 · 体力多得 50%':'料理完成') : '命中金区可得 '+mealReward(i,true)+' 体力') : ids.map(j => pic(produceKey(j)) + cropName(j) + ' ' + g.stock[j]+'/'+needed(j)).join(' ')) +
     '</div></div>' +
     '<div class="worktop tool' +
     machine +
     '">' +
-    (ready
+    (ready && !timing
       ? pic(dishKey(i)) + ([2, 3, 4, 6].includes(machine) ? '<i></i><i></i><i></i>' : '')
       : pic(machine <= 2 ? 'cook' + machine : 'pan' + (machine - 3)) +
         (mix
@@ -16169,8 +16426,9 @@ function kitchenView(g) {
             ([1, 3].includes(machine) ? '<em>' + pic('cook3') + '</em>' : '')
           : '')) +
     '</div><div class="cook-bottom">' +
+    (timing ? '<div class="heat-track"><b style="inset-inline:'+(ownsBlue(20)?32:38)+'%"></b><i></i></div>' : '') +
     (mix && !ready ? '<progress max="3400" value="0"></progress>' : button(caption, cook)) +
-    (isDrink(i) ? '<small class="drink-rule">所有饮品每 5 分钟可喝一杯</small>' : '') +
+    (isDrink(i) && !timing ? '<small class="drink-rule">所有饮品每 5 分钟可喝一杯</small>' : '') +
     '</div></section>'
   );
 }
@@ -16266,13 +16524,13 @@ function petView(g) {
           ? '心花怒放'
           : '心情不错') +
     '<br>' +
-    (petLevel(p) >= 6
+    (petLevel(p) >= deliveryLevel()
       ? p.end
         ? '探险中'
         : p.active
-          ? '送货 ' + (60 - (g.shift || 0)) + ' 秒'
+          ? '送货 ' + Math.max(0,deliveryInterval() - (g.shift || 0)) + ' 秒'
           : '休息中'
-      : 'Lv.6 送货') +
+      : 'Lv.'+deliveryLevel()+' 送货') +
     ' · 互动 ' +
     visit.used +
     ' / ' +
@@ -16632,6 +16890,7 @@ function gardenBind(el) {
     });
   });
   const root = el.querySelector('.garden');
+  if (g.tab===1) bindField(root,g);
   root.querySelectorAll('[data-actor]').forEach((b) => {
     const p = g.pets[b.dataset.actor],
       frames = b.querySelectorAll('img'),
@@ -16725,6 +16984,15 @@ function gardenBind(el) {
   const timer = setInterval(() => {
     if (!root.isConnected || !$('modal-shop').classList.contains('open')) return clearInterval(timer);
     update();
+    if (g.tab===1 && !sheet && !document.hidden) {
+      const pet=g.pets.find(p=>p.active&&!p.end);
+      if (pet) {
+        const badge=root.querySelector('.field-helper span');
+        if(badge) badge.textContent=remain(g.patrolAt||0)?remain(g.patrolAt)+'秒':'巡田';
+        if (!g.patrolAt) {g.patrolAt=Date.now()+6000;saveState();}
+        if (g.patrolAt<=Date.now()) patrol(g,pet);
+      }
+    }
     if (g.pets.some((p) => p.end && !remain(p.end))) {
       gardenRewards();
       saveState();
@@ -16734,14 +17002,19 @@ function gardenBind(el) {
 }
 
 // 百分比坐标随视窗缩放；旧版的六个格位仅在迁移时使用。
-function furnitureEnergy(i) {
-  const base = {1: 8, 5: 10, 8: 6, 11: 15}[i];
-  return base ? base + 2 * Math.floor(state.playerLv / 5) : 0;
+function furnitureEnergy(i,lv=furnitureRank('room'+i)) {
+  const base={1:8,5:10,8:6,11:15}[i];
+  return base ? base+2*Math.floor(state.playerLv/5)+(lv-1)*3 : 0;
 }
-function furnitureLabel(i) {
-  if (i === 0) return sleepLabel();
-  const amount = furnitureEnergy(i);
-  return roomItems[i][2] + (amount ? ' · 体力 +' + amount : '');
+function roomYield(i,lv=furnitureRank('room'+i)) {
+  const n=lv-1;
+  return [sleepEnergy(lv),0,10+2*n,3+n,1+n,0,3+n,5+n,0,10+3*n,2+n,0,5*n][i];
+}
+function furnitureLabel(i,lv=furnitureRank('room'+i)) {
+  const energy=furnitureEnergy(i,lv);
+  const n=roomYield(i,lv);
+  const label=energy?'体力 +'+energy:['体力 +'+n,'','幸运 +'+n,'金币 +'+n,'速生种子 +'+n,'','幸运 +'+n,'幸运 +'+n,'','全员耐心 +'+n+' 秒','金币 +'+n,'','红钻 +1'+(n?'、体力 +'+n:'')][i];
+  return roomItems[i][2].split(' · ')[0]+' · '+label;
 }
 const roomItems = [
   ['贝壳床', 0, '睡到明天', 44, 22, 23],
@@ -16858,14 +17131,14 @@ function cottageView(g) {
         )
       : sheet === '屋内家具'
         ? popup(
-            '小屋家具',
+            '小屋家具 · '+state.blue+' 蓝钻',
             roomItems
               .map(([name, price, , , x, y], i) => {
                 const pos = home.positions[i];
                 return row(
                   'indoor' + i,
                   name,
-                  furnitureLabel(i),
+                  pos ? rankPanel('room'+i, lv=>furnitureLabel(i,lv)) : furnitureLabel(i),
                   pos
                     ? button(i === 0 ? '床归位' : pos.stored ? '摆放' : '收回', () => {
                         if (!i || pos.stored) {
@@ -17025,14 +17298,12 @@ function cottageBind(el, g) {
     }
     home.used.push(i);
     if (furnitureEnergy(i)) grantHome(furnitureEnergy(i));
-    if (i === 2) state.luck = Math.min(100, state.luck + 10);
-    if (i === 3) state.coins += 3;
-    if (i === 4) g.seeds++;
-    if (i === 6) state.luck = Math.min(100, state.luck + 3);
-    if (i === 7) state.luck = Math.min(100, state.luck + 5);
-    if (i === 9) state.orders.forEach(o=>o.left+=10);
-    if (i === 10) state.coins += 2;
-    if (i === 12) state.diamonds++;
+    const n=roomYield(i);
+    if ([2,6,7].includes(i)) state.luck=Math.min(100,state.luck+n);
+    if (i===3 || i===10) state.coins+=n;
+    if (i===4) g.seeds+=n;
+    if (i===9) state.orders.forEach(o=>o.left+=n);
+    if (i===12) {state.diamonds++;grantHome(n);}
     roomEffect = i;
     saveState();
     renderAll();
@@ -17079,13 +17350,16 @@ function cottageBind(el, g) {
 }
 
 // Track only seconds in the open shop. Keep one pending delivery until a cell is free.
+function deliveryLevel(){ return ownsBlue(15)?3:6; }
+function deliveryInterval(){ return 60-talent('courier')-decorBonus('delivery'); }
 function petShift() {
   const g = state.garden;
   if (!g) return;
-  const helpers = g.pets.filter((p) => p.active && !p.end && petLevel(p) >= 6);
+  const helpers = g.pets.filter((p) => p.active && !p.end && petLevel(p) >= deliveryLevel());
   if (!helpers.length) return;
-  g.shift = Math.min(60, (g.shift || 0) + 1);
-  if (g.shift < 60) return;
+  const interval = deliveryInterval();
+  g.shift = Math.min(interval, (g.shift || 0) + 1);
+  if (g.shift < interval) return;
   const index = findNearestEmptyCell(3);
   if (index < 0) return;
   const missing = computeOrderMatches().orderStatuses.flatMap((status, i) =>
@@ -17093,11 +17367,15 @@ function petShift() {
       ? []
       : status.reqMatches.flatMap((cell, j) => (cell < 0 ? [state.orders[i].reqs[j]] : [])),
   );
-  const item = missing.sort((a, b) => a.level - b.level)[0];
+  const item = missing.sort((a,b) => ownsBlue(16)?b.level-a.level:a.level-b.level)[0];
   if (!item) return;
   const pet = helpers[(g.helperIndex || 0) % helpers.length];
   g.helperIndex = (g.helperIndex || 0) + 1;
   g.shift = 0;
+  const extra=talent('comfort');
+  const urgent=state.orders.filter((o,i)=>!servingLocks[i]).sort((a,b)=>a.left-b.left)[0];
+  if (extra && urgent) urgent.left+=extra;
+  showToast(pet.name+' 找到了'+D.CHAINS[item.chainId].items[item.level-1].name+'！'+(extra?' · 急单 +'+extra+'秒':''));
   const moving = motionAllowed();
   const tile = (state.board[index] = {
     kind: 'item',
@@ -17114,6 +17392,9 @@ function petShift() {
   actor.className = 'counter-helper';
   actor.innerHTML = pic(petFrame(pet, 1));
   const img = actor.firstChild;
+  const bubble=document.createElement('b');
+  bubble.textContent='接好！';
+  actor.append(bubble);
   $('app-shell').append(actor);
   const board = $('board-frame').getBoundingClientRect(),
     shell = $('app-shell').getBoundingClientRect();
@@ -17161,7 +17442,7 @@ let blocked = false,
   lastSave = '',
   ticks = 0;
 const cap = (id, s = state) => s?.caps?.[id] || 10;
-const bonus = (k) => (state?.garden ? gardenBonus(k) || 0 : 0);
+const bonus = k => (state?.garden ? gardenBonus(k) || 0 : 0) + decorBonus(k);
 function talentLevel(t) {
   const n = state?.talents?.[t.id];
   return Number.isInteger(n) ? Math.max(0, Math.min(t.maxLv, n)) : 0;
@@ -17212,7 +17493,7 @@ function talentPanel() {
     经营: ['reroll', 'ward', 'order_gold', 'wh_discount', 'vip_gem', 'patience', 'tips'],
     合成: ['substitute', 'crit_boost', 'merge_gold'],
     家园: ['irrigate', 'farm_time', 'harvest', 'cooking', 'pearls'],
-    伙伴: ['trail', 'treasure'],
+    伙伴: ['courier', 'welcome', 'charm_tip', 'comfort', 'trail', 'treasure'],
     游乐场: ['shortbreak', 'arcade_stam'],
   };
   return (
@@ -17278,7 +17559,7 @@ const blueGoods = [
     group: '花园',
     icon: 'azure' + (i + 1),
     cost: [3, 5, 8, 4, 6, 9, 14, 12, 10][i],
-    desc: '花园摆件，收藏后到花园的家具箱摆放。繁荣度 +10。',
+    desc: '永久'+effectText(yardEffects[16+i])+'，收纳后仍生效。繁荣度 +10。',
   })),
   {
     name: '潮汐怀表',
@@ -17333,6 +17614,14 @@ const blueGoods = [
       give('shield');
     },
   },
+  ...[
+    ['见习店员','care5',8,'在岗伙伴从 3 级就能送货，原本需要 6 级。'],
+    ['寻珍嗅觉','care7',16,'送货时优先挑选订单缺少的最高级商品。'],
+    ['双倍巡田','care4',7,'在岗伙伴每次巡田最多照料两株作物。'],
+    ['再等一会','care3',12,'有伙伴在岗时，每天第一位即将离开的顾客再等 60 秒。'],
+  ].map(([name,icon,cost,desc])=>({name,icon,cost,desc,group:'伙伴'})),
+  {name:'月光枕',icon:'indoor0',cost:10,group:'常用器具',desc:'每次睡到明天额外恢复 30 体力。'},
+  {name:'蜜糖温度计',icon:'pan0',cost:12,group:'常用器具',desc:'烹饪金区从 24% 扩大到 36%，更容易做出完美料理。'},
 ];
 // One purchase per product and game day, regardless of entry point.
 function soldToday(id) {
@@ -17388,17 +17677,17 @@ function bluePanel() {
   return (
     '<article class="blue-guide">' +
     pic('azure0') +
-    '<div><b>蓝钻收藏馆</b><p>亲手完成神秘订单、观星或探险各得 1 颗。伙伴长到少年、成年分别得 1、2 颗。</p></div></article>' +
-    filters(['全部', '贵宾', '常用器具', '花园', '补给']) +
+    '<div><b>蓝钻 · 永久加成</b><p>除补给外，购买一次永久生效。伙伴能力全员共享。神秘订单、观星和探险可得蓝钻。</p></div></article>' +
+    filters(['全部','伙伴','贵宾','常用器具','花园','补给']) +
     (['全部', '贵宾'].includes(shopGroup) ? vipRows(state) : '') +
-    [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14]
+    [15,16,17,18,19,20,9,10,11,0,1,2,3,4,5,6,7,8,12,13,14]
       .map((i) => {
         const t = blueGoods[i];
         if (shopGroup !== '全部' && shopGroup !== t.group) return '';
         return row(
           t.icon,
           t.name,
-          t.desc + (t.apply ? ' 每天限购一份。' : ''),
+          (t.group==='花园' && ownsBlue(i) ? '永久'+effectText(yardEffect(i+16))+' · 家具箱中可升级' : t.desc) + (t.apply ? ' 每天限购一份。' : ''),
           t.apply && soldToday('blue-' + i)
             ? '<span class="sold-today">今日已购</span>'
             : ownsBlue(i)
@@ -17483,8 +17772,8 @@ function loadState() {
     diary: {},
     today: 0,
     special: '晴朗的开业日',
-    rating: 4,
-    ratingScale: 5,
+    rating: 8,
+    ratingScale: 10,
     streak: 0,
     merges: 0,
     earned: 0,
@@ -17511,12 +17800,16 @@ function loadState() {
       lastSave = raw;
 
       Object.assign(state, old);
-      if (old.ratingScale !== 5) {
-        state.rating = Math.max(1, Math.round((old.rating ?? 80) / 2) / 10);
-        state.ratingScale = 5;
+      if (old.ratingScale === 5) {
+        state.rating = old.rating * 2;
+        if (old.legacyScore) state.legacyScore = old.legacyScore * 2;
+        state.reviews.forEach(r => r.stars *= 2);
+      } else if (old.ratingScale !== 10) {
+        state.rating = Math.max(1, Math.min(10, (old.rating ?? 80) / 10));
         state.reviews = [];
         state.legacyScore = state.rating;
       }
+      state.ratingScale = 10;
 
       state.board.forEach((t) => {
         if (t) t.inFlight = t.justLanded = t.justMerged = t.justSpawned = false;
@@ -17598,11 +17891,11 @@ function vipLimit(s) {
   return 1 + (s.seats || 0);
 }
 function vipRate(s) {
-  return s.playerLv < 3 || s.rating < 2.5
+  return s.playerLv < 3 || s.rating < 5
     ? 0
     : Math.min(
         0.22,
-        D.getMysteryChanceByRating(s.rating * 20) +
+        D.getMysteryChanceByRating(s.rating * 10) +
           (s.playerLv >= 6 ? 0.03 : 0) +
           bonus('vip') +
           0.02 * (s.invites || 0),
@@ -17647,8 +17940,8 @@ function issueTicket(s) {
   s.tickets++;
   return true;
 }
-function budgetRate(score = 4) {
-  const n = Math.min(5, Math.max(1, score));
+function budgetRate(score = 8) {
+  const n = Math.min(5, Math.max(1, score / 2));
   return 1 + (n - 4) * (n > 4 ? 0.2 : 0.1);
 }
 function weightedStars(log, legacy) {
@@ -17663,17 +17956,21 @@ function weightedStars(log, legacy) {
     sum += legacy;
     total++;
   }
-  return total ? Math.round((sum / total) * 10) / 10 : 4;
+  return total ? Math.round((sum / total) * 10) / 10 : 8;
 }
 function review(o, delivered) {
   const left = o.left ?? o.patience ?? 1;
   const ratio = left / Math.max(1, o.patience ?? left);
-  const stars = !delivered ? 1 : ratio >= 0.65 ? 5 : ratio >= 0.35 ? 4 : ratio >= 0.12 ? 3 : 2;
+  const stars = !delivered ? 1 : ratio >= 0.65 ? 10 : ratio >= 0.5 ? 9 : ratio >= 0.35 ? 8 : ratio >= 0.12 ? 6 : 4;
   const weight = 1 + 0.1 * Math.min(4, o.reqs.length - 1);
   const log = (state.reviews ??= []);
   log.unshift({ day: state.day, customer: o.customerId, stars, weight });
   if (log.length > 20) log.pop();
-  state.rating = weightedStars(log, state.legacyScore);
+  const target = weightedStars(log, state.legacyScore);
+  // Keep fractional progress. A low review cannot raise the score, even after a strong streak.
+  const delta = stars >= 8 ? Math.max(0, Math.min(0.05, target - state.rating))
+    : -Math.min(0.3, Math.max(0, state.rating - stars) * 0.035 * weight);
+  state.rating = Math.round(Math.max(1, Math.min(10, state.rating + delta)) * 100) / 100;
   return stars;
 }
 function ratingPage(s) {
@@ -17682,11 +17979,11 @@ function ratingPage(s) {
   const full = s.orders.filter((o) => o.vip).length >= (s.playerLv >= 8 ? 2 : 1);
   return (
     '<section class="ratings"><h2>★ ' +
-    s.rating.toFixed(1) +
-    ' / 5.0</h2><p><b>新客预算 ' +
+    s.rating.toFixed(2) +
+    ' / 10.0</h2><p><b>新客预算 ' +
     (adjustment > 0 ? '+' : '') +
     adjustment +
-    '%</b> · 4.0 分为原价，已接订单不变。</p><p>最近 20 条评价加权，最新 5 条权重翻倍。每多一件商品，权重增加 10%。超时记 1 星，护盾可挡一次。</p>' +
+    '%</b> · 8.0 分为原价，已接订单不变。</p><p>好评每单最多涨 0.05 分，差评直接扣分。最近 20 条评价加权，最新 5 条权重翻倍。每多一件商品，权重增加 10%。超时记 1 分，护盾可挡一次。</p>' +
     (s.legacyScore && s.reviews.length < 20
       ? '<p>历史评分 ' + s.legacyScore.toFixed(1) + ' 分，计入 1 份权重。</p>'
       : '') +
@@ -17713,12 +18010,12 @@ function ratingPage(s) {
         return row(
           c.face == null
             ? 'cust_' + c.id
-            : 'face' + (c.face * 4 + (r.stars >= 4 ? 1 : r.stars === 3 ? 0 : 2)),
+            : 'face' + (c.face * 4 + (r.stars >= 8 ? 1 : r.stars === 6 ? 0 : 2)),
           c.name,
           '第 ' +
             r.day +
             ' 天 · ' +
-            ['', '等到超时', '临近超时', '等得有点久', '按时收到', '很快就收到了'][r.stars] +
+            (r.stars <= 2 ? '等到超时' : r.stars <= 4 ? '临近超时' : r.stars <= 6 ? '等得有点久' : r.stars <= 8 ? '按时收到' : '很快就收到了') +
             ' · 权重 ×' +
             (r.weight * (i < 5 ? 2 : 1)).toFixed(1),
           '<b style="white-space:nowrap;color:#92571e">★ ' + r.stars + '</b>',
@@ -17728,12 +18025,15 @@ function ratingPage(s) {
     '</section>'
   );
 }
+function staffedBonus(id) {
+  return state?.garden?.pets?.some(p=>p.active && !p.end) ? talent(id) : 0;
+}
 function patience(o) {
   return (
     D.getOrderPatienceSeconds(o.reqs, o.vip) +
     (state?.playerLv >= 3 ? 15 : 0) +
     bonus('patience') +
-    talent('patience') +
+    talent('patience') + staffedBonus('welcome') +
     (ownsBlue(9) ? 15 : 0)
   );
 }
@@ -17828,7 +18128,7 @@ function basePayout(o) {
     o.coins *
       (state.festival > 0 ? 1.1 : 1) *
       (1 +
-        talent('order_gold') +
+        talent('order_gold') + decorBonus('gold') +
         (l >= 5 ? 0.1 : 0) +
         (l >= 8 ? 0.15 : 0) +
         (l >= 10 ? 0.25 : 0) +
@@ -17848,13 +18148,13 @@ function complete(o, c, free = false) {
   if (state.trays) state.trays--;
   state.earned += c;
   const stars = review(o, true);
-  state.streak = stars >= 4 ? state.streak + 1 : 0;
+  state.streak = stars >= 8 ? state.streak + 1 : 0;
   const visits = (state.regulars[o.customerId] = (state.regulars[o.customerId] || 0) + 1);
   state.tipJar += Math.ceil(
     c *
       (0.04 +
         Math.min(visits, 10) * 0.01 +
-        talent('tips') +
+        talent('tips') + staffedBonus('charm_tip') +
         bonus('tip') +
         D.COUNTER_ORNAMENTS.reduce((a, t) => a + (state.owned.includes(t.id) ? t.tipBonus : 0), 0)),
   );
@@ -18134,6 +18434,16 @@ function tick() {
   else
     state.orders.forEach((o, i) => {
       if (servingLocks[i] || --o.left > 0) return;
+      const helper=state.garden?.pets.find(p=>p.active && !p.end);
+      if (ownsBlue(18) && helper && state.rescueDay!==state.day) {
+        state.rescueDay=state.day;
+        o.left=60;
+        SFX.pet(helper.i,2);
+        showToast(helper.name+' 留住了客人 · 再等 60 秒');
+        saveState();
+        redraw=true;
+        return;
+      }
       if (state.shield) {
         state.shield--;
         showToast('保护卡抵消了一次差评');
@@ -18141,7 +18451,7 @@ function tick() {
         review(o, false);
         state.streak = 0;
         SFX.playBadReview();
-        showToast(getCustomerCfg(o.customerId).name + ' 等太久离开了 · 1 星');
+        showToast(getCustomerCfg(o.customerId).name + ' 等太久离开了 · 1 分');
       }
       state.orders[i] = generateOrder(state, i);
       redraw = true;
@@ -18606,7 +18916,7 @@ function content() {
         return row(
           t.icon,
           t.name,
-          t.desc,
+          '装备后'+effectText(shopEffects[t.id])+'。'+t.desc,
           s[k] === t.id
             ? '使用中'
             : button(has ? '换上' : t.cost + ' 金币', () =>
@@ -18658,8 +18968,8 @@ function content() {
   if (current === '成长')
     return (
       '<p>好评 ' +
-      s.rating.toFixed(1) +
-      ' / 5.0　·　' +
+      s.rating.toFixed(2) +
+      ' / 10.0　·　' +
       (s.playerLv >= 3 ? '贵宾当前概率 ' + Math.round(vipChance(s) * 100) + '%' : '3 级开启神秘顾客') +
       '</p>' +
       '<p>Lv.' +
@@ -18970,7 +19280,7 @@ function islandHUD() {
   if (state.orn) {
     el.style.display = 'block';
     el.innerHTML = pic('orn_' + state.orn);
-    el.onclick = () => showToast(D.COUNTER_ORNAMENTS.find((t) => t.id === state.orn).say);
+    el.onclick = () => { spring(el); showToast(D.COUNTER_ORNAMENTS.find(t=>t.id===state.orn).name+' · '+effectText(shopEffects[state.orn])); };
   }
 }
 function markScene(index) {
@@ -19360,8 +19670,8 @@ function storyCard() {
     '</details></section>'
   );
 }
-function sleepEnergy() {
-  return 50 + 5 * (state.playerLv - 1);
+function sleepEnergy(lv=furnitureRank('room0')) {
+  return 50 + 5 * (state.playerLv - 1) + decorBonus('sleep') + (lv-1)*5 + (ownsBlue(19)?30:0);
 }
 function sleepLabel() {
   return '睡到明天 · 体力 +' + sleepEnergy();
@@ -19535,14 +19845,13 @@ function actionFeedback(before, host) {
     return;
   }
   if (before.plots && g.tab === 1) {
-    const cells = host.querySelectorAll('.plot');
     const store = host.querySelector('.farm-tools .scenic-action:last-child img');
     const watered = [];
     let collected = 0,
       planted = 0;
     before.plots.forEach((old, i) => {
       const now = g.plots[i],
-        cell = cells[i];
+        cell = host.querySelector('[data-soil="'+i+'"]');
       if (!cell) return;
       if (old && !now) {
         if (!collected)
@@ -19551,6 +19860,27 @@ function actionFeedback(before, host) {
         return;
       }
       if (!old && now) {
+        const delay = planted++ * 85;
+        const bag = document.createElement('span');
+        bag.className='seed-pour';
+        bag.innerHTML=pic('supply3');
+        cell.append(bag);
+        bag.animate([
+          {transform:'translate(40%,-60%) rotate(-12deg)',opacity:0},
+          {transform:'translate(12%,-30%) rotate(-65deg)',opacity:1,offset:.34},
+          {transform:'translate(5%,-24%) rotate(-115deg)',opacity:1,offset:.66},
+          {transform:'translate(50%,-55%) rotate(-40deg)',opacity:0}
+        ],{duration:650,delay,fill:'both'}).onfinish=()=>bag.remove();
+        for(let j=-1;j<=1;j++){
+          const grain=document.createElement('i');
+          grain.className='seed-grain';
+          cell.append(grain);
+          grain.animate([{transform:'translate(10px,-32px)',opacity:0},{opacity:1,offset:.15},
+            {transform:'translate('+j*8+'px,0)',opacity:1,offset:.78},
+            {transform:'translate('+j*10+'px,-4px)',opacity:0}],
+            {duration:350,delay:delay+215+j*55,fill:'both'}).onfinish=()=>grain.remove();
+        }
+        cell.querySelector('.earth img')?.animate([{scale:1},{scale:'1.08 .88'},{scale:1}],{duration:240,delay:delay+470});
         cell
           .querySelector('.sprout')
           ?.animate(
@@ -19559,7 +19889,7 @@ function actionFeedback(before, host) {
               { transform: 'scale(1.1)', opacity: 1, offset: 0.78 },
               { transform: 'scale(1)' },
             ],
-            { duration: 480, delay: planted++ * 45, fill: 'backwards' },
+            { duration: 480, delay: delay + 535, fill: 'backwards' },
           );
       }
       if (old && now && !old.water && now.water) watered.push(cell);
@@ -20260,8 +20590,8 @@ function openPoker(stake) {
         const btn = cardEl.querySelector('.serve-btn');
         if (btn) btn.remove();
       }
-      showCustomerSpeech(orderIdx, stars+' 星 · '+(stars===2?'我都快走了。':stars===3?'下次能快一点吗？':ord.vip&&!isRoyalBellFree?'送你一颗蓝钻！':pickLine(custCfg.thanks)), stars>=4, 1500);
-      if(stars>=4)spawnCustomerHearts(cardEl);
+      showCustomerSpeech(orderIdx, stars+' 分 · '+(stars===4?'我都快走了。':stars===6?'下次能快一点吗？':ord.vip&&!isRoyalBellFree?'送你一颗蓝钻！':pickLine(custCfg.thanks)), stars>=8, 1500);
+      if(stars>=8)spawnCustomerHearts(cardEl);
       flyCoinsToTop(cardEl.querySelector('.reward-stack'), finalCoins);
       if(ord.vip&&!isRoyalBellFree)parcel('azure0',centerOf(cardEl.querySelector('.order-tray')),$('nav').lastElementChild.querySelector('img'),150,1);
       if(finalGems)parcel('ui_gem',centerOf(cardEl.querySelector('.reward-stack')),$('pill-diamond'),120,finalGems);
@@ -20581,7 +20911,7 @@ function openPoker(stake) {
 
   function arcadePayout(key,base){
     const mult=1+talent('arcade_stam')+(state.playerLv>=9?.1:0)+bonus('arcade')+(key==='bubble'?bonus('sea'):0);
-    return Math.max(0,Math.min(100,Math.round(base*mult)));
+    return Math.max(0,Math.round(base*mult));
   }
   function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0) {
     const reward=arcadePayout(gameKey,earnedStamina);
@@ -20800,7 +21130,7 @@ function openPoker(stake) {
     }
 
     document.querySelector('.top-bar').classList.toggle('dense',state.day>99||[state.stamina,state.coins,state.diamonds].reduce((a,n)=>a+String(n).length,0)>8);
-    $('rating-number').textContent=state.rating.toFixed(1);
+    $('rating-number').textContent=(Math.floor(state.rating * 10) / 10).toFixed(1);
     $('lv-crest-btn').classList.toggle('can-level',state.xp>=D.xpGoal(state.playerLv));
     $('mult-label').textContent='×'+state.multiplier;
     const nextLockedChain = GAME_DATA.CHAIN_ORDER.find((cid) => !state.unlockedChains.includes(cid));

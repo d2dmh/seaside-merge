@@ -23,7 +23,7 @@ for (const id of d.CHAIN_ORDER) {
     assert.ok(fs.existsSync('assets/' + name + '.webp'), name);
 }
 for (const playerLv of [1, 5, 10, 15, 20, 35]) {
-  const s = { playerLv, ordersDone: 100, rating: 80, unlockedChains: d.CHAIN_ORDER, caps: {}, orders: [] };
+  const s = { playerLv, ordersDone: 100, rating: 8, unlockedChains: d.CHAIN_ORDER, caps: {}, orders: [] };
   let stats = [];
   for (let i = 0; i < 3; i++) {
     const costs = [];

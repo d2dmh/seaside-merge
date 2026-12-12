@@ -313,8 +313,8 @@ function storyCard() {
     '</details></section>'
   );
 }
-function sleepEnergy() {
-  return 50 + 5 * (state.playerLv - 1);
+function sleepEnergy(lv=furnitureRank('room0')) {
+  return 50 + 5 * (state.playerLv - 1) + decorBonus('sleep') + (lv-1)*5 + (ownsBlue(19)?30:0);
 }
 function sleepLabel() {
   return '睡到明天 · 体力 +' + sleepEnergy();

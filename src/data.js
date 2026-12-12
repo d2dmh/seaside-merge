@@ -6,13 +6,13 @@ window.GAME_DATA = {
   INITIAL_WAREHOUSE_SLOTS: 6,
   progressReward(score,goal){
     if(score<=0)return 0;
-    return Math.min(100,Math.max(1,Math.floor(55*score/goal)));
+    return Math.max(1,Math.floor(55*score/goal));
   },
   flightReward(seconds,kills,waves){
-    return Math.min(100,Math.max(waves?55:0,Math.floor(seconds*1.3)+Math.floor(kills/4)+waves*8));
+    return Math.max(waves?55:0,Math.floor(seconds*1.3)+Math.floor(kills/4)+waves*8);
   },
   grillReward(level,rescues,streak){
-    return Math.min(100,50+Math.min(15,level-1)+Math.max(0,15-rescues*5)+Math.min(20,streak*5));
+    return 50+Math.max(0,level-1)+Math.max(0,15-rescues*5)+streak*5;
   },
   xpGoal(lv){return 80+45*(lv-1)},
   shopFee(lv){return lv<=5 ? 30*2**(lv-1):480+160*(lv-5)},
@@ -234,7 +234,7 @@ window.GAME_DATA = {
       name: '海岛女孩莉莉',
       hello: ['海滩姐妹派对大采购！', '想点几样超好看的招牌~'],
       readySay: ['哇，颜值满分！', '快给我打包吧~'],
-      thanks: ['拍照太出片啦，爱你！', '五星好评，超开心！']
+      thanks: ['拍照太出片啦，爱你！', '满分好评，超开心！']
     },
     {
       id: 'surfer',
@@ -280,7 +280,7 @@ window.GAME_DATA = {
       name: '蒙面皇室收藏家',
       hello: ['听闻贵店好评如潮，特来寻宝~', '按时备齐珍品，皇室重金双倍奉上！'],
       readySay: ['妙极！这成色果真名不虚传！', '快呈上来，黄金美钻都归你！'],
-      thanks: ['痛快！巨额赏金与美钻彩券请收好！', '五星名店！本王还会再临！'],
+      thanks: ['痛快！巨额赏金与美钻彩券请收好！', '满分名店！本王还会再临！'],
       angry: ['久等无果，实在有负盛名，差评！']
     },
     {
@@ -574,7 +574,7 @@ window.GAME_DATA = {
       ['shortbreak','快速返场','extra0',[10,20,30,40,60],[2,4,7,10,15],n=>'每局后休息 '+(120-n)+' 秒']
     ].map(([id,name,icon,levels,costs,describe])=>{
       const values=[0,...levels];
-      return {id,name,icon,maxLv:5,costs,values,formatEffect:lv=>describe(values[lv])};
+      return {id,name,icon,maxLv:5,costs,values,formatEffect(lv){return describe(this.values[lv])}};
     }),
 
     {
@@ -619,7 +619,7 @@ window.GAME_DATA = {
       maxLv: 5,
       costs: [3, 5, 7, 10, 14],
       values: [0, 0.04, 0.08, 0.12, 0.16, 0.20],
-      formatEffect: (lv) => `每次合成有 ${[0, 4, 8, 12, 16, 20][lv]}% 概率当场爆出额外金币`
+      formatEffect: (lv) => `每次合成有 ${lv*4}% 概率当场爆出额外金币`
     },
     {
       id: 'wh_discount',
@@ -630,7 +630,7 @@ window.GAME_DATA = {
       maxLv: 5,
       costs: [2, 4, 6, 9, 12],
       values: [0, 0.15, 0.28, 0.40, 0.50, 0.60],
-      formatEffect: (lv) => `仓库扩容费立减 ${[0, 15, 28, 40, 50, 60][lv]}%，卖出棋子金币 +${lv * 40}%`
+      formatEffect: (lv) => `仓库扩容费立减 ${[0,15,28,40,50,60,65,70,75,80,85][lv]}%，卖出棋子金币 +${lv * 40}%`
     },
     {
       id: 'vip_gem',
@@ -650,14 +650,27 @@ window.GAME_DATA = {
       ['harvest','丰收季','supply2','农场','收获体力',6,'%',[2,4,6,9,12]],
       ['cooking','私房菜谱','pan0','厨房','料理体力',6,'%',[2,4,6,9,12]],
       ['pearls','养珠人','shell_9','海湾','珍珠体力和金币',8,'%',[2,3,5,7,9]],
+      ['courier','快爪配送','care5','伙伴','送货伙伴送货间隔',-3,' 秒',[2,4,6,9,12]],
+      ['welcome','门口迎宾','care0','伙伴','有伙伴在岗时，新客等待时间',3,' 秒',[1,2,4,6,9]],
+      ['charm_tip','招牌卖萌','care2','伙伴','有伙伴在岗时，小费率',1,'%',[2,3,5,7,10]],
+      ['comfort','急单安抚','care3','伙伴','送货伙伴每次送货，最急一单续时',2,' 秒',[2,4,6,9,12]],
       ['trail','近海航线','care4','伙伴','每次探险用时',-2,' 分钟',[2,4,6,9,12]],
       ['treasure','寻宝笔记','care7','伙伴','每次探险金币',4,'',[1,2,3,4,6]]
     ].map(([id,name,icon,group,tag,step,unit,costs])=>({
       id,name,icon,group,tag,costs,maxLv:costs.length,
       values:Array.from({length:costs.length+1},(_,i)=>Math.abs(step)*i/(unit==='%'?100:1)),
-      formatEffect:lv=>tag+' '+(step<0?'−':'+')+Math.abs(step)*lv+unit
+      formatEffect:lv=>tag+' '+(step<0&&lv?'−':'+')+Math.abs(step)*lv+unit
     }))
-  ],
+  ].map(t => {
+    // Keep levels 1–5 and their original prices for existing saves.
+    const tail = {
+      shortbreak:[66,72,78,84,90],
+      irrigate:[15,18,22,26,32],
+      wh_discount:[.65,.70,.75,.80,.85]
+    }[t.id] || Array.from({length:5}, (_,i) => +(t.values[5]*(6+i)/5).toFixed(3));
+    return {...t, maxLv:10, values:[...t.values,...tail],
+      costs:[...t.costs,...[1.25,1.55,1.9,2.3,2.8].map(f=>Math.ceil(t.costs[4]*f))]};
+  }),
 
   // 金币装扮精品：5套定制棋盘主题 + 5款动态吧台招财摆件
   BOARD_SKINS: [

@@ -400,8 +400,8 @@ window.GAME = (function () {
         const btn = cardEl.querySelector('.serve-btn');
         if (btn) btn.remove();
       }
-      showCustomerSpeech(orderIdx, stars+' 星 · '+(stars===2?'我都快走了。':stars===3?'下次能快一点吗？':ord.vip&&!isRoyalBellFree?'送你一颗蓝钻！':pickLine(custCfg.thanks)), stars>=4, 1500);
-      if(stars>=4)spawnCustomerHearts(cardEl);
+      showCustomerSpeech(orderIdx, stars+' 分 · '+(stars===4?'我都快走了。':stars===6?'下次能快一点吗？':ord.vip&&!isRoyalBellFree?'送你一颗蓝钻！':pickLine(custCfg.thanks)), stars>=8, 1500);
+      if(stars>=8)spawnCustomerHearts(cardEl);
       flyCoinsToTop(cardEl.querySelector('.reward-stack'), finalCoins);
       if(ord.vip&&!isRoyalBellFree)parcel('azure0',centerOf(cardEl.querySelector('.order-tray')),$('nav').lastElementChild.querySelector('img'),150,1);
       if(finalGems)parcel('ui_gem',centerOf(cardEl.querySelector('.reward-stack')),$('pill-diamond'),120,finalGems);
@@ -721,7 +721,7 @@ window.GAME = (function () {
 
   function arcadePayout(key,base){
     const mult=1+talent('arcade_stam')+(state.playerLv>=9?.1:0)+bonus('arcade')+(key==='bubble'?bonus('sea'):0);
-    return Math.max(0,Math.min(100,Math.round(base*mult)));
+    return Math.max(0,Math.round(base*mult));
   }
   function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0) {
     const reward=arcadePayout(gameKey,earnedStamina);
@@ -940,7 +940,7 @@ window.GAME = (function () {
     }
 
     document.querySelector('.top-bar').classList.toggle('dense',state.day>99||[state.stamina,state.coins,state.diamonds].reduce((a,n)=>a+String(n).length,0)>8);
-    $('rating-number').textContent=state.rating.toFixed(1);
+    $('rating-number').textContent=(Math.floor(state.rating * 10) / 10).toFixed(1);
     $('lv-crest-btn').classList.toggle('can-level',state.xp>=D.xpGoal(state.playerLv));
     $('mult-label').textContent='×'+state.multiplier;
     const nextLockedChain = GAME_DATA.CHAIN_ORDER.find((cid) => !state.unlockedChains.includes(cid));

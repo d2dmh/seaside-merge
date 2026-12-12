@@ -107,14 +107,13 @@ function actionFeedback(before, host) {
     return;
   }
   if (before.plots && g.tab === 1) {
-    const cells = host.querySelectorAll('.plot');
     const store = host.querySelector('.farm-tools .scenic-action:last-child img');
     const watered = [];
     let collected = 0,
       planted = 0;
     before.plots.forEach((old, i) => {
       const now = g.plots[i],
-        cell = cells[i];
+        cell = host.querySelector('[data-soil="'+i+'"]');
       if (!cell) return;
       if (old && !now) {
         if (!collected)
@@ -123,6 +122,27 @@ function actionFeedback(before, host) {
         return;
       }
       if (!old && now) {
+        const delay = planted++ * 85;
+        const bag = document.createElement('span');
+        bag.className='seed-pour';
+        bag.innerHTML=pic('supply3');
+        cell.append(bag);
+        bag.animate([
+          {transform:'translate(40%,-60%) rotate(-12deg)',opacity:0},
+          {transform:'translate(12%,-30%) rotate(-65deg)',opacity:1,offset:.34},
+          {transform:'translate(5%,-24%) rotate(-115deg)',opacity:1,offset:.66},
+          {transform:'translate(50%,-55%) rotate(-40deg)',opacity:0}
+        ],{duration:650,delay,fill:'both'}).onfinish=()=>bag.remove();
+        for(let j=-1;j<=1;j++){
+          const grain=document.createElement('i');
+          grain.className='seed-grain';
+          cell.append(grain);
+          grain.animate([{transform:'translate(10px,-32px)',opacity:0},{opacity:1,offset:.15},
+            {transform:'translate('+j*8+'px,0)',opacity:1,offset:.78},
+            {transform:'translate('+j*10+'px,-4px)',opacity:0}],
+            {duration:350,delay:delay+215+j*55,fill:'both'}).onfinish=()=>grain.remove();
+        }
+        cell.querySelector('.earth img')?.animate([{scale:1},{scale:'1.08 .88'},{scale:1}],{duration:240,delay:delay+470});
         cell
           .querySelector('.sprout')
           ?.animate(
@@ -131,7 +151,7 @@ function actionFeedback(before, host) {
               { transform: 'scale(1.1)', opacity: 1, offset: 0.78 },
               { transform: 'scale(1)' },
             ],
-            { duration: 480, delay: planted++ * 45, fill: 'backwards' },
+            { duration: 480, delay: delay + 535, fill: 'backwards' },
           );
       }
       if (old && now && !old.water && now.water) watered.push(cell);

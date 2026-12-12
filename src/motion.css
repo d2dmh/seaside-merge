@@ -2137,3 +2137,52 @@ body.eco .sky-point.beacon:before {
 #modal-shop[data-page="随身道具"] .is-row img {width:39px;height:40px}
 #modal-shop[data-page="随身道具"] .is-row button {flex:none;min-height:34px;padding:4px 10px}
 #pocket-back {color:#fff3be;font-size:14px}
+#app-shell .garden .field {touch-action:pan-y;overflow:hidden}
+.field-pages,.field-helper{position:absolute;z-index:4}
+.field-pages{top:19%;left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;border:1px solid #ffe4a3;background:#174e41e6;border-radius:22px;color:ivory;font:700 13px system-ui;white-space:nowrap;box-shadow:0 3px 6px #36200a42}
+#app-shell .field-pages button{width:36px;height:34px;color:#ffe49e;background:none;font:700 24px/1 system-ui;padding:0;box-shadow:none;border:0}
+#app-shell .field .new-land button{top:6%;height:88%;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:16px;background:#25492594}
+#app-shell .field .new-land button img{height:62%;width:75%;object-fit:contain;filter:drop-shadow(0 2px 2px #292211);animation:dig-ready 2s ease-in-out infinite}
+@keyframes dig-ready{50%{translate:0 -3px;rotate:9deg}}
+.field-helper{top:25%;left:76%}
+#app-shell .field .field-helper button{background:none;padding:0;width:60px;height:65px;box-shadow:none;border:0;display:grid;justify-items:center}
+#app-shell .field .field-helper img{width:55px;height:53px;object-fit:contain;animation:dig-ready 2.4s infinite}
+.field-helper span,.counter-helper b{background:#fff5d5;color:#594126;padding:2px 9px;border-radius:14px;font:700 11px system-ui;white-space:nowrap}
+.counter-helper b{position:absolute;left:82%;top:5%}
+#app-shell .field .weed-mark{position:absolute;width:26%;bottom:21%;right:1%;pointer-events:none}
+#app-shell .field .weed-mark img{width:100%;height:auto}
+.care-fx,.farm-runner,.soil-fleck{position:absolute;pointer-events:none;z-index:8}
+.care-fx{inset:-42% -14% 15% 15%;transform-origin:80% 15%;animation:soil-turn 1.1s both}
+#app-shell .field :is(.care-fx,.farm-runner) img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #522c1d66)}
+.farm-runner{width:60px;height:60px;bottom:0;left:-14px}
+.soil-fleck{width:7px;height:6px;background:#914a21;border-radius:45%;top:58%;left:45%}
+.soil-fleck.weed{background:#b4dc54}.soil-fleck.water{background:#80f6ff}.soil-fleck.feed{background:#ffe583}
+@keyframes soil-turn{0%{opacity:0;transform:translateY(-40%) rotate(42deg)}17%,59%{opacity:1;transform:translateY(-10%) rotate(25deg)}34%,74%{transform:translateY(13%) rotate(-32deg)}100%{opacity:0;transform:translateY(-32%) rotate(12deg)}}
+.kitchen .cook-bottom {text-align:center}
+.heat-track{width:min(225px,60vw);height:19px;margin:0 auto 12px;position:relative;border:3px solid #fff2ca;border-radius:20px;box-shadow:0 2px 6px #582e19;background:#116054}
+.heat-track b{position:absolute;inset:0 38%;background:linear-gradient(#fff6b6,#ffb320);box-shadow:0 0 12px #ffce60}
+.heat-track i{position:absolute;top:-6px;bottom:-6px;width:6px;background:white;box-shadow:0 1px 4px #56270c;border-radius:5px;animation:heat-timing 1.25s linear infinite alternate}
+@keyframes heat-timing{from{left:0}to{left:calc(100% - 6px)}}
+.kitchen.masterpiece .worktop{filter:drop-shadow(0 0 14px #fff397);animation:perfect-serve .65s ease-out}
+@keyframes perfect-serve{0%{scale:.55;rotate:-12deg}55%{scale:1.16;rotate:5deg}100%{scale:1;rotate:0deg}}
+.kitchen.masterpiece .meal-reward{color:#ffe187}
+.seed-pour,.seed-grain {position:absolute;pointer-events:none;z-index:10}
+.seed-pour {width:72%;height:82%;left:25%;top:-12%}
+#app-shell .field .seed-pour img {width:100%;height:100%;object-fit:contain}
+.seed-grain {width:6px;height:9px;left:47%;top:47%;background:#ffda78;border:1px solid #935321;border-radius:80% 25%;box-shadow:1px 1px 3px #633d12}
+.notches i:nth-child(6){margin-left:3px}
+.notches i.lit:nth-child(n+6){background:linear-gradient(#56cbb3,#0d847c)}
+.rank-panel{display:grid;justify-items:start;gap:3px;line-height:1.35}
+.rank-panel b{color:#246963}
+#app-shell .rank-panel button {font-size:11px;background:linear-gradient(#358eb6,#1c6595);box-shadow:0 2px #124468;padding:6px 10px}
+.seer-link{position:absolute;left:50%;translate:-50% 0;top:5%;z-index:6}
+#app-shell:not([data-scene="0"]) .counter-helper{display:none}
+.seer-link.by-sky{top:auto;bottom:9%;left:auto;translate:none;right:6%}
+#app-shell .seer-link button{background:none;border:0;box-shadow:none;padding:0;display:grid;justify-items:center}
+.seer-link img{width:clamp(52px,9dvh,78px);filter:drop-shadow(0 3px 4px #11214e85);animation:dig-ready 4s ease-in-out infinite}
+.seer-link span{margin-top:-5px;position:relative;padding:2px 13px;background:#393369;border:1px solid #ffdd97;border-radius:16px;color:#fff7c4;font:700 12px system-ui}
+.seer-card{text-align:center;padding:6px 14px 16px;color:#403469}
+#app-shell .seer-card>img{display:block;width:min(43%,19dvh);height:auto;margin:0 auto 8px;filter:drop-shadow(0 0 9px #69dfcf);animation:perfect-serve .65s ease-out}
+.seer-card p{font:600 14px/1.65 system-ui;color:#4a445b}
+.seer-card small{display:block;margin-bottom:14px}
+#app-shell .seer-card button{padding:10px 14px;border-radius:18px;background:#494178;color:#fff1bf;font-size:13px}

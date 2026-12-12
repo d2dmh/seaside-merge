@@ -6,7 +6,7 @@ let blocked = false,
   lastSave = '',
   ticks = 0;
 const cap = (id, s = state) => s?.caps?.[id] || 10;
-const bonus = (k) => (state?.garden ? gardenBonus(k) || 0 : 0);
+const bonus = k => (state?.garden ? gardenBonus(k) || 0 : 0) + decorBonus(k);
 function talentLevel(t) {
   const n = state?.talents?.[t.id];
   return Number.isInteger(n) ? Math.max(0, Math.min(t.maxLv, n)) : 0;
@@ -57,7 +57,7 @@ function talentPanel() {
     经营: ['reroll', 'ward', 'order_gold', 'wh_discount', 'vip_gem', 'patience', 'tips'],
     合成: ['substitute', 'crit_boost', 'merge_gold'],
     家园: ['irrigate', 'farm_time', 'harvest', 'cooking', 'pearls'],
-    伙伴: ['trail', 'treasure'],
+    伙伴: ['courier', 'welcome', 'charm_tip', 'comfort', 'trail', 'treasure'],
     游乐场: ['shortbreak', 'arcade_stam'],
   };
   return (
@@ -123,7 +123,7 @@ const blueGoods = [
     group: '花园',
     icon: 'azure' + (i + 1),
     cost: [3, 5, 8, 4, 6, 9, 14, 12, 10][i],
-    desc: '花园摆件，收藏后到花园的家具箱摆放。繁荣度 +10。',
+    desc: '永久'+effectText(yardEffects[16+i])+'，收纳后仍生效。繁荣度 +10。',
   })),
   {
     name: '潮汐怀表',
@@ -178,6 +178,14 @@ const blueGoods = [
       give('shield');
     },
   },
+  ...[
+    ['见习店员','care5',8,'在岗伙伴从 3 级就能送货，原本需要 6 级。'],
+    ['寻珍嗅觉','care7',16,'送货时优先挑选订单缺少的最高级商品。'],
+    ['双倍巡田','care4',7,'在岗伙伴每次巡田最多照料两株作物。'],
+    ['再等一会','care3',12,'有伙伴在岗时，每天第一位即将离开的顾客再等 60 秒。'],
+  ].map(([name,icon,cost,desc])=>({name,icon,cost,desc,group:'伙伴'})),
+  {name:'月光枕',icon:'indoor0',cost:10,group:'常用器具',desc:'每次睡到明天额外恢复 30 体力。'},
+  {name:'蜜糖温度计',icon:'pan0',cost:12,group:'常用器具',desc:'烹饪金区从 24% 扩大到 36%，更容易做出完美料理。'},
 ];
 // One purchase per product and game day, regardless of entry point.
 function soldToday(id) {
@@ -233,17 +241,17 @@ function bluePanel() {
   return (
     '<article class="blue-guide">' +
     pic('azure0') +
-    '<div><b>蓝钻收藏馆</b><p>亲手完成神秘订单、观星或探险各得 1 颗。伙伴长到少年、成年分别得 1、2 颗。</p></div></article>' +
-    filters(['全部', '贵宾', '常用器具', '花园', '补给']) +
+    '<div><b>蓝钻 · 永久加成</b><p>除补给外，购买一次永久生效。伙伴能力全员共享。神秘订单、观星和探险可得蓝钻。</p></div></article>' +
+    filters(['全部','伙伴','贵宾','常用器具','花园','补给']) +
     (['全部', '贵宾'].includes(shopGroup) ? vipRows(state) : '') +
-    [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14]
+    [15,16,17,18,19,20,9,10,11,0,1,2,3,4,5,6,7,8,12,13,14]
       .map((i) => {
         const t = blueGoods[i];
         if (shopGroup !== '全部' && shopGroup !== t.group) return '';
         return row(
           t.icon,
           t.name,
-          t.desc + (t.apply ? ' 每天限购一份。' : ''),
+          (t.group==='花园' && ownsBlue(i) ? '永久'+effectText(yardEffect(i+16))+' · 家具箱中可升级' : t.desc) + (t.apply ? ' 每天限购一份。' : ''),
           t.apply && soldToday('blue-' + i)
             ? '<span class="sold-today">今日已购</span>'
             : ownsBlue(i)
@@ -328,8 +336,8 @@ function loadState() {
     diary: {},
     today: 0,
     special: '晴朗的开业日',
-    rating: 4,
-    ratingScale: 5,
+    rating: 8,
+    ratingScale: 10,
     streak: 0,
     merges: 0,
     earned: 0,
@@ -356,12 +364,16 @@ function loadState() {
       lastSave = raw;
 
       Object.assign(state, old);
-      if (old.ratingScale !== 5) {
-        state.rating = Math.max(1, Math.round((old.rating ?? 80) / 2) / 10);
-        state.ratingScale = 5;
+      if (old.ratingScale === 5) {
+        state.rating = old.rating * 2;
+        if (old.legacyScore) state.legacyScore = old.legacyScore * 2;
+        state.reviews.forEach(r => r.stars *= 2);
+      } else if (old.ratingScale !== 10) {
+        state.rating = Math.max(1, Math.min(10, (old.rating ?? 80) / 10));
         state.reviews = [];
         state.legacyScore = state.rating;
       }
+      state.ratingScale = 10;
 
       state.board.forEach((t) => {
         if (t) t.inFlight = t.justLanded = t.justMerged = t.justSpawned = false;
@@ -443,11 +455,11 @@ function vipLimit(s) {
   return 1 + (s.seats || 0);
 }
 function vipRate(s) {
-  return s.playerLv < 3 || s.rating < 2.5
+  return s.playerLv < 3 || s.rating < 5
     ? 0
     : Math.min(
         0.22,
-        D.getMysteryChanceByRating(s.rating * 20) +
+        D.getMysteryChanceByRating(s.rating * 10) +
           (s.playerLv >= 6 ? 0.03 : 0) +
           bonus('vip') +
           0.02 * (s.invites || 0),
@@ -492,8 +504,8 @@ function issueTicket(s) {
   s.tickets++;
   return true;
 }
-function budgetRate(score = 4) {
-  const n = Math.min(5, Math.max(1, score));
+function budgetRate(score = 8) {
+  const n = Math.min(5, Math.max(1, score / 2));
   return 1 + (n - 4) * (n > 4 ? 0.2 : 0.1);
 }
 function weightedStars(log, legacy) {
@@ -508,17 +520,21 @@ function weightedStars(log, legacy) {
     sum += legacy;
     total++;
   }
-  return total ? Math.round((sum / total) * 10) / 10 : 4;
+  return total ? Math.round((sum / total) * 10) / 10 : 8;
 }
 function review(o, delivered) {
   const left = o.left ?? o.patience ?? 1;
   const ratio = left / Math.max(1, o.patience ?? left);
-  const stars = !delivered ? 1 : ratio >= 0.65 ? 5 : ratio >= 0.35 ? 4 : ratio >= 0.12 ? 3 : 2;
+  const stars = !delivered ? 1 : ratio >= 0.65 ? 10 : ratio >= 0.5 ? 9 : ratio >= 0.35 ? 8 : ratio >= 0.12 ? 6 : 4;
   const weight = 1 + 0.1 * Math.min(4, o.reqs.length - 1);
   const log = (state.reviews ??= []);
   log.unshift({ day: state.day, customer: o.customerId, stars, weight });
   if (log.length > 20) log.pop();
-  state.rating = weightedStars(log, state.legacyScore);
+  const target = weightedStars(log, state.legacyScore);
+  // Keep fractional progress. A low review cannot raise the score, even after a strong streak.
+  const delta = stars >= 8 ? Math.max(0, Math.min(0.05, target - state.rating))
+    : -Math.min(0.3, Math.max(0, state.rating - stars) * 0.035 * weight);
+  state.rating = Math.round(Math.max(1, Math.min(10, state.rating + delta)) * 100) / 100;
   return stars;
 }
 function ratingPage(s) {
@@ -527,11 +543,11 @@ function ratingPage(s) {
   const full = s.orders.filter((o) => o.vip).length >= (s.playerLv >= 8 ? 2 : 1);
   return (
     '<section class="ratings"><h2>★ ' +
-    s.rating.toFixed(1) +
-    ' / 5.0</h2><p><b>新客预算 ' +
+    s.rating.toFixed(2) +
+    ' / 10.0</h2><p><b>新客预算 ' +
     (adjustment > 0 ? '+' : '') +
     adjustment +
-    '%</b> · 4.0 分为原价，已接订单不变。</p><p>最近 20 条评价加权，最新 5 条权重翻倍。每多一件商品，权重增加 10%。超时记 1 星，护盾可挡一次。</p>' +
+    '%</b> · 8.0 分为原价，已接订单不变。</p><p>好评每单最多涨 0.05 分，差评直接扣分。最近 20 条评价加权，最新 5 条权重翻倍。每多一件商品，权重增加 10%。超时记 1 分，护盾可挡一次。</p>' +
     (s.legacyScore && s.reviews.length < 20
       ? '<p>历史评分 ' + s.legacyScore.toFixed(1) + ' 分，计入 1 份权重。</p>'
       : '') +
@@ -558,12 +574,12 @@ function ratingPage(s) {
         return row(
           c.face == null
             ? 'cust_' + c.id
-            : 'face' + (c.face * 4 + (r.stars >= 4 ? 1 : r.stars === 3 ? 0 : 2)),
+            : 'face' + (c.face * 4 + (r.stars >= 8 ? 1 : r.stars === 6 ? 0 : 2)),
           c.name,
           '第 ' +
             r.day +
             ' 天 · ' +
-            ['', '等到超时', '临近超时', '等得有点久', '按时收到', '很快就收到了'][r.stars] +
+            (r.stars <= 2 ? '等到超时' : r.stars <= 4 ? '临近超时' : r.stars <= 6 ? '等得有点久' : r.stars <= 8 ? '按时收到' : '很快就收到了') +
             ' · 权重 ×' +
             (r.weight * (i < 5 ? 2 : 1)).toFixed(1),
           '<b style="white-space:nowrap;color:#92571e">★ ' + r.stars + '</b>',
@@ -573,12 +589,15 @@ function ratingPage(s) {
     '</section>'
   );
 }
+function staffedBonus(id) {
+  return state?.garden?.pets?.some(p=>p.active && !p.end) ? talent(id) : 0;
+}
 function patience(o) {
   return (
     D.getOrderPatienceSeconds(o.reqs, o.vip) +
     (state?.playerLv >= 3 ? 15 : 0) +
     bonus('patience') +
-    talent('patience') +
+    talent('patience') + staffedBonus('welcome') +
     (ownsBlue(9) ? 15 : 0)
   );
 }
@@ -673,7 +692,7 @@ function basePayout(o) {
     o.coins *
       (state.festival > 0 ? 1.1 : 1) *
       (1 +
-        talent('order_gold') +
+        talent('order_gold') + decorBonus('gold') +
         (l >= 5 ? 0.1 : 0) +
         (l >= 8 ? 0.15 : 0) +
         (l >= 10 ? 0.25 : 0) +
@@ -693,13 +712,13 @@ function complete(o, c, free = false) {
   if (state.trays) state.trays--;
   state.earned += c;
   const stars = review(o, true);
-  state.streak = stars >= 4 ? state.streak + 1 : 0;
+  state.streak = stars >= 8 ? state.streak + 1 : 0;
   const visits = (state.regulars[o.customerId] = (state.regulars[o.customerId] || 0) + 1);
   state.tipJar += Math.ceil(
     c *
       (0.04 +
         Math.min(visits, 10) * 0.01 +
-        talent('tips') +
+        talent('tips') + staffedBonus('charm_tip') +
         bonus('tip') +
         D.COUNTER_ORNAMENTS.reduce((a, t) => a + (state.owned.includes(t.id) ? t.tipBonus : 0), 0)),
   );
@@ -979,6 +998,16 @@ function tick() {
   else
     state.orders.forEach((o, i) => {
       if (servingLocks[i] || --o.left > 0) return;
+      const helper=state.garden?.pets.find(p=>p.active && !p.end);
+      if (ownsBlue(18) && helper && state.rescueDay!==state.day) {
+        state.rescueDay=state.day;
+        o.left=60;
+        SFX.pet(helper.i,2);
+        showToast(helper.name+' 留住了客人 · 再等 60 秒');
+        saveState();
+        redraw=true;
+        return;
+      }
       if (state.shield) {
         state.shield--;
         showToast('保护卡抵消了一次差评');
@@ -986,7 +1015,7 @@ function tick() {
         review(o, false);
         state.streak = 0;
         SFX.playBadReview();
-        showToast(getCustomerCfg(o.customerId).name + ' 等太久离开了 · 1 星');
+        showToast(getCustomerCfg(o.customerId).name + ' 等太久离开了 · 1 分');
       }
       state.orders[i] = generateOrder(state, i);
       redraw = true;
@@ -1451,7 +1480,7 @@ function content() {
         return row(
           t.icon,
           t.name,
-          t.desc,
+          '装备后'+effectText(shopEffects[t.id])+'。'+t.desc,
           s[k] === t.id
             ? '使用中'
             : button(has ? '换上' : t.cost + ' 金币', () =>
@@ -1503,8 +1532,8 @@ function content() {
   if (current === '成长')
     return (
       '<p>好评 ' +
-      s.rating.toFixed(1) +
-      ' / 5.0　·　' +
+      s.rating.toFixed(2) +
+      ' / 10.0　·　' +
       (s.playerLv >= 3 ? '贵宾当前概率 ' + Math.round(vipChance(s) * 100) + '%' : '3 级开启神秘顾客') +
       '</p>' +
       '<p>Lv.' +
@@ -1815,7 +1844,7 @@ function islandHUD() {
   if (state.orn) {
     el.style.display = 'block';
     el.innerHTML = pic('orn_' + state.orn);
-    el.onclick = () => showToast(D.COUNTER_ORNAMENTS.find((t) => t.id === state.orn).say);
+    el.onclick = () => { spring(el); showToast(D.COUNTER_ORNAMENTS.find(t=>t.id===state.orn).name+' · '+effectText(shopEffects[state.orn])); };
   }
 }
 function markScene(index) {
