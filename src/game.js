@@ -2025,6 +2025,7 @@ window.GAME = (function () {
     document.getElementById('btn-bgm').onclick = (e) => {
       const off = SFX.toggleBgm();
       e.currentTarget.classList.toggle('off', off);
+      e.currentTarget.setAttribute('aria-pressed', String(!off));
       showToast(off ? '已暂停海滨咖啡馆背景音乐' : '治愈海滨背景音乐已开启');
     };
 
@@ -2032,7 +2033,7 @@ window.GAME = (function () {
       const m = SFX.toggleMute();
       e.currentTarget.classList.toggle('off', m);
       document.getElementById('btn-bgm').classList.toggle('off', SFX.isBgmMuted());
-      showToast(m ? '已开启静音' : 'Q弹音效与背景音乐已开启！');
+      showToast(m ? '游戏音效已关闭' : '游戏音效已开启');
     };
 
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {

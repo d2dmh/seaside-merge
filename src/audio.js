@@ -7,7 +7,7 @@ window.SFX = (function () {
   let reverbNode = null;
 
   let sfxMuted = false;
-  let bgmMuted = false;
+  let bgmMuted = true;
   let bgmStarted = false;
   const musicLevel = 0.23;
 
@@ -232,13 +232,12 @@ window.SFX = (function () {
 
     toggleMute() {
       ensureCtx();
-      const nextMute = !(sfxMuted && bgmMuted);
+      const nextMute = !sfxMuted;
       sfxMuted = nextMute;
-      bgmMuted = nextMute;
+
       if (ctx) {
         sfxBus.gain.setTargetAtTime(sfxMuted ? 0 : 1.0, ctx.currentTime, 0.03);
-        bgmBus.gain.cancelScheduledValues(ctx.currentTime);
-        bgmBus.gain.setTargetAtTime(bgmMuted ? 0 : musicLevel, ctx.currentTime, 0.05);
+
       }
       if (!sfxMuted) this.playTap();
       return nextMute;

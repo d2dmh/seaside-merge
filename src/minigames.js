@@ -58,7 +58,11 @@ window.MINIGAMES = (() => {
         <div class="arcade-hint">${title}</div>
       </section>`;
     const canvas = $('arcade-canvas');
+    const density = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(390*density);
+    canvas.height = Math.round(620*density);
     const ctx = canvas.getContext('2d');
+    ctx.scale(canvas.width/390, canvas.height/620);
     const wrap = $('mg-canvas-wrap');
     const stat = $('mg-stat');
     let finished = false;
@@ -104,7 +108,7 @@ window.MINIGAMES = (() => {
       icon: '🦀',
       color: 'sea',
       desc: '规划采集路线，赶在涨潮前满载返岸。',
-      reward: (l) => 25 + Math.min(18, l * 2),
+      reward: (l) => 20 + Math.min(12, (l-1)*2),
     },
     {
       key: 'water',
@@ -112,7 +116,7 @@ window.MINIGAMES = (() => {
       icon: '🍢',
       color: 'fire',
       desc: '盯住火候翻面，把不同食材烤到恰好。',
-      reward: (l) => 24 + Math.min(18, l * 2),
+      reward: (l) => 20 + Math.min(12, (l-1)*2),
     },
     {
       key: 'block',
@@ -120,7 +124,7 @@ window.MINIGAMES = (() => {
       icon: '🛟',
       color: 'sun',
       desc: '蓄力出手，瞄准来回移动的码头奖品。',
-      reward: (l) => 26 + Math.min(18, l * 2),
+      reward: (l) => 20 + Math.min(12, (l-1)*2),
     },
   ];
   function renderLobby(lv = levels()) {
@@ -145,8 +149,8 @@ window.MINIGAMES = (() => {
   function point(canvas, e) {
     const r = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - r.left) * canvas.width) / r.width,
-      y: ((e.clientY - r.top) * canvas.height) / r.height,
+      x: ((e.clientX - r.left) * 390) / r.width,
+      y: ((e.clientY - r.top) * 620) / r.height,
     };
   }
   function rounded(ctx, x, y, w, h, r, fill) {
@@ -187,7 +191,7 @@ window.MINIGAMES = (() => {
       size = 62,
       ox = 34,
       oy = 142;
-    const tideMax = Math.max(25, 42 - level * 2),
+    const tideMax = Math.max(32, 45 - level),
       target = Math.min(8, 4 + Math.floor(level / 2));
     let time = tideMax,
       cargo = 0,
@@ -205,6 +209,8 @@ window.MINIGAMES = (() => {
     // 远处潮池固定刷新一枚金贝，值得多走几步，但会消耗返岸时间。
     const gold = { r: 0, c: Math.random() < 0.5 ? 0 : 4 };
     loot[gold.r][gold.c] = '🟡';
+    loot[4][2] = '🐚';
+    loot[3][level % 2 ? 1 : 3] = '🦐';
     const empty = [];
     let supply = 3;
     for (let r = 0; r < 4; r++)
@@ -373,7 +379,7 @@ window.MINIGAMES = (() => {
       }
       pos = { r, c };
       steps++;
-      time -= 1;
+      time -= 0.5;
       if (loot[r][c]) {
         pickup = {
           icon: loot[r][c] === '🟡' ? '🐚' : loot[r][c],
@@ -390,7 +396,7 @@ window.MINIGAMES = (() => {
       } else play('playTap');
       stat.textContent = `海货 ${cargo}/${target} · 已走 ${steps} 步`;
       if (time <= 0)
-        finish(false, '潮水涨上来啦', Math.min(12, cargo * 2), 'bubble', level);
+        finish(false, '潮水涨上来啦', Math.min(5, cargo), 'bubble', level);
     }
     function trace(e) {
       const p = point(canvas, e);
@@ -417,8 +423,8 @@ window.MINIGAMES = (() => {
         win,
         win ? '满载返岸！' : '已安全返岸',
         win
-          ? reward + Math.min(6, Math.floor(time / 8))
-          : Math.min(16, cargo * 3),
+          ? reward + Math.min(3, Math.floor(time / 10))
+          : Math.min(8, cargo * 2),
         'bubble',
         level + Number(win),
       );
@@ -436,11 +442,11 @@ window.MINIGAMES = (() => {
     };
     function loop(now) {
       if (!running || s.done()) return;
-      time -= (now - last) / 1000;
+      time -= Math.min(.15, (now-last)/1000);
       last = now;
       if (time <= 0) {
         time = 0;
-        finish(false, '潮水涨上来啦', Math.min(12, cargo * 2), 'bubble', level);
+        finish(false, '潮水涨上来啦', Math.min(5, cargo), 'bubble', level);
       }
       draw();
       rafId = requestAnimationFrame(loop);
@@ -465,6 +471,9 @@ window.MINIGAMES = (() => {
       { name: '鱿鱼串', icon: '🦑', cust: 'cust_surfer', speed: 0.19 },
       { name: '玉米串', icon: '🌽', cust: 'cust_kid', speed: 0.15 },
     ];
+    const heatLow = .58;
+    const heatHigh = .90 - Math.min(.08,(level-1)*.008);
+    let rescues = 0;
     const count = Math.min(3, 2 + Math.floor(level / 3));
     const shuffled = [...items].sort(() => Math.random() - 0.5);
     const orders = [
@@ -564,8 +573,14 @@ window.MINIGAMES = (() => {
         ctx.roundRect(76, y + 16, 160 * clamp(st.heat, 0, 1), 10, 5);
         ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.3)';
-        ctx.fillRect(76 + 160 * 0.65, y + 14, 2, 14);
-        ctx.fillRect(76 + 160 * 0.84, y + 14, 2, 14);
+        ctx.fillRect(76 + 160 * heatLow, y + 14, 2, 14);
+        ctx.fillRect(76 + 160 * heatHigh, y + 14, 2, 14);
+        ctx.fillStyle='rgba(118,238,161,.44)';
+        ctx.fillRect(76+160*heatLow,y+16,160*(heatHigh-heatLow),10);
+        if (!st.ready && st.heat>=heatLow && st.heat<=heatHigh) {
+          ctx.fillStyle='#fff4cd';ctx.font='bold 13px system-ui';ctx.textAlign='left';
+          ctx.fillText(st.side?'收火':'翻面',78,y-21);
+        }
         if (st.ready) {
           ctx.fillStyle = '#9be8aa';
           ctx.font = 'bold 9px system-ui';
@@ -608,7 +623,7 @@ window.MINIGAMES = (() => {
         finish(
           true,
           '火候精准，顾客吃得开心！',
-          reward + Math.min(6, served * 2),
+          reward + Math.max(0,3-rescues),
           'water',
           level + 1,
         );
@@ -623,14 +638,15 @@ window.MINIGAMES = (() => {
         drag = { item: st.item, station: st, x: p.x, y: p.y };
         return;
       }
-      if (st.heat >= 0.62 && st.heat <= 0.9) {
+      if (st.heat >= heatLow && st.heat <= heatHigh) {
         st.flipAt = performance.now();
         st.side++;
         if (st.side === 1) st.heat = 0.08;
         play('playBlockPlace');
         toast(st.side === 1 ? '翻面！另一面继续烤' : '熟度正好，准备出炉');
-      } else if (st.heat > 0.9) {
-        st.heat = 0.28;
+      } else if (st.heat > heatHigh) {
+        rescues++;
+        st.heat = .40;
         toast('补救成功，注意火候');
       } else {
         toast('再等一会儿再翻面');
@@ -670,7 +686,7 @@ window.MINIGAMES = (() => {
       last = now;
       stations.forEach((st) => {
         if (!st.done && !st.ready) {
-          st.heat += dt * (st.item.speed + level * 0.006);
+          st.heat += dt * (st.item.speed + Math.min(level-1,10) * 0.005);
           if (st.heat >= 0.62 && st.side >= 2) {
             st.heat = 0.62;
             st.ready = true;
@@ -685,13 +701,16 @@ window.MINIGAMES = (() => {
 
   // 码头套圈：按住蓄力，松手投掷；瞄准移动奖品并完成连中目标。
   function ring(level, game, reward) {
-    const target = Math.min(5, 3 + Math.floor(level / 2));
+    const target = Math.min(5, 2 + Math.floor(level / 3));
+    const missLimit = level < 4 ? 6 : 5;
+    const depthTolerance = Math.max(18,28-level);
+    const travelSpeed = 65+Math.min(10,level-1)*6;
     const s = stage(
       '按住蓄力，松手投出 · 按住画面左/右侧选择横向落点',
       game,
       level,
       reward,
-      '连续套中奖品',
+      '累计套中奖品',
       '0 次命中',
       `<button class="arcade-action" id="ring-throw">按住蓄力 · 松手投掷</button>`,
     );
@@ -721,7 +740,10 @@ window.MINIGAMES = (() => {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fff';
       ctx.font = 'bold 14px system-ui';
-      ctx.fillText('蓄力', 195, 101);
+      const near = 40 + 310 * (71-depthTolerance)/105;
+      const far = 40 + 310 * (71+depthTolerance)/105;
+      ctx.fillStyle='rgba(154,241,177,.55)';ctx.fillRect(near,116,far-near,16);
+      ctx.fillStyle='#fff';ctx.fillText('蓄力 · 绿色区间松手', 195, 101);
       rounded(ctx, 25, 40, 340, 52, 18, 'rgba(3,54,75,.42)');
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'left';
@@ -729,7 +751,7 @@ window.MINIGAMES = (() => {
       ctx.fillText('🎯 命中 ' + hits + ' / ' + target, 45, 72);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffe581';
-      ctx.fillText('失手 ' + miss, 344, 72);
+      ctx.fillText('失手 ' + miss + '/' + missLimit, 344, 72);
       // 随目标一起移动的奖品摊和中心环靶
       const elapsed = impact ? (last - impact.start) / 1000 : 2;
       const wobble = impact?.contact
@@ -851,7 +873,7 @@ window.MINIGAMES = (() => {
     function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      targetX += targetDir * (85 + level * 5) * dt;
+      targetX += targetDir * travelSpeed * dt;
       if (targetX > 320 || targetX < 70) targetDir *= -1;
       if (charging) power = clamp(power + dt * 0.72, 0, 1);
       if (flight) {
@@ -864,7 +886,7 @@ window.MINIGAMES = (() => {
           const landingX = flight.tx,
             landingY = flight.ty;
           const good =
-            Math.abs(landingX - targetX) < 39 && Math.abs(landingY - 345) < 24;
+            Math.abs(landingX - targetX) < 39 && Math.abs(landingY - 345) < depthTolerance;
           impact = {
             start: now,
             contact:
@@ -884,7 +906,7 @@ window.MINIGAMES = (() => {
             miss++;
             play('playError');
             toast(
-              Math.abs(landingY - 345) >= 24
+              Math.abs(landingY - 345) >= depthTolerance
                 ? '力度不合适'
                 : '目标移动了，再瞄准！',
             );
@@ -894,11 +916,11 @@ window.MINIGAMES = (() => {
             finish(
               true,
               '连中好礼，满载而归！',
-              reward + Math.min(6, Math.max(0, 4 - miss)),
+              reward + Math.max(0,3-miss),
               'block',
               level + 1,
             );
-          else if (miss >= Math.max(4, 6 - Math.floor(level / 3)))
+          else if (miss >= missLimit)
             finish(
               false,
               '再练练手感，下局必中',
