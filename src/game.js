@@ -82,7 +82,7 @@ window.GAME = (function () {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.board) && parsed.board.length === TOTAL_CELLS) {
           state = Object.assign(createInitialState(), parsed);
-          if (parsed.tickets === undefined) state.tickets = Math.min(3, Math.floor(state.ordersDone / 5));
+          if (parsed.tickets === undefined) state.tickets = Math.min(3, Math.floor(state.ordersDone / 3));
           state.board.forEach((t) => {
             if (t) { t.inFlight = false; t.justLanded = false; t.justMerged = false; t.justSpawned = false; }
           });
@@ -488,10 +488,10 @@ window.GAME = (function () {
     state.coins += finalCoins;
     state.diamonds += finalGems;
     state.ordersDone += 1;
-    if (state.ordersDone % 5 === 0 && state.tickets < 3) {
+    if (state.ordersDone % 3 === 0 && state.tickets < 3) {
       state.tickets++;
       document.getElementById('btn-lottery').animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
-      showToast('已服务五位顾客，获得一次购票机会！');
+      showToast('已服务三位顾客，获得一次购票机会！');
     }
     addXp(10 + ord.reqs.reduce((s, r) => s + r.level * 2, 0));
     state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx);
@@ -1066,7 +1066,7 @@ window.GAME = (function () {
   // ==================== 无闪烁持续呼吸界面渲染 ====================
   function renderAll() {
     document.getElementById('btn-lottery').textContent = state.ticketRound ? '继续开奖' :
-      state.tickets ? '票亭 ×' + state.tickets : '票亭 ' + state.ordersDone % 5 + '/5';
+      state.tickets ? '票亭 ×' + state.tickets : '票亭 ' + state.ordersDone % 3 + '/3';
     document.getElementById('ui-lv').textContent = state.playerLv;
     document.getElementById('ui-stamina').textContent = state.stamina;
     document.getElementById('ui-coins').textContent = state.coins;
@@ -1860,7 +1860,7 @@ window.GAME = (function () {
 
   const ticketApi = {
     read: () => ({
-      tickets: state.tickets, progress: state.ordersDone % 5,
+      tickets: state.tickets, progress: state.ordersDone % 3,
       coins: state.coins, gems: state.diamonds, round: state.ticketRound
     }),
     buy(type, bet) {

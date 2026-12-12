@@ -187,81 +187,151 @@ window.SFX = (function () {
     osc.stop(t0 + duration + 0.02);
   }
 
-  // ==================== 治愈海滨假日咖啡馆 BGM ====================
-  // 温暖和弦进行: Cmaj9 -> Am9 -> Fmaj7 -> G13 (拇指琴主旋律 + 暖调电钢伴奏 + 轻柔木鼓咚哒)
-  const BGM_CHORDS = [
-    [261.63, 329.63, 392.00, 493.88], // Cmaj7
-    [220.00, 261.63, 329.63, 392.00], // Am7
-    [174.61, 220.00, 261.63, 329.63], // Fmaj7
-    [196.00, 246.94, 293.66, 349.23]  // G7
+  // ==================== 海风 bossa nova BGM ====================
+  // 两小节一个和弦，八小节循环；带转位的扩展和弦让回环保持松弛但不单调。
+  const BGM_BARS = [
+    { chord: [261.63, 349.23, 392.00, 493.88, 587.33], bass: 130.81 }, // Cmaj9
+    { chord: [220.00, 329.63, 392.00, 440.00, 587.33], bass: 110.00 }, // Am9
+    { chord: [174.61, 261.63, 329.63, 392.00, 493.88], bass: 87.31 },  // Fmaj9
+    { chord: [196.00, 293.66, 349.23, 440.00, 523.25], bass: 98.00 },  // G13
+    { chord: [164.81, 246.94, 293.66, 369.99, 440.00], bass: 82.41 },  // Em9
+    { chord: [146.83, 220.00, 293.66, 349.23, 440.00], bass: 73.42 },  // Dm9
+    { chord: [174.61, 246.94, 329.63, 392.00, 493.88], bass: 87.31 },  // Fmaj7#11
+    { chord: [196.00, 246.94, 293.66, 369.99, 440.00], bass: 98.00 }   // G9sus
   ];
+  // 16 swung eighth-note slots per bar, 8 bars total. 0 is a breath.
   const BGM_MELODY = [
-    659.25, 0, 783.99, 880.00, 783.99, 0, 659.25, 523.25,
-    587.33, 659.25, 0, 523.25, 440.00, 0, 523.25, 0,
-    698.46, 0, 659.25, 587.33, 523.25, 0, 659.25, 783.99,
-    880.00, 783.99, 659.25, 0, 587.33, 0, 523.25, 0
+    587.33, 0, 659.25, 783.99, 0, 880.00, 783.99, 0, 659.25, 587.33, 0, 523.25, 587.33, 0, 0, 0,
+    659.25, 0, 783.99, 880.00, 0, 783.99, 659.25, 0, 587.33, 0, 523.25, 587.33, 0, 659.25, 0, 0,
+    698.46, 0, 783.99, 880.00, 0, 987.77, 880.00, 0, 783.99, 698.46, 0, 659.25, 698.46, 0, 0, 0,
+    587.33, 0, 659.25, 783.99, 0, 880.00, 783.99, 0, 659.25, 0, 587.33, 523.25, 0, 587.33, 0, 0,
+    659.25, 0, 783.99, 987.77, 0, 880.00, 783.99, 0, 659.25, 0, 587.33, 659.25, 0, 0, 0, 0,
+    587.33, 0, 698.46, 783.99, 0, 880.00, 783.99, 0, 698.46, 659.25, 0, 587.33, 523.25, 0, 0, 0,
+    523.25, 0, 659.25, 783.99, 0, 880.00, 987.77, 0, 880.00, 783.99, 0, 659.25, 587.33, 0, 0, 0,
+    587.33, 0, 659.25, 783.99, 0, 880.00, 783.99, 0, 659.25, 0, 587.33, 523.25, 0, 0, 0, 0
   ];
 
-  function playWarmPadNote(freq, dur = 1.1, vol = 0.055) {
+  function playElectricPiano(freq, startAt, dur = 0.72, vol = 0.026) {
     if (!ctx || bgmMuted) return;
-    const t0 = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const filt = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, t0);
-    filt.type = 'lowpass';
-    filt.frequency.value = 950;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol, t0 + 0.08);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(filt);
-    filt.connect(g);
-    g.connect(bgmBus);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.05);
+    const t0 = Math.max(ctx.currentTime, startAt);
+    const out = ctx.createGain();
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.setValueAtTime(2400, t0);
+    tone.frequency.exponentialRampToValueAtTime(1050, t0 + dur);
+    out.gain.setValueAtTime(0.0001, t0);
+    out.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+    out.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    tone.connect(out);
+    out.connect(bgmBus);
+    // Soft tine transient plus a mellow fundamental approximates a rounded Rhodes tone.
+    [[freq, 'sine', 1], [freq * 2.01, 'triangle', 0.22]].forEach(([hz, type, level]) => {
+      const osc = ctx.createOscillator();
+      const partial = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(hz, t0);
+      partial.gain.setValueAtTime(level, t0);
+      osc.connect(partial);
+      partial.connect(tone);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    });
   }
 
-  function playSoftBongo(freq, vol = 0.05) {
+  function playPluck(freq, startAt, dur = 0.48, vol = 0.055) {
     if (!ctx || bgmMuted) return;
-    const t0 = ctx.currentTime;
+    const t0 = Math.max(ctx.currentTime, startAt);
     const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq * 1.35, t0);
-    osc.frequency.exponentialRampToValueAtTime(freq, t0 + 0.075);
-    g.gain.setValueAtTime(vol, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.085);
-    osc.connect(g);
-    g.connect(bgmBus);
+    const body = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t0);
+    body.type = 'lowpass';
+    body.frequency.setValueAtTime(Math.min(3600, freq * 5), t0);
+    body.frequency.exponentialRampToValueAtTime(Math.max(650, freq * 1.7), t0 + dur);
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(body);
+    body.connect(env);
+    env.connect(bgmBus);
     osc.start(t0);
-    osc.stop(t0 + 0.095);
+    osc.stop(t0 + dur + 0.025);
+  }
+
+  function playBass(freq, startAt, vol = 0.052) {
+    if (!ctx || bgmMuted) return;
+    const t0 = Math.max(ctx.currentTime, startAt);
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    const low = ctx.createBiquadFilter();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t0);
+    low.type = 'lowpass';
+    low.frequency.value = 420;
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(vol, t0 + 0.018);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
+    osc.connect(low);
+    low.connect(env);
+    env.connect(bgmBus);
+    osc.start(t0);
+    osc.stop(t0 + 0.37);
+  }
+
+  function playShaker(startAt, vol = 0.009) {
+    if (!ctx || bgmMuted) return;
+    const t0 = Math.max(ctx.currentTime, startAt);
+    const length = Math.floor(ctx.sampleRate * 0.055);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const src = ctx.createBufferSource();
+    const high = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    src.buffer = buffer;
+    high.type = 'highpass';
+    high.frequency.value = 5200;
+    env.gain.setValueAtTime(vol, t0);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055);
+    src.connect(high);
+    high.connect(env);
+    env.connect(bgmBus);
+    src.start(t0);
   }
 
   function startCozyBGM() {
     if (bgmStarted) return;
     bgmStarted = true;
-    const stepMs = 275; // ~109 BPM 轻快悠闲海风节奏
+    const eighthMs = 300; // 100 BPM with a relaxed, lightly swung bossa feel
+    const eighthSec = eighthMs / 1000;
+    let nextNoteAt = 0;
     bgmTimer = setInterval(() => {
       if (!ctx || bgmMuted || ctx.state !== 'running') return;
-      const idx = bgmStep % 32;
-      const chord = BGM_CHORDS[Math.floor(idx / 8)];
+      const now = ctx.currentTime;
+      if (!nextNoteAt || nextNoteAt < now - 0.12) nextNoteAt = now + 0.035;
+      // Schedule ahead so browser timer jitter does not disturb the groove.
+      while (nextNoteAt < now + 0.18) {
+        const slot = bgmStep % 128;
+        const bar = Math.floor(slot / 16);
+        const beatSlot = slot % 16;
+        const chord = BGM_BARS[bar];
+        const swing = beatSlot % 2 ? 0.035 : 0;
+        const at = nextNoteAt + swing;
 
-      // 每小节首拍柔和电钢和弦铺底
-      if (idx % 8 === 0) {
-        chord.forEach((f, i) => setTimeout(() => playWarmPadNote(f, 1.9, 0.05), i * 28));
-      }
-      // 轻巧可爱的手鼓“咚…哒…”律动
-      if (idx % 4 === 0) playSoftBongo(125, 0.055);
-      else if (idx % 4 === 2 && idx % 8 !== 6) playSoftBongo(185, 0.032);
+        // Syncopated bass and soft chord stabs, with space left in the pattern.
+        if (beatSlot === 0 || beatSlot === 6 || beatSlot === 10) playBass(chord.bass, at, beatSlot === 0 ? 0.055 : 0.036);
+        if (beatSlot === 0 || beatSlot === 7 || beatSlot === 12) {
+          chord.chord.slice(1, 5).forEach((f, i) => playElectricPiano(f, at + i * 0.012, 0.58, 0.019));
+        }
+        if ([2, 6, 10, 14].includes(beatSlot)) playShaker(at, beatSlot === 6 || beatSlot === 14 ? 0.012 : 0.008);
 
-      // 拇指琴清脆主旋律
-      const mel = BGM_MELODY[idx];
-      if (mel > 0) {
-        marimbaNote(mel, 0, 0.42, 0.085, bgmBus);
+        const mel = BGM_MELODY[slot];
+        if (mel > 0) playPluck(mel, at, 0.42, 0.052);
+        bgmStep++;
+        nextNoteAt += eighthSec;
       }
-      bgmStep++;
-    }, stepMs);
+    }, 25);
   }
 
   return {

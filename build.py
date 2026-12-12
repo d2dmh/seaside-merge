@@ -7,9 +7,10 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
 css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css"])
-cabinet = "assets/wheel-cabinet.webp"
-encoded = base64.b64encode((ROOT / cabinet).read_bytes()).decode("ascii")
-css = css.replace(cabinet, "data:image/webp;base64," + encoded)
+for name in ("wheel-cabinet", "shell-ticket", "lighthouse-sea", "sailboat"):
+    asset = f"assets/{name}.webp"
+    encoded = base64.b64encode((ROOT / asset).read_bytes()).decode("ascii")
+    css = css.replace(asset, "data:image/webp;base64," + encoded)
 js_parts = []
 for name in ["sprites.js", "data.js", "audio.js", "art.js", "minigames.js", "lottery.js", "game.js"]:
     p = SRC / name

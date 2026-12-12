@@ -170,16 +170,62 @@ window.Lottery = (() => {
       ).join('');
       return `<div class="lb-wheel-wrap"><div class="lb-pointer">▼</div><div class="lb-wheel" style="transform:rotate(${r.done ? -(r.number - 1) * 20 : 0}deg)">${marks}<b>✦</b></div><output class="lb-current">${r.done ? r.number : 1}</output></div>`;
     }
+    const ports = [
+      [26, 82],
+      [23, 61],
+      [55, 37],
+      [82, 68],
+    ];
+    const bends = [
+      [36, 76],
+      [42, 57],
+      [58, 68],
+    ];
+    function sail(stage) {
+      const ship = host.querySelector('.voyage-ship');
+      const from = ports[stage],
+        to = ports[stage + 1],
+        bend = bends[stage];
+      host
+        .querySelectorAll('.lb-actions button')
+        .forEach((b) => (b.disabled = true));
+      host.querySelector('.voyage-caption').textContent =
+        '正在驶向第 ' + (stage + 1) + ' 座灯塔…';
+      ship.classList.add('under-sail');
+      const start = performance.now();
+      function move(now) {
+        const p = Math.min(1, (now - start) / (reduced ? 280 : 2600));
+        const t = p * p * (3 - 2 * p),
+          u = 1 - t;
+        const [x, y] = from.map(
+          (v, i) => u * u * v + 2 * u * t * bend[i] + t * t * to[i],
+        );
+        ship.style.left = x + '%';
+        ship.style.top = y + '%';
+        ship.style.transform =
+          'translate(-50%,-88%) rotate(' +
+          Math.sin(t * 18) * 3 +
+          'deg) scale(' +
+          (1 - (82 - y) * 0.006) +
+          ')';
+        if (p < 1) frame = requestAnimationFrame(move);
+        else act('advance');
+      }
+      frame = requestAnimationFrame(move);
+    }
     function game(r) {
       let visual, actions;
       if (r.type === 'wheel') {
         visual = wheel(r);
         actions = '';
       } else if (r.type === 'scratch') {
-        visual = `<div class="lb-scratch"><div class="lb-symbols">${r.symbols.map((s) => `<i>${s}</i>`).join('')}</div>${r.done ? '' : '<canvas class="scratch-film" width="480" height="200" aria-label="滑动刮开银层"></canvas>'}</div>`;
+        visual = `<div class="lb-scratch"><div class="lb-symbols">${r.symbols.map((s) => `<i><img src="${ART.getSrc({ 粉贝: 'shell_2', 蓝贝: 'shell_3', 紫贝: 'shell_4', 金贝: 'shell_7' }[s])}" alt="">${s}</i>`).join('')}</div>${r.done ? '' : '<canvas class="scratch-film" width="480" height="200" aria-label="滑动刮开银层"></canvas>'}</div>`;
         actions = button('reveal', '一键刮开');
       } else {
-        visual = `<div class="lb-map"><div class="lb-path" style="--station:${r.stage};--previous:${Math.max(0, r.stage - 1)}">${['⚓', '①', '②', '③'].map((x, i) => `<span style="opacity:${i <= r.stage ? 1 : 0.5}">${x}</span>`).join('')}<i class="lb-boat" aria-hidden="true">⛵</i></div><div class="lb-map-copy">${r.done ? '本次寻宝结束' : r.stage === 0 ? '第一座灯塔 · 安全抵达' : '已找到 ' + r.coins + ' 金币'}<p>① 6 金币　② 16 金币　③ 35 金币 + 1 钻石</p></div></div>`;
+        const port = ports[r.stage];
+        visual = `<div class="voyage-scene" aria-label="三座灯塔与启航码头"><div class="voyage-ship" style="left:${port[0]}%;top:${port[1]}%;transform:translate(-50%,-88%) scale(${1 - (82 - port[1]) * 0.006})"><i></i></div></div>
+          <p class="voyage-caption">${r.done ? (r.coins ? '寻宝奖励已收下' : '船在近岸触礁，本票寻宝结束') : r.stage ? '已停靠第 ' + r.stage + ' 座灯塔 · ' + r.coins + ' 金币' : '小船已在码头就绪'}</p>
+          <p>第一站 6 金币 · 第二站 16 金币 · 第三站 35 金币和 1 钻石</p>`;
         actions =
           button('advance', r.stage ? '继续寻宝' : '点亮第一座灯塔') +
           (r.stage ? button('claim', '收下 ' + r.coins + ' 金币') : '');
@@ -192,7 +238,7 @@ window.Lottery = (() => {
     function draw() {
       const s = api.read();
       balances(s);
-      host.innerHTML = `<section class="lottery-booth"><div class="lb-wallet"><span>购票机会 ${s.tickets}/3</span></div><p>已服务 ${s.progress}/5 人 · 每五单增加一次购票机会</p>${s.round ? game(s.round) : lobby()}<p role="status">${notice}</p></section>`;
+      host.innerHTML = `<section class="lottery-booth"><div class="lb-wallet"><span>购票机会 ${s.tickets}/3</span></div><p>已服务 ${s.progress}/3 人 · 每三单增加一次购票机会</p>${s.round ? game(s.round) : lobby()}<p role="status">${notice}</p></section>`;
       if (s.round?.type === 'scratch' && !s.round.done) bindScratch();
     }
     function bindScratch() {
@@ -204,32 +250,38 @@ window.Lottery = (() => {
       );
       ctx.fillStyle = foil;
       ctx.fillRect(0, 0, 480, 200);
+      for (let i = 0; i < 5400; i++) {
+        ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.24)' : 'rgba(51,66,75,.12)';
+        ctx.fillRect((i * 137.53) % 480, (i * i * 1.31) % 200, 2, 0.8);
+      }
       ctx.fillStyle = '#506266';
       ctx.textAlign = 'center';
       ctx.font = 'bold 23px sans-serif';
       ctx.fillText('滑动刮开贝壳', 240, 108);
       ctx.globalCompositeOperation = 'destination-out';
+      let previous;
       function erase(e) {
         const b = canvas.getBoundingClientRect();
+        const x = ((e.clientX - b.left) * 480) / b.width,
+          y = ((e.clientY - b.top) * 200) / b.height;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 38;
         ctx.beginPath();
-        ctx.arc(
-          ((e.clientX - b.left) * 480) / b.width,
-          ((e.clientY - b.top) * 200) / b.height,
-          28,
-          0,
-          2 * Math.PI,
-        );
-        ctx.fill();
+        ctx.moveTo(previous?.x ?? x - 0.1, previous?.y ?? y);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        previous = { x, y };
         const pixels = ctx.getImageData(0, 0, 480, 200).data;
         let clear = 0;
         for (let y = 5; y < 200; y += 10)
           for (let x = 5; x < 480; x += 10)
             if (pixels[(y * 480 + x) * 4 + 3] < 32) clear++;
-        if (clear > 330) {
+        if (clear > 770) {
           act('reveal');
         }
       }
       canvas.onpointerdown = (e) => {
+        previous = null;
         canvas.setPointerCapture(e.pointerId);
         erase(e);
       };
@@ -245,9 +297,12 @@ window.Lottery = (() => {
       if (b.dataset.type) {
         if (!api.buy(b.dataset.type, bet))
           notice =
-            s.tickets < 1 ? '服务满五位顾客后再来购票。' : '购票需要 10 金币。';
+            s.tickets < 1 ? '服务满三位顾客后再来购票。' : '购票需要 10 金币。';
       } else if (b.dataset.bet) bet = b.dataset.bet;
-      else if (b.dataset.action) {
+      else if (b.dataset.action === 'advance') {
+        sail(s.round.stage);
+        return;
+      } else if (b.dataset.action) {
         act(b.dataset.action);
         return;
       }
