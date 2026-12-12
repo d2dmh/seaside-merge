@@ -693,3 +693,8 @@
 .seat .playing i{width:min(8cqw,6cqh);font-size:min(3.3cqw,2.5cqh)}
 #app-shell .scene-page #lottery-body:has(.poker-room){background:#092e2a}
 .poker-room header,.poker-room footer{background:#092e2a}
+.buyin{padding:14px 8px;background:#fff7dd;color:#513621;text-align:center;border-radius:12px}
+.buyin p{font-size:12px;line-height:1.5}
+.buyin button{padding:10px 7px;margin:2px;background:#18665e;color:white;font-size:12px;border:0;border-radius:12px}
+.buyin button:nth-of-type(2){background:#9d5d1c}
+.buyin button:disabled{opacity:.46}

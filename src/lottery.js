@@ -582,7 +582,14 @@ window.Lottery = (() => {
       if (!b) return;
       const s = api.read();
       notice = '';
-      if (b.hasAttribute('data-poker')) return GAME.openPoker();
+      if(b.dataset.stake)return GAME.openPoker(Number(b.dataset.stake));
+      if(b.hasAttribute('data-poker')){
+        if(GAME.pokerLabel()==='继续牌局')return GAME.openPoker();
+        const panel=host.querySelector('.buyin');
+        if(panel){panel.remove();return}
+        b.insertAdjacentHTML('afterend','<div class="buyin"><b>每手带入小店金币</b><p>共三手，每手结束退回桌上余额。输光最多损失当手带入额。当前余额 '+s.coins+' 金币。</p>'+[300,1000,3000].map(n=>'<button data-stake="'+n+'" '+(s.coins<n?'disabled':'')+'>'+n+' 金币</button>').join('')+'</div>');
+        return;
+      }
       if (b.dataset.type) {
         if (!api.buy(b.dataset.type, bet))
           notice = s.tickets < 1 ? '服务满三位顾客后再来购票。' : '请检查金币余额和票面等级。';

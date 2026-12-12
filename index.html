@@ -3001,6 +3001,11 @@ html, body {
 .seat .playing i{width:min(8cqw,6cqh);font-size:min(3.3cqw,2.5cqh)}
 #app-shell .scene-page #lottery-body:has(.poker-room){background:#092e2a}
 .poker-room header,.poker-room footer{background:#092e2a}
+.buyin{padding:14px 8px;background:#fff7dd;color:#513621;text-align:center;border-radius:12px}
+.buyin p{font-size:12px;line-height:1.5}
+.buyin button{padding:10px 7px;margin:2px;background:#18665e;color:white;font-size:12px;border:0;border-radius:12px}
+.buyin button:nth-of-type(2){background:#9d5d1c}
+.buyin button:disabled{opacity:.46}
 
 .garden button {
   border: none;
@@ -13277,6 +13282,7 @@ function catchGame(level, game) {
     return best;
   }
   function newHand(hand, dealer, chips) {
+    const stake=chips[0],SB=stake===3000?50:stake===1000?15:5,BB=SB*2;
     const d = shuffle(deck()),
       seats = Array.from({ length: N }, (_, i) => ({
         cards: [],
@@ -13304,13 +13310,13 @@ function catchGame(level, game) {
       currentBet: 0,
       minRaise: BB,
       actedThisStreet: [],
-      smallBlind: SB,
+      stake,smallBlind: SB,
       bigBlind: BB,
     };
     post(s, (dealer + 1) % N, SB);
     post(s, (dealer + 2) % N, BB);
     s.currentBet = Math.max(...seats.map((x) => x.bet));
-    s.minRaise = BB;
+    s.minRaise = s.bigBlind;
     s.turn = findNext(s, (dealer + 3) % N);
     advanceIfLocked(s);
     return s;
@@ -13359,7 +13365,7 @@ function catchGame(level, game) {
       x.acted = false;
     });
     s.currentBet = 0;
-    s.minRaise = BB;
+    s.minRaise = s.bigBlind;
     s.actedThisStreet = [];
     s.turn = findNext(s, (s.dealer + 1) % N);
     advanceIfLocked(s);
@@ -13442,7 +13448,7 @@ function catchGame(level, game) {
     else out.push({ type: 'check' });
     const maxTo = p.bet + p.chips;
     if (maxTo > s.currentBet) {
-      const minTo = s.currentBet === 0 ? BB : s.currentBet + s.minRaise;
+      const minTo = s.currentBet === 0 ? s.bigBlind : s.currentBet + s.minRaise;
       if (maxTo >= minTo) out.push({ type: 'raise', amount: minTo });
       out.push({ type: 'allin', amount: maxTo });
     }
@@ -13465,7 +13471,7 @@ function catchGame(level, game) {
       const target = type === 'allin' ? p.bet + p.chips : Number(a.amount);
       if (!Number.isFinite(target) || target <= old || target > p.bet + p.chips)
         throw new Error('invalid raise amount');
-      const minTo = old === 0 ? BB : old + s.minRaise;
+      const minTo = old === 0 ? s.bigBlind : old + s.minRaise;
       if (type === 'raise' && target < minTo) throw new Error('raise below minimum');
       put = target - p.bet;
     }
@@ -13520,13 +13526,13 @@ function catchGame(level, game) {
       return opts.find((x) => x.type === 'allin');
     return call || check || fold;
   }
-  function create() {
-    return newHand(1, 0, Array(N).fill(START));
+  function create(stake=START) {
+    return newHand(1, 0, Array(N).fill(stake));
   }
   function next(s) {
     if (!s.done) throw new Error('current hand is not finished');
     if (s.hand >= 3) return s;
-    return newHand(s.hand + 1, (s.dealer + 1) % N, Array(N).fill(START));
+    return newHand(s.hand + 1, (s.dealer + 1) % N, Array(N).fill(s.stake||START));
   }
   const api = { create, actions, act, next, ai, evaluate };
   root.Poker = api;
@@ -14389,7 +14395,14 @@ window.Lottery = (() => {
       if (!b) return;
       const s = api.read();
       notice = '';
-      if (b.hasAttribute('data-poker')) return GAME.openPoker();
+      if(b.dataset.stake)return GAME.openPoker(Number(b.dataset.stake));
+      if(b.hasAttribute('data-poker')){
+        if(GAME.pokerLabel()==='继续牌局')return GAME.openPoker();
+        const panel=host.querySelector('.buyin');
+        if(panel){panel.remove();return}
+        b.insertAdjacentHTML('afterend','<div class="buyin"><b>每手带入小店金币</b><p>共三手，每手结束退回桌上余额。输光最多损失当手带入额。当前余额 '+s.coins+' 金币。</p>'+[300,1000,3000].map(n=>'<button data-stake="'+n+'" '+(s.coins<n?'disabled':'')+'>'+n+' 金币</button>').join('')+'</div>');
+        return;
+      }
       if (b.dataset.type) {
         if (!api.buy(b.dataset.type, bet))
           notice = s.tickets < 1 ? '服务满三位顾客后再来购票。' : '请检查金币余额和票面等级。';
@@ -18389,9 +18402,11 @@ function sceneLife(stage) {
   requestAnimationFrame(paint);
 }
 
-function openPoker() {
+function openPoker(stake) {
   if (!state.table) {
     if (MINIGAMES.rest() > 0) return showToast('休息 ' + Math.ceil(MINIGAMES.rest() / 1000) + ' 秒后开桌');
+    if(![300,1000,3000].includes(stake))return;
+    if(state.coins<stake)return showToast('还差 '+(stake-state.coins)+' 金币');
     const pool = [...D.CUSTOMERS, ...D.MYSTERY_CUSTOMERS].filter(
       (c) => !['kid', 'girl'].includes(c.id) && SPRITES['cust_' + c.id],
     );
@@ -18399,7 +18414,7 @@ function openPoker() {
       { length: 5 },
       () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id,
     );
-    state.table = { guests, round: Poker.create(), score: Array(6).fill(0) };
+    state.coins-=stake;state.table = { guests,stake, round: Poker.create(stake), score: Array(6).fill(0) };
   }
   closeAllModals();
   enterScene('lottery', 2);
@@ -18428,11 +18443,13 @@ function openPoker() {
     const r = session.round,
       done = r.done,
       final = done && r.hand === 3;
-    const chips = r.seats[0].chips;
+    const chips = r.seats[0].chips, stake=session.stake||300;
+    if(done&&session.stake&&!r.returned){state.coins+=chips;r.returned=true;renderAll()}
+    $('modal-lottery').querySelector('.modal-header h3').textContent='海湾牌桌　'+state.coins+' 金币';
     const ranks = ['高牌', '一对', '两对', '三条', '顺子', '同花', '葫芦', '四条', '同花顺'];
     const phase = { preflop: '翻牌前', flop: '翻牌', turn: '转牌', river: '河牌', showdown: '摊牌' };
     const opts = !done && r.turn === 0 ? Poker.actions(r) : [];
-    const tally = session.score.map((n, i) => n + (done ? r.seats[i].chips - 300 : 0));
+    const tally = session.score.map((n, i) => n + (done ? r.seats[i].chips - stake : 0));
     const rank = tally.filter((x) => x > tally[0]).length + 1;
     const winners = done ? r.winners.map((i) => names[i]).join('、') : '';
     const opponents = r.seats
@@ -18463,14 +18480,14 @@ function openPoker() {
     const status = done
       ? final
         ? '三手合计 ' + signed(tally[0]) + '　排名 ' + rank + '/6'
-        : '本手 ' + signed(chips - 300) + '　累计 ' + signed(tally[0])
+        : '本手 ' + signed(chips - stake) + '　累计 ' + signed(tally[0])
       : r.turn === 0
         ? '轮到你了'
         : names[r.turn] + ' 正在想…';
     host.innerHTML =
       '<div class="poker-room"><header>德州扑克　' +
       r.hand +
-      ' / 3 手　·　盲注 5 / 10 <button data-leave>离桌</button></header><div class="felt" style="background-image:url(' +
+      ' / 3 手　·　盲注 '+r.smallBlind+' / '+r.bigBlind+' <button data-leave>离桌</button></header><div class="felt" style="background-image:url(' +
       SPRITES.felt +
       ')">' +
       opponents +
@@ -18491,7 +18508,7 @@ function openPoker() {
       status +
       '</strong><div>' +
       (done
-        ? '<button data-next>' + (final ? '结束牌局' : '下一手') + '</button>'
+        ? '<button data-next>' + (final ? '结束牌局' : session.stake?'下一手 · 带入 '+stake+' 金币':'下一手') + '</button>'
         : opts.length
           ? opts
               .map(
@@ -18504,7 +18521,7 @@ function openPoker() {
                   '</button>',
               )
               .join('')
-          : '<small>五位电脑顾客 · 每手 300 筹码 · 不扣金币</small>') +
+          : '<small>五位电脑顾客 · '+(session.stake?'本手带入 '+stake+' 金币':'旧版练习局')+'</small>') +
       '</div></footer></div>';
     saveState();
     const move = (a) => {
@@ -18527,6 +18544,11 @@ function openPoker() {
           saveState();
           openTickets();
           return;
+        }
+        if(session.round!==r)return;
+        if(session.stake){
+          if(state.coins<stake)return showToast('还差 '+(stake-state.coins)+' 金币，可离桌后继续');
+          state.coins-=stake;
         }
         session.score = tally;
         session.round = Poker.next(r);

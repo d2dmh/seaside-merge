@@ -101,6 +101,7 @@
     return best;
   }
   function newHand(hand, dealer, chips) {
+    const stake=chips[0],SB=stake===3000?50:stake===1000?15:5,BB=SB*2;
     const d = shuffle(deck()),
       seats = Array.from({ length: N }, (_, i) => ({
         cards: [],
@@ -128,13 +129,13 @@
       currentBet: 0,
       minRaise: BB,
       actedThisStreet: [],
-      smallBlind: SB,
+      stake,smallBlind: SB,
       bigBlind: BB,
     };
     post(s, (dealer + 1) % N, SB);
     post(s, (dealer + 2) % N, BB);
     s.currentBet = Math.max(...seats.map((x) => x.bet));
-    s.minRaise = BB;
+    s.minRaise = s.bigBlind;
     s.turn = findNext(s, (dealer + 3) % N);
     advanceIfLocked(s);
     return s;
@@ -183,7 +184,7 @@
       x.acted = false;
     });
     s.currentBet = 0;
-    s.minRaise = BB;
+    s.minRaise = s.bigBlind;
     s.actedThisStreet = [];
     s.turn = findNext(s, (s.dealer + 1) % N);
     advanceIfLocked(s);
@@ -266,7 +267,7 @@
     else out.push({ type: 'check' });
     const maxTo = p.bet + p.chips;
     if (maxTo > s.currentBet) {
-      const minTo = s.currentBet === 0 ? BB : s.currentBet + s.minRaise;
+      const minTo = s.currentBet === 0 ? s.bigBlind : s.currentBet + s.minRaise;
       if (maxTo >= minTo) out.push({ type: 'raise', amount: minTo });
       out.push({ type: 'allin', amount: maxTo });
     }
@@ -289,7 +290,7 @@
       const target = type === 'allin' ? p.bet + p.chips : Number(a.amount);
       if (!Number.isFinite(target) || target <= old || target > p.bet + p.chips)
         throw new Error('invalid raise amount');
-      const minTo = old === 0 ? BB : old + s.minRaise;
+      const minTo = old === 0 ? s.bigBlind : old + s.minRaise;
       if (type === 'raise' && target < minTo) throw new Error('raise below minimum');
       put = target - p.bet;
     }
@@ -344,13 +345,13 @@
       return opts.find((x) => x.type === 'allin');
     return call || check || fold;
   }
-  function create() {
-    return newHand(1, 0, Array(N).fill(START));
+  function create(stake=START) {
+    return newHand(1, 0, Array(N).fill(stake));
   }
   function next(s) {
     if (!s.done) throw new Error('current hand is not finished');
     if (s.hand >= 3) return s;
-    return newHand(s.hand + 1, (s.dealer + 1) % N, Array(N).fill(START));
+    return newHand(s.hand + 1, (s.dealer + 1) % N, Array(N).fill(s.stake||START));
   }
   const api = { create, actions, act, next, ai, evaluate };
   root.Poker = api;

@@ -41,3 +41,13 @@ assert.equal(
   1785,
 );
 console.log('poker engine checks passed');
+for(const stake of [300,1000,3000]){
+ let r=Poker.create(stake);
+ for(let j=1;j<=3;j++){
+  assert.equal(r.hand,j);
+  for(let n=0;!r.done&&n<500;n++)Poker.act(r,Poker.ai(r));
+  assert(r.done);
+  assert.equal(r.seats.reduce((sum,x)=>sum+x.chips,0),6*stake);
+  r=Poker.next(r);
+ }
+}
