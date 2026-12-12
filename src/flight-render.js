@@ -133,6 +133,11 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
         height,
       );
     }
+    if(e.warning){
+      const dx=Math.cos(e.warning.angle),dy=Math.sin(e.warning.angle);
+      ctx.save();ctx.strokeStyle='#ffd9aa';ctx.globalAlpha=.7;ctx.setLineDash([3,4]);ctx.beginPath();
+      ctx.moveTo(x+dx*r,y+dy*r);ctx.lineTo(x+dx*(r+32),y+dy*(r+32));ctx.stroke();ctx.restore();
+    }
     if (e.flash > 0) {
       ctx.globalAlpha = clamp(e.flash, 0, 1) * 0.65;
       ctx.fillStyle = '#fff4dd';

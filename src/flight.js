@@ -1,6 +1,9 @@
 // Each sortie owns its simulation, draft choices and input listeners.
 window.startFlight = function startFlight(arena, level, reward, drawSprite) {
-  const { canvas, ctx, wrap, stat } = arena;
+  const { canvas, ctx } = arena;
+  const hud = window.flightUI(arena, level, reward);
+  const bossTime = 60;
+  const difficulty = Math.min(5, Math.max(0,level-1));
   const player = { x: 195, y: 510, hp: 5, inv: 0 };
   const mods = { spread: 0, pierce: 0, missile: 0, wing: 0 };
   const v = {
@@ -16,9 +19,9 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   };
   const perks = {
     spread: ['扇形机炮', '主炮向两侧展开，每级再增加两道火线。'],
-    pierce: ['贯穿光矛', '主炮变为蓝白光矛，可连续穿透更多目标。'],
-    missile: ['寻敌蜂群', '周期发射转向导弹，击落敌机还会追加一轮。'],
-    wing: ['护航僚机', '两翼出动僚机，交叉火线覆盖主炮两侧。'],
+    pierce: ['贯穿光矛', '主炮变为蓝白光矛，每级增加穿透数与直线伤害。'],
+    missile: ['寻敌蜂群', '发射追踪导弹，连续击落可追加齐射，间隔至少 1 秒。'],
+    wing: ['护航僚机', '两翼出动僚机，交叉火线覆盖两侧，每级提升僚机射速。'],
   };
   let kills = 0,
     score = 0,
@@ -27,7 +30,11 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     nextShot = 0,
     nextMissile = 0,
     nextEnemyShot = 5;
-  let nextDraft = 12,
+  let draftStart = 0,
+    draftKills = 0,
+    lastSalvo = -2,
+    nextWing = 0,
+    nextDraft = 8,
     draftCount = 0,
     bossStarted = false,
     ended = false,
@@ -42,7 +49,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const limit = (n, a, b) => Math.max(a, Math.min(b, n));
   const nearest = (x, y) =>
     v.foes
-      .filter((e) => e.hp > 0)
+      .filter((e) => e.hp > 0 && e.y>0 && !(e.kind==='boss' && v.foes.some(f=>f.kind==='turret'&&f.hp>0)))
       .reduce(
         (pick, e) =>
           !pick ||
@@ -104,42 +111,20 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     choosing = true;
     pointer = null;
     keys.clear();
-    const panel = document.createElement('div');
-    panel.className = 'flight-draft';
     const choices = Object.keys(perks).filter((k) => mods[k] < 4);
     for (let i = choices.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [choices[i], choices[j]] = [choices[j], choices[i]];
     }
-    panel.innerHTML =
-      '<h3>选择战机改装</h3>' +
-      choices
-        .slice(0, 3)
-        .map(
-          (k) =>
-            '<button data-perk="' +
-            k +
-            '"><b>' +
-            perks[k][0] +
-            ' · ' +
-            (mods[k] + 1) +
-            '</b><small>' +
-            perks[k][1] +
-            '</small></button>',
-        )
-        .join('');
-    wrap.appendChild(panel);
-    panel.onclick = (e) => {
-      const k = e.target.closest('button')?.dataset.perk;
-      if (!choosing || !k) return;
+    hud.draft(choices.slice(0,3),mods,perks,(k)=>{
+      if(!choosing || !choices.slice(0,3).includes(k))return;
       mods[k]++;
       draftCount++;
-      nextDraft = v.t + 20;
+      draftStart=v.t;draftKills=kills;nextDraft=v.t+12;
       choosing = false;
       previous = undefined;
       player.inv = Math.max(player.inv, 0.9);
-      panel.remove();
-    };
+    });
   }
   function foe(kind, x, y, hp, r, slot = 0) {
     const e = {
@@ -205,7 +190,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       return;
     }
     if (e.kind === 'turret') return;
-    missiles(e.x, e.y);
+    if(v.t-lastSalvo>=1 && mods.missile){missiles(e.x,e.y);lastSalvo=v.t;}
     // Stagger blast damage so the detonation visibly travels through the formation.
     chains.push({ x: e.x, y: e.y, at: v.t + 0.095 });
   }
@@ -250,29 +235,28 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       55,
       590,
     );
-    if (!bossStarted && v.t >= 145) {
+    if (!bossStarted && v.t >= bossTime) {
       bossStarted = true;
       v.foes = [];
       v.bullets = [];
       chains = [];
-      foe('boss', 195, -70, 60 + Math.min(level, 10) * 2, 32);
+      foe('boss', 195, -70, 52 + difficulty*5, 32);
       for (const side of [-1, 1])
-        foe('turret', 195 + side * 55, -45, 14, 19, side);
+        foe('turret', 195 + side * 55, -45, 10+difficulty, 19, side);
       arena.toast('先拆两翼炮塔，再攻击核心');
     }
     if (!bossStarted && v.t >= nextWave) {
       wave++;
-      nextWave = v.t + Math.max(0.95, 2.25 - v.t * 0.008);
-      const x = wave === 1 ? 195 : 72 + Math.random() * 246;
-      for (let i = -1; i <= 1; i++)
-        foe(
-          wave % 5 === 0 ? 'elite' : 'scout',
-          x + i * 38,
-          -24 - Math.abs(i) * 17,
-          wave % 5 === 0 ? 4 : 1,
-          15,
-          i,
-        );
+      nextWave=v.t+Math.max(1.1,2.1-v.t*.007-difficulty*.045);
+      const x=wave===1?195:82+Math.random()*226;
+      // Tight wedges reward splash; columns reward piercing; wide pairs reward lateral coverage.
+      const lanes=wave%4===2 ? [[0,0],[0,-38],[0,-76]]
+        : wave%4===3 ? [[-65,0],[65,-12]]
+        : [[0,0],[-38,-19],[38,-19]];
+      for(const [dx,dy] of lanes){
+        const armored=v.t>12 && dx===0 && wave%3===0;
+        foe(armored?'elite':'scout',x+dx,-24+dy,armored?4+difficulty:1,armored?20:15);
+      }
     }
     const core = v.foes.find((e) => e.kind === 'boss');
     for (const e of v.foes) {
@@ -284,7 +268,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
         e.x = core.x + 55 * e.slot;
         e.y = core.y + 16;
       } else {
-        e.y += dt * (64 + Math.min(40, v.t * 0.27));
+        e.y += dt * (60 + Math.min(35,v.t*.30) + difficulty*2);
         e.x = e.home + Math.sin(e.y * 0.014 + wave * 0.02) * 13;
       }
       if (e.hp > 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 7)
@@ -296,7 +280,12 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       const shooters = v.foes.filter((e) => e.hp > 0 && e.y > 25 && e.y < 400);
       const gun = shooters[Math.floor(Math.random() * shooters.length)];
       if (gun) {
-        const aim = Math.atan2(player.y - gun.y, player.x - gun.x);
+        gun.warning = {at:v.t+.45, angle:Math.atan2(player.y-gun.y,player.x-gun.x)};
+      }
+    }
+    for(const gun of v.foes){
+      if(gun.warning && v.t>=gun.warning.at && gun.hp>0){
+        const aim=gun.warning.angle;delete gun.warning;
         for (const offset of bossStarted ? [-0.34, 0, 0.34] : [0])
           v.bullets.push({
             x: gun.x,
@@ -316,11 +305,13 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
           Math.sin(a) * 440,
           -Math.cos(a) * 440,
           mods.pierce ? 'pierce' : 'bolt',
-          1,
+          (i===0 ? 1 : .72) + mods.pierce*(i===0?.55:.22),
           1 + mods.pierce,
         );
       }
-      if (mods.wing)
+    }
+    if(mods.wing && v.t>=nextWing){
+      nextWing=v.t+ .50/(1+.34*(mods.wing-1));
         for (const side of [-1, 1])
           shoot(
             player.x + side * 32,
@@ -328,7 +319,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
             -side * 43,
             -430,
             'wing',
-            mods.wing,
+            1.2,
           );
     }
     if (mods.missile && v.t >= nextMissile) {
@@ -390,15 +381,16 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       (b) => !b.spent && b.y < 650 && b.y > -20 && b.x > -10 && b.x < 400,
     );
     if (player.hp <= 0) finish(false);
-    else if (!bossStarted && draftCount < 7 && v.t >= nextDraft) draft();
+    else if (!bossStarted && draftCount < 6 && (v.t>=nextDraft || (v.t-draftStart>=6 && kills-draftKills>=8+draftCount*2))) draft();
     if (v.t - lastBlast > 1) v.combo = 0;
-    stat.textContent =
-      '装甲 ' +
-      player.hp +
-      '/5 · 击落 ' +
-      kills +
-      ' · ' +
-      (bossStarted ? '旗舰决战' : Math.ceil(145 - v.t) + ' 秒迎敌旗舰');
+    const remainSec = Math.max(0, Math.ceil(bossTime - v.t));
+    const stageName = v.t < 18 ? '前哨编队' : v.t < 40 ? '拦截机群' : '旗舰前卫';
+    const phase = bossStarted
+      ? (v.foes.some(e=>e.kind==='turret') ? '击破两翼炮塔' : '攻击旗舰核心')
+      : `${stageName} · ${remainSec}s`;
+    const progress = bossStarted ? 1 : v.t / bossTime;
+    hud.update(player.hp,kills,phase,progress);
+
   }
   function loop(now) {
     if (!choosing && !ended && !document.hidden)
@@ -418,6 +410,6 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     window.removeEventListener('keydown', keydown);
     window.removeEventListener('keyup', keyup);
     window.removeEventListener('blur', blur);
-    wrap.querySelector('.flight-draft')?.remove();
+    hud.close();
   };
 };

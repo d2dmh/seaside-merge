@@ -370,3 +370,41 @@
 .flight-draft h3{margin:0 0 5px;text-align:center;font-size:18px}
 .flight-draft button{display:grid;text-align:left;gap:4px;padding:11px;border:1px solid #9c8964;border-radius:8px;background:linear-gradient(110deg,#1f4851,#17313e);color:#faf0d5}
 .flight-draft small{color:#c7dad8;line-height:1.4}
+
+/* 海隼专属战斗界面：优先给纵向战场留出手机屏幕空间。 */
+.modal-arcade .modal-content{max-height:96dvh}
+.modal-arcade #arcade-modal-body{min-height:0}
+.modal-arcade .arcade-game{height:min(86dvh,820px);min-height:0;gap:6px}
+.flight-instruments{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;align-items:center;gap:12px;padding:8px 11px;border:1px solid rgba(145,221,226,.26);border-radius:13px;background:linear-gradient(110deg,rgba(7,30,46,.96),rgba(16,48,62,.92));color:#f1fbfa;font-family:system-ui,sans-serif}
+.flight-readout{display:flex;min-width:0;flex-direction:column;gap:3px}
+.flight-readout>span,.flight-readout small{color:#a8c9cd;font-size:10px;font-weight:800;letter-spacing:.08em}
+.flight-readout b{font-size:14px;line-height:1.15}
+.flight-armor{display:flex;gap:3px}
+.flight-armor i{display:block;width:15px;height:7px;border:1px solid #72e3d1;border-radius:2px;background:#47c9b5;box-shadow:0 0 7px #42d5bd55}
+.flight-armor i.spent{border-color:#55717a;background:#243b47;box-shadow:none}
+.flight-range>b{height:5px;overflow:hidden;border-radius:8px;background:#294853}
+.flight-range>b i{display:block;width:0;height:100%;background:linear-gradient(90deg,#48d6c0,#f5ca68);transition:width .2s}
+.flight-range small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0}
+.flight-score{text-align:right}
+.flight-score small{color:#ffdb84;letter-spacing:0}
+.modal-arcade .arcade-canvas-wrap{flex:1;min-height:0;border-radius:15px}
+.modal-arcade .arcade-canvas-wrap canvas{border-radius:14px}
+.flight-draft-tactical{z-index:4;gap:10px;padding:clamp(12px,4vw,24px);background:rgba(3,15,27,.86);backdrop-filter:blur(5px);font-family:system-ui,sans-serif;color:#f3fbfa}
+.flight-draft-head{text-align:center;margin-bottom:3px}
+.flight-draft-head small{color:#91d5d4;font-size:10px;font-weight:900;letter-spacing:.16em}
+.flight-draft-head h3{margin:4px 0;font-size:21px;letter-spacing:.04em}
+.flight-draft-head p{margin:0;color:#b0c8ce;font-size:12px}
+.flight-draft-tactical button{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid rgba(135,205,210,.42);border-radius:12px;background:linear-gradient(110deg,rgba(20,60,75,.98),rgba(13,36,52,.98));color:#f3fbfa;box-shadow:inset 0 1px rgba(255,255,255,.08);cursor:pointer}
+.flight-draft-tactical button:active{transform:scale(.985);border-color:#ffcf73}
+.flight-choice-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+.flight-choice-copy small{color:#9fd2d3;font-size:10px;letter-spacing:.06em}
+.flight-choice-copy b{font-size:15px}
+.flight-choice-copy em{color:#c3d5d8;font-size:11px;font-style:normal;line-height:1.35}
+.flight-draft-tactical button>strong{color:#ffda8a;font-size:11px;white-space:nowrap}
+.flight-trajectory{position:relative;display:block;height:44px;overflow:hidden;border:1px solid rgba(146,214,218,.2);border-radius:8px;background:radial-gradient(ellipse at 50% 110%,#51bec533,transparent 65%),#0c2838}
+.flight-trajectory:before{position:absolute;bottom:3px;left:50%;width:7px;height:7px;border-radius:50%;background:#ffe08b;content:"";transform:translateX(-50%);box-shadow:0 0 8px #ffcf61}
+.flight-trajectory i{position:absolute;bottom:10px;left:50%;width:2px;height:30px;background:linear-gradient(#7bf5df,#70dfe966);transform-origin:bottom center}
+.trajectory-0 i:nth-child(1){transform:rotate(-28deg)}.trajectory-0 i:nth-child(2){transform:rotate(0)}.trajectory-0 i:nth-child(3){transform:rotate(28deg)}
+.trajectory-1 i:nth-child(1){height:26px;transform:rotate(-8deg)}.trajectory-1 i:nth-child(2){height:34px;transform:rotate(0)}.trajectory-1 i:nth-child(3){height:26px;transform:rotate(8deg)}
+.trajectory-2 i:nth-child(1){height:24px;transform:rotate(-34deg);border-radius:100%}.trajectory-2 i:nth-child(2){height:30px;transform:rotate(0)}.trajectory-2 i:nth-child(3){height:24px;transform:rotate(34deg);border-radius:100%}
+@media(max-width:420px){.modal-arcade .arcade-game{height:84dvh}.flight-instruments{gap:8px;padding:7px 9px}.flight-armor i{width:12px}.flight-draft-tactical button{grid-template-columns:48px minmax(0,1fr) auto;gap:8px;padding:10px}.flight-trajectory{height:40px}}
