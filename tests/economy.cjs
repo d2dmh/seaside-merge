@@ -7,7 +7,7 @@ const source = html
   .slice(html.indexOf('// ===== data.js'), html.indexOf("window.addEventListener('DOMContentLoaded'"))
   .replace(
     '    init,\n    recordStat:',
-    `    inject(s){state=s;showToast=celebrate=()=>{}},soldToday,purchaseOnce,budgetRate,weightedStars,review,usesLeft,spendSkill,replacement,issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
+    `    inject(s){state=s;showToast=celebrate=()=>{}},soldToday,purchaseOnce,budgetRate,weightedStars,review,usesLeft,spendSkill,replacement,issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,sleepEnergy,furnitureEnergy,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
     init,
     recordStat:`,
   );
@@ -48,6 +48,13 @@ const fresh = () => ({
   ticketProgress: 0,
   tickets: 0,
 });
+for (const lv of [1, 2, 5, 10, 15, 20, 30]) {
+  game.inject({playerLv: lv});
+  assert.equal(game.sleepEnergy(), 50 + (lv - 1) * 5);
+  assert.equal(game.furnitureEnergy(1), 8 + 2 * Math.floor(lv / 5));
+  assert.equal(game.furnitureEnergy(2), 0);
+  assert.equal(d.getLevelMilestone(lv).rewards.stamina, lv === 1 ? 0 : 20 + 5 * lv);
+}
 const s = fresh();
 game.inject(s);
 assert.equal(game.blueGoods.length, 15);
@@ -96,7 +103,7 @@ s.garden.builds = [0];
 assert.equal(game.cropSeconds(0), 67);
 assert.equal(game.harvestPrize(0)[0], 16);
 assert.equal(game.mealReward(3), 336);
-assert.deepEqual([...game.pearlReward(2)], [25, 17]);
+assert.deepEqual([...game.pearlReward(2)], [84, 17]);
 assert.equal(game.expeditionMinutes(), 20);
 assert.equal(game.expeditionGold(), 38);
 const o = { vip: true, reqs: [{ level: 5 }], customerId: 'test', coins: 100 };

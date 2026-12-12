@@ -1014,7 +1014,7 @@ const supplies = [
   ['岛民票夹', 240, '幸运值 +20，不增加票数。'],
   ['银色托盘', 190, '下一单额外增加 30% 金币，最高加 250 金币。'],
   ['绯红沙漏', 110, '最着急的一位顾客多等 90 秒。'],
-  ['轻快鞋', 140, '恢复 3 体力，再增加 5 次狂暴产出。'],
+  ['轻快鞋', 140, '恢复 25 体力，再增加 5 次狂暴产出。'],
 ].map(([name, costCoins, desc], i) => ({
   id: 'supply' + i,
   name,
@@ -1086,7 +1086,7 @@ function useSupply(id) {
       state.orders.reduce((a, b) => (a.left < b.left ? a : b)).left += 90;
       break;
     case 11:
-      state.stamina += 3;
+      state.stamina += 25;
       state.frenzyCharges += 5;
       break;
   }
@@ -1113,7 +1113,7 @@ function refreshOrder(i) {
   const o = generateOrder(state, i);
   o.coins = Math.round(o.coins * 1.25);
   state.orders[i] = o;
-  state.stamina += 2;
+  state.stamina += 10;
   state.propsBag.refresh_watch--;
   activeProp = null;
   saveState();
@@ -1191,7 +1191,7 @@ function use(id) {
 
       break;
     case 'stamina_feast':
-      state.stamina += 6;
+      state.stamina += 60;
       break;
     case 'vip_perfume':
       if (state.orders[2].vip || !vipChance(state)) return showToast('请先确认贵宾名额、好评度和第三位席位');

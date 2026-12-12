@@ -133,7 +133,7 @@ function mealReward(i) {
 }
 function pearlReward(i) {
   const f = 1 + talent('pearls');
-  return [Math.round([4,9,18][i]*f), Math.round([2, 5, 12][i] * f)];
+  return [Math.round([15,30,60][i]*f), Math.round([2, 5, 12][i] * f)];
 }
 function cropSeconds(i) {
   const reduction = Math.min(0.5, gardenBonus('farm') + talent('farm_time') + (ownsBlue(11) ? 0.1 : 0));
@@ -488,7 +488,7 @@ function yardView(g) {
           else sheet = '领养';
         })
       : '') +
-    (state.night ? button('睡到明天', sleepNight) : button('今日手记', () => page('手记'))) +
+    (state.night ? button(sleepLabel(), sleepNight) : button('今日手记', () => page('手记'))) +
     '</div>' +
     (sheet === '家具箱'
       ? popup(
@@ -1100,7 +1100,7 @@ function petView(g) {
     button(caring ? '收起' : '照顾', () => (caring = !caring)) +
     button('伙伴们', () => (sheet = '伙伴们')) +
     button('领养', () => (sheet = '领养')) +
-    (state.night ? button('睡到明天', sleepNight) : '');
+    (state.night ? button(sleepLabel(), sleepNight) : '');
   const tools = [
     ['摸摸头', 0],
     ['喂食', 1],
@@ -1532,19 +1532,28 @@ function gardenBind(el) {
 }
 
 // 百分比坐标随视窗缩放；旧版的六个格位仅在迁移时使用。
+function furnitureEnergy(i) {
+  const base = {1: 8, 5: 10, 8: 6, 11: 15}[i];
+  return base ? base + 2 * Math.floor(state.playerLv / 5) : 0;
+}
+function furnitureLabel(i) {
+  if (i === 0) return sleepLabel();
+  const amount = furnitureEnergy(i);
+  return roomItems[i][2] + (amount ? ' · 体力 +' + amount : '');
+}
 const roomItems = [
-  ['贝壳床', 0, '睡到明天 · 体力 +8', 44, 22, 23],
-  ['珊瑚沙发', 0, '歇脚 · 体力 +1', 39, 64, 49],
+  ['贝壳床', 0, '睡到明天', 44, 22, 23],
+  ['珊瑚沙发', 0, '歇脚', 39, 64, 49],
   ['留声机', 125, '听唱片 · 幸运 +10', 17, 70, 24],
   ['小海湾鱼缸', 180, '喂鱼 · 金币 +3', 19, 15, 53],
   ['散尾葵', 60, '浇花 · 速生种子 +1', 25, 87, 15],
-  ['午茶桌', 95, '下午茶 · 体力 +1', 23, 58, 67],
+  ['午茶桌', 95, '下午茶', 23, 58, 67],
   ['橡木书柜', 210, '读游记 · 幸运 +3', 29, 51, 14],
   ['暖光落地灯', 80, '开灯 · 幸运 +5', 28, 42, 36],
-  ['花织毯', 75, '伸展 · 体力 +1', 58, 58, 64],
+  ['花织毯', 75, '伸展', 58, 58, 64],
   ['鎏金穿衣镜', 245, '整理仪容 · 全员耐心 +10 秒', 26, 89, 39],
   ['绣球花篮', 90, '摘花 · 金币 +2', 13, 32, 59],
-  ['海风钢琴', 320, '弹奏 · 体力 +2', 33, 19, 80],
+  ['海风钢琴', 320, '弹奏', 33, 19, 80],
   ['童梦宝箱', 390, '寻宝 · 红钻 +1', 18, 83, 81],
 ];
 let roomEffect = null,
@@ -1594,10 +1603,10 @@ function cottageView(g) {
     home.used = [];
   }
   const pieces = roomItems
-    .map(([name, , effect, size], i) => {
+    .map(([name, , , size], i) => {
       const pos = home.positions[i];
       if (!pos || pos.stored) return '';
-      const label = i && home.used.includes(i) ? '今日已领' : effect;
+      const label = i && home.used.includes(i) ? '今日已领' : furnitureLabel(i);
       return (
         '<button class="house-piece" aria-label="' +
         name +
@@ -1641,7 +1650,7 @@ function cottageView(g) {
           row(
             'indoor0',
             '结束第 ' + state.day + ' 天',
-            '营业满 4 分钟可提前打烊。睡醒补充 8 体力，订单保留。',
+            '营业满 4 分钟可提前打烊。睡醒补充 ' + sleepEnergy() + ' 体力，订单保留。',
             button('睡到明天', passNight),
           ),
         )
@@ -1649,12 +1658,12 @@ function cottageView(g) {
         ? popup(
             '小屋家具',
             roomItems
-              .map(([name, price, tip, , x, y], i) => {
+              .map(([name, price, , , x, y], i) => {
                 const pos = home.positions[i];
                 return row(
                   'indoor' + i,
                   name,
-                  tip,
+                  furnitureLabel(i),
                   pos
                     ? button(i === 0 ? '床归位' : pos.stored ? '摆放' : '收回', () => {
                         if (!i || pos.stored) {
@@ -1813,17 +1822,14 @@ function cottageBind(el, g) {
       return;
     }
     home.used.push(i);
-    if (i < 2) grantHome(1);
+    if (furnitureEnergy(i)) grantHome(furnitureEnergy(i));
     if (i === 2) state.luck = Math.min(100, state.luck + 10);
     if (i === 3) state.coins += 3;
     if (i === 4) g.seeds++;
-    if (i === 5) grantHome(1);
     if (i === 6) state.luck = Math.min(100, state.luck + 3);
     if (i === 7) state.luck = Math.min(100, state.luck + 5);
-    if (i === 8) grantHome(1);
     if (i === 9) state.orders.forEach(o=>o.left+=10);
     if (i === 10) state.coins += 2;
-    if (i === 11) grantHome(2);
     if (i === 12) state.diamonds++;
     roomEffect = i;
     saveState();
@@ -1833,7 +1839,7 @@ function cottageBind(el, g) {
     if (anchor) {
       const hint = document.createElement('strong');
       hint.className = 'room-hint';
-      hint.textContent = roomItems[i][2].split(' · ').pop();
+      hint.textContent = furnitureLabel(i).split(' · ').pop();
       const wrap = anchor.parentElement;
       wrap.append(hint);
       hint.style.left = Math.max(18, Math.min(82, home.positions[i].x)) + '%';

@@ -9262,7 +9262,7 @@ window.GAME_DATA = {
       cost: 1,
       tag: '免差评换单+体力',
       tagColor: '#5c6bc0',
-      desc: '点选任意一位顾客免差评礼貌换单，立刻招来满耐心且赏金 +25% 的新客人，并恢复 ⚡+2 体力！',
+      desc: '点选任意一位顾客免差评礼貌换单，立刻招来满耐心且赏金 +25% 的新客人，并恢复 10 点体力！',
       needTarget: 'order'
     },
     {
@@ -9280,7 +9280,7 @@ window.GAME_DATA = {
       cost: 2,
       tag: '秒充⚡6体力',
       tagColor: '#0284c7',
-      desc: '饮下海神甘露，无需进小游戏，当场直接灌注 ⚡+6 满溢体力！',
+      desc: '立即恢复 60 点体力。',
       needTarget: 'instant'
     },
     {
@@ -9414,55 +9414,55 @@ window.GAME_DATA = {
       lv: 2,
       title: '新秀阳光甜水铺',
       unlockDesc: '解锁【×2 翻倍体力档（直出2级）】+ 票亭解锁【幽灵船灯塔寻宝】。可购买珍珠记忆（90 金币）。',
-      rewards: { stamina: 2, coins: 5, diamonds: 1, tickets: 0 }
+      rewards: { stamina: 30, coins: 5, diamonds: 1, tickets: 0 }
     },
     {
       lv: 3,
       title: '海湾口碑人气店',
       unlockDesc: '正式开启【神秘皇室贵宾造访特权】+ 全店顾客耐心时间永久 +15秒。',
-      rewards: { stamina: 2, coins: 8, diamonds: 1, tickets: 0, prop: 'refresh_watch' }
+      rewards: { stamina: 35, coins: 8, diamonds: 1, tickets: 0, prop: 'refresh_watch' }
     },
     {
       lv: 4,
       title: '金龙潮音游艺馆',
       unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【月夜岔路】。可购买海湾接果子（180 金币）。',
-      rewards: { stamina: 3, coins: 10, diamonds: 1, tickets: 0, prop: 'magnet_cube' }
+      rewards: { stamina: 40, coins: 10, diamonds: 1, tickets: 0, prop: 'magnet_cube' }
     },
     {
       lv: 5,
       title: '星耀假日名厨坊',
       unlockDesc: '解锁【名店星级分红：所有订单金币永久 +10%】+ 免费赠送 1 个保鲜仓库槽位！可用 80 金币开放宠物间。',
-      rewards: { stamina: 3, coins: 12, diamonds: 1, tickets: 0, prop: 'mystery_box', whSlot: 1 }
+      rewards: { stamina: 45, coins: 12, diamonds: 1, tickets: 0, prop: 'mystery_box', whSlot: 1 }
     },
     {
       lv: 6,
       title: '碧海皇家珍宝阁',
       unlockDesc: '解锁【神秘贵宾概率额外 +3%】+ 票亭等级幸运加成达到 +10。',
-      rewards: { stamina: 3, coins: 15, diamonds: 1, tickets: 0, prop: 'upgrade_star' }
+      rewards: { stamina: 50, coins: 15, diamonds: 1, tickets: 0, prop: 'upgrade_star' }
     },
     {
       lv: 7,
       title: '深海狂飙传奇店',
       unlockDesc: '解锁【×8 神话狂飙档（耗8体力直出4级棋子！）】+ 免费再赠 1 个仓库槽位！',
-      rewards: { stamina: 4, coins: 18, diamonds: 2, tickets: 0, prop: 'copy_mirror', whSlot: 1 }
+      rewards: { stamina: 55, coins: 18, diamonds: 2, tickets: 0, prop: 'copy_mirror', whSlot: 1 }
     },
     {
       lv: 8,
       title: '亚特兰蒂斯商会',
       unlockDesc: '解锁【双神秘贵宾同台特权（吧台可同时坐2位神秘皇室土豪！）】+ 订单金币再 +15%！',
-      rewards: { stamina: 4, coins: 20, diamonds: 2, tickets: 0, prop: 'royal_bell' }
+      rewards: { stamina: 60, coins: 20, diamonds: 2, tickets: 0, prop: 'royal_bell' }
     },
     {
       lv: 9,
       title: '黄金海王盛宴厅',
       unlockDesc: '解锁【街机大师荣耀：所有小游戏结算体力额外 +10%】！',
-      rewards: { stamina: 4, coins: 24, diamonds: 2, tickets: 0, prop: 'chain_wand' }
+      rewards: { stamina: 65, coins: 24, diamonds: 2, tickets: 0, prop: 'chain_wand' }
     },
     {
       lv: 10,
       title: '四海至尊海王圣殿',
       unlockDesc: '解锁【海王金冕终极特权：全店订单金币再 +25% & 票亭等级幸运加成达到 +18】！可用 150 金币开放厨房。',
-      rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0, prop: 'mythic_catalyst' }
+      rewards: { stamina: 70, coins: 30, diamonds: 2, tickets: 0, prop: 'mythic_catalyst' }
     }
   ],
 
@@ -9473,7 +9473,7 @@ window.GAME_DATA = {
       lv,
       title: `海王巅峰殿堂 · ${lv}阶`,
       unlockDesc: lv===15?"可用 280 金币开放珍珠湾。":lv===20?"可用 480 金币开放观星台。":"订单金币累计加成 +50%。",
-      rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0 }
+      rewards: { stamina: 20 + 5 * lv, coins: 30, diamonds: 2, tickets: 0 }
     };
   },
 
@@ -15313,7 +15313,7 @@ function mealReward(i) {
 }
 function pearlReward(i) {
   const f = 1 + talent('pearls');
-  return [Math.round([4,9,18][i]*f), Math.round([2, 5, 12][i] * f)];
+  return [Math.round([15,30,60][i]*f), Math.round([2, 5, 12][i] * f)];
 }
 function cropSeconds(i) {
   const reduction = Math.min(0.5, gardenBonus('farm') + talent('farm_time') + (ownsBlue(11) ? 0.1 : 0));
@@ -15668,7 +15668,7 @@ function yardView(g) {
           else sheet = '领养';
         })
       : '') +
-    (state.night ? button('睡到明天', sleepNight) : button('今日手记', () => page('手记'))) +
+    (state.night ? button(sleepLabel(), sleepNight) : button('今日手记', () => page('手记'))) +
     '</div>' +
     (sheet === '家具箱'
       ? popup(
@@ -16280,7 +16280,7 @@ function petView(g) {
     button(caring ? '收起' : '照顾', () => (caring = !caring)) +
     button('伙伴们', () => (sheet = '伙伴们')) +
     button('领养', () => (sheet = '领养')) +
-    (state.night ? button('睡到明天', sleepNight) : '');
+    (state.night ? button(sleepLabel(), sleepNight) : '');
   const tools = [
     ['摸摸头', 0],
     ['喂食', 1],
@@ -16712,19 +16712,28 @@ function gardenBind(el) {
 }
 
 // 百分比坐标随视窗缩放；旧版的六个格位仅在迁移时使用。
+function furnitureEnergy(i) {
+  const base = {1: 8, 5: 10, 8: 6, 11: 15}[i];
+  return base ? base + 2 * Math.floor(state.playerLv / 5) : 0;
+}
+function furnitureLabel(i) {
+  if (i === 0) return sleepLabel();
+  const amount = furnitureEnergy(i);
+  return roomItems[i][2] + (amount ? ' · 体力 +' + amount : '');
+}
 const roomItems = [
-  ['贝壳床', 0, '睡到明天 · 体力 +8', 44, 22, 23],
-  ['珊瑚沙发', 0, '歇脚 · 体力 +1', 39, 64, 49],
+  ['贝壳床', 0, '睡到明天', 44, 22, 23],
+  ['珊瑚沙发', 0, '歇脚', 39, 64, 49],
   ['留声机', 125, '听唱片 · 幸运 +10', 17, 70, 24],
   ['小海湾鱼缸', 180, '喂鱼 · 金币 +3', 19, 15, 53],
   ['散尾葵', 60, '浇花 · 速生种子 +1', 25, 87, 15],
-  ['午茶桌', 95, '下午茶 · 体力 +1', 23, 58, 67],
+  ['午茶桌', 95, '下午茶', 23, 58, 67],
   ['橡木书柜', 210, '读游记 · 幸运 +3', 29, 51, 14],
   ['暖光落地灯', 80, '开灯 · 幸运 +5', 28, 42, 36],
-  ['花织毯', 75, '伸展 · 体力 +1', 58, 58, 64],
+  ['花织毯', 75, '伸展', 58, 58, 64],
   ['鎏金穿衣镜', 245, '整理仪容 · 全员耐心 +10 秒', 26, 89, 39],
   ['绣球花篮', 90, '摘花 · 金币 +2', 13, 32, 59],
-  ['海风钢琴', 320, '弹奏 · 体力 +2', 33, 19, 80],
+  ['海风钢琴', 320, '弹奏', 33, 19, 80],
   ['童梦宝箱', 390, '寻宝 · 红钻 +1', 18, 83, 81],
 ];
 let roomEffect = null,
@@ -16774,10 +16783,10 @@ function cottageView(g) {
     home.used = [];
   }
   const pieces = roomItems
-    .map(([name, , effect, size], i) => {
+    .map(([name, , , size], i) => {
       const pos = home.positions[i];
       if (!pos || pos.stored) return '';
-      const label = i && home.used.includes(i) ? '今日已领' : effect;
+      const label = i && home.used.includes(i) ? '今日已领' : furnitureLabel(i);
       return (
         '<button class="house-piece" aria-label="' +
         name +
@@ -16821,7 +16830,7 @@ function cottageView(g) {
           row(
             'indoor0',
             '结束第 ' + state.day + ' 天',
-            '营业满 4 分钟可提前打烊。睡醒补充 8 体力，订单保留。',
+            '营业满 4 分钟可提前打烊。睡醒补充 ' + sleepEnergy() + ' 体力，订单保留。',
             button('睡到明天', passNight),
           ),
         )
@@ -16829,12 +16838,12 @@ function cottageView(g) {
         ? popup(
             '小屋家具',
             roomItems
-              .map(([name, price, tip, , x, y], i) => {
+              .map(([name, price, , , x, y], i) => {
                 const pos = home.positions[i];
                 return row(
                   'indoor' + i,
                   name,
-                  tip,
+                  furnitureLabel(i),
                   pos
                     ? button(i === 0 ? '床归位' : pos.stored ? '摆放' : '收回', () => {
                         if (!i || pos.stored) {
@@ -16993,17 +17002,14 @@ function cottageBind(el, g) {
       return;
     }
     home.used.push(i);
-    if (i < 2) grantHome(1);
+    if (furnitureEnergy(i)) grantHome(furnitureEnergy(i));
     if (i === 2) state.luck = Math.min(100, state.luck + 10);
     if (i === 3) state.coins += 3;
     if (i === 4) g.seeds++;
-    if (i === 5) grantHome(1);
     if (i === 6) state.luck = Math.min(100, state.luck + 3);
     if (i === 7) state.luck = Math.min(100, state.luck + 5);
-    if (i === 8) grantHome(1);
     if (i === 9) state.orders.forEach(o=>o.left+=10);
     if (i === 10) state.coins += 2;
-    if (i === 11) grantHome(2);
     if (i === 12) state.diamonds++;
     roomEffect = i;
     saveState();
@@ -17013,7 +17019,7 @@ function cottageBind(el, g) {
     if (anchor) {
       const hint = document.createElement('strong');
       hint.className = 'room-hint';
-      hint.textContent = roomItems[i][2].split(' · ').pop();
+      hint.textContent = furnitureLabel(i).split(' · ').pop();
       const wrap = anchor.parentElement;
       wrap.append(hint);
       hint.style.left = Math.max(18, Math.min(82, home.positions[i].x)) + '%';
@@ -18141,7 +18147,7 @@ const supplies = [
   ['岛民票夹', 240, '幸运值 +20，不增加票数。'],
   ['银色托盘', 190, '下一单额外增加 30% 金币，最高加 250 金币。'],
   ['绯红沙漏', 110, '最着急的一位顾客多等 90 秒。'],
-  ['轻快鞋', 140, '恢复 3 体力，再增加 5 次狂暴产出。'],
+  ['轻快鞋', 140, '恢复 25 体力，再增加 5 次狂暴产出。'],
 ].map(([name, costCoins, desc], i) => ({
   id: 'supply' + i,
   name,
@@ -18213,7 +18219,7 @@ function useSupply(id) {
       state.orders.reduce((a, b) => (a.left < b.left ? a : b)).left += 90;
       break;
     case 11:
-      state.stamina += 3;
+      state.stamina += 25;
       state.frenzyCharges += 5;
       break;
   }
@@ -18240,7 +18246,7 @@ function refreshOrder(i) {
   const o = generateOrder(state, i);
   o.coins = Math.round(o.coins * 1.25);
   state.orders[i] = o;
-  state.stamina += 2;
+  state.stamina += 10;
   state.propsBag.refresh_watch--;
   activeProp = null;
   saveState();
@@ -18318,7 +18324,7 @@ function use(id) {
 
       break;
     case 'stamina_feast':
-      state.stamina += 6;
+      state.stamina += 60;
       break;
     case 'vip_perfume':
       if (state.orders[2].vip || !vipChance(state)) return showToast('请先确认贵宾名额、好评度和第三位席位');
@@ -19304,7 +19310,7 @@ function storyCard() {
       ? button('回家聊聊', () => {
           if (s.garden) s.garden.tab = 0;
           page('家园');
-        }) + button('睡到明天 · 体力 +8', sleepNight)
+        }) + button(sleepLabel(), sleepNight)
       : '<p>小店营业时计时，入夜后订单保留。</p>') +
     extendOffer(true) +
     '<details><summary>翻看往日手记</summary>' +
@@ -19324,6 +19330,12 @@ function storyCard() {
     '</details></section>'
   );
 }
+function sleepEnergy() {
+  return 50 + 5 * (state.playerLv - 1);
+}
+function sleepLabel() {
+  return '睡到明天 · 体力 +' + sleepEnergy();
+}
 function sleepNight() {
   if (!state.night) return;
   const s = state;
@@ -19332,7 +19344,7 @@ function sleepNight() {
   s.vipToday = 0;
   s.night = false;
   s.seconds = 480;
-  s.stamina += 8;
+  s.stamina += sleepEnergy();
   s.openSeconds = 0;
   s.event = null;
   s.free = 0;
@@ -19341,7 +19353,7 @@ function sleepNight() {
   if (Math.random() < 0.2 || s.day === 2) {
     const n = Math.floor(Math.random() * 4);
     s.special = [
-      '清晨细雨 · 作物提前成熟',
+      '清晨细雨 · 作物提前成熟，额外体力 +10',
       '邮船来信 · 金币 +6',
       '海星潮 · 幸运 +8',
       '岛民节 · 30 秒内订单多付 10%',
@@ -19350,7 +19362,7 @@ function sleepNight() {
       s.garden?.plots.forEach((t) => {
         if (t) t.end = Date.now();
       });
-      s.stamina += 1;
+      s.stamina += 10;
     }
     if (n === 1) s.coins += 6;
     if (n === 3) s.festival = 30;
@@ -19360,7 +19372,7 @@ function sleepNight() {
   SFX.playWinStage();
   saveState();
   page('手记');
-  showToast('早安！体力 +8 · ' + s.special);
+  showToast('早安！体力 +' + sleepEnergy() + ' · ' + s.special);
 }
 function dayClock() {
   $('day-label').dataset.short = state.day + '日';

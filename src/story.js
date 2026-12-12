@@ -293,7 +293,7 @@ function storyCard() {
       ? button('回家聊聊', () => {
           if (s.garden) s.garden.tab = 0;
           page('家园');
-        }) + button('睡到明天 · 体力 +8', sleepNight)
+        }) + button(sleepLabel(), sleepNight)
       : '<p>小店营业时计时，入夜后订单保留。</p>') +
     extendOffer(true) +
     '<details><summary>翻看往日手记</summary>' +
@@ -313,6 +313,12 @@ function storyCard() {
     '</details></section>'
   );
 }
+function sleepEnergy() {
+  return 50 + 5 * (state.playerLv - 1);
+}
+function sleepLabel() {
+  return '睡到明天 · 体力 +' + sleepEnergy();
+}
 function sleepNight() {
   if (!state.night) return;
   const s = state;
@@ -321,7 +327,7 @@ function sleepNight() {
   s.vipToday = 0;
   s.night = false;
   s.seconds = 480;
-  s.stamina += 8;
+  s.stamina += sleepEnergy();
   s.openSeconds = 0;
   s.event = null;
   s.free = 0;
@@ -330,7 +336,7 @@ function sleepNight() {
   if (Math.random() < 0.2 || s.day === 2) {
     const n = Math.floor(Math.random() * 4);
     s.special = [
-      '清晨细雨 · 作物提前成熟',
+      '清晨细雨 · 作物提前成熟，额外体力 +10',
       '邮船来信 · 金币 +6',
       '海星潮 · 幸运 +8',
       '岛民节 · 30 秒内订单多付 10%',
@@ -339,7 +345,7 @@ function sleepNight() {
       s.garden?.plots.forEach((t) => {
         if (t) t.end = Date.now();
       });
-      s.stamina += 1;
+      s.stamina += 10;
     }
     if (n === 1) s.coins += 6;
     if (n === 3) s.festival = 30;
@@ -349,7 +355,7 @@ function sleepNight() {
   SFX.playWinStage();
   saveState();
   page('手记');
-  showToast('早安！体力 +8 · ' + s.special);
+  showToast('早安！体力 +' + sleepEnergy() + ' · ' + s.special);
 }
 function dayClock() {
   $('day-label').dataset.short = state.day + '日';

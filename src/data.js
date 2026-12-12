@@ -349,7 +349,7 @@ window.GAME_DATA = {
       cost: 1,
       tag: '免差评换单+体力',
       tagColor: '#5c6bc0',
-      desc: '点选任意一位顾客免差评礼貌换单，立刻招来满耐心且赏金 +25% 的新客人，并恢复 ⚡+2 体力！',
+      desc: '点选任意一位顾客免差评礼貌换单，立刻招来满耐心且赏金 +25% 的新客人，并恢复 10 点体力！',
       needTarget: 'order'
     },
     {
@@ -367,7 +367,7 @@ window.GAME_DATA = {
       cost: 2,
       tag: '秒充⚡6体力',
       tagColor: '#0284c7',
-      desc: '饮下海神甘露，无需进小游戏，当场直接灌注 ⚡+6 满溢体力！',
+      desc: '立即恢复 60 点体力。',
       needTarget: 'instant'
     },
     {
@@ -501,55 +501,55 @@ window.GAME_DATA = {
       lv: 2,
       title: '新秀阳光甜水铺',
       unlockDesc: '解锁【×2 翻倍体力档（直出2级）】+ 票亭解锁【幽灵船灯塔寻宝】。可购买珍珠记忆（90 金币）。',
-      rewards: { stamina: 2, coins: 5, diamonds: 1, tickets: 0 }
+      rewards: { stamina: 30, coins: 5, diamonds: 1, tickets: 0 }
     },
     {
       lv: 3,
       title: '海湾口碑人气店',
       unlockDesc: '正式开启【神秘皇室贵宾造访特权】+ 全店顾客耐心时间永久 +15秒。',
-      rewards: { stamina: 2, coins: 8, diamonds: 1, tickets: 0, prop: 'refresh_watch' }
+      rewards: { stamina: 35, coins: 8, diamonds: 1, tickets: 0, prop: 'refresh_watch' }
     },
     {
       lv: 4,
       title: '金龙潮音游艺馆',
       unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【月夜岔路】。可购买海湾接果子（180 金币）。',
-      rewards: { stamina: 3, coins: 10, diamonds: 1, tickets: 0, prop: 'magnet_cube' }
+      rewards: { stamina: 40, coins: 10, diamonds: 1, tickets: 0, prop: 'magnet_cube' }
     },
     {
       lv: 5,
       title: '星耀假日名厨坊',
       unlockDesc: '解锁【名店星级分红：所有订单金币永久 +10%】+ 免费赠送 1 个保鲜仓库槽位！可用 80 金币开放宠物间。',
-      rewards: { stamina: 3, coins: 12, diamonds: 1, tickets: 0, prop: 'mystery_box', whSlot: 1 }
+      rewards: { stamina: 45, coins: 12, diamonds: 1, tickets: 0, prop: 'mystery_box', whSlot: 1 }
     },
     {
       lv: 6,
       title: '碧海皇家珍宝阁',
       unlockDesc: '解锁【神秘贵宾概率额外 +3%】+ 票亭等级幸运加成达到 +10。',
-      rewards: { stamina: 3, coins: 15, diamonds: 1, tickets: 0, prop: 'upgrade_star' }
+      rewards: { stamina: 50, coins: 15, diamonds: 1, tickets: 0, prop: 'upgrade_star' }
     },
     {
       lv: 7,
       title: '深海狂飙传奇店',
       unlockDesc: '解锁【×8 神话狂飙档（耗8体力直出4级棋子！）】+ 免费再赠 1 个仓库槽位！',
-      rewards: { stamina: 4, coins: 18, diamonds: 2, tickets: 0, prop: 'copy_mirror', whSlot: 1 }
+      rewards: { stamina: 55, coins: 18, diamonds: 2, tickets: 0, prop: 'copy_mirror', whSlot: 1 }
     },
     {
       lv: 8,
       title: '亚特兰蒂斯商会',
       unlockDesc: '解锁【双神秘贵宾同台特权（吧台可同时坐2位神秘皇室土豪！）】+ 订单金币再 +15%！',
-      rewards: { stamina: 4, coins: 20, diamonds: 2, tickets: 0, prop: 'royal_bell' }
+      rewards: { stamina: 60, coins: 20, diamonds: 2, tickets: 0, prop: 'royal_bell' }
     },
     {
       lv: 9,
       title: '黄金海王盛宴厅',
       unlockDesc: '解锁【街机大师荣耀：所有小游戏结算体力额外 +10%】！',
-      rewards: { stamina: 4, coins: 24, diamonds: 2, tickets: 0, prop: 'chain_wand' }
+      rewards: { stamina: 65, coins: 24, diamonds: 2, tickets: 0, prop: 'chain_wand' }
     },
     {
       lv: 10,
       title: '四海至尊海王圣殿',
       unlockDesc: '解锁【海王金冕终极特权：全店订单金币再 +25% & 票亭等级幸运加成达到 +18】！可用 150 金币开放厨房。',
-      rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0, prop: 'mythic_catalyst' }
+      rewards: { stamina: 70, coins: 30, diamonds: 2, tickets: 0, prop: 'mythic_catalyst' }
     }
   ],
 
@@ -560,7 +560,7 @@ window.GAME_DATA = {
       lv,
       title: `海王巅峰殿堂 · ${lv}阶`,
       unlockDesc: lv===15?"可用 280 金币开放珍珠湾。":lv===20?"可用 480 金币开放观星台。":"订单金币累计加成 +50%。",
-      rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0 }
+      rewards: { stamina: 20 + 5 * lv, coins: 30, diamonds: 2, tickets: 0 }
     };
   },
 
