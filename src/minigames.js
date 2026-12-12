@@ -130,7 +130,7 @@ window.MINIGAMES = (() => {
       `<div class="arcade-lobby"><p class="arcade-intro">海风正好，来玩一局！完成挑战即可领取体力奖励。</p><div class="arcade-cards">${GAMES.map(
         (g) => {
           const n = lv[g.key] || 1;
-          return `<button class="arcade-card ${g.color}" data-game="${g.key}"><span class="arcade-card-icon">${g.icon}</span><span class="arcade-card-copy"><b>${g.name}</b><small>第 ${n} 关 · ${g.desc}</small></span><span class="arcade-card-cta">⚡ +${g.reward(n)}<small>开玩 →</small></span></button>`;
+          return `<button class="arcade-card ${g.color}" data-game="${g.key}"><span class="arcade-card-icon" style="background-image:url('${ART.getSrc({ sea: 'tide_scene', fire: 'grill_scene', sun: 'ring_scene' }[g.color])}')" aria-hidden="true"></span><span class="arcade-card-copy"><b>${g.name}</b><small>第 ${n} 关 · ${g.desc}</small></span><span class="arcade-card-cta">⚡ +${g.reward(n)}<small>开玩 →</small></span></button>`;
         },
       ).join(
         '',
@@ -225,19 +225,7 @@ window.MINIGAMES = (() => {
       drawTime = performance.now();
     let pickup;
     function draw() {
-      bg(ctx, '#8edbe2', '#087e9b');
-      ctx.fillStyle = 'rgba(255,255,255,.17)';
-      for (let i = 0; i < 12; i++) {
-        ctx.beginPath();
-        ctx.arc((i * 57 + steps * 7) % 420, 70 + (i % 3) * 25, 18, 0, 7);
-        ctx.fill();
-      }
-      rounded(ctx, 18, 112, 354, 420, 24, 'rgba(4,65,85,.42)');
-      ctx.fillStyle = '#d8c29a';
-      ctx.fillRect(26, 467, 338, 56);
-      ctx.fillStyle = '#fff0c5';
-      ctx.font = 'bold 13px system-ui';
-      ctx.fillText('岸边 · 在此结算', 132, 502);
+      drawSprite(ctx, 'tide_scene', 0, 0, 390, 620);
       for (let r = 0; r < rows; r++)
         for (let c = 0; c < cols; c++) {
           const x = ox + c * size,
@@ -249,7 +237,7 @@ window.MINIGAMES = (() => {
             size - 6,
             size - 6,
             (r + c) % 2 ? 14 : 21,
-            (r + c) % 2 ? 'rgba(222,246,219,.24)' : 'rgba(255,255,255,.17)',
+            (r + c) % 2 ? 'rgba(222,246,219,.10)' : 'rgba(255,255,255,.06)',
           );
           if (loot[r][c] === '🟡') {
             ctx.save();
@@ -268,7 +256,21 @@ window.MINIGAMES = (() => {
             ctx.fillStyle = '#704923';
             ctx.fillText('金贝', x + 28, y + 48);
           } else if (loot[r][c]) {
-            if (!drawSprite(ctx, 'seafood_1', x + 7, y + 7, 43, 43)) {
+            if (
+              !drawSprite(
+                ctx,
+                {
+                  '🐚': 'shell_2',
+                  '⭐': 'shell_5',
+                  '🦀': 'seafood_3',
+                  '🦐': 'seafood_2',
+                }[loot[r][c]] || 'shell_1',
+                x + 7,
+                y + 7,
+                43,
+                43,
+              )
+            ) {
               ctx.font = '27px system-ui';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
@@ -281,7 +283,8 @@ window.MINIGAMES = (() => {
       drawTime = now;
       basketX += (pos.c - basketX) * follow;
       basketY += (pos.r - basketY) * follow;
-      const front = oy + (1 - time / tideMax) * rows * size;
+      const front =
+        130 + (1 - time / tideMax) * 365 + 22 * Math.sin(now / 1100);
       ctx.beginPath();
       for (let x = 0; x <= 390; x += 3) {
         const y =
@@ -291,19 +294,57 @@ window.MINIGAMES = (() => {
         if (!x) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
+      const shoreline = imageCache.get('tide_scene');
+      if (shoreline?.naturalWidth) {
+        ctx.save();
+        ctx.lineTo(390, 0);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.clip();
+        ctx.globalAlpha = 0.68;
+        ctx.drawImage(
+          shoreline,
+          0,
+          0,
+          shoreline.width,
+          shoreline.height * 0.14,
+          -3,
+          0,
+          396,
+          front + 8,
+        );
+        ctx.restore();
+      }
       ctx.strokeStyle = 'rgba(232,255,251,.85)';
       ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.lineTo(390, 110);
-      ctx.lineTo(0, 110);
+      ctx.lineTo(390, 0);
+      ctx.lineTo(0, 0);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(32,157,177,.26)';
+      const wash = ctx.createLinearGradient(0, front - 80, 0, front + 10);
+      wash.addColorStop(0, 'rgba(21,121,133,.62)');
+      wash.addColorStop(0.82, 'rgba(114,209,199,.49)');
+      wash.addColorStop(1, 'rgba(255,254,227,.76)');
+      ctx.fillStyle = wash;
       ctx.fill();
+      for (let i = 0; i < 100; i++) {
+        const x = (i * 63.41 + now * 0.009) % 390;
+        const y =
+          front +
+          7 * Math.sin(x / 36 + now / 530) +
+          2 * Math.sin(x / 12 - now / 390) -
+          (i % 9) * 1.8;
+        ctx.fillStyle =
+          'rgba(255,255,241,' + (0.23 + 0.22 * Math.sin(i + now / 330)) + ')';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 1 + (i % 5), 1 + (i % 2), 0, 0, 7);
+        ctx.fill();
+      }
       const bx = ox + basketX * size + 28,
         by = oy + basketY * size + 28;
       ctx.font = '30px system-ui';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+
       ctx.fillText('🧺', bx, by + 2 * Math.sin(now / 280));
       if (pickup) {
         const t = Math.min(1, (now - pickup.start) / 480);
@@ -426,7 +467,10 @@ window.MINIGAMES = (() => {
     ];
     const count = Math.min(3, 2 + Math.floor(level / 3));
     const shuffled = [...items].sort(() => Math.random() - 0.5);
-    const orders = shuffled.slice(0, count);
+    const orders = [
+      items[0],
+      ...shuffled.filter((item) => item !== items[0]),
+    ].slice(0, count);
     const stations = orders.map((it, i) => ({
       item: it,
       heat: rand(0.18, 0.42),
@@ -441,22 +485,7 @@ window.MINIGAMES = (() => {
       last = performance.now(),
       running = true;
     function draw() {
-      bg(ctx, '#302234', '#111622');
-      // 炭火台
-      rounded(ctx, 21, 150, 348, stations.length * 105 + 40, 23, '#503a3a');
-      rounded(ctx, 31, 160, 328, stations.length * 105 + 20, 17, '#28232a');
-      ctx.fillStyle = '#e27b48';
-      for (let i = 0; i < 8; i++) {
-        ctx.globalAlpha = 0.3 + Math.random() * 0.25;
-        ctx.beginPath();
-        ctx.ellipse(52 + i * 40, stations.length * 105 + 194, 14, 5, 0, 0, 7);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#c98855';
-      ctx.font = 'bold 12px system-ui';
-      ctx.textAlign = 'left';
-      ctx.fillText('炭火烤台', 38, 139);
+      drawSprite(ctx, 'grill_scene', 0, 0, 390, 620);
       stations.forEach((st, i) => {
         const y = st.y;
         rounded(
@@ -490,11 +519,21 @@ window.MINIGAMES = (() => {
         ctx.moveTo(77, y);
         ctx.lineTo(236, y);
         ctx.stroke();
-        for (let j = 0; j < 4; j++) {
-          const x = 91 + j * 43;
-          ctx.font = '26px system-ui';
-          ctx.textAlign = 'center';
-          ctx.fillText(st.item.icon, x, y + 7);
+        if (st.item === items[0]) {
+          const cooked = clamp(st.side * 0.48 + st.heat * 0.65, 0, 1);
+          for (let n = 0; n < 2; n++) {
+            const x = 67 + n * 83;
+            drawSprite(ctx, 'shrimp_raw', x, y - 26, 88, 49);
+            ctx.globalAlpha = cooked;
+            drawSprite(ctx, 'shrimp_cooked', x, y - 26, 88, 49);
+            ctx.globalAlpha = 1;
+          }
+        } else {
+          for (let j = 0; j < 3; j++) {
+            ctx.font = '32px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillText(st.item.icon, 93 + j * 56, y + 8);
+          }
         }
         ctx.restore();
         for (let k = 0; k < 5; k++) {
@@ -552,7 +591,9 @@ window.MINIGAMES = (() => {
         ctx.globalAlpha = 0.75;
         ctx.font = '34px system-ui';
         ctx.textAlign = 'center';
-        ctx.fillText(drag.item.icon, drag.x, drag.y);
+        if (drag.item === items[0])
+          drawSprite(ctx, 'shrimp_cooked', drag.x - 40, drag.y - 21, 80, 44);
+        else ctx.fillText(drag.item.icon, drag.x, drag.y);
         ctx.globalAlpha = 1;
       }
     }
@@ -666,27 +707,7 @@ window.MINIGAMES = (() => {
       targetDir = 1,
       aimX = 195;
     function draw() {
-      bg(ctx, '#8bd5df', '#126d83');
-      ctx.fillStyle = '#d5bc8a';
-      ctx.fillRect(0, 445, 390, 175);
-      ctx.fillStyle = '#f0ddae';
-      ctx.fillRect(0, 428, 390, 35);
-      ctx.fillStyle = '#986846';
-      ctx.fillRect(0, 460, 390, 9);
-      for (let i = 0; i < 7; i++) {
-        ctx.fillStyle = 'rgba(255,255,255,.18)';
-        ctx.beginPath();
-        ctx.ellipse(
-          (i * 83 + last / 50) % 430,
-          505 + (i % 2) * 42,
-          25,
-          4,
-          0,
-          0,
-          7,
-        );
-        ctx.fill();
-      }
+      drawSprite(ctx, 'ring_scene', 0, 0, 390, 620);
       rounded(ctx, 40, 115, 310, 18, 9, 'rgba(255,255,255,.16)');
       rounded(
         ctx,
@@ -710,27 +731,15 @@ window.MINIGAMES = (() => {
       ctx.fillStyle = '#ffe581';
       ctx.fillText('失手 ' + miss, 344, 72);
       // 随目标一起移动的奖品摊和中心环靶
-      rounded(ctx, targetX - 55, 265, 110, 120, 18, '#d57d4f');
-      rounded(ctx, targetX - 48, 276, 96, 87, 12, '#f7d69e');
-      const hasArt = drawSprite(ctx, 'ui_chest', targetX - 21, 290, 42, 42);
-      if (!hasArt) {
-        ctx.font = '41px system-ui';
-        ctx.textAlign = 'center';
-        ctx.fillText(
-          ['🧸', '🦆', '⭐', '🐙'][Math.floor(targetX / 85) % 4],
-          targetX,
-          325,
-        );
-      }
-      ctx.strokeStyle = '#d18b4d';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(targetX, 345, 25, 10, 0, 0, 7);
-      ctx.stroke();
-      ctx.fillStyle = '#723f36';
-      ctx.font = 'bold 11px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText('奖品摊', targetX, 380);
+      const elapsed = impact ? (last - impact.start) / 1000 : 2;
+      const wobble = impact?.contact
+        ? Math.exp(-elapsed * 7) * Math.sin(elapsed * 32) * impact.dir
+        : 0;
+      ctx.save();
+      ctx.translate(targetX, 358);
+      ctx.rotate(wobble * 0.24);
+      drawSprite(ctx, 'ui_chest', -37, -63, 74, 67);
+      ctx.restore();
       ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.ellipse(195, 425, 19, 7, 0, 0, 7);
@@ -766,7 +775,7 @@ window.MINIGAMES = (() => {
         const t = Math.min(1, (last - impact.start) / 620);
         const bounce = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t);
         const x = impact.good ? targetX : impact.x + impact.dir * t * 30;
-        const y = impact.y - bounce * (impact.good ? 10 : 25);
+        const y = impact.y - bounce * (impact.contact ? 26 : 5);
         ctx.save();
         ctx.globalAlpha = 1 - t * t;
         ctx.strokeStyle = '#ffe497';
@@ -811,7 +820,7 @@ window.MINIGAMES = (() => {
       play('playTap');
     }
     function down(e) {
-      if (s.done() || flight) return;
+      if (s.done() || flight || (impact && last - impact.start < 620)) return;
       e.preventDefault();
       const p = point(canvas, e);
       if (e.currentTarget === canvas) aimX = clamp(p.x, 50, 340);
@@ -858,6 +867,9 @@ window.MINIGAMES = (() => {
             Math.abs(landingX - targetX) < 39 && Math.abs(landingY - 345) < 24;
           impact = {
             start: now,
+            contact:
+              Math.abs(landingX - targetX) < 48 &&
+              Math.abs(landingY - 345) < 31,
             good,
             x: landingX,
             y: landingY,

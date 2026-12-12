@@ -71,7 +71,8 @@
   height: 56px;
   border-radius: 17px;
   background: color-mix(in srgb, var(--accent) 20%, transparent);
-  font-size: 32px;
+  background-position: center;
+  background-size: cover;
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.22);
 }
 .arcade-card-copy {

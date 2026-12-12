@@ -7,7 +7,6 @@ window.Lottery = (() => {
       '小 1–8、大 10–17，各有 8/18 机会赢 20 金币。单押 18 有 1/18 机会赢 160 金币。9 为空号。',
     map: '第一座灯塔藏有 6 金币。继续探索有 45% 机会到达下一座，触礁会失去本票奖金。',
   };
-  const icons = { scratch: 'shell_4', wheel: 'ui_coin', map: 'ui_chest' };
   function render(host, api) {
     let bet = 'small';
     let frame;
@@ -138,30 +137,42 @@ window.Lottery = (() => {
     const button = (action, label) =>
       `<button data-action="${action}">${label}</button>`;
     function lobby() {
-      return Object.keys(names)
-        .map(
-          (type) => `<div class="lb-card">
-        <img width="48" height="48" src="${ART.getSrc(icons[type])}" alt="">
-        <div><b>${names[type]}</b><p>${rules[type]}</p>
-        ${
-          type === 'wheel'
-            ? '<div class="lb-bets">' +
-              [
-                ['small', '押小'],
-                ['big', '押大'],
-                ['18', '押18'],
-              ]
-                .map(
-                  ([key, label]) =>
-                    `<button data-bet="${key}" aria-pressed="${bet === key}">${label}</button>`,
-                )
-                .join('') +
-              '</div>'
-            : ''
-        }
-        <button class="lb-buy" data-type="${type}">10 金币购票</button></div></div>`,
-        )
+      const rows = Object.keys(names)
+        .map((type, index) => {
+          const ticket = [
+            'shell-ticket.webp',
+            'wheel-cabinet.webp',
+            'lighthouse-sea.webp',
+          ][index];
+          return `<article class="lb-ticket lb-ticket-${type}">
+            <div class="lb-ticket-art" role="img" aria-label="${names[type]}票样" style="--ticket-art:url('assets/${ticket}')">
+              
+            </div>
+            <div class="lb-ticket-info"><div class="lb-ticket-heading"><h3>${names[type]}</h3></div>
+              <p>${rules[type]}</p>
+              ${
+                type === 'wheel'
+                  ? '<div class="lb-bets" aria-label="选择下注" >' +
+                    [
+                      ['small', '押小'],
+                      ['big', '押大'],
+                      ['18', '押18'],
+                    ]
+                      .map(
+                        ([key, label]) =>
+                          `<button data-bet="${key}" aria-pressed="${bet === key}">${label}</button>`,
+                      )
+                      .join('') +
+                    '</div>'
+                  : ''
+              }
+              <button class="lb-buy" data-type="${type}">购票</button>
+            </div>
+          </article>`;
+        })
         .join('');
+      return `<header class="lb-marquee"><div><h2>海湾售票处</h2></div><span>每张 <b>10</b> 金币</span></header>
+        <div class="lb-board">${rows}</div>`;
     }
     function wheel(r) {
       const marks = Array.from(
@@ -238,7 +249,7 @@ window.Lottery = (() => {
     function draw() {
       const s = api.read();
       balances(s);
-      host.innerHTML = `<section class="lottery-booth"><div class="lb-wallet"><span>购票机会 ${s.tickets}/3</span></div><p>已服务 ${s.progress}/3 人 · 每三单增加一次购票机会</p>${s.round ? game(s.round) : lobby()}<p role="status">${notice}</p></section>`;
+      host.innerHTML = `<section class="lottery-booth ${s.round ? '' : 'ticket-office'}"><div class="lb-counter"><span>购票机会</span><strong>${s.tickets}<i>/3</i></strong><small>服务进度 ${s.progress}/3</small></div>${s.round ? game(s.round) : lobby()}<p class="lb-notice" role="status">${notice}</p></section>`;
       if (s.round?.type === 'scratch' && !s.round.done) bindScratch();
     }
     function bindScratch() {
