@@ -119,11 +119,11 @@ window.MINIGAMES = (() => {
       reward: (l) => 20 + Math.min(12, (l-1)*2),
     },
     {
-      key: 'block',
-      name: '码头套圈',
-      icon: '🛟',
+      key: 'flight',
+      name: '海隼突击',
+      icon: '✈',
       color: 'sun',
-      desc: '蓄力出手，瞄准来回移动的码头奖品。',
+      desc: '拖动战机，组合弹道，击破空中战舰。',
       reward: (l) => 20 + Math.min(12, (l-1)*2),
     },
   ];
@@ -134,7 +134,7 @@ window.MINIGAMES = (() => {
       `<div class="arcade-lobby"><p class="arcade-intro">海风正好，来玩一局！完成挑战即可领取体力奖励。</p><div class="arcade-cards">${GAMES.map(
         (g) => {
           const n = lv[g.key] || 1;
-          return `<button class="arcade-card ${g.color}" data-game="${g.key}"><span class="arcade-card-icon" style="background-image:url('${ART.getSrc({ sea: 'tide_scene', fire: 'grill_scene', sun: 'ring_scene' }[g.color])}')" aria-hidden="true"></span><span class="arcade-card-copy"><b>${g.name}</b><small>第 ${n} 关 · ${g.desc}</small></span><span class="arcade-card-cta">⚡ +${g.reward(n)}<small>开玩 →</small></span></button>`;
+          return `<button class="arcade-card ${g.color}" data-game="${g.key}"><span class="arcade-card-icon" style="background-image:url('${ART.getSrc({ sea: 'tide_scene', fire: 'grill_scene', sun: 'fighter' }[g.color])}')" aria-hidden="true"></span><span class="arcade-card-copy"><b>${g.name}</b><small>第 ${n} 关 · ${g.desc}</small></span><span class="arcade-card-cta">⚡ +${g.reward(n)}<small>开玩 →</small></span></button>`;
         },
       ).join(
         '',
@@ -171,7 +171,10 @@ window.MINIGAMES = (() => {
     const reward = game.reward(level);
     if (key === 'bubble') tide(level, game, reward);
     else if (key === 'water') grill(level, game, reward);
-    else ring(level, game, reward);
+    else {
+      const arena=stage('拖动战机或使用方向键 · 自动开火',game,level,reward,'海隼突击','准备起飞','');
+      cleanupFn=window.startFlight(arena,level,reward,drawSprite);
+    }
   }
 
   // 潮汐赶海：踩格采货，路线消耗潮汐时间，返岸结算。
@@ -693,243 +696,6 @@ window.MINIGAMES = (() => {
           } else if (st.heat > 1) st.heat = 0.96;
         }
       });
-      draw();
-      rafId = requestAnimationFrame(loop);
-    }
-    loop(last);
-  }
-
-  // 码头套圈：按住蓄力，松手投掷；瞄准移动奖品并完成连中目标。
-  function ring(level, game, reward) {
-    const target = Math.min(5, 2 + Math.floor(level / 3));
-    const missLimit = level < 4 ? 6 : 5;
-    const depthTolerance = Math.max(18,28-level);
-    const travelSpeed = 65+Math.min(10,level-1)*6;
-    const s = stage(
-      '按住蓄力，松手投出 · 按住画面左/右侧选择横向落点',
-      game,
-      level,
-      reward,
-      '累计套中奖品',
-      '0 次命中',
-      `<button class="arcade-action" id="ring-throw">按住蓄力 · 松手投掷</button>`,
-    );
-    const { canvas, ctx, stat, finish, toast } = s;
-    let impact;
-    let hits = 0,
-      miss = 0,
-      power = 0,
-      charging = false,
-      flight = null,
-      last = performance.now(),
-      targetX = 195,
-      targetDir = 1,
-      aimX = 195;
-    function draw() {
-      drawSprite(ctx, 'ring_scene', 0, 0, 390, 620);
-      rounded(ctx, 40, 115, 310, 18, 9, 'rgba(255,255,255,.16)');
-      rounded(
-        ctx,
-        40,
-        115,
-        310 * power,
-        18,
-        9,
-        power > 0.76 ? '#ff8368' : '#ffe079',
-      );
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 14px system-ui';
-      const near = 40 + 310 * (71-depthTolerance)/105;
-      const far = 40 + 310 * (71+depthTolerance)/105;
-      ctx.fillStyle='rgba(154,241,177,.55)';ctx.fillRect(near,116,far-near,16);
-      ctx.fillStyle='#fff';ctx.fillText('蓄力 · 绿色区间松手', 195, 101);
-      rounded(ctx, 25, 40, 340, 52, 18, 'rgba(3,54,75,.42)');
-      ctx.fillStyle = '#fff';
-      ctx.textAlign = 'left';
-      ctx.font = 'bold 15px system-ui';
-      ctx.fillText('🎯 命中 ' + hits + ' / ' + target, 45, 72);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ffe581';
-      ctx.fillText('失手 ' + miss + '/' + missLimit, 344, 72);
-      // 随目标一起移动的奖品摊和中心环靶
-      const elapsed = impact ? (last - impact.start) / 1000 : 2;
-      const wobble = impact?.contact
-        ? Math.exp(-elapsed * 7) * Math.sin(elapsed * 32) * impact.dir
-        : 0;
-      ctx.save();
-      ctx.translate(targetX, 358);
-      ctx.rotate(wobble * 0.24);
-      drawSprite(ctx, 'ui_chest', -37, -63, 74, 67);
-      ctx.restore();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.ellipse(195, 425, 19, 7, 0, 0, 7);
-      ctx.fill();
-      ctx.strokeStyle = '#ffb844';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(195, 425, 13, 4, 0, 0, 7);
-      ctx.stroke();
-      // 虚线瞄准线终点就是实际投掷落点。
-      if (charging || flight) {
-        const lx = flight ? flight.x : 195,
-          ly = flight ? flight.y : 416,
-          ex = flight ? flight.tx : aimX,
-          ey = flight ? flight.ty : 416 - power * 105;
-        ctx.strokeStyle = 'rgba(255,255,255,.58)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 5]);
-        ctx.beginPath();
-        ctx.moveTo(195, 420);
-        ctx.quadraticCurveTo((lx + ex) / 2, Math.min(ey, ly) - 26, ex, ey);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      if (flight) {
-        ctx.strokeStyle = '#ffe071';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.ellipse(flight.x, flight.y, flight.r, flight.r * 0.43, 0, 0, 7);
-        ctx.stroke();
-      }
-      if (impact) {
-        const t = Math.min(1, (last - impact.start) / 620);
-        const bounce = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t);
-        const x = impact.good ? targetX : impact.x + impact.dir * t * 30;
-        const y = impact.y - bounce * (impact.contact ? 26 : 5);
-        ctx.save();
-        ctx.globalAlpha = 1 - t * t;
-        ctx.strokeStyle = '#ffe497';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.ellipse(x, y, 16, 6, impact.dir * bounce * 0.42, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = impact.good ? '#fff3b3' : '#b3edea';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(x, impact.y + 4, 18 + t * 25, 5 + t * 8, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      if (charging) {
-        ctx.strokeStyle = 'rgba(255,236,151,.8)';
-        ctx.setLineDash([3, 4]);
-        ctx.beginPath();
-        ctx.moveTo(aimX, 402);
-        ctx.lineTo(aimX, 416 - power * 105);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      ctx.font = '12px system-ui';
-      ctx.fillStyle = 'rgba(255,255,255,.9)';
-      ctx.fillText('圈落在金色靶心附近才算命中', 195, 565);
-    }
-    function throwRing() {
-      if (!charging || s.done() || flight) return;
-      charging = false;
-      const released = power;
-      power = 0;
-      flight = {
-        x: 195,
-        y: 416,
-        tx: aimX,
-        ty: 416 - released * 105,
-        r: 12,
-        t: 0,
-        duration: 0.56,
-      };
-      play('playTap');
-    }
-    function down(e) {
-      if (s.done() || flight || (impact && last - impact.start < 620)) return;
-      e.preventDefault();
-      const p = point(canvas, e);
-      if (e.currentTarget === canvas) aimX = clamp(p.x, 50, 340);
-      charging = true;
-      canvas.setPointerCapture?.(e.pointerId);
-    }
-    function up() {
-      if (charging) throwRing();
-    }
-    function move(e) {
-      if (charging) aimX = clamp(point(canvas, e).x, 50, 340);
-    }
-    const btn = $('ring-throw');
-    btn.onpointerdown = down;
-    btn.onpointerup = up;
-    btn.onpointercancel = up;
-    canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    cleanupFn = () => {
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      btn.onpointerdown = null;
-      btn.onpointerup = null;
-      btn.onpointercancel = null;
-    };
-    function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      targetX += targetDir * travelSpeed * dt;
-      if (targetX > 320 || targetX < 70) targetDir *= -1;
-      if (charging) power = clamp(power + dt * 0.72, 0, 1);
-      if (flight) {
-        flight.t += dt;
-        const t = clamp(flight.t / flight.duration, 0, 1);
-        flight.x = 195 + (flight.tx - 195) * t;
-        flight.y = 416 + (flight.ty - 416) * t - 80 * Math.sin(t * Math.PI);
-        flight.r = 12 + Math.sin(t * Math.PI) * 10;
-        if (t >= 1) {
-          const landingX = flight.tx,
-            landingY = flight.ty;
-          const good =
-            Math.abs(landingX - targetX) < 39 && Math.abs(landingY - 345) < depthTolerance;
-          impact = {
-            start: now,
-            contact:
-              Math.abs(landingX - targetX) < 48 &&
-              Math.abs(landingY - 345) < 31,
-            good,
-            x: landingX,
-            y: landingY,
-            dir: landingX < targetX ? -1 : 1,
-          };
-          flight = null;
-          if (good) {
-            hits++;
-            play('playCritSpawn');
-            toast('稳稳套中！');
-          } else {
-            miss++;
-            play('playError');
-            toast(
-              Math.abs(landingY - 345) >= depthTolerance
-                ? '力度不合适'
-                : '目标移动了，再瞄准！',
-            );
-          }
-          stat.textContent = `命中 ${hits}/${target} · 失手 ${miss}`;
-          if (hits >= target)
-            finish(
-              true,
-              '连中好礼，满载而归！',
-              reward + Math.max(0,3-miss),
-              'block',
-              level + 1,
-            );
-          else if (miss >= missLimit)
-            finish(
-              false,
-              '再练练手感，下局必中',
-              Math.min(14, hits * 3),
-              'block',
-              level,
-            );
-        }
-      }
       draw();
       rafId = requestAnimationFrame(loop);
     }

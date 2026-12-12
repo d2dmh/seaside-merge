@@ -67,7 +67,7 @@ window.GAME = (function () {
       ordersDone: 0,
       tickets: 0,
       ticketRound: null,
-      miniLevels: { bubble: 1, water: 1, block: 1 }
+      miniLevels: { bubble: 1, water: 1, flight: 1 }
     };
     for (let slot = 0; slot < 3; slot++) {
       s.orders.push(generateOrder(s, slot));

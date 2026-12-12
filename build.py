@@ -13,13 +13,13 @@ for name in ("wheel-cabinet", "shell-ticket", "lighthouse-sea", "sailboat", "tic
     encoded = base64.b64encode((ROOT / asset).read_bytes()).decode("ascii")
     css = css.replace(asset, "data:image/webp;base64," + encoded)
 js_parts = []
-for name in ["sprites.js", "data.js", "audio.js", "art.js", "minigames.js", "lottery.js", "game.js"]:
+for name in ["sprites.js", "data.js", "audio.js", "art.js", "flight-render.js", "flight.js", "minigames.js", "lottery.js", "game.js"]:
     p = SRC / name
     if p.exists():
         js_parts.append(f"// ===== {name} =====\n" + p.read_text(encoding="utf-8"))
 
 arcade_art = {}
-for key in ("tide_scene", "grill_scene", "ring_scene", "shrimp_raw", "shrimp_cooked"):
+for key in ("tide_scene", "grill_scene", "fighter", "enemy", "boss", "shrimp_raw", "shrimp_cooked"):
     image = ROOT / "assets" / f"{key}.webp"
     arcade_art[key] = "data:image/webp;base64," + base64.b64encode(image.read_bytes()).decode("ascii")
 js_parts.append("Object.assign(window.SPRITES, " + json.dumps(arcade_art) + ");")

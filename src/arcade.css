@@ -365,3 +365,8 @@
     font-size: 10px;
   }
 }
+
+.flight-draft{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px;background:rgba(6,24,38,.9);color:#f3e6c2}
+.flight-draft h3{margin:0 0 5px;text-align:center;font-size:18px}
+.flight-draft button{display:grid;text-align:left;gap:4px;padding:11px;border:1px solid #9c8964;border-radius:8px;background:linear-gradient(110deg,#1f4851,#17313e);color:#faf0d5}
+.flight-draft small{color:#c7dad8;line-height:1.4}
