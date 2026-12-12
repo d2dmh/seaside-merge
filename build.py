@@ -27,6 +27,9 @@ js_parts.append("Object.assign(window.SPRITES, " + json.dumps(arcade_art) + ");"
 tpl = (SRC / "template.html").read_text(encoding="utf-8")
 out = tpl.replace("/*__INLINE_CSS__*/", css).replace("/*__INLINE_JS__*/", "\n\n".join(js_parts))
 
+music = (ROOT / "assets/audio/harbor-afternoon.m4a").read_bytes()
+out = out.replace("__OFFLINE_HARBOR_MUSIC__", "data:audio/mp4;base64," + base64.b64encode(music).decode("ascii"))
+
 (ROOT / "index.html").write_text(out, encoding="utf-8")
 (ROOT / "海滨假日集市.html").write_text(out, encoding="utf-8")
 print(f"Built index.html & 海滨假日集市.html ({len(out):,} bytes)")

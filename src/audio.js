@@ -9,8 +9,7 @@ window.SFX = (function () {
   let sfxMuted = false;
   let bgmMuted = false;
   let bgmStarted = false;
-  let bgmTimer = null;
-  let bgmStep = 0;
+  const musicLevel = 0.23;
 
   let mergeCombo = 0;
   let lastMergeTime = 0;
@@ -61,9 +60,9 @@ window.SFX = (function () {
       sfxBus.connect(reverbNode);
 
       bgmBus = ctx.createGain();
-      bgmBus.gain.value = bgmMuted ? 0 : 0.42;
+      bgmBus.gain.value = bgmMuted ? 0 : musicLevel;
       bgmBus.connect(masterGain);
-      bgmBus.connect(reverbNode);
+
     }
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
@@ -187,151 +186,31 @@ window.SFX = (function () {
     osc.stop(t0 + duration + 0.02);
   }
 
-  // ==================== 海风 bossa nova BGM ====================
-  // 两小节一个和弦，八小节循环；带转位的扩展和弦让回环保持松弛但不单调。
-  const BGM_BARS = [
-    { chord: [261.63, 349.23, 392.00, 493.88, 587.33], bass: 130.81 }, // Cmaj9
-    { chord: [220.00, 329.63, 392.00, 440.00, 587.33], bass: 110.00 }, // Am9
-    { chord: [174.61, 261.63, 329.63, 392.00, 493.88], bass: 87.31 },  // Fmaj9
-    { chord: [196.00, 293.66, 349.23, 440.00, 523.25], bass: 98.00 },  // G13
-    { chord: [164.81, 246.94, 293.66, 369.99, 440.00], bass: 82.41 },  // Em9
-    { chord: [146.83, 220.00, 293.66, 349.23, 440.00], bass: 73.42 },  // Dm9
-    { chord: [174.61, 246.94, 329.63, 392.00, 493.88], bass: 87.31 },  // Fmaj7#11
-    { chord: [196.00, 246.94, 293.66, 369.99, 440.00], bass: 98.00 }   // G9sus
-  ];
-  // 16 swung eighth-note slots per bar, 8 bars total. 0 is a breath.
-  const BGM_MELODY = [
-    587.33, 0, 659.25, 783.99, 0, 880.00, 783.99, 0, 659.25, 587.33, 0, 523.25, 587.33, 0, 0, 0,
-    659.25, 0, 783.99, 880.00, 0, 783.99, 659.25, 0, 587.33, 0, 523.25, 587.33, 0, 659.25, 0, 0,
-    698.46, 0, 783.99, 880.00, 0, 987.77, 880.00, 0, 783.99, 698.46, 0, 659.25, 698.46, 0, 0, 0,
-    587.33, 0, 659.25, 783.99, 0, 880.00, 783.99, 0, 659.25, 0, 587.33, 523.25, 0, 587.33, 0, 0,
-    659.25, 0, 783.99, 987.77, 0, 880.00, 783.99, 0, 659.25, 0, 587.33, 659.25, 0, 0, 0, 0,
-    587.33, 0, 698.46, 783.99, 0, 880.00, 783.99, 0, 698.46, 659.25, 0, 587.33, 523.25, 0, 0, 0,
-    523.25, 0, 659.25, 783.99, 0, 880.00, 987.77, 0, 880.00, 783.99, 0, 659.25, 587.33, 0, 0, 0,
-    587.33, 0, 659.25, 783.99, 0, 880.00, 783.99, 0, 659.25, 0, 587.33, 523.25, 0, 0, 0, 0
-  ];
-
-  function playElectricPiano(freq, startAt, dur = 0.72, vol = 0.026) {
-    if (!ctx || bgmMuted) return;
-    const t0 = Math.max(ctx.currentTime, startAt);
-    const out = ctx.createGain();
-    const tone = ctx.createBiquadFilter();
-    tone.type = 'lowpass';
-    tone.frequency.setValueAtTime(2400, t0);
-    tone.frequency.exponentialRampToValueAtTime(1050, t0 + dur);
-    out.gain.setValueAtTime(0.0001, t0);
-    out.gain.linearRampToValueAtTime(vol, t0 + 0.012);
-    out.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    tone.connect(out);
-    out.connect(bgmBus);
-    // Soft tine transient plus a mellow fundamental approximates a rounded Rhodes tone.
-    [[freq, 'sine', 1], [freq * 2.01, 'triangle', 0.22]].forEach(([hz, type, level]) => {
-      const osc = ctx.createOscillator();
-      const partial = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(hz, t0);
-      partial.gain.setValueAtTime(level, t0);
-      osc.connect(partial);
-      partial.connect(tone);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.03);
-    });
-  }
-
-  function playPluck(freq, startAt, dur = 0.48, vol = 0.055) {
-    if (!ctx || bgmMuted) return;
-    const t0 = Math.max(ctx.currentTime, startAt);
-    const osc = ctx.createOscillator();
-    const body = ctx.createBiquadFilter();
-    const env = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, t0);
-    body.type = 'lowpass';
-    body.frequency.setValueAtTime(Math.min(3600, freq * 5), t0);
-    body.frequency.exponentialRampToValueAtTime(Math.max(650, freq * 1.7), t0 + dur);
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.linearRampToValueAtTime(vol, t0 + 0.008);
-    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(body);
-    body.connect(env);
-    env.connect(bgmBus);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.025);
-  }
-
-  function playBass(freq, startAt, vol = 0.052) {
-    if (!ctx || bgmMuted) return;
-    const t0 = Math.max(ctx.currentTime, startAt);
-    const osc = ctx.createOscillator();
-    const env = ctx.createGain();
-    const low = ctx.createBiquadFilter();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, t0);
-    low.type = 'lowpass';
-    low.frequency.value = 420;
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.linearRampToValueAtTime(vol, t0 + 0.018);
-    env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
-    osc.connect(low);
-    low.connect(env);
-    env.connect(bgmBus);
-    osc.start(t0);
-    osc.stop(t0 + 0.37);
-  }
-
-  function playShaker(startAt, vol = 0.009) {
-    if (!ctx || bgmMuted) return;
-    const t0 = Math.max(ctx.currentTime, startAt);
-    const length = Math.floor(ctx.sampleRate * 0.055);
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-    const src = ctx.createBufferSource();
-    const high = ctx.createBiquadFilter();
-    const env = ctx.createGain();
-    src.buffer = buffer;
-    high.type = 'highpass';
-    high.frequency.value = 5200;
-    env.gain.setValueAtTime(vol, t0);
-    env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055);
-    src.connect(high);
-    high.connect(env);
-    env.connect(bgmBus);
-    src.start(t0);
-  }
-
-  function startCozyBGM() {
-    if (bgmStarted) return;
+  // The acoustic score is rendered as a single loop so its phrasing is independent of frame rate.
+  async function startCozyBGM() {
+    if (bgmStarted || !ctx) return;
     bgmStarted = true;
-    const eighthMs = 300; // 100 BPM with a relaxed, lightly swung bossa feel
-    const eighthSec = eighthMs / 1000;
-    let nextNoteAt = 0;
-    bgmTimer = setInterval(() => {
-      if (!ctx || bgmMuted || ctx.state !== 'running') return;
-      const now = ctx.currentTime;
-      if (!nextNoteAt || nextNoteAt < now - 0.12) nextNoteAt = now + 0.035;
-      // Schedule ahead so browser timer jitter does not disturb the groove.
-      while (nextNoteAt < now + 0.18) {
-        const slot = bgmStep % 128;
-        const bar = Math.floor(slot / 16);
-        const beatSlot = slot % 16;
-        const chord = BGM_BARS[bar];
-        const swing = beatSlot % 2 ? 0.035 : 0;
-        const at = nextNoteAt + swing;
+    try {
+      const url = location.protocol === 'file:' ? '__OFFLINE_HARBOR_MUSIC__' : 'assets/audio/harbor-afternoon.m4a';
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Music unavailable');
+      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(bgmBus);
+      source.start();
+    } catch {
+      bgmStarted = false;
+    }
+  }
 
-        // Syncopated bass and soft chord stabs, with space left in the pattern.
-        if (beatSlot === 0 || beatSlot === 6 || beatSlot === 10) playBass(chord.bass, at, beatSlot === 0 ? 0.055 : 0.036);
-        if (beatSlot === 0 || beatSlot === 7 || beatSlot === 12) {
-          chord.chord.slice(1, 5).forEach((f, i) => playElectricPiano(f, at + i * 0.012, 0.58, 0.019));
-        }
-        if ([2, 6, 10, 14].includes(beatSlot)) playShaker(at, beatSlot === 6 || beatSlot === 14 ? 0.012 : 0.008);
-
-        const mel = BGM_MELODY[slot];
-        if (mel > 0) playPluck(mel, at, 0.42, 0.052);
-        bgmStep++;
-        nextNoteAt += eighthSec;
-      }
-    }, 25);
+  function softenMusic() {
+    if (!ctx || !bgmBus || bgmMuted || sfxMuted) return;
+    const now = ctx.currentTime;
+    bgmBus.gain.cancelScheduledValues(now);
+    bgmBus.gain.setTargetAtTime(musicLevel * 0.48, now, 0.035);
+    bgmBus.gain.setTargetAtTime(musicLevel, now + 0.48, 0.22);
   }
 
   return {
@@ -344,7 +223,8 @@ window.SFX = (function () {
       ensureCtx();
       bgmMuted = !bgmMuted;
       if (bgmBus && ctx) {
-        bgmBus.gain.setTargetAtTime(bgmMuted ? 0 : 0.42, ctx.currentTime, 0.05);
+        bgmBus.gain.cancelScheduledValues(ctx.currentTime);
+        bgmBus.gain.setTargetAtTime(bgmMuted ? 0 : musicLevel, ctx.currentTime, 0.05);
       }
       if (!bgmMuted && !bgmStarted) startCozyBGM();
       return bgmMuted;
@@ -357,7 +237,8 @@ window.SFX = (function () {
       bgmMuted = nextMute;
       if (ctx) {
         sfxBus.gain.setTargetAtTime(sfxMuted ? 0 : 1.0, ctx.currentTime, 0.03);
-        bgmBus.gain.setTargetAtTime(bgmMuted ? 0 : 0.42, ctx.currentTime, 0.05);
+        bgmBus.gain.cancelScheduledValues(ctx.currentTime);
+        bgmBus.gain.setTargetAtTime(bgmMuted ? 0 : musicLevel, ctx.currentTime, 0.05);
       }
       if (!sfxMuted) this.playTap();
       return nextMute;
@@ -435,6 +316,7 @@ window.SFX = (function () {
 
     // 顾客上菜清脆银铃 + 欢快木琴叮咚
     playOrderBell() {
+      softenMusic();
       cuteDong(230, 145, 0, 0.09, 0.22);
       marimbaNote(1046.5, 0.01, 0.3, 0.22);
       marimbaNote(1318.5, 0.07, 0.35, 0.24);
@@ -505,6 +387,7 @@ window.SFX = (function () {
       vibrate([20, 25, 35]);
     },
     playWinStage() {
+      softenMusic();
       const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5];
       const times = [0, 0.08, 0.16, 0.24, 0.35, 0.43, 0.52];
       notes.forEach((f, i) => marimbaNote(f, times[i], i === 6 ? 0.6 : 0.25, 0.24));
