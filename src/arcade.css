@@ -64,6 +64,14 @@
     rgba(50, 52, 68, 0.97)
   );
 }
+.arcade-card.paw {
+  --accent: #ffb8d9;
+  background: linear-gradient(
+    115deg,
+    rgba(116, 62, 108, 0.95),
+    rgba(47, 68, 86, 0.97)
+  );
+}
 .arcade-card-icon {
   display: grid;
   place-items: center;

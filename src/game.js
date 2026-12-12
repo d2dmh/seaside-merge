@@ -36,7 +36,7 @@ window.GAME = (function () {
   }
 
   function getCustomerCfg(custId) {
-    return GAME_DATA.CUSTOMERS.find((c) => c.id === custId) || GAME_DATA.CUSTOMERS[0];
+    return GAME_DATA.CUSTOMERS.concat(GAME_DATA.MYSTERY_CUSTOMERS).find((c) => c.id === custId) || GAME_DATA.CUSTOMERS[0];
   }
 
   function createInitialState() {
@@ -75,125 +75,7 @@ window.GAME = (function () {
     return s;
   }
 
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.board) && parsed.board.length === TOTAL_CELLS) {
-          state = Object.assign(createInitialState(), parsed);
-          if (parsed.tickets === undefined) state.tickets = Math.min(3, Math.floor(state.ordersDone / 3));
-          state.board.forEach((t) => {
-            if (t) { t.inFlight = false; t.justLanded = false; t.justMerged = false; t.justSpawned = false; }
-          });
-          return;
-        }
-      }
-    } catch (_) {}
-    state = createInitialState();
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch (_) {}
-  }
-
-  // ==================== 严密平衡的订单梯度生成器 ====================
-  function generateOrder(st, slotRole = 0, forceChain = null) {
-    const unlocked = st.unlockedChains;
-    const usedCustIds = (st.orders || []).map((o) => o && o.customerId);
-    const pool = GAME_DATA.CUSTOMERS.filter((c) => !usedCustIds.includes(c.id));
-    const cust = (pool.length ? pool : GAME_DATA.CUSTOMERS)[Math.floor(Math.random() * (pool.length || GAME_DATA.CUSTOMERS.length))];
-
-    if (st.ordersDone === 0 && slotRole === 0) {
-      return {
-        id: nextUid(),
-        slotRole: 0,
-        customerId: 'raccoon',
-        reqs: [{ chainId: 'shell', level: 3 }],
-        coins: 22,
-        diamonds: 0
-      };
-    }
-
-    // 新解锁生成器首单迎宾福利：直接点一个轻松的 Lv.3~4 新品体验！
-    if (forceChain) {
-      const lv = 3;
-      const cIdx = GAME_DATA.CHAINS[forceChain].index;
-      return {
-        id: nextUid(),
-        slotRole,
-        customerId: cust.id,
-        reqs: [{ chainId: forceChain, level: lv }],
-        coins: GAME_DATA.getOrderItemValue(lv, cIdx) + 6,
-        diamonds: 0
-      };
-    }
-
-    // 三槽明确分工 + 循序渐进难度爬升：
-    // 槽0：永远保持 Lv.2~4 爽快短单（快速清盘与正反馈）
-    // 槽1：主力中单，每6单才提升1级上限（最高 Lv.7）
-    // 槽2：高赏挑战单，循序渐进开放至 Lv.8~10；出现过 Lv.9/10 大单后必给3单喘息期！
-    let minLv = 2, maxLv = 4, twoItemsProb = 0.25;
-    if (slotRole === 1) {
-      minLv = 3;
-      maxLv = Math.min(7, 4 + Math.floor(st.ordersDone / 6));
-      twoItemsProb = 0.45;
-    } else if (slotRole === 2) {
-      if ((st.bossOrderCooldown || 0) > 0) {
-        st.bossOrderCooldown -= 1;
-        minLv = 4;
-        maxLv = Math.min(7, 5 + Math.floor(st.ordersDone / 8));
-        twoItemsProb = 0.4;
-      } else {
-        minLv = Math.min(7, 4 + Math.floor(st.ordersDone / 8));
-        maxLv = Math.min(10, 5 + Math.floor(st.ordersDone / 7));
-        twoItemsProb = 0.38;
-      }
-    }
-
-    const firstLv = minLv + Math.floor(Math.random() * (maxLv - minLv + 1));
-    // 铁律：一旦要 Lv.9 或 Lv.10 高阶大件，绝不同时要第2件，且触发后续3单喘息保护！
-    let count = (firstLv >= 9) ? 1 : (Math.random() < twoItemsProb ? 2 : 1);
-    if (firstLv >= 9) {
-      st.bossOrderCooldown = 3;
-    }
-
-    // 优先分散不同合成线，让已解锁的多台生成器都有用武之地
-    const existingChains = (st.orders || []).flatMap((o) => o ? o.reqs.map((r) => r.chainId) : []);
-    const underUsed = unlocked.filter((cid) => !existingChains.includes(cid));
-
-    const reqs = [];
-    for (let i = 0; i < count; i++) {
-      const pickPool = (i === 0 && underUsed.length > 0) ? underUsed : unlocked;
-      const chainId = pickPool[Math.floor(Math.random() * pickPool.length)];
-      const lv = i === 0 ? firstLv : Math.max(2, Math.min(firstLv - 1, 2 + Math.floor(Math.random() * 4)));
-      reqs.push({ chainId, level: Math.max(2, Math.min(10, lv)) });
-    }
-
-    let coins = 0;
-    let diamonds = 0;
-    reqs.forEach((r) => {
-      const cIdx = GAME_DATA.CHAINS[r.chainId].index;
-      coins += GAME_DATA.getOrderItemValue(r.level, cIdx);
-      if (r.level === 10) diamonds += 3;
-      else if (r.level === 9) diamonds += 2;
-      else if (r.level === 8) diamonds += 1;
-      else if (r.level === 7 && Math.random() < 0.35) diamonds += 1;
-    });
-    if (reqs.length === 2) coins = Math.round(coins * 1.12);
-
-    return {
-      id: nextUid(),
-      slotRole,
-      customerId: cust.id,
-      reqs,
-      coins,
-      diamonds
-    };
-  }
-
+  /* ISLAND */
   function computeOrderMatches() {
     const availableByKey = {};
     state.board.forEach((tile, idx) => {
@@ -232,11 +114,11 @@ window.GAME = (function () {
     if (!state.discovered[chainId].includes(level)) {
       state.discovered[chainId].push(level);
       state.discovered[chainId].sort((a, b) => a - b);
-      const bonusTable = { 5: 12, 6: 20, 7: 35, 8: 60, 9: 100, 10: 180 };
+      const bonusTable = { 5: 12, 6: 20, 7: 35, 8: 60, 9: 100, 10: 180, 11:320, 12:520 };
       const bonus = bonusTable[level] || 0;
       if (bonus > 0) {
         state.coins += bonus;
-        const gemGift = level === 10 ? 2 : level === 9 ? 1 : 0;
+        const gemGift = level >= 10 ? level-8 : level === 9 ? 1 : 0;
         state.diamonds += gemGift;
         const itemName = GAME_DATA.CHAINS[chainId].items[level - 1].name;
         showToast(`✨ 图鉴新解锁：Lv.${level} ${itemName}！奖 +${bonus}金币${gemGift ? ` & +${gemGift}钻石` : ''}`);
@@ -246,20 +128,12 @@ window.GAME = (function () {
   }
 
   function addXp(amount) {
-    state.xp += amount;
-    const need = 30 + (state.playerLv - 1) * 24;
-    if (state.xp >= need) {
-      state.xp -= need;
-      state.playerLv += 1;
-      state.stamina += 16;
-      state.diamonds += 1;
-      SFX.playWinStage();
-      showToast(`🎉 升至 ${state.playerLv} 级！获赠 +16 体力 & +1 钻石！`);
-      pulsePill('pill-stamina');
-      pulsePill('pill-diamond');
+    state.xp+=amount;
+    while(state.xp>=30+(state.playerLv-1)*24){
+      state.xp-=30+(state.playerLv-1)*24;
+      state.playerLv++;milestones();SFX.playWinStage();
     }
   }
-
   function findNearestEmptyCell(originIdx) {
     const r0 = Math.floor(originIdx / COLS);
     const c0 = originIdx % COLS;
@@ -280,6 +154,7 @@ window.GAME = (function () {
   }
 
   function tapGenerator(cellIdx) {
+    if(state.night)return page('手记');
     const gen = state.board[cellIdx];
     if (!gen || gen.kind !== 'generator') return;
 
@@ -295,37 +170,38 @@ window.GAME = (function () {
     const emptyIdx = findNearestEmptyCell(cellIdx);
     if (emptyIdx === -1) {
       SFX.playError();
-      showToast('棋盘满啦！快合成、拖入左下角保鲜柜或卖出物品吧～');
+      showToast('棋盘满啦！快合成、拖入左上角仓库或卖出物品吧～');
       return;
     }
 
     let mult = state.multiplier;
-    if (state.stamina <= 0) {
+    const free=state.free>0||state.event==='免费体力'; if (!free&&state.stamina <= 0) {
       SFX.playError();
-      pulsePill('arcade-dock-btn');
+      pulsePill('pill-stamina');
       showToast('体力用完啦！玩一局益智小游戏立刻赚满体力！', {
         btnText: '去赚体力',
         onClick: () => openArcadeModal()
       });
       return;
     }
-    if (state.stamina < mult) {
+    if (!free&&state.stamina < mult) {
       mult = state.stamina >= 2 ? 2 : 1;
       state.multiplier = mult;
       showToast(`剩余体力不足高倍，已自动切换为 ×${mult}`);
     }
 
-    state.stamina -= mult;
-    let baseLv = mult === 4 ? 3 : mult === 2 ? 2 : 1;
+    if(!free)state.stamina -= mult;
+    let baseLv = mult===8?4:mult === 4 ? 3 : mult === 2 ? 2 : 1;
     let critJump = 0;
 
     // 平衡后的健康暴击率：1星5% -> 2星10% -> 3星16%；狂暴卡期间 42% (其中8%跳2级)
     const genLv = state.genLevels[gen.chainId] || 1;
     const critTable = [0, 0.05, 0.10, 0.16];
     let critChance = critTable[genLv] || 0.05;
+    critChance+=talent('crit_boost')+bonus('crit')+(state.event==='暴击时刻'?.4:0);
     if (state.frenzyCharges > 0) {
       state.frenzyCharges -= 1;
-      if (Math.random() < 0.42) {
+      if (Math.random() < 0.45) {
         critJump = Math.random() < 0.19 ? 2 : 1;
       }
     } else if (Math.random() < critChance) {
@@ -369,7 +245,7 @@ window.GAME = (function () {
 
   function canMerge(a, b) {
     return a && b && !a.inFlight && !b.inFlight && a.kind === 'item' && b.kind === 'item' &&
-      a.chainId === b.chainId && a.level === b.level && a.level < 10;
+      a.chainId === b.chainId && a.level === b.level && a.level < cap(a.chainId);
   }
 
   function performMerge(srcIdx, dstIdx) {
@@ -377,24 +253,28 @@ window.GAME = (function () {
     const b = state.board[dstIdx];
     if (!canMerge(a, b)) return;
 
-    const newLv = b.level + 1;
+    const newLv = Math.min(cap(b.chainId),b.level+1+(Math.random()<.025+bonus('crit')?1:0));
+    state.merges++;
+    if(state.merges%25===0){state.tickets++;state.diamonds++;showToast('合成宝箱 · 钻石和彩票各 +1')}
+    if(Math.random()<talent('merge_gold'))state.coins+=newLv;
+
     state.board[srcIdx] = null;
     state.board[dstIdx] = {
       uid: nextUid(),
       kind: 'item',
       chainId: b.chainId,
-      level: newLv,
+      level: newLv, shiny: Math.random()<.05,
       justMerged: true
     };
     selectedIdx = dstIdx;
 
-    const combo = SFX.playMerge(newLv);
+    const combo = SFX.playMerge(newLv); if(combo>=3)state.coins+=Math.min(combo,10);
     const dstEl = getCellEl(dstIdx);
     spawnShockwave(dstEl);
     spawnBurstParticles(dstEl, newLv >= 8 ? '#ffd54f' : GAME_DATA.CHAINS[b.chainId].badgeColor, newLv === 10 ? 26 : 14);
 
     if (newLv === 10) {
-      spawnFloatingText(dstEl, '10级满级传说!', '#ffd54f');
+      spawnFloatingText(dstEl, '10级传说!', '#ffd54f');
     } else if (combo >= 3) {
       spawnFloatingText(dstEl, `连击 ×${combo}!`, '#fff59d');
     } else if (newLv >= 6) {
@@ -412,39 +292,37 @@ window.GAME = (function () {
     const bar = document.getElementById('customer-bar');
     const card = bar && bar.children[slotIdx];
     if (!card) return;
-    const old = card.querySelector('.cust-speech');
-    if (old) old.remove();
-
-    const bubble = document.createElement('div');
-    bubble.className = `cust-speech${isLove ? ' love-bubble' : ''}`;
-    bubble.textContent = text;
-    card.appendChild(bubble);
-
-    clearTimeout(speechTimers[slotIdx]);
-    speechTimers[slotIdx] = setTimeout(() => {
-      if (bubble.parentNode) bubble.remove();
-    }, duration);
+    const rail=$('speech');
+    if(!isLove&&state.board[selectedIdx]?.kind==='item')return;
+    if(!isLove && rail.classList.contains('love'))return;
+    const name=document.createElement('b');
+    name.textContent=card.dataset.person;
+    rail.replaceChildren(name,document.createTextNode(text));
+    rail.classList.toggle('love',isLove);
+    clearTimeout(speechTimers[0]);
+    speechTimers[0]=setTimeout(()=>{rail.classList.remove('love');rail.replaceChildren()},duration);
   }
 
   function spawnCustomerHearts(anchorEl) {
-    if (!anchorEl) return;
-    const rect = anchorEl.getBoundingClientRect();
+    if (!anchorEl?.offsetWidth) return;
+    const rect = anchorEl.querySelector('.cust-stage').getBoundingClientRect();
     const layer = document.getElementById('fx-layer');
-    const symbols = ['❤️', '✨', '💖', '⭐', '🥰'];
-    for (let i = 0; i < 6; i++) {
+    const symbols = ['♥','✦'];
+    for (let i = 0; i < 3; i++) {
       setTimeout(() => {
         const h = document.createElement('div');
         h.textContent = symbols[i % symbols.length];
         h.style.position = 'fixed';
         h.style.fontSize = `${14 + (i % 3) * 3}px`;
-        h.style.left = `${rect.left + rect.width * (0.2 + Math.random() * 0.55)}px`;
-        h.style.top = `${rect.top + 22}px`;
+        h.style.color=['#ff7585','#ffe981'][i%2];
+        h.style.left = (rect.left+rect.width*.84)+'px';
+        h.style.top=(rect.top+rect.height*.75)+'px';
         h.style.zIndex = '1155';
         layer.appendChild(h);
         h.animate([
           { transform: 'translate(-50%, 0) scale(0.5)', opacity: 0 },
           { transform: 'translate(-50%, -18px) scale(1.15)', opacity: 1, offset: 0.3 },
-          { transform: `translate(calc(-50% + ${(Math.random() - 0.5) * 26}px), -48px) scale(0.85)`, opacity: 0 }
+          { transform: `translate(calc(-50% + ${(Math.random() - 0.5) * 10}px), -32px) scale(0.85)`, opacity: 0 }
         ], { duration: 780, easing: 'ease-out' });
         setTimeout(() => h.remove(), 800);
       }, i * 85);
@@ -452,6 +330,7 @@ window.GAME = (function () {
   }
 
   function serveOrder(orderIdx, isRoyalBellFree = false) {
+    if(state.night)return page('手记');
     if (servingLocks[orderIdx]) return;
     const ord = state.orders[orderIdx];
     if (!ord) return;
@@ -469,32 +348,36 @@ window.GAME = (function () {
     const cardEl = bar.children[orderIdx];
     const custCfg = getCustomerCfg(ord.customerId);
 
+    const shine=status.reqMatches.some(i=>state.board[i]?.shiny);
     // 1. 棋盘物品飞入顾客托盘
     if (!isRoyalBellFree) {
       status.reqMatches.forEach((cellIdx, i) => {
         const tile = state.board[cellIdx];
         if (tile) {
           const fromEl = getCellEl(cellIdx);
-          animateFlySVG(fromEl, cardEl, ART.renderItem(tile.chainId, tile.level), 280 + i * 60);
+          animateFlySVG(fromEl, cardEl.querySelector(".order-tray"), ART.renderItem(tile.chainId, tile.level), 280 + i * 60);
           state.board[cellIdx] = null;
         }
       });
     }
 
     // 皇冠免单铃给双倍金币，但额外惊喜钻石仅限真实交付物品获得（严防刷钻漏洞）
-    const finalCoins = isRoyalBellFree ? ord.coins * 2 : ord.coins;
+    const finalCoins = Math.round(payout(ord)*(isRoyalBellFree?2:shine?1.5:1));
+    complete(ord,finalCoins,isRoyalBellFree);
     const finalGems = isRoyalBellFree ? 0 : ord.diamonds;
 
     state.coins += finalCoins;
     state.diamonds += finalGems;
     state.ordersDone += 1;
-    if (state.ordersDone % 3 === 0 && state.tickets < 3) {
+    if (state.ordersDone % 3 === 0) {
       state.tickets++;
-      document.getElementById('btn-lottery').animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
+      $('nav').children[2].animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
       showToast('已服务三位顾客，获得一次购票机会！');
     }
     addXp(10 + ord.reqs.reduce((s, r) => s + r.level * 2, 0));
-    state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx);
+    const welcome=orderIdx===0&&state.welcomeChain;
+    state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx,welcome||null);
+    if(welcome)state.welcomeChain=null;
     saveState();
 
     // 先刷新棋盘与顶栏数值（锁住的这位顾客卡片不重置，安心演完庆祝退场剧场！）
@@ -509,13 +392,15 @@ window.GAME = (function () {
         const btn = cardEl.querySelector('.serve-btn');
         if (btn) btn.remove();
       }
-      showCustomerSpeech(orderIdx, pickLine(custCfg.thanks), true, 1050);
+      showCustomerSpeech(orderIdx, ord.vip&&!isRoyalBellFree?'送你一颗蓝钻，好好收着！':pickLine(custCfg.thanks), true, 1500);
       spawnCustomerHearts(cardEl);
-      flyCoinsToTop(cardEl, finalCoins);
+      flyCoinsToTop(cardEl.querySelector('.reward-stack'), finalCoins);
+      if(ord.vip&&!isRoyalBellFree)parcel('azure0',centerOf(cardEl.querySelector('.order-tray')),$('nav').lastElementChild.querySelector('img'),150,1);
+      if(finalGems)parcel('ui_gem',centerOf(cardEl.querySelector('.reward-stack')),$('pill-diamond'),120,finalGems);
       if (finalGems > 0) {
         SFX.playDiamond();
         pulsePill('pill-diamond');
-        spawnFloatingText(cardEl, `钻石 +${finalGems}`, '#f48fb1');
+
       }
     }, isRoyalBellFree ? 40 : 250);
 
@@ -547,7 +432,7 @@ window.GAME = (function () {
       showToast('生成器是珍贵母体，不能卖出哦！');
       return;
     }
-    const price = GAME_DATA.getSellPrice(tile.level);
+    const price = GAME_DATA.getSellPrice(tile.level,1+.4*(state.talents.wh_discount||0));
     lastSoldBackup = { tile: Object.assign({}, tile), cellIdx: selectedIdx, price };
     state.board[selectedIdx] = null;
     state.coins += price;
@@ -609,7 +494,7 @@ window.GAME = (function () {
       void whBtn.offsetWidth;
       whBtn.classList.add('gulp-anim');
     }, 220);
-    state.warehouse.push({ chainId: tile.chainId, level: tile.level });
+    state.warehouse.push({ chainId: tile.chainId, level: tile.level, shiny:!!tile.shiny });
     state.board[cellIdx] = null;
     SFX.playDrop();
     saveState();
@@ -630,7 +515,7 @@ window.GAME = (function () {
       uid: nextUid(),
       kind: 'item',
       chainId: item.chainId,
-      level: item.level,
+      level: item.level,shiny:!!item.shiny,
       justSpawned: true
     };
     selectedIdx = emptyIdx;
@@ -641,7 +526,7 @@ window.GAME = (function () {
   }
 
   function expandWarehouseSlot() {
-    const cost = GAME_DATA.getWarehouseExpandCost(state.warehouseSlots);
+    const cost = GAME_DATA.getWarehouseExpandCost(state.warehouseSlots,talent('wh_discount'));
     if (state.coins < cost) {
       SFX.playError();
       showToast(`金币还差 ${cost - state.coins} 枚，完成几个顾客订单就够啦！`);
@@ -672,6 +557,7 @@ window.GAME = (function () {
     }
     state.coins -= cfg.unlockCost;
     state.unlockedChains.push(chainId);
+    if(state.unlockedChains.length>5)state.warehouseSlots+=2;
     state.genLevels[chainId] = 1;
     state.board[emptyIdx] = {
       uid: nextUid(),
@@ -680,10 +566,8 @@ window.GAME = (function () {
       level: 1,
       justMerged: true
     };
-    // 贴心平衡：解锁新生成器时，若0号快单槽未锁定，立刻来一位想尝鲜新系列Lv.3的顾客！
-    if (!servingLocks[0]) {
-      state.orders[0] = generateOrder(state, 0, chainId);
-    }
+    // 新品留给下一位顾客，保留手头的订单。
+    state.welcomeChain=chainId;
     selectedIdx = emptyIdx;
     SFX.playWinStage();
     closeAllModals();
@@ -691,7 +575,7 @@ window.GAME = (function () {
     spawnShockwave(cellEl);
     spawnBurstParticles(cellEl, '#ffd54f', 22);
     spawnFloatingText(cellEl, `新解锁 ${cfg.name}!`, '#ffd54f');
-    showToast(`🎉 新生成器【${cfg.name}】已上盘！已有客人慕名来点单啦！`);
+    showToast(`🎉 新生成器【${cfg.name}】已上盘！下张快单会有新品。`);
     saveState();
     renderAll();
   }
@@ -734,41 +618,13 @@ window.GAME = (function () {
     renderAll();
   }
 
-  function buyDiamondProp(propId) {
-    const item = GAME_DATA.DIAMOND_SHOP_ITEMS.find((p) => p.id === propId);
-    if (!item) return;
-    if (state.diamonds < item.cost) {
-      SFX.playError();
-      showToast('钻石不足！可在上方用 100 金币兑换 1 钻石～');
-      return;
-    }
-    state.diamonds -= item.cost;
-
-    if (propId === 'frenzy_card') {
-      state.multiplier = 4;
-      state.frenzyCharges += 20;
-      SFX.playPropMagic('frenzy_card');
-      closeAllModals();
-      showToast('狂暴暴击卡已激活！开启 ×4 极速产出 + 20次高概率跳级暴击！');
-      saveState();
-      renderAll();
-      return;
-    }
-
-    state.propsBag[propId] = (state.propsBag[propId] || 0) + 1;
-    SFX.playDiamond();
-    closeAllModals();
-    activatePropTargeting(propId);
-    saveState();
-    renderAll();
-  }
 
   function activatePropTargeting(propId) {
     if ((state.propsBag[propId] || 0) <= 0) return;
     if (propId === 'frenzy_card') {
       state.propsBag[propId] -= 1;
       state.multiplier = 4;
-      state.frenzyCharges += 20;
+      state.frenzyCharges += 22;
       SFX.playPropMagic('frenzy_card');
       showToast('狂暴暴击状态启动！快点击生成器爽快产出！');
       saveState();
@@ -782,9 +638,12 @@ window.GAME = (function () {
 
   function isCellValidForProp(tile, propId) {
     if (!tile || tile.kind !== 'item') return false;
+    if(propId==='golden_dice')return true;
+    if(propId==='chain_wand')return tile.level<=8;
+    if(propId==='mythic_catalyst')return cap(tile.chainId)===12&&tile.level>=9&&tile.level<12;
     if (propId === 'upgrade_star') return tile.level >= 1 && tile.level <= 9;
     if (propId === 'copy_mirror') return tile.level >= 1 && tile.level <= 9;
-    if (propId === 'split_scissors') return tile.level >= 2 && tile.level <= 10;
+    if (propId === 'split_scissors') return tile.level >= 2 && tile.level <= 12;
     return false;
   }
 
@@ -792,11 +651,12 @@ window.GAME = (function () {
     const tile = state.board[cellIdx];
     if (!activeProp || !isCellValidForProp(tile, activeProp)) {
       SFX.playError();
-      showToast('请点击发光高亮的 1～9 级有效物品使用道具～');
+      showToast('请点选符合条件的高亮物品');
       return;
     }
     const cellEl = getCellEl(cellIdx);
 
+    if(['golden_dice','chain_wand','mythic_catalyst'].includes(activeProp))return specialTarget(tile);
     if (activeProp === 'upgrade_star') {
       state.propsBag.upgrade_star -= 1;
       tile.level += 1;
@@ -859,6 +719,7 @@ window.GAME = (function () {
   }
 
   function applyRoyalBellOnOrder(orderIdx) {
+    if(state.night)return page('手记');
     if (activeProp !== 'royal_bell' || (state.propsBag.royal_bell || 0) <= 0) return;
     if (servingLocks[orderIdx]) return;
     state.propsBag.royal_bell -= 1;
@@ -868,15 +729,18 @@ window.GAME = (function () {
     showToast('皇冠免单铃生效！订单直接秒杀并获得双倍金币！');
   }
 
-  function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false) {
-    state.stamina += earnedStamina;
+  function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0) {
+    const reward=Math.round(earnedStamina*(1+talent('arcade_stam')+(state.playerLv>=9?.2:0)+bonus('arcade')+(gameKey==='bubble'?bonus('sea'):0)));
+    state.stamina+=reward;
+    if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=25}
+
     if (clearedLevel) {
       state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + 1;
     }
     SFX.playWinStage();
     pulsePill('pill-stamina');
     saveState();
-    renderAll();
+    renderAll();return reward;
   }
 
   // ==================== 特效系统 ====================
@@ -1003,7 +867,7 @@ window.GAME = (function () {
     if (!fromEl || !toEl) return;
     const r1 = fromEl.getBoundingClientRect();
     const r2 = toEl.getBoundingClientRect();
-    spawnFloatingText(fromEl, `+${totalCoins}`, '#ffd54f');
+    if(!fromEl.offsetWidth)return;
 
     const coinHtml = ART.renderUI('ui_coin');
     const count = Math.min(12, Math.max(5, Math.round(totalCoins / 16)));
@@ -1015,15 +879,15 @@ window.GAME = (function () {
         coin.style.width = '24px';
         coin.style.height = '24px';
         coin.style.zIndex = '1160';
-        const sx = r1.left + r1.width / 2 + (Math.random() - 0.5) * 44;
-        const sy = r1.top + r1.height / 2 + (Math.random() - 0.5) * 24;
-        const ex = r2.left + 14;
+        const sx = r1.left + r1.width / 2 + (Math.random() - 0.5) * 15;
+        const sy = r1.top - 5;
+        const ex = r2.left + r2.width/2;
         const ey = r2.top + 14;
         document.getElementById('fx-layer').appendChild(coin);
 
         const anim = coin.animate([
           { transform: `translate3d(${sx - 12}px, ${sy - 12}px, 0) scale(0.55)` },
-          { transform: `translate3d(${sx + (Math.random() - 0.5) * 36 - 12}px, ${sy + 16 - 12}px, 0) scale(1.16)`, offset: 0.26 },
+          { transform: `translate3d(${sx + (Math.random() - 0.5) * 36 - 12}px, ${sy - 38}px, 0) scale(.8)`, offset: 0.26 },
           { transform: `translate3d(${ex - 12}px, ${ey - 12}px, 0) scale(0.75)` }
         ], { duration: 450, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' });
 
@@ -1043,6 +907,11 @@ window.GAME = (function () {
 
   function showToast(msg, action = null) {
     const box = document.getElementById('toast-box');
+    if(!action&&document.querySelector('.scene-page.open .field')&&!sheet){
+      farmMessage={text:msg,until:Date.now()+2300};
+      document.querySelector('.farm-hint').textContent=msg;
+      return;
+    }
     box.innerHTML = '';
     const el = document.createElement('div');
     el.className = 'toast-msg';
@@ -1065,25 +934,19 @@ window.GAME = (function () {
 
   // ==================== 无闪烁持续呼吸界面渲染 ====================
   function renderAll() {
-    document.getElementById('btn-lottery').textContent = state.ticketRound ? '继续开奖' :
-      state.tickets ? '票亭 ×' + state.tickets : '票亭 ' + state.ordersDone % 3 + '/3';
+
     document.getElementById('ui-lv').textContent = state.playerLv;
     document.getElementById('ui-stamina').textContent = state.stamina;
     document.getElementById('ui-coins').textContent = state.coins;
     document.getElementById('ui-diamonds').textContent = state.diamonds;
+    for(const k of ['stamina','diamonds','coins']){
+      const value=state[k], el=$('ui-'+k);
+      el.textContent=value>=100000000?Number((value/1e8).toFixed(1))+'亿':value>=10000?Number((value/10000).toFixed(1))+'万':value;
+      el.parentElement.setAttribute('aria-label',({stamina:'体力',coins:'金币',diamonds:'红钻'})[k]+value)
+    }
 
-    const multBtn = document.getElementById('btn-mult');
-    multBtn.className = `mult-btn m${state.multiplier}`;
-    multBtn.innerHTML = `<span class="juicy-num">×${state.multiplier}</span>`;
-
-    const arcadeBtn = document.getElementById('arcade-dock-btn');
-    arcadeBtn.classList.toggle('low-energy', state.stamina <= 6);
-
-    const gemDot = document.getElementById('shop-red-dot');
-    const canExchange = Math.floor(state.coins / GAME_DATA.COIN_PER_DIAMOND);
-    gemDot.style.display = canExchange > 0 ? 'flex' : 'none';
-    gemDot.textContent = canExchange > 9 ? '9+' : canExchange;
-
+    document.querySelector('.top-bar').classList.toggle('dense',state.day>99||[state.stamina,state.coins,state.diamonds].reduce((a,n)=>a+String(n).length,0)>8);
+    $('mult-label').textContent='×'+state.multiplier;
     const nextLockedChain = GAME_DATA.CHAIN_ORDER.find((cid) => !state.unlockedChains.includes(cid));
     const canAffordNextGen = nextLockedChain && state.coins >= GAME_DATA.CHAINS[nextLockedChain].generator.unlockCost;
     const wkDot = document.getElementById('workshop-red-dot');
@@ -1095,7 +958,7 @@ window.GAME = (function () {
 
     if (activeProp) {
       const pInfo = GAME_DATA.DIAMOND_SHOP_ITEMS.find((p) => p.id === activeProp);
-      const hint = activeProp === 'royal_bell' ? '点选上方顾客免单领双倍金币' : `点选发光棋子使用【${pInfo.name}】`;
+      const hint = activeProp==='refresh_watch'?'点击顾客换单':activeProp === 'royal_bell' ? '点选上方顾客免单领双倍金币' : `点选发光棋子使用【${pInfo.name}】`;
       banner.style.display = 'flex';
       banner.innerHTML = `<span>✨ ${hint}</span><button id="cancel-prop-btn">收起</button>`;
       document.getElementById('cancel-prop-btn').onclick = () => { activeProp = null; renderAll(); };
@@ -1110,7 +973,7 @@ window.GAME = (function () {
     renderCustomerOrders(orderStatuses);
     renderBoard(highlightedCells);
     renderBottomInfo(nextLockedChain, canAffordNextGen);
-    renderPropQuickBag();
+    islandHUD();
     resetIdleMergeHint();
   }
 
@@ -1137,12 +1000,13 @@ window.GAME = (function () {
 
       if (isNewOrder) {
         card.dataset.ordId = ord.id;
-        card.dataset.orderIdx = idx;
+        card.dataset.orderIdx = idx;card.dataset.person=getCustomerCfg(ord.customerId).name;
         card.className = `order-card entering${st.allMet ? ' ready' : ''}${isBellTarget ? ' target-highlight' : ''}`;
         card.innerHTML = `
+          <div class="order-value"><span class="wait"></span><div class="reward-stack"></div></div>
           <div class="cust-stage">
             <div class="cust-avatar" data-chat-idx="${idx}">${ART.renderCustomer(ord.customerId)}</div>
-            <div class="reward-stack"></div>
+
             <div class="serve-btn-holder"></div>
           </div>
           <div class="order-tray"></div>
@@ -1151,17 +1015,22 @@ window.GAME = (function () {
 
         // 点击客人头像会开心互动说话！
         card.querySelector('.cust-avatar').onclick = (e) => {
-          if (activeProp === 'royal_bell') return;
+          if (activeProp === 'royal_bell'||activeProp==='refresh_watch') return;
           e.stopPropagation();
           SFX.playPickup();
+          spring(card.querySelector('.cust-avatar'));
           const cfg = getCustomerCfg(ord.customerId);
-          const pool = st.allMet ? cfg.readySay : cfg.hello;
+          const pool = card.classList.contains('ready') ? cfg.readySay : ord.left<30&&cfg.angry?cfg.angry:cfg.hello;
+          if(cfg.bio&&!ord.introduced){ord.introduced=true;showToast(cfg.name+' · '+cfg.bio)}
           showCustomerSpeech(idx, pickLine(pool), false, 2000);
         };
-        card.onclick = () => {
-          if (activeProp === 'royal_bell') applyRoyalBellOnOrder(idx);
+        card.onclick = () => { if(activeProp==='refresh_watch')return refreshOrder(idx);
+          if (activeProp === 'royal_bell') {if(state.night)return page('手记');applyRoyalBellOnOrder(idx)}
         };
       } else {
+        if(st.allMet&&!card.classList.contains('ready')&&motionAllowed()){
+          card.querySelector('.cust-avatar').animate([{translate:'0 0'},{translate:'0 -9px',rotate:'-3deg'},{translate:'0 0'},{translate:'0 -4px',rotate:'2deg'},{translate:'0 0'}],{duration:580});
+        }
         card.classList.toggle('ready', st.allMet);
         card.classList.toggle('target-highlight', isBellTarget);
       }
@@ -1176,7 +1045,7 @@ window.GAME = (function () {
       // 更新奖励显示
       const rewardStack = card.querySelector('.reward-stack');
       rewardStack.innerHTML = `
-        <div class="reward-tag"><span class="tag-ico">${coinIco}</span>+${isBellTarget ? ord.coins * 2 : ord.coins}</div>
+        <div class="reward-tag"><span class="tag-ico">${coinIco}</span>+${payout(ord)*(isBellTarget?2:1)}</div>
         ${ord.diamonds > 0 ? `<div class="reward-tag gem-tag"><span class="tag-ico">${gemIco}</span>+${ord.diamonds}</div>` : ''}
       `;
 
@@ -1186,7 +1055,7 @@ window.GAME = (function () {
         btnHolder.innerHTML = `<button class="serve-btn" data-bell-idx="${idx}">免单双倍!</button>`;
         btnHolder.querySelector('button').onclick = (e) => { e.stopPropagation(); applyRoyalBellOnOrder(idx); };
       } else if (st.allMet) {
-        btnHolder.innerHTML = `<button class="serve-btn" data-serve-idx="${idx}">完成上菜!</button>`;
+        btnHolder.innerHTML = `<button class="serve-btn" data-serve-idx="${idx}">交付</button>`;
         btnHolder.querySelector('button').onclick = (e) => { e.stopPropagation(); serveOrder(idx, false); };
       } else {
         btnHolder.innerHTML = '';
@@ -1194,6 +1063,8 @@ window.GAME = (function () {
 
       // 更新托盘需求槽
       const tray = card.querySelector('.order-tray');
+      card.classList.toggle('vip-order',!!ord.vip);
+      tray.dataset.count=ord.reqs.length;
       tray.innerHTML = ord.reqs.map((r, rIdx) => {
         const met = st.reqMatches[rIdx] !== -1;
         return `
@@ -1207,9 +1078,9 @@ window.GAME = (function () {
 
       tray.querySelectorAll('.req-slot').forEach((slot) => {
         slot.onclick = (e) => {
-          if (activeProp === 'royal_bell') return;
+          if (activeProp === 'royal_bell'||activeProp==='refresh_watch') return;
           e.stopPropagation();
-          openCodexModal(slot.dataset.chain);
+          hintOrder(slot.dataset.chain,+slot.dataset.lv);
         };
       });
     });
@@ -1287,7 +1158,7 @@ window.GAME = (function () {
       } else {
         cell.innerHTML = `
           <div class="tile-item${animCls}">${ART.renderItem(tile.chainId, tile.level)}</div>
-          ${tile.level === 10 ? `<span class="max-crown-ico">${crownIco}</span>` : ''}
+          ${tile.shiny?'<b class=shine>✦</b>':''}${tile.level === 12 ? `<span class="max-crown-ico">${crownIco}</span>` : ''}
           ${isOrderMet ? `<span class="tile-check-ico">${checkIco}</span>` : ''}
         `;
       }
@@ -1298,6 +1169,10 @@ window.GAME = (function () {
     document.getElementById('wh-cap-txt').textContent = `${state.warehouse.length}/${state.warehouseSlots}`;
 
     const tile = state.board[selectedIdx];
+    $('inspect').disabled=!tile;
+    $('inspect').textContent=tile?(tile.kind==='item'?D.CHAINS[tile.chainId].items[tile.level-1].name+'  ·  Lv.'+tile.level:D.CHAINS[tile.chainId].generator.name)+'  ›':'';
+    $('inspect').hidden=!tile;
+    if(!tile)document.querySelector('.info-card').classList.remove('show');
     const nameEl = document.getElementById('info-name');
     const descEl = document.getElementById('info-desc');
     const btnsEl = document.getElementById('info-btns');
@@ -1338,9 +1213,9 @@ window.GAME = (function () {
       document.getElementById('btn-open-workshop').onclick = () => openWorkshopModal();
     } else {
       const itemCfg = chain.items[tile.level - 1];
-      const sellCoins = GAME_DATA.getSellPrice(tile.level);
+      const sellCoins = GAME_DATA.getSellPrice(tile.level,1+.4*(state.talents.wh_discount||0));
       nameEl.textContent = `${itemCfg.name} (等级 ${tile.level})`;
-      descEl.textContent = tile.level === 10 ? '已达最高等级！可交付高额订单。' : itemCfg.desc;
+      descEl.textContent = tile.level === 12 ? '已达最高等级！可交付高额订单。' : itemCfg.desc;
       btnsEl.innerHTML = `
         <button class="mini-act-btn store-btn" id="btn-quick-store">
           <span>存入</span>
@@ -1356,19 +1231,6 @@ window.GAME = (function () {
     }
   }
 
-  function renderPropQuickBag() {
-    const bar = document.getElementById('prop-quick-bar');
-    const entries = GAME_DATA.DIAMOND_SHOP_ITEMS.filter((p) => (state.propsBag[p.id] || 0) > 0);
-    bar.innerHTML = entries.map((p) => `
-      <div class="prop-pill-btn" data-prop-id="${p.id}" title="${p.name}">
-        ${ART.renderProp(p.id)}
-        <span class="cnt">×${state.propsBag[p.id]}</span>
-      </div>
-    `).join('');
-    bar.querySelectorAll('.prop-pill-btn').forEach((el) => {
-      el.onclick = () => activatePropTargeting(el.dataset.propId);
-    });
-  }
 
   function resetIdleMergeHint() {
     clearTimeout(idleHintTimer);
@@ -1377,7 +1239,7 @@ window.GAME = (function () {
       const seen = {};
       for (let i = 0; i < TOTAL_CELLS; i++) {
         const t = state.board[i];
-        if (t && t.kind === 'item' && t.level < 10) {
+        if (t && t.kind === 'item' && t.level < cap(t.chainId)) {
           const k = `${t.chainId}_${t.level}`;
           if (seen[k] !== undefined) {
             const el1 = getCellEl(seen[k])?.querySelector('.tile-item');
@@ -1545,11 +1407,13 @@ window.GAME = (function () {
 
       if (!wasMoved) {
         selectedIdx = srcIdx;
+        if(srcTile.kind==='item')$('speech').replaceChildren();
         if (srcTile.kind === 'generator') {
           tapGenerator(srcIdx);
         } else {
+
           // 灵动交互：如果该棋子已被选中，再次轻点直接把棋盘上的同级伙伴磁吸飞过来极速合成！
-          if (wasAlreadySelected && srcTile.level < 10) {
+          if (wasAlreadySelected && srcTile.level < cap(srcTile.chainId)) {
             const partnerIdx = state.board.findIndex((t, idx) => idx !== srcIdx && t && !t.inFlight && canMerge(t, srcTile));
             if (partnerIdx !== -1) {
               const pTile = state.board[partnerIdx];
@@ -1661,10 +1525,16 @@ window.GAME = (function () {
   // ==================== 弹窗面板 ====================
   let closeLotteryView;
   function closeAllModals() {
+    document.querySelectorAll('.delivery-fx').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
     closeLotteryView?.();
     closeLotteryView = null;
-    document.querySelectorAll('.modal-mask').forEach((m) => m.classList.remove('open'));
+    document.querySelectorAll('.modal-mask,.scene-page').forEach(m=>m.classList.remove('open'));
+    document.querySelector('.info-card').classList.remove('show');
+    $('toast-box').replaceChildren();
+    markScene(0);
+    requestAnimationFrame(fitBoardToStage);
     if (window.MINIGAMES) window.MINIGAMES.stopActive();
+    if($('shop-modal-body'))$('shop-modal-body').replaceChildren();
   }
 
   function openWarehouseModal() {
@@ -1675,7 +1545,7 @@ window.GAME = (function () {
 
   function renderWarehouseModal() {
     const body = document.getElementById('warehouse-modal-body');
-    const nextCost = GAME_DATA.getWarehouseExpandCost(state.warehouseSlots);
+    const nextCost = GAME_DATA.getWarehouseExpandCost(state.warehouseSlots,talent('wh_discount'));
     let slotsHtml = '';
     for (let i = 0; i < state.warehouseSlots; i++) {
       const it = state.warehouse[i];
@@ -1700,7 +1570,7 @@ window.GAME = (function () {
 
     body.innerHTML = `
       <div style="font-size:12px;color:#5d4037;margin-bottom:10px;font-weight:700">
-        点击已存物品即可放回棋盘；把棋盘物品直接拖到左下角冰柜可快速收纳！槽位可用金币无限扩充。
+        轻点物品放回棋盘。把棋子拖到左上角仓库即可收纳。
       </div>
       <div class="warehouse-grid">${slotsHtml}</div>
     `;
@@ -1710,124 +1580,21 @@ window.GAME = (function () {
     document.getElementById('btn-wh-expand').onclick = () => expandWarehouseSlot();
   }
 
-  function openDiamondShopModal() {
-    SFX.playTap();
-    renderDiamondShopModal();
-    document.getElementById('modal-shop').classList.add('open');
-  }
-
-  function renderDiamondShopModal() {
-    const body = document.getElementById('shop-modal-body');
-    const maxEx = Math.floor(state.coins / GAME_DATA.COIN_PER_DIAMOND);
-
-    const itemsHtml = GAME_DATA.DIAMOND_SHOP_ITEMS.map((p) => {
-      const owned = state.propsBag[p.id] || 0;
-      return `
-        <div class="shop-item-card">
-          <div class="shop-icon-wrap">${ART.renderProp(p.id)}</div>
-          <div class="shop-info">
-            <div class="shop-title-line">
-              <span class="shop-name">${p.name}</span>
-              <span class="shop-tag" style="background:${p.tagColor}">${p.tag}</span>
-              ${owned > 0 ? `<span style="font-size:11px;font-weight:900;color:#00897b">已存:${owned}</span>` : ''}
-            </div>
-            <div class="shop-desc">${p.desc}</div>
-          </div>
-          <button class="buy-btn gem-buy" data-buy-prop="${p.id}" ${state.diamonds < p.cost ? 'disabled' : ''}>
-            ${p.cost} 钻石<br/><span style="font-size:10px">购买</span>
-          </button>
-        </div>
-      `;
-    }).join('');
-
-    body.innerHTML = `
-      <div class="shop-exchange-box">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:900;font-size:13.5px">金币兑钻柜台（100金币 = 1钻石）</span>
-          <span style="font-size:12px;color:#fce4ec">金币:${state.coins} · 钻石:${state.diamonds}</span>
-        </div>
-        <div class="ex-btn-row">
-          <button class="ex-btn" id="ex-1" ${maxEx < 1 ? 'disabled' : ''}>兑1钻 (100金币)</button>
-          <button class="ex-btn" id="ex-5" ${maxEx < 5 ? 'disabled' : ''}>兑5钻 (500金币)</button>
-          <button class="ex-btn" id="ex-all" ${maxEx < 1 ? 'disabled' : ''}>全兑 +${maxEx}钻</button>
-        </div>
-      </div>
-      <div class="shop-list">${itemsHtml}</div>
-    `;
-
-    document.getElementById('ex-1').onclick = () => exchangeCoinsForDiamonds(1);
-    document.getElementById('ex-5').onclick = () => exchangeCoinsForDiamonds(5);
-    document.getElementById('ex-all').onclick = () => maxEx >= 1 && exchangeCoinsForDiamonds(maxEx);
-    body.querySelectorAll('[data-buy-prop]').forEach((btn) => {
-      btn.onclick = () => buyDiamondProp(btn.dataset.buyProp);
-    });
-  }
-
-  function openWorkshopModal() {
-    SFX.playTap();
-    renderWorkshopModal();
-    document.getElementById('modal-workshop').classList.add('open');
-  }
-
-  function renderWorkshopModal() {
-    const body = document.getElementById('workshop-modal-body');
-    const critLabels = [0, 5, 10, 16];
-    const cards = GAME_DATA.CHAIN_ORDER.map((cid) => {
-      const ch = GAME_DATA.CHAINS[cid];
-      const unlocked = state.unlockedChains.includes(cid);
-      const gLv = state.genLevels[cid] || 1;
-      const upCost = Math.round(ch.generator.upgradeBaseCost * gLv);
-
-      let btnHtml = '';
-      if (!unlocked) {
-        btnHtml = `<button class="buy-btn" data-unlock-gen="${cid}" ${state.coins < ch.generator.unlockCost ? 'disabled' : ''}>${ch.generator.unlockCost} 金币<br/><span style="font-size:10px">解锁上盘</span></button>`;
-      } else if (gLv < 3) {
-        btnHtml = `<button class="buy-btn" data-up-gen="${cid}" ${state.coins < upCost ? 'disabled' : ''}>${upCost} 金币<br/><span style="font-size:10px">升至${gLv + 1}星</span></button>`;
-      } else {
-        btnHtml = `<button class="buy-btn" disabled>已满星<br/><span style="font-size:10px">最高暴击</span></button>`;
-      }
-
-      return `
-        <div class="shop-item-card">
-          <div class="shop-icon-wrap" style="background:${ch.bgTint}">${ART.renderGenerator(cid)}</div>
-          <div class="shop-info">
-            <div class="shop-title-line">
-              <span class="shop-name">${ch.generator.name}</span>
-              <span class="shop-tag" style="background:${ch.badgeColor}">${ch.name}线</span>
-              ${unlocked ? `<span style="font-size:11px;font-weight:900;color:#e65100">${gLv}星母体</span>` : ''}
-            </div>
-            <div class="shop-desc">${ch.generator.desc}${unlocked ? ` (免费跳级暴击率: ${critLabels[gLv]}%)` : ''}</div>
-          </div>
-          ${btnHtml}
-        </div>
-      `;
-    }).join('');
-
-    body.innerHTML = `
-      <div style="font-size:12px;color:#5d4037;margin-bottom:10px;font-weight:700">
-        每台生成器只纯净产出自己那一条 1→10 级合成线！交付订单攒金币，逐步解锁全部 5 大海滨工坊！
-      </div>
-      <div class="shop-list">${cards}</div>
-    `;
-    body.querySelectorAll('[data-unlock-gen]').forEach((b) => {
-      b.onclick = () => unlockNewGenerator(b.dataset.unlockGen);
-    });
-    body.querySelectorAll('[data-up-gen]').forEach((b) => {
-      b.onclick = () => upgradeGenerator(b.dataset.upGen);
-    });
-  }
-
+  function openDiamondShopModal(){ page('道具') }
+  function openWorkshopModal(){ page('工坊') }
+  function renderWorkshopModal(){refreshPage()}
+  function renderDiamondShopModal(){refreshPage()}
   function openCodexModal(initialChain = 'shell') {
     SFX.playTap();
     renderCodexModal(initialChain);
-    document.getElementById('modal-codex').classList.add('open');
+    closeAllModals();enterScene('codex',4);
   }
 
   function renderCodexModal(activeChain) {
     const body = document.getElementById('codex-modal-body');
     const tabs = GAME_DATA.CHAIN_ORDER.map((cid) => {
       const ch = GAME_DATA.CHAINS[cid];
-      return `<button class="codex-tab ${cid === activeChain ? 'active' : ''}" data-codex-tab="${cid}">${ch.name}</button>`;
+      return `<button class="codex-tab ${cid === activeChain ? 'active' : ''}" data-codex-tab="${cid}">${pic("gen_"+cid)}<span>${ch.name}</span></button>`;
     }).join('');
 
     const disc = state.discovered[activeChain] || [];
@@ -1848,81 +1615,26 @@ window.GAME = (function () {
         <div style="width:46px;height:46px;flex-shrink:0">${ART.renderGenerator(activeChain)}</div>
         <div style="font-size:12px;color:#4e342e">
           <b>产出源头：${ch.generator.name}</b><br/>
-          已点亮图鉴：<b>${disc.length} / 10</b>（首次合成5~10级新品直接领金币钻石大奖！）
+          已点亮图鉴：<b>${disc.length} / 12</b>（首次合成5~12级新品直接领金币钻石大奖！）
         </div>
       </div>
       <div class="codex-grid">${grid}</div>
     `;
+    requestAnimationFrame(()=>{const active=body.querySelector('.codex-tab.active');if(active)active.parentElement.scrollLeft=active.offsetLeft-(active.parentElement.clientWidth-active.offsetWidth)/2});
     body.querySelectorAll('[data-codex-tab]').forEach((b) => {
       b.onclick = () => renderCodexModal(b.dataset.codexTab);
     });
   }
 
-  const ticketApi = {
-    read: () => ({
-      tickets: state.tickets, progress: state.ordersDone % 3,
-      coins: state.coins, gems: state.diamonds, round: state.ticketRound
-    }),
-    buy(type, bet) {
-      if (state.ticketRound || state.tickets < 1 || state.coins < 10) return false;
-      if (!['scratch', 'wheel', 'map'].includes(type)) return false;
-      if (type === 'wheel' && !['small', 'big', '18'].includes(bet)) return false;
-      const palette = ['粉贝', '蓝贝', '紫贝', '金贝'];
-      const symbols = Array.from({length: 3}, () => pickLine(palette));
-      state.ticketRound = {
-        type, bet, number: 1 + Math.floor(Math.random() * 18), symbols,
-        stage: 0, done: false, coins: 0, gems: 0
-      };
-      state.coins -= 10;
-      state.tickets--;
-      saveState();
-      renderAll();
-      return true;
-    },
-    act(action) {
-      const r = state.ticketRound;
-      if (!r) return false;
-      if (r.done) {
-        if (action !== 'close') return false;
-        state.ticketRound = null;
-      } else if (r.type === 'map') {
-        if (action === 'claim' && r.stage > 0) r.done = true;
-        else if (action === 'advance') {
-          if (r.stage > 0 && Math.random() < 0.55) {
-            r.coins = r.gems = 0;
-            r.done = true;
-          } else {
-            r.stage++;
-            r.coins = [0, 6, 16, 35][r.stage];
-            r.gems = r.stage === 3 ? 1 : 0;
-            r.done = r.stage === 3;
-          }
-        } else return false;
-      } else if (action === 'reveal') {
-        if (r.type === 'scratch') {
-          const distinct = new Set(r.symbols).size;
-          if (distinct === 1 && r.symbols[0] === '金贝') r.gems = 1;
-          else r.coins = distinct === 1 ? 30 : distinct === 2 ? 12 : 0;
-        } else {
-          if (r.bet === '18' && r.number === 18) r.coins = 160;
-          if ((r.bet === 'small' && r.number <= 8) ||
-              (r.bet === 'big' && r.number >= 10 && r.number <= 17)) r.coins = 20;
-        }
-        r.done = true;
-      } else return false;
-      if (state.ticketRound && r.done) {
-        state.coins += r.coins;
-        state.diamonds += r.gems;
-      }
-      saveState();
-      renderAll();
-      return true;
-    }
-  };
-
+  let ticketApi;
+  function openTickets(){
+    closeAllModals();
+    enterScene('lottery',2);
+    closeLotteryView=Lottery.render($('lottery-body'),ticketApi);
+  }
   function openArcadeModal() {
     SFX.playTap();
-    document.getElementById('modal-arcade').classList.add('open');
+    closeAllModals(); enterScene('arcade',2);
     if (window.MINIGAMES) {
       window.MINIGAMES.renderLobby(state.miniLevels);
     }
@@ -1930,7 +1642,7 @@ window.GAME = (function () {
 
   function mountShellArt() {
     const scene = document.getElementById('cafe-header-scene');
-    const bg = ART.getSrc('cozy_bg');
+    const bg = ART.getSrc('cafe') || ART.getSrc('cozy_bg');
     if (bg) scene.style.backgroundImage = `url('${bg}')`;
     // 注入7颗灵动飘浮的海滨咖啡馆暖光萤火微尘
     for (let i = 0; i < 7; i++) {
@@ -1945,25 +1657,25 @@ window.GAME = (function () {
       m.style.animationDuration = `${4.5 + (i % 3) * 1.4}s`;
       scene.appendChild(m);
     }
-    document.getElementById('top-book-icon').innerHTML = ART.renderUI('ui_book');
     document.getElementById('top-bolt-icon').innerHTML = ART.renderUI('ui_bolt');
     document.getElementById('top-coin-icon').innerHTML = ART.renderUI('ui_coin');
     document.getElementById('top-gem-icon').innerHTML = ART.renderUI('ui_gem');
-    document.getElementById('top-chest-icon').innerHTML = ART.renderUI('ui_chest');
-    document.getElementById('dock-fridge-icon').innerHTML = ART.renderUI('ui_fridge');
-    document.getElementById('dock-arcade-icon').innerHTML = ART.renderUI('icon_bubble');
+    $('dock-fridge-icon').innerHTML=pic('hud1');
+    $('shop-art').innerHTML=pic('hud2');
+
+    $('lv-crest-btn').style.backgroundImage='url("'+SPRITES.hud0+'")';
   }
 
   // 餐厅暖光环境萤火微粒 & 顾客偶发闲聊气泡，让画面充满生命力
   function startAmbientLifeLoop() {
     setInterval(() => {
-      if (document.querySelector('.modal-mask.open')) return;
+      if (document.querySelector('.modal-mask.open,.scene-page.open')) return;
       // 偶尔让一位在等餐的客人冒一句可爱台词
       if (Math.random() < 0.45) {
         const slot = Math.floor(Math.random() * 3);
         if (!servingLocks[slot] && state.orders[slot]) {
           const card = document.getElementById('customer-bar')?.children[slot];
-          if (card && !card.querySelector('.cust-speech')) {
+          if (card && !$('speech').textContent) {
             const cfg = getCustomerCfg(state.orders[slot].customerId);
             const isReady = card.classList.contains('ready');
             showCustomerSpeech(slot, pickLine(isReady ? cfg.readySay : cfg.hello), false, 2200);
@@ -1977,23 +1689,21 @@ window.GAME = (function () {
     const stage = document.querySelector('.board-stage');
     const frame = document.getElementById('board-frame');
     if (!stage || !frame) return;
-    const sw = stage.clientWidth - 8;
-    const sh = stage.clientHeight - 8;
-    if (sw <= 40 || sh <= 40) return;
-    const w = Math.floor(Math.min(sw, (sh * 7) / 9, 444));
-    const h = Math.floor((w * 9) / 7);
-    frame.style.width = `${w}px`;
-    frame.style.height = `${h}px`;
+    if (!stage.clientHeight || !stage.clientWidth) return;
+    const columns = stage.clientWidth / stage.clientHeight > 1 ? 9 : 7;
+    frame.style.setProperty('--columns', columns);
+    frame.style.setProperty('--rows',TOTAL_CELLS/columns);
+    // Column flow transposes the same 63 cells, preserving neighbours and saved IDs.
+    frame.style.gridAutoFlow=columns===COLS?'row':'column';
   }
 
   function init() {
-    loadState();
-    document.getElementById('btn-lottery').onclick = () => {
-      document.getElementById('modal-lottery').classList.add('open');
-      closeLotteryView = Lottery.render(document.getElementById('lottery-body'), ticketApi);
-    };
-    mountShellArt();
+    loadState(); setupIsland();
+    ticketApi=TicketModule.create({state,saveState,renderAll,pickLine});
+
+    mountShellArt();sceneLife($('cafe-header-scene'));
     bindBoardPointerEvents();
+    new ResizeObserver(fitBoardToStage).observe(document.querySelector('.board-stage'));
     fitBoardToStage();
     requestAnimationFrame(fitBoardToStage);
     window.addEventListener('resize', fitBoardToStage);
@@ -2003,43 +1713,33 @@ window.GAME = (function () {
     window.addEventListener('pointerdown', () => SFX.unlock(), { passive: true });
 
     document.getElementById('pill-stamina').onclick = () => openArcadeModal();
-    document.getElementById('arcade-dock-btn').onclick = () => openArcadeModal();
     document.getElementById('pill-diamond').onclick = () => openDiamondShopModal();
-    document.getElementById('btn-shop').onclick = () => openDiamondShopModal();
     document.getElementById('pill-coin').onclick = () => openWorkshopModal();
-    document.getElementById('btn-workshop-top').onclick = () => openWorkshopModal();
-    document.getElementById('lv-badge-btn').onclick = () => openCodexModal('shell');
+    $('shop-workshop').onclick=openWorkshopModal;
+    const info=document.querySelector('.info-card');
+    $('inspect').onclick=()=>info.classList.toggle('show');
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('.info-card,#inspect'))info.classList.remove('show')});
+    $('lv-crest-btn').onclick=()=>page('成长');
     document.getElementById('warehouse-dock-btn').onclick = () => openWarehouseModal();
 
     document.getElementById('btn-mult').onclick = () => {
-      const cycle = [1, 2, 4];
+      const cycle = [1,2,4,8].filter((v,i)=>state.playerLv>=[1,2,4,7][i]); if(cycle.length===1)return showToast("升到 2 级开启双倍产出");
       const next = cycle[(cycle.indexOf(state.multiplier) + 1) % cycle.length];
       state.multiplier = next;
       SFX.playTap();
-      const desc = next === 4 ? '×4 极速档：耗4体力直出 3级 棋子！' : next === 2 ? '×2 翻倍档：耗2体力直出 2级 棋子！' : '×1 基础档：耗1体力产出 1级 棋子';
+      const desc = next===8?"×8 直出4级":next === 4 ? '×4 极速档：耗4体力直出 3级 棋子！' : next === 2 ? '×2 翻倍档：耗2体力直出 2级 棋子！' : '×1 基础档：耗1体力产出 1级 棋子';
       showToast(`体力倍率已切换 → ${desc}`);
       saveState();
       renderAll();
     };
 
-    document.getElementById('btn-bgm').onclick = (e) => {
-      const off = SFX.toggleBgm();
-      e.currentTarget.classList.toggle('off', off);
-      e.currentTarget.setAttribute('aria-pressed', String(!off));
-      showToast(off ? '已暂停海滨咖啡馆背景音乐' : '治愈海滨背景音乐已开启');
-    };
-
-    document.getElementById('btn-sound').onclick = (e) => {
-      const m = SFX.toggleMute();
-      e.currentTarget.classList.toggle('off', m);
-      document.getElementById('btn-bgm').classList.toggle('off', SFX.isBgmMuted());
-      showToast(m ? '游戏音效已关闭' : '游戏音效已开启');
-    };
 
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.onclick = () => {
         SFX.playTap();
-        closeAllModals();
+        if(btn.closest('#modal-lottery'))openArcadeModal();
+        else if(btn.closest('#modal-codex'))page('背包');
+        else closeAllModals();
       };
     });
 
@@ -2047,15 +1747,25 @@ window.GAME = (function () {
     startAmbientLifeLoop();
     // 进店第一秒首位客人热情打招呼！
     setTimeout(() => {
-      if (state.orders[0]) {
+      if (state.ordersDone>0&&state.orders[0]&&!document.querySelector(".modal-mask.open")) {
         showCustomerSpeech(0, pickLine(getCustomerCfg(state.orders[0].customerId).hello), false, 2600);
       }
     }, 500);
   }
 
   return {
+    sceneLife,
     init,
-    grantStaminaFromMinigame,
+    recordStat:(key,value)=>{if(value>(state.records[key]||0)){state.records[key]=value;saveState()}},
+    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame,
+    openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
+    bestScore:key=>state.records[key]||0,
+    gameUnlocked:key=>!!state.gamesOpen?.includes(key),
+    unlockGame(key,lv,cost){
+      if(state.playerLv<lv)return showToast('小店升到 '+lv+' 级就能解锁');
+      if(state.gamesOpen?.includes(key))return;
+      pay(cost,0,()=>{(state.gamesOpen??=[]).push(key);saveState();renderAll();showToast('已永久开放，点击开始游戏')});
+    },
     getMiniLevels: () => state.miniLevels,
     showToast,
     closeAllModals

@@ -1,0 +1,178 @@
+.garden button {
+  border: none;
+  font: 700 12px system-ui;
+  color: #165953;
+  background: #fff;
+  box-shadow: 0 2px 0 #d8c7a7;
+  padding: 9px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.garden .is-tabs .chosen,
+.garden > button {
+  color: white;
+  background: #20776a;
+}
+.garden > button {
+  margin: 4px 4px 4px 0;
+}
+.gd-island,
+.field,
+.petroom {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background-size: cover;
+  background-position: center;
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.petroom {
+  aspect-ratio: 1.85;
+}
+.gd-island > span {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #155255be;
+}
+.gd-grid,
+.field {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0;
+}
+.gd-grid button {
+  padding: 5px 1px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.gd-grid img,
+.furn img,
+.landmark img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+.gd-grid small,
+.field small {
+  display: block;
+  font-size: 10px;
+}
+.gd-grid small {
+  color: #946333;
+}
+.furn,
+.landmark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 23%;
+  touch-action: none;
+  cursor: grab;
+}
+.landmark {
+  width: 16%;
+  top: 20%;
+}
+.garden .actor {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  transition:
+    left 2.45s linear,
+    top 2.45s ease;
+  z-index: 3;
+}
+.actor img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  transform: scaleX(var(--dir, 1));
+  filter: drop-shadow(0 4px 2px #50310733);
+}
+.actor img.pose {
+  opacity: 1;
+  animation: hop 0.48s ease-in-out infinite alternate;
+}
+.actor[data-pose='3'] img.pose {
+  animation: doze 1.6s ease-in-out infinite alternate;
+}
+.actor[data-pose='3']:before,
+.actor[data-pose='2']:before {
+  content: 'z Z';
+  position: absolute;
+  right: 2px;
+  top: -12px;
+  color: #124356;
+  font-size: 16px;
+  text-shadow: 0 1px white;
+  animation: hop 0.65s infinite alternate;
+}
+.actor[data-pose='2']:before {
+  content: '♥';
+  color: #ff547b;
+}
+.actor small {
+  position: absolute;
+  top: 99%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff9e6db;
+  border-radius: 12px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+@keyframes hop {
+  to {
+    translate: 0 -4px;
+  }
+}
+@keyframes doze {
+  to {
+    translate: 0 -1px;
+    filter: brightness(0.91);
+  }
+}
+.field {
+  padding: 15% 11% 9%;
+  grid-template-rows: repeat(4, 1fr);
+}
+.field button {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #44200f55;
+  border: 1px dashed #ffebbc88;
+  color: white;
+  box-shadow: none;
+  font-size: 20px;
+}
+.field img {
+  width: 32px;
+  height: 31px;
+  object-fit: contain;
+}
+#nickname {
+  width: 120px;
+  border: 1px solid #ddcab0;
+  padding: 8px;
+  color: #134e44;
+  background: white;
+  border-radius: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.toast-msg:not(:has(button)) {
+  pointer-events: none;
+}

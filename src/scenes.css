@@ -1,0 +1,1334 @@
+/* Pages share one navigation bar. Only individual actions use a sheet. */
+#app-shell {
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+#app-shell:not([data-scene='0']) > :is(.cafe-header-scene, .board-stage) {
+  display: none;
+}
+#app-shell .scene-page {
+  display: none;
+}
+#app-shell .scene-page.open {
+  display: flex;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #fff5dd;
+}
+#app-shell .scene-page > .modal-panel {
+  display: flex;
+  flex: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  animation: none;
+  box-shadow: none;
+  background: linear-gradient(#fffaeb, #ffefcf);
+}
+#app-shell .scene-page .modal-body {
+  min-height: 0;
+}
+#app-shell .scene-page .modal-header {
+  padding: calc(10px + env(safe-area-inset-top)) clamp(14px, 3vw, 42px) 10px;
+}
+.scene-page:is(#modal-shop, #modal-arcade:not(:has(.arcade-game))) .close-x {
+  display: none;
+}
+#app-shell .scene-page .close-x {
+  width: auto;
+  min-width: 40px;
+  padding: 0 9px;
+}
+#nav {
+  position: relative;
+  justify-content: space-evenly;
+  background-position: center 55%;
+}
+#nav button {
+  max-width: 185px;
+  border-radius: 18px;
+  transition: background 0.15s;
+}
+#nav button:first-child {
+  background: none;
+}
+#nav button[aria-current='page'] {
+  background: linear-gradient(#fffde5ed, #fff3c983);
+  box-shadow: inset 0 1px 0 white;
+  color: #11675d;
+}
+#nav button[aria-current='page'] img {
+  transform: translateY(-2px) scale(1.08);
+}
+#app-shell .board-stage {
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+#app-shell #board-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  grid-template-columns: repeat(var(--columns, 7), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 9), minmax(0, 1fr));
+  padding: 3px;
+  gap: 2px;
+  border: none;
+  outline: none;
+  border-radius: 0;
+  box-shadow: inset 0 0 12px #10474155;
+}
+#board-frame .cell {
+  min-width: 0;
+  min-height: 0;
+  border-radius: clamp(5px, 1.4vw, 13px);
+}
+#app-shell .cafe-header-scene {
+  background-position: center 54%;
+  isolation: isolate;
+}
+#app-shell .top-bar,
+#app-shell .sub-bar {
+  width: 100%;
+  max-width: 570px;
+  align-self: center;
+}
+#app-shell .sub-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 4px 10px 8px;
+  min-height: 0;
+}
+#app-shell .sub-bar button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  white-space: nowrap;
+  font: 750 clamp(10px, 2.9vw, 13px) system-ui;
+  color: #164e51;
+  height: 28px;
+  background: linear-gradient(#fffdf5, #ffedc8);
+  border: 1px solid white;
+  border-radius: 14px;
+  padding: 0 clamp(6px, 2.2vw, 14px);
+  box-shadow: 0 2px #bf9056;
+}
+#app-shell #day {
+  flex: 1;
+  color: #684119;
+}
+#app-shell #btn-mult,
+#app-shell #inspect {
+  background: #137978;
+  color: #fff9ea;
+  box-shadow: 0 2px #065258;
+}
+#dock-fridge-icon {
+  display: block;
+  width: 21px;
+  height: 26px;
+}
+#app-shell #warehouse-dock-btn {
+  padding-left: 4px;
+}
+#app-shell #warehouse-dock-btn.drag-target {
+  background: #ffd768;
+}
+#app-shell #fps-pill:not([hidden]),
+#app-shell #buff:not(:empty) {
+  top: calc(100% + 4px);
+  left: 8px;
+  z-index: 10;
+}
+#app-shell #buff:not(:empty) {
+  right: 8px;
+  left: auto;
+}
+#app-shell .info-card {
+  position: absolute;
+  display: none;
+  top: calc(100% + 5px);
+  right: 7px;
+  left: 7px;
+  max-width: 410px;
+  z-index: 42;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 16px 10px 8px;
+  min-height: 61px;
+}
+#app-shell .info-card.show {
+  display: flex;
+}
+#app-shell .customer-bar {
+  padding: 2px 7px 0;
+  gap: 6px;
+}
+#app-shell .order-card {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: end;
+}
+.order-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 6px;
+  height: 21px;
+  border-radius: 14px;
+  background: #123b48e8;
+  color: white;
+  max-width: 100%;
+  box-shadow: 0 1px 2px #133e4852;
+  font-variant-numeric: tabular-nums;
+}
+#app-shell .order-value :is(.wait, .reward-tag, .reward-stack) {
+  position: static;
+  visibility: visible;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  gap: 2px;
+  white-space: nowrap;
+  font: 750 clamp(9px, 2.6vw, 12px) system-ui;
+}
+#app-shell .order-value .wait {
+  color: #fff;
+  padding-right: 4px;
+  border-right: 1px solid #ffffff55;
+}
+#app-shell .order-value .wait.urgent {
+  color: #ffbc88;
+}
+#app-shell .order-value .reward-tag {
+  color: #ffea99;
+}
+#app-shell .order-value .tag-ico {
+  width: 13px;
+  height: 13px;
+}
+#app-shell .reward-tag.gem-tag {
+  color: #ffdfed;
+}
+#app-shell .cust-stage {
+  height: clamp(52px, 8dvh, 80px);
+  justify-content: center;
+}
+#app-shell .cust-avatar {
+  height: 95%;
+  width: auto;
+  aspect-ratio: 1;
+  margin: 0;
+}
+#app-shell .order-card.ready .cust-avatar {
+  margin-right: 20%;
+}
+#app-shell .order-card .serve-btn {
+  bottom: 4px;
+  right: 0;
+}
+#app-shell .order-tray {
+  height: 40px;
+  min-height: 0;
+}
+#app-shell .counter-ledge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  background: #136663;
+  height: 24px;
+  box-shadow: none;
+  border-bottom: 1px solid #fff4bc;
+  color: #fffadd;
+  font: 650 11px system-ui;
+}
+#app-shell #speech {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  white-space: nowrap;
+  max-width: 100%;
+  padding-inline: 7px;
+  overflow: hidden;
+}
+#speech b {
+  color: #ffdf94;
+}
+#speech:empty:after {
+  content: '✦';
+  color: #f6d697;
+}
+#speech.love b {
+  color: #ffd0cf;
+}
+#app-shell .order-value:has(.gem-tag) .reward-tag,
+#app-shell .order-value:has(.gem-tag) .wait {
+  font-size: 9px;
+}
+#app-shell .order-value:has(.gem-tag) {
+  gap: 2px;
+  padding-inline: 3px;
+}
+#app-shell .order-value:has(.gem-tag) .tag-ico {
+  width: 10px;
+  height: 10px;
+}
+.order-card[data-rank]:not([data-rank='']) .cust-stage:before {
+  content: attr(data-rank);
+  position: absolute;
+  top: 5px;
+  left: 0;
+  background: #784686;
+  color: #fff2bc;
+  font: bold 10px system-ui;
+  padding: 2px 4px;
+  border-radius: 8px;
+  z-index: 4;
+}
+#app-shell .scene-page .veil {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+}
+#app-shell .scene-page .sheet {
+  max-width: 455px;
+}
+#app-shell .scene-page .merch-grid {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(90px, 23vw, 165px), 1fr));
+  gap: 12px;
+}
+.scene-page .merch img {
+  width: clamp(64px, 16vw, 118px);
+  height: clamp(64px, 16vw, 118px);
+}
+#app-shell .scene-page .merch {
+  padding-block: 14px;
+  font-size: 13px;
+}
+#app-shell .scene-page #shop-modal-body:not(:has(.garden)) {
+  padding: 0 clamp(13px, 4vw, 70px) 30px;
+}
+#app-shell .scene-page #shop-modal-body > .is-tabs {
+  background: #fff7df;
+}
+#app-shell .scene-page:has(.arcade-lobby) .modal-panel {
+  background:
+    linear-gradient(#145d6dd9, #153147e6),
+    var(--yard) center/cover;
+}
+#app-shell .scene-page:has(.arcade-game) .modal-panel {
+  background: #142f40;
+}
+.scene-page .arcade-lobby {
+  max-width: 1060px;
+  margin: auto;
+}
+#app-shell .scene-page .arcade-game {
+  max-width: 700px;
+  margin: auto;
+}
+#app-shell .scene-page .arcade-canvas-wrap {
+  min-height: 0;
+}
+#app-shell .scene-page .lottery-booth {
+  width: 100%;
+  max-width: 920px;
+}
+#app-shell .scene-page #lottery-body {
+  padding: 0;
+  background: #145862 var(--board) center/cover;
+}
+#app-shell .scene-page[data-page='家园'] .modal-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 8;
+  background: linear-gradient(#083e539c, transparent);
+  padding-bottom: 12px;
+  border: none;
+  pointer-events: none;
+}
+#app-shell .scene-page[data-page='家园'] #shop-modal-title {
+  width: 100%;
+  justify-content: space-between;
+  text-shadow: 0 2px 4px #042e30;
+}
+#app-shell .scene-page[data-page='家园'] #shop-modal-body {
+  padding: 0;
+  overflow: hidden;
+}
+.garden {
+  height: 100%;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+  --top: calc(45px + env(safe-area-inset-top));
+  --size: clamp(46px, 13vw, 68px);
+  --pad: clamp(6px, 2.4vw, 35px);
+}
+#app-shell #shop-modal-body .garden .is-tabs {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1354589e;
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  border-radius: 24px;
+  padding: 4px;
+  z-index: 5;
+  box-shadow: 0 2px 8px #103b4026;
+}
+#app-shell #shop-modal-body .garden .is-tabs button {
+  padding: 7px clamp(17px, 5.5vw, 37px);
+  border: 0;
+  background: none;
+  color: white;
+  box-shadow: none;
+  white-space: nowrap;
+}
+#app-shell #shop-modal-body .garden .is-tabs .chosen {
+  background: linear-gradient(#fffef3, #ffdf9c);
+  color: #693c20;
+  border-radius: 20px;
+  box-shadow: 0 2px 0 #bf854f;
+}
+#app-shell .garden :is(.field, .petroom, .gd-island) {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: block;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background-size: cover;
+  background-position: center;
+}
+#app-shell .garden .gd-island > span {
+  top: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.garden .landmark {
+  top: 23%;
+  width: min(15%, 17dvh);
+}
+.garden .furn {
+  width: min(21%, 22dvh);
+}
+.garden .actor {
+  max-width: 23dvh;
+}
+.garden .petroom .actor {
+  max-width: 38dvh;
+}
+#app-shell .garden .scenic-action {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  top: calc(var(--top) + 60px + var(--slot) * (var(--size) + 22px));
+  width: var(--size);
+  background: transparent;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  z-index: 4;
+  transition: transform 0.18s;
+}
+#app-shell .garden .scenic-action:active {
+  transform: scale(0.93);
+}
+.scenic-action.west {
+  left: var(--pad);
+}
+.scenic-action.east {
+  right: var(--pad);
+}
+.scenic-action img {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 2px solid #fff7ce;
+  border-radius: 36%;
+  padding: 4px;
+  background: linear-gradient(150deg, #fffef3, #ffe8aa);
+  box-shadow:
+    0 3px 0 #b9793b,
+    0 5px 8px #1b414c50,
+    inset 0 -3px 2px #ffcc7e;
+}
+.scenic-action span {
+  margin-top: -5px;
+  background: linear-gradient(#238a83, #08635f);
+  border: 1px solid #ffe8a8;
+  padding: 2px 6px;
+  border-radius: 11px;
+  font: 750 clamp(10px, 2.7vw, 12px) system-ui;
+  white-space: nowrap;
+  color: white;
+  text-shadow: 0 1px 1px #175953;
+  box-shadow: 0 2px 3px #12373e44;
+}
+#app-shell .garden .petline {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(87%, 500px);
+  background: #fff8e8f2;
+  border: 2px solid #fff;
+  box-shadow:
+    0 3px 0 #d7a771,
+    0 6px 14px #7c4a3725;
+  padding: 15px;
+  text-align: center;
+  border-radius: 19px;
+  margin: 0;
+}
+.furrows {
+  position: absolute;
+  width: min(94%, 54dvh);
+  aspect-ratio: 1.12;
+  left: 50%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 1%;
+}
+.plot {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+#app-shell .field .plot button {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: none;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+  border: 0;
+}
+#app-shell .field .plot .earth img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 3px 1px #49230759);
+}
+#app-shell .field .plot .damp img {
+  filter: brightness(0.7) saturate(1.35);
+}
+#app-shell .field .plot .sprout {
+  position: absolute;
+  left: 1%;
+  bottom: 18%;
+  width: 98%;
+  height: 105%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 3px #4f341f55);
+  pointer-events: none;
+}
+#app-shell .field .plot small {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 10px system-ui;
+  background: #452311b5;
+  border-radius: 10px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  color: #fff;
+}
+#app-shell .field .plot small.ripe {
+  background: #16685f;
+  color: #ffed95;
+}
+#app-shell .field .new-land button {
+  position: relative;
+  top: 25%;
+  height: 52%;
+  background: #33512487;
+  border: 1px dashed white;
+  font: 750 11px system-ui;
+  color: #fff;
+}
+#app-shell .field .seed-choice button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: absolute;
+  transform: translateX(-50%);
+  left: 50%;
+  bottom: 7%;
+  background: #fff9e3ed;
+  color: #225d52;
+  border: 2px solid #fff;
+  height: 48px;
+  border-radius: 26px;
+  box-shadow: 0 3px #c99057;
+  padding: 3px 14px 3px 6px;
+  font-size: 10px;
+}
+.field .seed-choice b {
+  display: block;
+  font-size: 12px;
+}
+.field .seed-choice img {
+  width: 38px;
+  height: 38px;
+}
+.farm-hint {
+  position: absolute;
+  bottom: 1.7%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 600 11px system-ui;
+  white-space: nowrap;
+  color: white;
+  text-shadow: 0 1px 4px #1e4c15;
+  background: #2043119c;
+  padding: 4px 10px;
+  border-radius: 15px;
+}
+.sr-only {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (min-width: 760px) {
+  .arcade-lobby .arcade-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arcade-lobby .arcade-card {
+    min-height: 125px;
+  }
+  .scene-page .codex-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .scene-page #shop-modal-body .is-row {
+    max-width: 860px;
+    margin: 10px auto;
+  }
+  .scene-page .lottery-booth.ticket-office .lb-ticket {
+    min-height: 135px;
+  }
+  .scene-page .sheet {
+    max-height: min(80dvh, 720px);
+  }
+  .scene-page .garden {
+    --size: 65px;
+  }
+  .scene-page .garden .scenic-action {
+    top: calc(21% + var(--slot) * 100px) !important;
+  }
+  .scene-page .garden .furrows {
+    width: min(72vw, 58dvh);
+    top: 56%;
+  }
+  .scene-page .garden .field {
+    background-position: center 37% !important;
+  }
+}
+@media (min-width: 850px) and (min-aspect-ratio: 11/10) {
+  #app-shell[data-scene='0'] {
+    display: grid;
+    grid-template-columns: clamp(310px, 30vw, 450px) 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #app-shell[data-scene='0'] #nav {
+    grid-column: 1/-1;
+  }
+  #app-shell .cafe-header-scene {
+    height: 100%;
+    min-height: 0;
+    background-position: 43% center;
+  }
+  #app-shell .customer-bar {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 9px 14px;
+    min-height: 0;
+    justify-content: center;
+  }
+  #app-shell .order-card {
+    display: grid;
+    flex: 1;
+    max-height: 230px;
+    min-height: 0;
+    grid-template-columns: 41% 59%;
+    grid-template-rows: 28% 72%;
+    background: linear-gradient(135deg, #12586d60, #033e5069);
+    border-radius: 22px;
+    padding: 6px;
+    border: 1px solid #fff7d499;
+    align-items: center;
+    overflow: hidden;
+  }
+  #app-shell .order-card .cust-stage {
+    grid-row: 1/3;
+    grid-column: 1;
+    height: 100%;
+    min-width: 0;
+    align-items: center;
+  }
+  #app-shell .order-card .cust-avatar {
+    width: 100%;
+    height: 95%;
+    margin: 0;
+    max-height: 170px;
+  }
+  #app-shell .order-card .order-value {
+    grid-column: 2;
+    grid-row: 1;
+    height: 26px;
+  }
+  #app-shell .order-card .order-tray {
+    grid-column: 2;
+    grid-row: 2;
+    height: 78%;
+    max-height: 80px;
+  }
+  #app-shell .order-card .serve-btn {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 0;
+    font-size: 13px;
+    padding: 5px 17px;
+  }
+  #app-shell .order-value .wait,
+  #app-shell .order-value .reward-tag {
+    font-size: 13px;
+  }
+  #app-shell .counter-ledge {
+    min-height: 36px;
+    font-size: 12px;
+  }
+  #app-shell .info-card {
+    top: 82px;
+  }
+  #app-shell .board-stage {
+    height: 100%;
+    min-width: 0;
+  }
+}
+@media (max-height: 680px) {
+  #app-shell .top-bar {
+    padding-top: 3px;
+  }
+  #app-shell .sub-bar {
+    padding-block: 2px 4px;
+  }
+  #app-shell .sub-bar button {
+    height: 25px;
+  }
+  #app-shell .order-tray {
+    height: 32px;
+  }
+  #app-shell .counter-ledge {
+    height: 20px;
+  }
+  #app-shell .cust-stage {
+    height: 45px;
+  }
+  .garden {
+    --size: 40px;
+  }
+  #app-shell .garden .scenic-action {
+    top: calc(var(--top) + 43px + var(--slot) * 60px);
+  }
+  #app-shell .scene-page .arcade-game {
+    gap: 4px;
+  }
+}
+@media (max-width: 350px) {
+  #app-shell .sub-bar {
+    gap: 3px;
+    padding-inline: 5px;
+  }
+  #app-shell .sub-bar button {
+    padding: 0 5px;
+  }
+  #dock-fridge-icon {
+    width: 16px;
+    height: 20px;
+  }
+}
+/* Single resource rail and a set of physical tools */
+#app-shell .top-bar {
+  display: grid;
+  grid-template-columns: 45px 1fr 38px;
+  align-items: center;
+  max-width: none;
+  padding: 0 9px;
+  gap: 5px;
+  background: var(--plank) center/100% 100%;
+  height: 46px;
+  box-shadow: 0 2px 6px #1f433244;
+}
+#app-shell #lv-crest-btn {
+  background-color: transparent;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  box-shadow: none;
+  border: none;
+  height: 49px;
+  width: 49px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 5px;
+  position: relative;
+  z-index: 7;
+  cursor: pointer;
+}
+#app-shell #ui-lv {
+  color: white;
+  font: 900 15px system-ui;
+  text-shadow: 0 1px 2px #073948;
+}
+#app-shell .res-group {
+  display: grid;
+  grid-template-columns: 1fr 1.14fr 1fr;
+  gap: 0;
+  max-width: 500px;
+  width: 100%;
+  justify-self: center;
+}
+#app-shell .res-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 4px;
+  max-width: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  height: 25px;
+}
+#app-shell .res-pill + .res-pill {
+  border-left: 1px solid #b886484d;
+  box-shadow: inset 1px 0 #ffffff73;
+}
+#app-shell .res-art {
+  width: clamp(20px, 6vw, 27px);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+#app-shell .res-val {
+  flex: 0 1 auto;
+  color: #583817;
+  font: 850 clamp(12px, 3.6vw, 16px) system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#app-shell #settings {
+  width: 32px;
+  height: 32px;
+  justify-self: center;
+  filter: drop-shadow(0 1px 2px #734c23a1);
+}
+#app-shell .sub-bar {
+  max-width: 550px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 2px;
+  align-items: center;
+  padding: 0 11px;
+  height: 54px;
+}
+#app-shell .sub-bar button {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  height: auto;
+  min-width: 0;
+}
+#app-shell .service-pair {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-start;
+}
+#app-shell .service-pair button {
+  position: relative;
+  width: 42px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+#app-shell .service-pair button span,
+#app-shell .service-pair img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px #603b2070);
+}
+#app-shell .service-pair button small {
+  position: absolute;
+  bottom: 0;
+  line-height: 14px;
+  font-size: 10px;
+  min-width: 34px;
+  color: #fff7d4;
+  border-radius: 7px;
+  background: #164e59ef;
+  border: 1px solid #ffe1a2;
+}
+#app-shell #day {
+  background: #104757e6;
+  border-radius: 19px;
+  box-shadow:
+    inset 0 0 0 1px #fff1c071,
+    0 2px 4px #09405238;
+  color: white;
+  height: 29px;
+  padding: 0 10px 0 0;
+  gap: 6px;
+  font-size: 12px;
+}
+#clock-art {
+  width: 29px;
+  height: 32px;
+  margin-left: -3px;
+}
+#clock-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#time-label {
+  color: #ffde90;
+  font-variant-numeric: tabular-nums;
+}
+#app-shell #btn-mult {
+  justify-self: end;
+  gap: 5px;
+  color: #fff8da;
+  background: #124c59d9;
+  height: 30px;
+  border-radius: 16px;
+  padding-left: 10px;
+  box-shadow: inset 0 0 0 1px #fff1c06e;
+  font-size: 11px;
+}
+#mult-label {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#34bbae, #077575);
+  box-shadow: 0 2px 0 #15535d;
+  border: 2px solid #fff2c0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+  color: white;
+}
+#app-shell .counter-ledge {
+  gap: 6px;
+  padding-inline: 4px;
+}
+#app-shell #inspect {
+  cursor: pointer;
+  color: #ffedb4;
+  font: 650 11px system-ui;
+  border: 0;
+  background: transparent;
+  padding: 0 5px;
+  white-space: nowrap;
+}
+#app-shell #speech:empty {
+  display: none;
+}
+#app-shell .counter-ledge:has(#speech:not(:empty)) #inspect,
+#app-shell .counter-ledge:has(#speech:not(:empty)) #buff,
+#app-shell .counter-ledge:has(.status-banner[style*='flex']) :is(#speech, #inspect, #buff) {
+  display: none;
+}
+#app-shell #fps-pill:not([hidden]),
+#app-shell #buff:not(:empty) {
+  position: static;
+  flex: none;
+  padding: 1px 4px;
+  font-size: 10px;
+}
+#app-shell .counter-ledge .status-banner {
+  position: static;
+  transform: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  font-size: 11px;
+  background: none;
+  box-shadow: none;
+}
+#app-shell .counter-ledge .status-banner button {
+  padding: 1px 9px;
+}
+#app-shell .info-card {
+  top: 94px;
+}
+#app-shell .scene-page #shop-modal-body > .is-tabs,
+#app-shell .scene-page .codex-tabs {
+  display: flex;
+  gap: 0;
+  padding: 0;
+  margin: 0 0 15px;
+  border-bottom: 1px solid #d7bea1;
+  justify-content: center;
+  background: #fffaed;
+  position: sticky;
+  top: 0;
+  z-index: 8;
+}
+#app-shell .scene-page #shop-modal-body > .is-tabs button,
+#app-shell .scene-page .codex-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px 5px 9px;
+  flex: 1;
+  min-width: 0;
+  max-width: 210px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  font: 700 13px system-ui;
+  color: #785c43;
+  white-space: nowrap;
+}
+#app-shell .scene-page #shop-modal-body > .is-tabs .chosen,
+#app-shell .scene-page .codex-tab.active {
+  color: #086c69;
+  border-bottom-color: #128d83;
+  background: linear-gradient(transparent, #d9f1e677);
+}
+#app-shell .scene-page :is(.codex-tab, .is-tabs button) img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+#app-shell .scene-page .merch {
+  position: relative;
+  gap: 8px;
+  box-shadow: 0 2px 4px #81502c1a;
+  border: 1px solid #ead0a2;
+  background: radial-gradient(ellipse at 50% 32%, #fff, #fff8e7 80%);
+}
+#app-shell .scene-page .merch small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: none;
+  font-size: 13px;
+  color: #92582e;
+  padding: 0;
+}
+#app-shell .scene-page .merch small img {
+  width: 18px;
+  height: 18px;
+}
+#app-shell .scene-page .merch span {
+  font-size: clamp(11px, 2.8vw, 14px);
+}
+.saves {
+  max-width: 600px;
+  margin: auto;
+}
+.saves p {
+  line-height: 2;
+}
+.saves button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid #e5d7bc;
+  background: #fffdf4;
+  padding: 15px;
+  color: #185651;
+  font: 700 14px system-ui;
+  cursor: pointer;
+}
+.saves button:after {
+  content: '›';
+  color: #a0734d;
+  font-size: 20px;
+}
+.saves button:first-of-type {
+  border-radius: 16px 16px 0 0;
+}
+.saves button:last-of-type {
+  border-radius: 0 0 16px 16px;
+}
+@media (max-width: 510px) {
+  #app-shell .scene-page #shop-modal-body > .is-tabs button,
+  #app-shell .scene-page .codex-tab {
+    flex-direction: column;
+    font-size: 12px;
+    padding: 7px 1px;
+    gap: 2px;
+  }
+  #app-shell .scene-page .merch-grid {
+    gap: 7px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  #app-shell .scene-page .garden .field {
+    background-image: var(--meadowWide) !important;
+    background-position: center center !important;
+  }
+  #app-shell .scene-page .garden .gd-island {
+    background-position: 50% 20%;
+  }
+  #app-shell .scene-page .garden .petroom {
+    background-image: var(--petroom) !important;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #app-shell .scene-page .garden .petroom {
+    background-image: var(--loft) !important;
+  }
+}
+@media (max-height: 700px), (max-width: 355px) {
+  #app-shell .sub-bar {
+    height: 46px;
+    padding-inline: 6px;
+  }
+  #app-shell .top-bar {
+    height: 39px;
+    padding-inline: 4px;
+    grid-template-columns: 38px 1fr 31px;
+  }
+  #app-shell #lv-crest-btn {
+    width: 40px;
+    height: 40px;
+  }
+  #app-shell .service-pair button {
+    width: 32px;
+    min-height: 39px;
+  }
+  #app-shell .service-pair button span,
+  #app-shell .service-pair img {
+    width: 33px;
+    height: 33px;
+  }
+  #app-shell .service-pair button small {
+    font-size: 9px;
+    line-height: 12px;
+    min-width: 30px;
+  }
+  #app-shell #btn-mult {
+    font-size: 10px;
+    padding-left: 7px;
+  }
+  #app-shell #day {
+    height: 25px;
+    font-size: 11px;
+  }
+  #mult-label {
+    width: 29px;
+    height: 29px;
+  }
+}
+#app-shell .field .furrows {
+  width: min(94%, 56dvh);
+  height: 40%;
+  top: 58%;
+  aspect-ratio: auto;
+}
+#app-shell .garden .farm-tools .scenic-action:last-child {
+  top: auto !important;
+  bottom: 8%;
+}
+#app-shell .garden .field .seed-choice button {
+  bottom: 8%;
+}
+#app-shell .garden .field .plot .sprout {
+  animation: grow 0.32s ease-out;
+  transform-origin: bottom;
+}
+@keyframes grow {
+  from {
+    transform: translateY(5px) scale(0.7);
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  #app-shell .garden .field .furrows {
+    width: min(66%, 66dvh);
+    height: 52%;
+    top: 54%;
+  }
+  #app-shell .garden .field .seed-choice button {
+    bottom: 7%;
+  }
+  #app-shell .order-tray[data-count='1'] .req-slot,
+  #app-shell .order-tray[data-count='2'] .req-slot {
+    width: min(46%, 66px);
+    height: 90%;
+  }
+  #app-shell .order-tray .req-slot > div {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+@media (max-height: 620px) {
+  #app-shell .garden .farm-tools .scenic-action {
+    --size: 36px;
+  }
+  #app-shell .garden .farm-tools .scenic-action:not(:last-child) {
+    top: calc(85px + var(--slot) * 55px) !important;
+  }
+  #app-shell .field .furrows {
+    height: 37%;
+    top: 59%;
+  }
+  #app-shell .field .seed-choice button {
+    height: 38px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #app-shell .customer-bar {
+    flex-direction: column;
+  }
+  #app-shell[data-scene='0'] {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #app-shell[data-scene='0'] #nav {
+    grid-column: 1/-1;
+  }
+  #app-shell .customer-bar {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  #app-shell .order-card {
+    grid-template-columns: 26% 31% 43%;
+    grid-template-rows: 100%;
+    flex: 1;
+    min-height: 0;
+  }
+  #app-shell .order-card .cust-stage {
+    height: 100%;
+    justify-content: flex-start;
+  }
+  #app-shell .order-card .cust-avatar {
+    max-width: 55px;
+  }
+  #app-shell .order-card .serve-btn {
+    padding: 1px 4px;
+    font-size: 9px;
+  }
+  #app-shell .garden .scenic-action {
+    --size: 34px;
+    top: calc(82px + var(--slot) * 55px) !important;
+  }
+  #app-shell .garden .farm-tools .scenic-action:last-child {
+    bottom: 4%;
+  }
+  .farm-hint {
+    display: none;
+  }
+  #app-shell .garden .field .seed-choice button {
+    bottom: 2%;
+    height: 33px;
+  }
+  #app-shell .garden .field .furrows {
+    height: 54%;
+    top: 56%;
+  }
+  .garden .petline {
+    bottom: 1% !important;
+    padding: 6px !important;
+  }
+}
+#app-shell .order-tray .req-slot > div{display:flex;align-items:center;justify-content:center;width:100%!important;height:100%!important;min-height:0}
+#app-shell .order-tray .req-slot{max-height:100%;min-height:0}
+#app-shell .order-value:has(.gem-tag){max-width:100%}
+#app-shell .order-card .cust-avatar{max-width:100%}
+#app-shell .customer-bar .cust-stage{min-height:0}
+#app-shell .scene-page:has(.arcade-game) .modal-panel{min-height:0}
+#app-shell .scene-page .arcade-game{min-height:0}
+@media(max-height:480px) and (orientation:landscape){
+ #app-shell .order-card{grid-template-columns:29% 32% 39%;align-items:center}
+ #app-shell .order-card .cust-stage{grid-column:1;grid-row:1;position:relative;align-items:center;justify-content:start}
+ #app-shell .order-card .order-value{grid-column:2;grid-row:1;height:20px}
+ #app-shell .order-card .order-tray{grid-column:3;grid-row:1;height:35px}
+ #app-shell .order-card .cust-avatar{max-height:58px}
+ #app-shell .order-card .serve-btn{right:2px;left:auto;transform:none}
+ #app-shell .order-tray .req-slot{width:30px!important;height:29px}
+ #app-shell .order-card .order-tray[data-count='5'] .req-slot{width:18%!important}
+ #app-shell .order-card .order-tray[data-count='4'] .req-slot{width:22%!important}
+ #app-shell .order-value .reward-tag,#app-shell .order-value .wait{font-size:9px}
+ #app-shell .order-value .tag-ico{width:10px;height:10px}
+ #app-shell .order-card .order-value:has(.gem-tag){display:grid;grid-template-columns:1fr 1fr;height:auto}
+ #app-shell .order-value:has(.gem-tag) .reward-stack{flex-direction:column}
+ #app-shell .info-card.show{top:85px;left:0;right:0}
+ #app-shell .scene-page .arcade-game{gap:2px}
+ #app-shell .arcade-hint,.arcade-kicker{display:none}
+ #app-shell .arcade-hud{padding:2px 8px}
+ #app-shell .arcade-controls button{min-height:30px;padding:4px}
+ #app-shell .scene-page #arcade-modal-body{padding-block:3px}
+}
+@media(max-width:350px){
+ #app-shell .order-value:has(.gem-tag) .reward-tag,#app-shell .order-value:has(.gem-tag) .wait{font-size:8px}
+ #app-shell .order-value:has(.gem-tag) .reward-stack{gap:0}
+ #app-shell .top-bar .res-val{font-size:11px}
+}

@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""
-双模式打包器：
-1. index.html (线上极速秒开版 ~195KB，gzip后仅~48KB！通过 HTTP/2 并行加载同源 assets/*.webp，彻底解决手机端白屏加载慢)
-2. 海滨假日集市.html (离线单文件完整版 ~3.4MB，内嵌全部 base64 贴图与配乐，支持本地直接双击离线畅玩)
-"""
+"""Build the web entry and a self-contained offline game from the same sources."""
 from pathlib import Path
 import base64
 import json
@@ -11,7 +7,7 @@ import json
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
-raw_css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css"])
+raw_css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css", "garden.css", "island.css", "coast.css", "scenes.css", "life.css","motion.css"] if (SRC/name).exists())
 
 # 离线版 CSS：将背景图内联为 base64；线上版 CSS：直接使用轻量同源 assets/*.webp
 offline_css = raw_css
@@ -20,11 +16,12 @@ for name in ("wheel-cabinet", "shell-ticket", "lighthouse-sea", "sailboat", "tic
     encoded = base64.b64encode((ROOT / asset).read_bytes()).decode("ascii")
     offline_css = offline_css.replace(asset, "data:image/webp;base64," + encoded)
 
-core_js_files = ["data.js", "audio.js", "art.js", "flight-render.js", "flight-ui.js", "flight.js", "minigames.js", "lottery.js", "game.js"]
+core_js_files = ["data.js", "audio.js", "art.js", "flight-render.js", "flight-ui.js", "flight.js", "minigames.js", "poker.js", "tickets.js", "lottery.js", "game.js"]
 core_js = "\n\n".join(f"// ===== {name} =====\n" + (SRC / name).read_text(encoding="utf-8") for name in core_js_files if (SRC / name).exists())
 
-arcade_keys = ("tide_scene", "grill_scene", "fighter", "enemy", "boss", "shrimp_raw", "shrimp_cooked")
-
+core_js = core_js.replace('/* ISLAND */', '\n'.join((SRC/name).read_text() for name in ('garden.js','island.js','story.js','motion.js','table.js')))
+core_js = core_js.replace('/* SEASIDE_GAMES */', (SRC/'seaside-games.js').read_text())
+arcade_keys = sorted(p.stem for p in (ROOT/"assets").glob("*.webp"))
 # 1. 构建线上极速版精灵映射 (直接指向 assets/<key>.webp + 空闲预热街机贴图)
 online_sprites = {}
 for p in sorted((ROOT / "assets").glob("*.webp")):
@@ -39,7 +36,7 @@ online_preload_js = (
 )
 
 # 2. 构建离线单文件版精灵映射 (内嵌全部 base64)
-offline_sprites_js = (SRC / "sprites.js").read_text(encoding="utf-8")
+offline_sprites_js = "window.SPRITES={};"
 offline_arcade_art = {
     key: "data:image/webp;base64," + base64.b64encode((ROOT / "assets" / f"{key}.webp").read_bytes()).decode("ascii")
     for key in arcade_keys
@@ -61,6 +58,7 @@ offline_out = (
        .replace("__OFFLINE_HARBOR_MUSIC__", "data:audio/mp4;base64," + base64.b64encode(music).decode("ascii"))
 )
 
+offline_out = offline_out.replace('  <link rel="manifest" href="manifest.json" />', '').replace('href="icon-192.png"', 'href="data:image/png;base64,'+base64.b64encode((ROOT/'icon-192.png').read_bytes()).decode('ascii')+'"')
 (ROOT / "index.html").write_text(online_out, encoding="utf-8")
 (ROOT / "海滨假日集市.html").write_text(offline_out, encoding="utf-8")
 print(f"Built fast online index.html ({len(online_out):,} bytes) & offline 海滨假日集市.html ({len(offline_out):,} bytes)")

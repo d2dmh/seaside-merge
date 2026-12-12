@@ -1,11 +1,22 @@
 // Ticket outcomes and balances are persisted by GAME before the booth redraws.
 window.Lottery = (() => {
-  const names = { scratch: '贝壳刮刮乐', wheel: '幸运轮盘', map: '灯塔寻宝票' };
+  const names = {
+    scratch: '贝壳刮刮乐',
+    gold: '黄金刮刮乐',
+    diamond: '钻石刮刮乐',
+    royal: '皇家刮刮乐',
+    wheel: '幸运轮盘',
+    slot: '海神老虎机',
+    map: '灯塔寻宝票',
+  };
   const rules = {
-    scratch: '两同得 12 金币，三同得 30 金币，三枚金贝得 1 钻石。',
-    wheel:
-      '小 1–8、大 10–17，各有 8/18 机会赢 20 金币。单押 18 有 1/18 机会赢 160 金币。9 为空号。',
-    map: '第一座灯塔藏有 6 金币。继续探索有 45% 机会到达下一座，触礁会失去本票奖金。',
+    scratch: '两同得 12 金币，三同得 30 金币；三枚金贝得 30 金币和 1 钻石。',
+    wheel: '押小/大基础中奖率 8/18，押18为 1/18；押小/大时幸运强化可将9号转成对应中奖号。',
+    map: '第一站 12 金币，第二站累计 38 金币，第三站累计 100 金币和 2 钻石；可随时收下。',
+    slot: '三个相同图案基础概率 1/16，普通三连得 90 金币，金贝三连得 240 金币和 2 钻石。',
+    gold: '两同得 25 金币，三同得 75 金币；金贝三连得 75 金币和 2 钻石。',
+    diamond: '两同得 45 金币，三同得 140 金币；金贝三连得 140 金币和 4 钻石。',
+    royal: '两同得 100 金币，三同得 360 金币；金贝三连得 360 金币和 12 钻石。',
   };
   function render(host, api) {
     let bet = 'small';
@@ -18,6 +29,8 @@ window.Lottery = (() => {
       .querySelector('.modal-header')
       .insertBefore(wallet, host.parentElement.querySelector('.close-x'));
     const flights = new Set();
+    const asset = (key, file) => ART.getSrc(key) || new URL(file, document.baseURI).href;
+    const safeUrl = (value) => String(value).replaceAll("'", '%27');
     function balances(s) {
       wallet.innerHTML = ['coins', 'gems']
         .map(
@@ -31,13 +44,21 @@ window.Lottery = (() => {
       if (!api.act(action)) return;
       draw();
       const after = api.read();
-      if (
-        before.round &&
-        after.round?.done &&
-        (after.round.coins || after.round.gems)
-      ) {
+      if (before.round && after.round?.done && (after.round.coins || after.round.gems)) {
         const origin = host.querySelector('.lb-result');
         origin.scrollIntoView({ block: 'nearest' });
+        if (tiers.includes(after.round.type)) {
+          if (after.round.gems || new Set(after.round.symbols).size === 1) SFX.playWinStage();
+          else SFX.playDiamond();
+        } else if (window.GAME && window.GAME.celebrateJackpot) {
+          window.GAME.celebrateJackpot(after.round.coins >= 100 || after.round.gems > 0 ? 'big' : 'normal');
+        } else if (window.GAME && window.GAME.celebrate) {
+          window.GAME.celebrate(api.celebrateKind?.(after.round) || 'normal');
+        } else if (typeof window.celebrate === 'function') {
+          window.celebrate(api.celebrateKind?.(after.round) || 'normal');
+        } else if (window.SFX) {
+          window.SFX.playWinStage();
+        }
         const start = origin.getBoundingClientRect();
         const back = host.querySelector('[data-action=close]');
         const jobs = [];
@@ -46,7 +67,7 @@ window.Lottery = (() => {
           if (!prize) continue;
           const badge = wallet.querySelector('[data-balance=' + key + ']');
           const end = badge.getBoundingClientRect();
-          const total = Math.min(9, prize);
+          const total = Math.min(5, prize);
           badge.querySelector('strong').textContent = before[key];
           for (let i = 0; i < total; i++) {
             const token = document.createElement('img');
@@ -93,10 +114,7 @@ window.Lottery = (() => {
                   flights.delete(token);
                   badge.querySelector('strong').textContent =
                     before[key] + Math.round((prize * (i + 1)) / total);
-                  badge.animate(
-                    [{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }],
-                    180,
-                  );
+                  badge.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], 180);
                 })
                 .catch(() => {}),
             );
@@ -110,23 +128,100 @@ window.Lottery = (() => {
     }
     function spin(r) {
       const disk = host.querySelector('.lb-wheel');
+      const ball = host.querySelector('.lb-ball');
+      const orbit = host.querySelector('.lb-ball-orbit');
       const pointer = host.querySelector('.lb-pointer');
       const readout = host.querySelector('.lb-current');
-      const target = 360 * 4 - (r.number - 1) * 20;
+
+      // 轮盘顺时针旋转 + 象牙金珠逆时针高速绕外圈飞驰，再逐格弹跳落入中奖号槽位！
+      const wheelEndDeg = 360 * 3 - (r.number - 1) * 20;
+      // 顶指针位于 -90deg (12点钟方向)；盘停止时中奖号正好转到 12点钟方向，滚珠同步精准落入 12点钟槽位！
+      const ballStartDeg = -90 - 360 * 5;
+      const ballEndDeg = -90;
+
       let lastStep = -1;
       const begin = performance.now();
+      const totalMs = reduced ? 340 : 4800;
+
       function tick(now) {
-        const t = Math.min(1, (now - begin) / (reduced ? 320 : 5400));
-        const angle = target * (1 - Math.pow(1 - t, 2.35));
-        disk.style.transform = `rotate(${angle}deg)`;
-        const step = Math.floor((angle + 10) / 20);
-        if (step !== lastStep) {
-          readout.textContent = String(((18 - (step % 18)) % 18) + 1);
-          pointer.animate(
-            [{ transform: 'rotate(-17deg)' }, { transform: 'rotate(0deg)' }],
-            100,
-          );
-          lastStep = step;
+        if (!active) return;
+        const t = Math.min(1, (now - begin) / totalMs);
+        const easeWheel = 1 - Math.pow(1 - t, 2.5);
+        const wheelDeg = wheelEndDeg * easeWheel;
+        disk.style.transform = `rotate(${wheelDeg}deg)`;
+
+        // 滚珠物理：前62%在外沿高速飞驰，后38%向内螺旋收拢并在隔板间哒哒弹跳落袋！
+        const easeBall = 1 - Math.pow(1 - t, 2.85);
+        const ballDeg = ballStartDeg + (ballEndDeg - ballStartDeg) * easeBall;
+        const orbitW = (orbit?.clientWidth || 220) / 2;
+        let radiusRatio = 0.88;
+        let bouncePx = 0;
+        if (t > 0.6) {
+          const dropT = (t - 0.6) / 0.4; // 0 -> 1
+          radiusRatio = 0.88 - 0.19 * (dropT * dropT);
+          // 落槽弹跳衰减
+          bouncePx = Math.abs(Math.sin(dropT * Math.PI * 5.5)) * (1 - dropT) * 9;
+        }
+        const rPx = orbitW * radiusRatio + bouncePx;
+        const rad = (ballDeg * Math.PI) / 180;
+        if (ball) {
+          ball.style.transform = `translate3d(${(Math.cos(rad) * rPx).toFixed(1)}px, ${(Math.sin(rad) * rPx).toFixed(1)}px, 0) scale(${(1 + bouncePx * 0.025).toFixed(2)})`;
+        }
+
+        // 计算当前滚珠正下方掠过的号码格并播放清脆轮盘哒哒声
+        const relDeg = (((ballDeg + 90 - wheelDeg) % 360) + 360) % 360;
+        const step = Math.floor(((relDeg + 10) % 360) / 20);
+        const totalTicks = Math.floor(easeBall * 5 * 18 + easeWheel * 3 * 18);
+        if (totalTicks !== lastStep) {
+          readout.textContent = String((step % 18) + 1);
+          pointer?.animate([{ transform: 'rotate(-15deg)' }, { transform: 'rotate(0deg)' }], 85);
+          if (window.SFX && (t < 0.75 ? totalTicks % 2 === 0 : true)) {
+            window.SFX.playTap();
+          }
+          lastStep = totalTicks;
+        }
+        if (t < 1) frame = requestAnimationFrame(tick);
+        else {
+          readout.textContent = String(r.number);
+          act('reveal');
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    const reelIcon = (x) =>
+      ART.getSrc({ 粉贝: 'shell_2', 蓝贝: 'shell_3', 紫贝: 'shell_4', 金贝: 'shell_7' }[x]);
+    function spinSlot(r) {
+      const reels = host.querySelectorAll('.lb-slot-reels span');
+      if (!reels.length || r.done) return;
+      const start = performance.now(),
+        duration = reduced ? 320 : 1950;
+      const keys = ['粉贝', '蓝贝', '紫贝', '金贝'];
+      let last = -1;
+      function tick(now) {
+        if (!active) return;
+        const t = Math.min(1, (now - start) / duration);
+        reels.forEach((el, i) => {
+          const img = el.firstElementChild,
+            u = Math.min(1, t / (0.62 + i * 0.19));
+          const phase = (1 - (1 - u) ** 2) * (13 + i * 3),
+            step = Math.floor(phase);
+          if (u >= 1) {
+            if (el.dataset.locked) return;
+            el.dataset.locked = '1';
+            img.src = reelIcon(r.symbols[i]);
+            img.style.transform = 'none';
+            SFX.playSlotStop(i);
+          } else {
+            if (img.dataset.step != step) {
+              img.src = reelIcon(keys[(step + i) % 4]);
+              img.dataset.step = step;
+            }
+            img.style.transform = 'translateY(' + (phase - step - 0.5) * 125 + '%)';
+          }
+        });
+        if (Math.floor(t * 17) !== last) {
+          last = Math.floor(t * 17);
+          SFX.playSlotTick(last);
         }
         if (t < 1) frame = requestAnimationFrame(tick);
         else act('reveal');
@@ -134,22 +229,39 @@ window.Lottery = (() => {
       frame = requestAnimationFrame(tick);
     }
     let notice = '';
-    const button = (action, label) =>
-      `<button data-action="${action}">${label}</button>`;
-    function lobby() {
+    const button = (action, label) => `<button data-action="${action}">${label}</button>`;
+    function lobby(s = api.read()) {
+      const odds = api.odds?.() || { boost: 0, payout: 1 };
+      const details = (type) => {
+        if (type === 'wheel') {
+          const chance = bet === '18' ? 1 / 18 : 8 / 18 + odds.boost / 18;
+          return `本注中奖率 ${(chance * 100).toFixed(1)}%`;
+        }
+        if (type === 'map')
+          return `下一站安全率 ${(Math.min(0.82, 0.45 + Math.min(100, (s.luck || 0) + Math.max(0, (s.playerLv || 1) - 1) * 2) / 250) * 100) | 0}%（首站必达）`;
+        return `本票任意有奖组合概率 ${((0.625 + 0.375 * odds.boost) * 100).toFixed(1)}%`;
+      };
       const rows = Object.keys(names)
         .map((type, index) => {
           const ticket = [
-            'shell-ticket.webp',
-            'wheel-cabinet.webp',
-            'lighthouse-sea.webp',
+            ['shell_ticket', 'shell-ticket.webp'],
+            ['lottery_royal_card', 'lottery_royal_card.webp'],
+            ['lottery_royal_card', 'lottery_royal_card.webp'],
+            ['lottery_royal_card', 'lottery_royal_card.webp'],
+            ['wheel_cabinet', 'wheel-cabinet.webp'],
+            ['slot_cabinet', 'slot_cabinet.webp'],
+            ['lighthouse_sea', 'lighthouse-sea.webp'],
           ][index];
+          if (index < 4) {
+            const locked = s.playerLv < window.TicketModule.LEVELS[type];
+            return `<article class="foil-preview"><img src="${ART.getSrc('foil' + index)}" alt=""><div><b>${names[type]}</b><button class="lb-buy" data-type="${type}" ${locked ? 'disabled' : ''}>${locked ? 'Lv.' + window.TicketModule.LEVELS[type] + ' 开放' : window.TicketModule.PRICES[type] + ' 金币购票'}</button></div><details><summary>${details(type).replace('本票任意有奖组合概率', '中奖率')} · 查看奖项</summary>${rules[type]} 金币倍率 ×${odds.payout.toFixed(2)}</details></article>`;
+          }
           return `<article class="lb-ticket lb-ticket-${type}">
-            <div class="lb-ticket-art" role="img" aria-label="${names[type]}票样" style="--ticket-art:url('assets/${ticket}')">
-              
+            <div class="lb-ticket-art" role="img" aria-label="${names[type]}票样" style="--ticket-art:url('${safeUrl(asset(ticket[0], ticket[1]))}')">
+
             </div>
             <div class="lb-ticket-info"><div class="lb-ticket-heading"><h3>${names[type]}</h3></div>
-              <p>${rules[type]}</p>
+              <p>${rules[type]}<br/><small>${details(type)} · 强化率 ${Math.round(odds.boost * 100)}% · 金币结算 ×${odds.payout.toFixed(2)}</small></p>
               ${
                 type === 'wheel'
                   ? '<div class="lb-bets" aria-label="选择下注" >' +
@@ -166,20 +278,37 @@ window.Lottery = (() => {
                     '</div>'
                   : ''
               }
-              <button class="lb-buy" data-type="${type}">购票</button>
+              <button class="lb-buy" data-type="${type}" ${s.playerLv < (window.TicketModule?.LEVELS?.[type] || 1) ? 'disabled' : ''}>${s.playerLv < (window.TicketModule?.LEVELS?.[type] || 1) ? `名店 ${window.TicketModule.LEVELS[type]} 级解锁` : `购票 · ${window.TicketModule?.PRICES?.[type] ?? 10} 金币`}</button>
             </div>
           </article>`;
         })
         .join('');
-      return `<header class="lb-marquee"><div><h2>海湾售票处</h2></div><span>每张 <b>10</b> 金币</span></header>
-        <div class="lb-board">${rows}</div>`;
+      const tools = (window.GAME_DATA?.LOTTERY_BOOSTERS || [])
+        .map(
+          (p) =>
+            `<button class="lb-tool" data-tool="${p.id}">${p.name} <small>背包 ${s.propsBag?.[p.id] || 0}</small></button>`,
+        )
+        .join('');
+      return `<header class="lb-marquee"><div><h2>海湾售票处</h2></div><span>幸运值 <b>${s.luck ?? 0}</b> · ${s.tickets} 张票</span></header>
+        <details class="desk-drawer"><summary>刮片与幸运道具</summary><div class="lb-tools">${tools}<button class="lb-tool" data-scraper="${(s.scrapers || 0) + 1}">升级刮铲 · ${window.GAME_DATA?.LOTTERY_SCRAPERS?.[(s.scrapers || 0) + 1]?.name || '满级'}</button></div></details>
+        <button class="poker-entry" data-poker>♠　${GAME.pokerLabel()}<small>五位电脑顾客 · 三手 ›</small></button><div class="lb-board">${rows}</div>`;
     }
     function wheel(r) {
+      const isWin = r.done && (r.coins > 0 || r.gems > 0);
       const marks = Array.from(
         { length: 18 },
-        (_, i) => `<i style="--i:${i}">${i + 1}</i>`,
+        (_, i) =>
+          `<i class="${r.done && i + 1 === r.number ? 'win-pocket' : ''}" style="--i:${i}">${i + 1}</i>`,
       ).join('');
-      return `<div class="lb-wheel-wrap"><div class="lb-pointer">▼</div><div class="lb-wheel" style="transform:rotate(${r.done ? -(r.number - 1) * 20 : 0}deg)">${marks}<b>✦</b></div><output class="lb-current">${r.done ? r.number : 1}</output></div>`;
+      // 已结算状态把滚珠稳稳停在12点钟中奖号码槽内
+      const parkedBallStyle = r.done ? 'transform:translate3d(0px, -74px, 0)' : '';
+      return `<div class="lb-wheel-wrap">
+        ${isWin ? '<div class="lb-win-glow"></div>' : ''}
+        <div class="lb-pointer">▼</div>
+        <div class="lb-wheel" style="transform:rotate(${r.done ? -(r.number - 1) * 20 : 0}deg)">${marks}<b>✦</b></div>
+        <div class="lb-ball-orbit"><span class="lb-ball" style="${parkedBallStyle}"></span></div>
+        <output class="lb-current">${r.done ? '🎯 ' + r.number : 1}</output>
+      </div>`;
     }
     const ports = [
       [26, 82],
@@ -197,20 +326,15 @@ window.Lottery = (() => {
       const from = ports[stage],
         to = ports[stage + 1],
         bend = bends[stage];
-      host
-        .querySelectorAll('.lb-actions button')
-        .forEach((b) => (b.disabled = true));
-      host.querySelector('.voyage-caption').textContent =
-        '正在驶向第 ' + (stage + 1) + ' 座灯塔…';
+      host.querySelectorAll('.lb-actions button').forEach((b) => (b.disabled = true));
+      host.querySelector('.voyage-caption').textContent = '正在驶向第 ' + (stage + 1) + ' 座灯塔…';
       ship.classList.add('under-sail');
       const start = performance.now();
       function move(now) {
         const p = Math.min(1, (now - start) / (reduced ? 280 : 2600));
         const t = p * p * (3 - 2 * p),
           u = 1 - t;
-        const [x, y] = from.map(
-          (v, i) => u * u * v + 2 * u * t * bend[i] + t * t * to[i],
-        );
+        const [x, y] = from.map((v, i) => u * u * v + 2 * u * t * bend[i] + t * t * to[i]);
         ship.style.left = x + '%';
         ship.style.top = y + '%';
         ship.style.transform =
@@ -224,41 +348,101 @@ window.Lottery = (() => {
       }
       frame = requestAnimationFrame(move);
     }
+    const tiers = ['scratch', 'gold', 'diamond', 'royal'];
+    function printedTicket(r) {
+      const index = tiers.indexOf(r.type);
+      const symbols = r.symbols
+        .map((s, i) => {
+          const hit = r.done && r.symbols.some((v, j) => i !== j && s === v);
+          return (
+            '<i class="' +
+            (hit ? 'pair' : '') +
+            '"><img src="' +
+            ART.getSrc({ 粉贝: 'reef0', 蓝贝: 'reef3', 紫贝: 'reef2', 金贝: 'reef1' }[s]) +
+            '" alt="">' +
+            s +
+            '</i>'
+          );
+        })
+        .join('');
+      const film = r.done
+        ? ''
+        : '<canvas class="scratch-film" width="480" height="200" aria-label="按住滑动刮开三个图案"></canvas>';
+      const outcome = r.done
+        ? r.coins
+          ? '<div class="lb-result paid">' +
+            (new Set(r.symbols).size === 1 ? '三枚同色' : '两枚同色') +
+            '　<img src="' +
+            ART.getSrc('ui_coin') +
+            '"> +' +
+            r.coins +
+            (r.gems ? '　<img src="' + ART.getSrc('ui_gem') + '"> +' + r.gems : '') +
+            '</div>'
+          : '<div class="lb-result">三枚不同色，本张未中奖</div>'
+        : '<div class="foil-track"><span>按住滑动，刮开三处涂层</span><progress max="100" value="0"></progress></div>';
+      return (
+        '<article class="paper-slip tier-' +
+        index +
+        '"><img class="ticket-print" alt="" src="' +
+        ART.getSrc('foil' + index) +
+        '"><header><b>' +
+        names[r.type] +
+        '</b><small>NO. ' +
+        String(r.id).padStart(5, '0') +
+        '</small></header><div class="foil-zone"><div class="lb-symbols">' +
+        symbols +
+        '</div>' +
+        film +
+        '</div>' +
+        outcome +
+        '<p>' +
+        rules[r.type] +
+        '</p></article><div class="lb-actions">' +
+        (r.done ? button('close', '返回票亭') : '') +
+        '</div>'
+      );
+    }
     function game(r) {
+      if (tiers.includes(r.type)) return printedTicket(r);
       let visual, actions;
       if (r.type === 'wheel') {
         visual = wheel(r);
-        actions = '';
-      } else if (r.type === 'scratch') {
-        visual = `<div class="lb-scratch"><div class="lb-symbols">${r.symbols.map((s) => `<i><img src="${ART.getSrc({ 粉贝: 'shell_2', 蓝贝: 'shell_3', 紫贝: 'shell_4', 金贝: 'shell_7' }[s])}" alt="">${s}</i>`).join('')}</div>${r.done ? '' : '<canvas class="scratch-film" width="480" height="200" aria-label="滑动刮开银层"></canvas>'}</div>`;
-        actions = button('reveal', '一键刮开');
+        actions = button('reveal', '停止开奖');
+      } else if (r.type === 'slot') {
+        visual = `<div class="lb-slot ${r.done ? 'is-stopped' : 'is-spinning'}"><img src="${safeUrl(asset('slot_cabinet', 'slot_cabinet.webp'))}" alt="海神老虎机"><div class="lb-slot-reels">${(r.symbols || []).map((x) => `<span><img alt="${x}" src="${reelIcon(x)}"></span>`).join('')}</div></div>`;
+        actions = button('reveal', '停止开奖');
       } else {
         const port = ports[r.stage];
         visual = `<div class="voyage-scene" aria-label="三座灯塔与启航码头"><div class="voyage-ship" style="left:${port[0]}%;top:${port[1]}%;transform:translate(-50%,-88%) scale(${1 - (82 - port[1]) * 0.006})"><i></i></div></div>
           <p class="voyage-caption">${r.done ? (r.coins ? '寻宝奖励已收下' : '船在近岸触礁，本票寻宝结束') : r.stage ? '已停靠第 ' + r.stage + ' 座灯塔 · ' + r.coins + ' 金币' : '小船已在码头就绪'}</p>
-          <p>第一站 6 金币 · 第二站 16 金币 · 第三站 35 金币和 1 钻石</p>`;
+          <p>第一站 12 金币 · 第二站累计 38 金币 · 第三站累计 100 金币和 2 钻石</p>`;
         actions =
           button('advance', r.stage ? '继续寻宝' : '点亮第一座灯塔') +
-          (r.stage ? button('claim', '收下 ' + r.coins + ' 金币') : '');
+          (r.stage ? button('claim', '收下 ' + r.coins + ' 金币') : '') +
+          (api.read().xray ? button('xray', '透视前方') : '');
       }
+      const isWin = r.done && (r.coins > 0 || r.gems > 0);
       const result = r.done
-        ? `<div class="lb-result">${r.type === 'wheel' ? '落点 ' + r.number + ' · ' : ''}${r.coins || r.gems ? '已入账 ' + [r.coins && r.coins + ' 金币', r.gems && r.gems + ' 钻石'].filter(Boolean).join(' + ') : '本票未中奖'}</div>`
+        ? `<div class="lb-result${isWin ? ' is-winner' : ''}">${r.type === 'wheel' ? '⚪ 滚珠落袋 ' + r.number + ' 号 · ' : ''}${isWin ? '🎉 恭喜中奖！入账 ' + [r.coins && r.coins + ' 金币', r.gems && r.gems + ' 钻石'].filter(Boolean).join(' + ') : '差一点点，下次好运！'}</div>`
         : '';
       return `<h3>${names[r.type]}${r.type === 'wheel' ? ' · 押' + { small: '小', big: '大', 18: '18' }[r.bet] : ''}</h3><p>${rules[r.type]}</p>${visual}${result}<div class="lb-actions">${r.done ? button('close', '返回票亭') : actions}</div>`;
     }
     function draw() {
       const s = api.read();
       balances(s);
-      host.innerHTML = `<section class="lottery-booth ${s.round ? '' : 'ticket-office'}"><div class="lb-counter"><span>购票机会</span><strong>${s.tickets}<i>/3</i></strong><small>服务进度 ${s.progress}/3</small></div>${s.round ? game(s.round) : lobby()}<p class="lb-notice" role="status">${notice}</p></section>`;
-      if (s.round?.type === 'scratch' && !s.round.done) bindScratch();
+      host.innerHTML = `<section class="lottery-booth ${s.round ? '' : 'ticket-office'}" style="--ticket-window:url('${safeUrl(asset('ticket_window', 'ticket-window.webp'))}');--wheel-cabinet:url('${safeUrl(asset('wheel_cabinet', 'wheel-cabinet.webp'))}');--scratch-ticket:url('${safeUrl(asset('shell_ticket', 'shell-ticket.webp'))}');--lighthouse-sea:url('${safeUrl(asset('lighthouse_sea', 'lighthouse-sea.webp'))}');--sailboat:url('${safeUrl(asset('sailboat', 'sailboat.webp'))}')"><div class="lb-counter"><span>购票机会</span><strong>${s.tickets}</strong><small>服务进度 ${s.progress}/3</small></div>${s.round ? game(s.round) : lobby(s)}<p class="lb-notice" role="status">${notice}</p></section>`;
+      if (['scratch', 'gold', 'diamond', 'royal'].includes(s.round?.type) && !s.round.done) bindScratch();
     }
     function bindScratch() {
-      const canvas = host.querySelector('canvas'),
-        ctx = canvas.getContext('2d');
+      const canvas = host.querySelector('.scratch-film'),
+        ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const meter = host.querySelector('.foil-track progress'),
+        hint = host.querySelector('.foil-track span');
+      let lastSound = 0,
+        lastDust = 0,
+        owner = null;
       const foil = ctx.createLinearGradient(0, 0, 480, 200);
-      ['#9fadaf', '#edf4ee', '#b1bcc1', '#e5ece8'].forEach((color, i) =>
-        foil.addColorStop(i / 3, color),
-      );
+      ['#9fadaf', '#edf4ee', '#b1bcc1', '#e5ece8'].forEach((color, i) => foil.addColorStop(i / 3, color));
       ctx.fillStyle = foil;
       ctx.fillRect(0, 0, 480, 200);
       for (let i = 0; i < 5400; i++) {
@@ -268,62 +452,178 @@ window.Lottery = (() => {
       ctx.fillStyle = '#506266';
       ctx.textAlign = 'center';
       ctx.font = 'bold 23px sans-serif';
-      ctx.fillText('滑动刮开贝壳', 240, 108);
-      ctx.globalCompositeOperation = 'destination-out';
-      let previous;
-      function erase(e) {
-        const b = canvas.getBoundingClientRect();
-        const x = ((e.clientX - b.left) * 480) / b.width,
-          y = ((e.clientY - b.top) * 200) / b.height;
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 38;
+      for (let i = 0; i < 3; i++) {
+        const x = 80 + i * 160;
+        ctx.strokeStyle = '#6c788480';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 6]);
         ctx.beginPath();
-        ctx.moveTo(previous?.x ?? x - 0.1, previous?.y ?? y);
+        ctx.arc(x, 100, 55, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#475d65a0';
+        ctx.font = 'italic 42px Georgia';
+        ctx.fillText('?', x, 114);
+      }
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#000';
+      ctx.globalCompositeOperation = 'destination-out';
+      const paths = (api.read().round.scratchPaths || []).map((p) => p.map((xy) => [...xy]));
+      const radius = Math.max(
+        16,
+        (window.GAME_DATA?.LOTTERY_SCRAPERS?.[api.read().scrapers || 0]?.radius || 16) * 1.25,
+      );
+      function cutPath(path) {
+        if (!path.length) return;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = radius;
+        ctx.beginPath();
+        ctx.moveTo(path[0][0], path[0][1]);
+        for (let i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
+        if (path.length === 1) ctx.lineTo(path[0][0] + 0.1, path[0][1]);
+        ctx.stroke();
+      }
+      // Rebuild prior manual strokes after re-opening/reloading the active ticket.
+      if (!paths.length && api.read().round.progress > 0) {
+        const span = 480 * Math.min(1, api.read().round.progress * 2.1);
+        paths.push([
+          [0, 100],
+          [span, 100],
+        ]);
+      }
+      paths.forEach(cutPath);
+      let activePath = null;
+      function pointFor(e) {
+        const b = canvas.getBoundingClientRect();
+        return [((e.clientX - b.left) * 480) / b.width, ((e.clientY - b.top) * 200) / b.height];
+      }
+      function erase(e) {
+        if (!activePath) return;
+        const [x, y] = pointFor(e);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = radius;
+        ctx.beginPath();
+        const previous = activePath[activePath.length - 1];
+        ctx.moveTo(previous?.[0] ?? x - 0.1, previous?.[1] ?? y);
         ctx.lineTo(x, y);
         ctx.stroke();
-        previous = { x, y };
-        const pixels = ctx.getImageData(0, 0, 480, 200).data;
-        let clear = 0;
+        if (previous && Math.hypot(x - previous[0], y - previous[1]) < 2) return;
+        activePath.push([Math.round(x), Math.round(y)]);
+        const now = performance.now();
+        if (previous && now - lastSound > 75) {
+          SFX.playScratchScrape();
+          lastSound = now;
+        }
+        if (!reduced && previous && now - lastDust > 34) {
+          lastDust = now;
+          for (let i = 0; i < 3; i++) {
+            const chip = document.createElement('i');
+            chip.className = 'foil-chip';
+            chip.style.left = x / 4.8 + '%';
+            chip.style.top = y / 2 + '%';
+            canvas.parentNode.append(chip);
+            const dx = (i - 1) * 14 + Math.sin(now) * 6;
+            chip.animate(
+              [
+                { opacity: 1 },
+                { translate: dx + 'px -12px', rotate: '80deg', offset: 0.35 },
+                { translate: dx * 1.7 + 'px 24px', opacity: 0, rotate: '240deg' },
+              ],
+              { duration: 380 + i * 50 },
+            ).onfinish = () => chip.remove();
+          }
+        }
+        if (activePath.length % 5 === 0) coverage();
+      }
+      function coverage() {
+        const pixels = ctx.getImageData(0, 0, 480, 200).data,
+          counts = [0, 0, 0];
         for (let y = 5; y < 200; y += 10)
           for (let x = 5; x < 480; x += 10)
-            if (pixels[(y * 480 + x) * 4 + 3] < 32) clear++;
-        if (clear > 770) {
-          act('reveal');
-        }
+            if (pixels[(y * 480 + x) * 4 + 3] < 32) counts[Math.floor(x / 160)]++;
+        const total = counts.reduce((a, b) => a + b, 0) / 960;
+        const done = counts.filter((c) => c >= 80).length;
+        meter.value = Math.min(100, (100 * total) / 0.42);
+        hint.textContent =
+          total === 0
+            ? '按住滑动，刮开三处涂层'
+            : done < 3
+              ? '还有 ' + (3 - done) + ' 处没刮开'
+              : '松手查看结果';
+        if (done === 3 && total < 0.42) hint.textContent = '再刮开一些';
+        return { total, done };
+      }
+      coverage();
+      function commit(e) {
+        if (!activePath || e.pointerId !== owner) return;
+        paths.push(activePath);
+        activePath = null;
+        owner = null;
+        const { total, done } = coverage();
+        api.scratch(total, paths);
+        if (total >= 0.42 && done === 3) act('reveal');
       }
       canvas.onpointerdown = (e) => {
-        previous = null;
+        if (owner !== null) return;
+        owner = e.pointerId;
+        activePath = [];
         canvas.setPointerCapture(e.pointerId);
         erase(e);
       };
       canvas.onpointermove = (e) => {
         if (canvas.hasPointerCapture(e.pointerId)) erase(e);
       };
+      canvas.onpointerup = commit;
+      canvas.onpointercancel = commit;
     }
     host.onclick = (e) => {
       const b = e.target.closest('button');
       if (!b) return;
       const s = api.read();
       notice = '';
+      if (b.hasAttribute('data-poker')) return GAME.openPoker();
       if (b.dataset.type) {
         if (!api.buy(b.dataset.type, bet))
-          notice =
-            s.tickets < 1 ? '服务满三位顾客后再来购票。' : '购票需要 10 金币。';
+          notice = s.tickets < 1 ? '服务满三位顾客后再来购票。' : '请检查金币余额和票面等级。';
       } else if (b.dataset.bet) bet = b.dataset.bet;
-      else if (b.dataset.action === 'advance') {
+      else if (b.dataset.tool) {
+        if (!api.useBooster?.(b.dataset.tool)) notice = '背包中没有该道具，或当前票局尚未结束。';
+      } else if (b.dataset.scraper) {
+        if (!api.buyScraper?.(Number(b.dataset.scraper))) notice = '金币或钻石不足，或请依次升级刮铲。';
+      } else if (b.dataset.action === 'xray') {
+        if (api.useXray?.()) notice = '透视成功：前方航道已探明，继续探索更安全！';
+        else notice = '没有可用的透视放大镜。';
+      } else if (b.dataset.action === 'advance') {
         sail(s.round.stage);
         return;
       } else if (b.dataset.action) {
+        if (b.dataset.action === 'reveal') cancelAnimationFrame(frame);
         act(b.dataset.action);
         return;
       }
       draw();
       const round = api.read().round;
+      if (tiers.includes(round?.type)) {
+        host.scrollTop = 0;
+        SFX.playPickup();
+        if (!reduced)
+          host.querySelector('.paper-slip').animate(
+            [
+              { translate: '0 -36px', rotate: '-4deg', opacity: 0 },
+              { translate: '0 5px', rotate: '1deg', offset: 0.74 },
+              { translate: '0 0', rotate: '0deg' },
+            ],
+            { duration: 460, easing: 'ease-out' },
+          );
+      }
       if (round?.type === 'wheel' && !round.done) spin(round);
+      else if (round?.type === 'slot' && !round.done) spinSlot(round);
     };
     draw();
     const pending = api.read().round;
     if (pending?.type === 'wheel' && !pending.done) spin(pending);
+    else if (pending?.type === 'slot' && !pending.done) spinSlot(pending);
     return () => {
       active = false;
       cancelAnimationFrame(frame);

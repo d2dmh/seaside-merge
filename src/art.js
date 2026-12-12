@@ -1,7 +1,7 @@
 // 海滨假日集市 - 高清3D厚涂手绘精灵渲染器 (直接驱动81款欧美休闲手游级透明立绘)
 window.ART = (function () {
   function getSrc(key) {
-    return (window.SPRITES && window.SPRITES[key]) || '';
+    return (window.SPRITES && (window.SPRITES[key] || window.SPRITES[key.replaceAll('_','-')])) || '';
   }
 
   function renderGenerator(chainId) {
@@ -13,7 +13,7 @@ window.ART = (function () {
 
   function renderItem(chainId, level) {
     const src = getSrc(`${chainId}_${level}`);
-    const lvCls = level === 10 ? ' lv10-aura' : level >= 8 ? ' lv8-aura' : '';
+    const lvCls = level >= 11 ? ' lv12-aura' : level === 10 ? ' lv10-aura' : level >= 8 ? ' lv8-aura' : '';
     return `<div class="sp-wrap${lvCls}">
       <img src="${src}" class="sp-img" draggable="false" alt="${chainId}_${level}" />
     </div>`;

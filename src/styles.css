@@ -1632,3 +1632,244 @@ html, body {
   scrollbar-width: none;
 }
 .prop-quick-bar > button, .sub-right-btns { flex-shrink: 0; }
+
+/* ========== 界面清爽化 · 个人背包 · 多主题棋盘皮肤 · 1~4件复杂订单 · 120FPS高帧率与满屏彩带高光 ========== */
+#board-frame {
+  contain: layout style;
+}
+.cell {
+  contain: layout style;
+}
+/* 关闭高开销连续大面积渐变重绘，大幅释放手机GPU帧率 */
+.cafe-header-scene::before,
+.cafe-header-scene::after {
+  animation: none !important;
+  opacity: 0.72;
+}
+.modal-mask {
+  backdrop-filter: none;
+  background: rgba(16, 9, 5, 0.78);
+}
+
+.lv-crest-btn {
+  height: 30px;
+  min-width: 42px;
+  padding: 0 7px;
+  border-radius: 10px;
+  border: 2px solid #fff6df;
+  background: linear-gradient(180deg, #7be655 0%, #2f9e18 100%);
+  box-shadow: 0 2.5px 0 #1b650c, 0 3px 5px rgba(0,0,0,0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lv-crest-btn .lv-sub {
+  font-size: 9px;
+  font-weight: 900;
+  color: #e8ffd8;
+}
+.lv-crest-btn #ui-lv {
+  font-size: 14px;
+}
+
+.fps-pill {
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: rgba(18, 42, 34, 0.78);
+  border: 1px solid rgba(134, 239, 172, 0.55);
+  color: #86efac;
+  font-size: 9.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.sub-left-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sub-pill-btn.backpack-pill {
+  background: linear-gradient(180deg, #4db6ac 0%, #00796b 100%);
+  box-shadow: 0 2.5px 0 #004d40, 0 3px 6px rgba(0,0,0,0.28);
+  padding-left: 5px;
+}
+.badge-dot.teal-dot {
+  background: #ff8f00;
+}
+
+/* 吧台立体招财摆件席位 */
+.counter-ledge {
+  overflow: visible;
+}
+.counter-ornament-spot {
+  position: absolute;
+  left: 5px;
+  bottom: 2px;
+  width: 38px;
+  height: 38px;
+  z-index: 10;
+  cursor: pointer;
+  transform-origin: 50% 90%;
+  animation: ornIdleBob 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.42));
+}
+@keyframes ornIdleBob {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(3deg) translateY(-2px) scale(1.04); }
+}
+
+/* 支持 1~4 件复杂豪华组合订单的自适应托盘排版 */
+.order-tray.multi-3 {
+  gap: 3px;
+  padding: 3px 3px;
+}
+.order-tray.multi-3 .req-slot {
+  width: 31px;
+  height: 31px;
+}
+.order-tray.multi-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 3px 3px;
+}
+.order-tray.multi-4 .req-slot {
+  width: 27px;
+  height: 27px;
+  margin: 0 auto;
+}
+.order-card.vip-order .order-tray {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffdf5 0%, #fef3c7 100%);
+}
+.order-card.vip-order.ready .order-tray {
+  border-color: #22c55e;
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+}
+
+/* ========== 5套金币解锁棋盘皮肤 ========== */
+/* 1. 珊瑚珍珠粉晶盘 */
+#board-frame[data-skin="coral"] {
+  background: #a96370;
+  border-color: #8c4857;
+  outline-color: rgba(255, 214, 224, 0.55);
+}
+#board-frame[data-skin="coral"] .cell { background: #d48c98; }
+#board-frame[data-skin="coral"] .cell.alt { background: #c57d8a; }
+#board-frame[data-skin="coral"] .cell.order-needed {
+  background: linear-gradient(180deg, #a8f080 0%, #74cf4b 100%);
+}
+
+/* 2. 椰林假日原木盘 */
+#board-frame[data-skin="bamboo"] {
+  background: #7c532d;
+  border-color: #5e3d1e;
+  outline-color: rgba(255, 224, 160, 0.45);
+}
+#board-frame[data-skin="bamboo"] .cell { background: #b88b58; }
+#board-frame[data-skin="bamboo"] .cell.alt { background: #a77b49; }
+#board-frame[data-skin="bamboo"] .cell.order-needed {
+  background: linear-gradient(180deg, #a8f080 0%, #74cf4b 100%);
+}
+
+/* 3. 深海琉璃星夜盘 */
+#board-frame[data-skin="sapphire"] {
+  background: #224a73;
+  border-color: #173554;
+  outline-color: rgba(144, 202, 249, 0.5);
+}
+#board-frame[data-skin="sapphire"] .cell { background: #3d75a8; }
+#board-frame[data-skin="sapphire"] .cell.alt { background: #346897; }
+#board-frame[data-skin="sapphire"] .cell.order-needed {
+  background: linear-gradient(180deg, #86efac 0%, #34d399 100%);
+}
+
+/* 4. 皇室鎏金琥珀盘 */
+#board-frame[data-skin="royal"] {
+  background: #875818;
+  border-color: #69410d;
+  outline: 2.5px solid #ffd54f;
+}
+#board-frame[data-skin="royal"] .cell { background: #c79546; }
+#board-frame[data-skin="royal"] .cell.alt { background: #b68437; }
+#board-frame[data-skin="royal"] .cell.order-needed {
+  background: linear-gradient(180deg, #bef264 0%, #65a30d 100%);
+}
+
+/* ========== 总店与个人背包顶部页签栏 ========== */
+.panel-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-bottom: 10px;
+  background: #e9dac0;
+  padding: 4px;
+  border-radius: 13px;
+}
+.panel-tabs.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.panel-tab {
+  border: none;
+  border-radius: 10px;
+  padding: 7px 4px;
+  background: transparent;
+  color: #6d4c41;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.panel-tab.active {
+  background: linear-gradient(180deg, #ff9800, #e65100);
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(230, 81, 0, 0.35);
+}
+
+.talent-progress {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+.talent-pip {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: #e0d4c0;
+}
+.talent-pip.on {
+  background: linear-gradient(90deg, #ffb300, #ff6f00);
+}
+
+/* ========== 全屏高爽感喷彩带与中奖金色聚光高光 ========== */
+.confetti-ribbon {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 18px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 2147483645;
+  will-change: transform, opacity;
+}
+.jackpot-spotlight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483644;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 244, 163, 0.48) 0%, rgba(255, 193, 7, 0.14) 38%, transparent 70%);
+  animation: spotFlash 1.15s ease-out forwards;
+}
+@keyframes spotFlash {
+  0% { opacity: 0; transform: scale(0.85); }
+  22% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.1); }
+}

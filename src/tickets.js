@@ -1,0 +1,267 @@
+window.TicketModule = (() => {
+  const TYPES = ['scratch', 'gold', 'diamond', 'royal', 'wheel', 'slot', 'map'];
+  const PRICES = { scratch: 10, gold: 20, diamond: 35, royal: 60, wheel: 10, slot: 15, map: 10 };
+  const LEVELS = { scratch: 1, wheel: 1, map: 2, gold: 2, slot: 1, diamond: 3, royal: 4 };
+  const PALETTE = ['粉贝', '蓝贝', '紫贝', '金贝'];
+  const symbolPrices = {
+    scratch: [12, 30, 1],
+    gold: [25, 75, 2],
+    diamond: [45, 140, 4],
+    royal: [100, 360, 12],
+  };
+  const clampLuck = (n) => Math.max(0, Math.min(100, Number(n) || 0));
+
+  function create({
+    state,
+    saveState = () => {},
+    renderAll = () => {},
+    pickLine = (a) => a[Math.floor(Math.random() * a.length)],
+  }) {
+    state.luck = clampLuck(state.luck);
+    state.propsBag ||= {};
+    state.ticketRound ??= null;
+    let serial = Number(state.ticketSerial) || 0;
+    if (state.ticketRound) {
+      const legacy = state.ticketRound;
+      legacy.type = TYPES.includes(legacy.type) ? legacy.type : 'scratch';
+      legacy.id ||= ++serial;
+      serial = Math.max(serial, Number(legacy.id) || 0);
+      legacy.stage = Math.min(3, Math.max(0, Number(legacy.stage) || 0));
+      legacy.symbols ||= legacy.type === 'wheel' || legacy.type === 'map' ? [] : ['粉贝', '蓝贝', '金贝'];
+      legacy.progress = Math.max(0, Math.min(1, Number(legacy.progress) || 0));
+      legacy.scratchPaths ||= [];
+      if (legacy.done && legacy.paid === undefined) legacy.paid = true;
+    }
+    let busy = false;
+    const persist = () => {
+      state.ticketSerial = serial;
+      state.luck = clampLuck(state.luck);
+      saveState();
+      renderAll();
+    };
+    const read = () => ({
+      tickets: Math.max(0, Number(state.tickets) || 0),
+      progress: (Number(state.ordersDone) || 0) % 3,
+      coins: Number(state.coins) || 0,
+      gems: Number(state.diamonds) || 0,
+      luck: clampLuck(state.luck),
+      playerLv: Number(state.playerLv) || 1,
+      propsBag: { ...state.propsBag },
+      round: state.ticketRound,
+      scrapers: state.lotteryScrapers || 0,
+      xray: (state.propsBag.xray_lens || 0) > 0 || (state.propsBag.xray_charges || 0) > 0,
+    });
+    function consume(id) {
+      if ((state.propsBag[id] || 0) < 1) return false;
+      state.propsBag[id]--;
+      return true;
+    }
+    function effectiveLuck() {
+      return Math.min(100, clampLuck(state.luck) + Math.max(0, (Number(state.playerLv) || 1) - 1) * 2);
+    }
+    function boostChance() {
+      return effectiveLuck() / 220;
+    }
+    function outcome(type, symbols, number, bet) {
+      const boosted = Math.random() < boostChance();
+      if (type === 'wheel') {
+        if (boosted && number === 9 && bet !== '18') number = bet === 'small' ? 8 : 10;
+        return number;
+      }
+      if (boosted && new Set(symbols).size > 1) symbols = [symbols[0], symbols[0], symbols[0]];
+      return symbols;
+    }
+    function buy(type, bet = 'small') {
+      if (
+        busy ||
+        state.ticketRound ||
+        !TYPES.includes(type) ||
+        (Number(state.playerLv) || 1) < LEVELS[type] ||
+        state.tickets < 1 ||
+        state.coins < PRICES[type]
+      )
+        return false;
+      if (type === 'wheel' && !['small', 'big', '18'].includes(bet)) return false;
+      busy = true;
+      const symbols = type === 'wheel' ? [] : Array.from({ length: 3 }, () => pickLine(PALETTE));
+      const number = type === 'wheel' ? 1 + Math.floor(Math.random() * 18) : 0;
+      const result = outcome(type, symbols, number, bet);
+      state.ticketRound = {
+        id: ++serial,
+        type,
+        bet,
+        number: type === 'wheel' ? result : 0,
+        symbols: type === 'wheel' ? [] : result,
+        stage: 0,
+        done: false,
+        revealed: false,
+        coins: 0,
+        gems: 0,
+        progress: 0,
+        startedAt: Date.now(),
+        price: PRICES[type],
+      };
+      state.coins -= PRICES[type];
+      state.tickets--;
+      busy = false;
+      persist();
+      return true;
+    }
+    function settle(r, coins, gems = 0) {
+      if (r.done || r.paid) return false;
+      const luckBonus = Math.floor(clampLuck(state.luck) / 25) * 0.05;
+      const levelBonus = Math.min(0.2, Math.max(0, (Number(state.playerLv) || 1) - 1) * 0.02);
+      r.coins = Math.max(0, Math.round(coins * (1 + luckBonus + levelBonus)));
+      r.gems = Math.max(0, gems);
+      r.done = true;
+      r.paid = true;
+      state.coins += r.coins;
+      state.diamonds += r.gems;
+      state.luck = Math.max(0, clampLuck(state.luck) - 5);
+      r.luckCharged = true;
+      return true;
+    }
+    function reveal() {
+      const r = state.ticketRound;
+      if (!r || r.done || r.revealed || busy) return false;
+      busy = true;
+      r.revealed = true;
+      let coins = 0,
+        gems = 0;
+      if (r.type === 'wheel') {
+        if (r.bet === '18' && r.number === 18) coins = 240;
+        else if (
+          (r.bet === 'small' && r.number <= 8) ||
+          (r.bet === 'big' && r.number >= 10 && r.number <= 17)
+        )
+          coins = 35;
+      } else if (r.type === 'slot') {
+        const same = new Set(r.symbols).size === 1;
+        if (same) {
+          coins = r.symbols[0] === '金贝' ? 240 : 90;
+          if (r.symbols[0] === '金贝') gems = 2;
+        } else if (new Set(r.symbols).size === 2) coins = 20;
+      } else {
+        const distinct = new Set(r.symbols).size;
+        const tier = r.type;
+        if (distinct === 1) {
+          if (r.symbols[0] === '金贝') {
+            coins = symbolPrices[tier][1];
+            gems = symbolPrices[tier][2];
+          } else coins = symbolPrices[tier][1];
+        } else if (distinct === 2) coins = symbolPrices[tier][0];
+      }
+      settle(r, coins, gems);
+      busy = false;
+      persist();
+      return true;
+    }
+    function act(action) {
+      const r = state.ticketRound;
+      if (!r || busy) return false;
+      if (r.done) {
+        if (action !== 'close') return false;
+        state.ticketRound = null;
+        persist();
+        return true;
+      }
+      if (action === 'reveal') return reveal();
+      if (r.type !== 'map') return false;
+      if (action === 'claim' && r.stage > 0 && !r.paid) {
+        settle(r, r.coins, r.gems);
+        persist();
+        return true;
+      }
+      if (action !== 'advance') return false;
+      if (r.stage && !r.xrayArmed && Math.random() >= Math.min(0.82, 0.45 + effectiveLuck() / 250)) {
+        r.coins = r.gems = 0;
+        r.done = true;
+        r.paid = true;
+      } else {
+        r.stage++;
+        r.coins = [0, 12, 38, 100][r.stage];
+        r.gems = r.stage === 3 ? 2 : 0;
+        if (r.stage === 3) settle(r, r.coins, r.gems);
+      }
+      r.xrayArmed = false;
+      if (r.done && !r.luckCharged) {
+        state.luck = Math.max(0, clampLuck(state.luck) - 5);
+        r.luckCharged = true;
+      }
+      persist();
+      return true;
+    }
+    function scratch(progress, paths) {
+      const r = state.ticketRound;
+      if (!r || r.done || !['scratch', 'gold', 'diamond', 'royal'].includes(r.type)) return false;
+      r.progress = Math.max(r.progress || 0, Math.min(1, Number(progress) || 0));
+      if (Array.isArray(paths))
+        r.scratchPaths = paths.map((path) => path.map((p) => [Number(p[0]), Number(p[1])]));
+      persist();
+      return true;
+    }
+    function useBooster(id) {
+      if (busy || state.ticketRound || !consume(id)) return false;
+      const cfg = (window.GAME_DATA?.LOTTERY_BOOSTERS || []).find((p) => p.id === id);
+      if (!cfg) {
+        state.propsBag[id]++;
+        return false;
+      }
+      state.luck = clampLuck(state.luck + (cfg.luckAdd || 0));
+      state.tickets = Math.max(0, state.tickets + (cfg.ticketAdd || 0));
+      if (cfg.xrayAdd) state.propsBag.xray_charges = (state.propsBag.xray_charges || 0) + cfg.xrayAdd;
+      persist();
+      return true;
+    }
+    function buyScraper(level) {
+      const current = Number(state.lotteryScrapers) || 0,
+        next = Number(level);
+      const cfg = window.GAME_DATA?.LOTTERY_SCRAPERS?.find((x) => x.lv === next);
+      if (!cfg || next !== current + 1 || state.ticketRound) return false;
+      if (state.coins < cfg.costCoins || state.diamonds < cfg.costGems) return false;
+      state.coins -= cfg.costCoins;
+      state.diamonds -= cfg.costGems;
+      state.lotteryScrapers = next;
+      persist();
+      return true;
+    }
+    function useXray() {
+      const r = state.ticketRound;
+      if (!r || r.type !== 'map' || r.done || r.stage < 1) return false;
+      if (state.propsBag.xray_charges > 0) state.propsBag.xray_charges--;
+      else if (!consume('xray_lens')) return false;
+      r.xrayArmed = true;
+      persist();
+      return true;
+    }
+    function creditTickets(n) {
+      const amount = Math.max(0, Math.floor(Number(n) || 0));
+      state.tickets += amount;
+      persist();
+      return state.tickets;
+    }
+    return {
+      read,
+      buy,
+      act,
+      scratch,
+      reveal,
+      useBooster,
+      buyScraper,
+      useXray,
+      creditTickets,
+      celebrateKind: (r) => (r && (r.gems > 0 || r.coins >= 100) ? 'big' : 'normal'),
+      odds: () => {
+        const q = boostChance();
+        return {
+          boost: q,
+          payout:
+            1 +
+            Math.floor(clampLuck(state.luck) / 25) * 0.05 +
+            Math.min(0.2, Math.max(0, (Number(state.playerLv) || 1) - 1) * 0.02),
+        };
+      },
+    };
+  }
+  return { create, TYPES, PRICES, LEVELS };
+})();
