@@ -7,7 +7,7 @@ const source = html
   .slice(html.indexOf('// ===== data.js'), html.indexOf("window.addEventListener('DOMContentLoaded'"))
   .replace(
     '    init,\n    recordStat:',
-    `    inject(s){state=s;showToast=celebrate=()=>{}},soldToday,purchaseOnce,budgetRate,weightedStars,review,issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
+    `    inject(s){state=s;showToast=celebrate=()=>{}},soldToday,purchaseOnce,budgetRate,weightedStars,review,usesLeft,spendSkill,replacement,issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
     init,
     recordStat:`,
   );
@@ -51,7 +51,7 @@ const fresh = () => ({
 const s = fresh();
 game.inject(s);
 assert.equal(game.blueGoods.length, 15);
-assert.equal(d.PERMANENT_TALENTS.length, 14);
+assert.equal(d.PERMANENT_TALENTS.length, 19);
 let total = 0,
   red = 0;
 for (const [i, t] of game.blueGoods.entries()) {
@@ -94,8 +94,8 @@ for (const t of d.PERMANENT_TALENTS) {
 s.garden.pets = [{ active: true, i: 2, aff: 330 }];
 s.garden.builds = [0];
 assert.equal(game.cropSeconds(0), 67);
-assert.equal(game.harvestPrize(0)[0], 5);
-assert.equal(game.mealReward(3), 84);
+assert.equal(game.harvestPrize(0)[0], 16);
+assert.equal(game.mealReward(3), 336);
 assert.deepEqual([...game.pearlReward(2)], [25, 17]);
 assert.equal(game.expeditionMinutes(), 20);
 assert.equal(game.expeditionGold(), 38);
@@ -223,3 +223,17 @@ const original = locked.coins;
 ratingState.rating = 5;
 assert.equal(locked.coins, original);
 assert(game.generateOrder(ratingState, 0, 'shell').coins > original);
+
+const skills = fresh();
+game.inject(skills);
+skills.talents = { substitute: 1, reroll: 2, irrigate: 1, shortbreak: 5 };
+assert.equal(game.restSeconds(), 60);
+const req = { chainId: 'shell', level: 3 };
+skills.board = [{ kind: 'item', chainId: 'shell', level: 2 }];
+assert.equal(game.replacement({ reqs: [req] }, { reqMatches: [-1] }).index, 0);
+assert.equal(game.replacement({ reqs: [{ ...req, level: 2 }, req] }, { reqMatches: [0, -1] }), null);
+assert(game.spendSkill('substitute'));
+assert(!game.spendSkill('substitute'));
+assert.equal(game.usesLeft('reroll'), 2);
+skills.day++;
+assert.equal(game.usesLeft('substitute'), 1);

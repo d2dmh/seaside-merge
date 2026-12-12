@@ -23,14 +23,42 @@ function upgradeTalent(t, expected) {
   state.talents[t.id] = lv + 1;
   return true;
 }
+function usesLeft(id) {
+  const used = state.skillDay === state.day ? state.skillsUsed?.[id] || 0 : 0;
+  return Math.max(0, talent(id) - used);
+}
+function spendSkill(id) {
+  if (!usesLeft(id)) return false;
+  if (state.skillDay !== state.day) {
+    state.skillDay = state.day;
+    state.skillsUsed = {};
+  }
+  state.skillsUsed[id] = (state.skillsUsed[id] || 0) + 1;
+  return true;
+}
+function replacement(order, status) {
+  if (!usesLeft('substitute') || status.reqMatches.filter((x) => x === -1).length !== 1) return null;
+  const j = status.reqMatches.indexOf(-1),
+    req = order.reqs[j];
+  if (req.level < 2 || req.level > 8) return null;
+  const index = state.board.findIndex(
+    (t, i) =>
+      t?.kind === 'item' &&
+      !t.inFlight &&
+      t.chainId === req.chainId &&
+      t.level === req.level - 1 &&
+      !status.reqMatches.includes(i),
+  );
+  return index < 0 ? null : { j, index };
+}
 function talentPanel() {
   const groups = {
     全部: null,
-    经营: ['order_gold', 'wh_discount', 'vip_gem', 'patience', 'tips'],
-    合成: ['crit_boost', 'merge_gold'],
-    家园: ['farm_time', 'harvest', 'cooking', 'pearls'],
+    经营: ['reroll', 'ward', 'order_gold', 'wh_discount', 'vip_gem', 'patience', 'tips'],
+    合成: ['substitute', 'crit_boost', 'merge_gold'],
+    家园: ['irrigate', 'farm_time', 'harvest', 'cooking', 'pearls'],
     伙伴: ['trail', 'treasure'],
-    游乐场: ['arcade_stam'],
+    游乐场: ['shortbreak', 'arcade_stam'],
   };
   return (
     filters(Object.keys(groups)) +
@@ -55,6 +83,9 @@ function talentPanel() {
           t.costs.map((_, j) => '<i class="' + (j < n ? 'lit' : '') + '"></i>').join('') +
           '</div><div>' +
           t.formatEffect(n) +
+          (n && ['reroll', 'irrigate', 'substitute'].includes(t.id)
+            ? '<br><b>今日剩余 ' + usesLeft(t.id) + '</b>'
+            : '') +
           '</div>' +
           (max ? '' : '<small>下一级　' + t.formatEffect(n + 1) + '</small>') +
           '</section>' +
@@ -758,12 +789,48 @@ function clocks() {
 }
 const swordPrice = 240,
   repairPrice = 480;
+function captiveCells() {
+  return state.board.flatMap((t,i) => t?.kind === 'crack' && t.captive ? [i] : []);
+}
+function siphon(i, item, returning = false) {
+  const cell = getCellEl(i), face = $('mask-guest')?.querySelector('img');
+  if (!cell || !face || !motionAllowed()) return;
+  const a = cell.getBoundingClientRect(), b = face.getBoundingClientRect();
+  const sprite = document.createElement('div');
+  sprite.className = 'stolen-goods';
+  sprite.innerHTML = ART.renderItem(item.chainId, item.level);
+  Object.assign(sprite.style, {left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
+  document.body.append(sprite);
+  const dx = b.left+b.width/2-a.left-a.width/2, dy = b.top+b.height/2-a.top-a.height/2;
+  sprite.animate([
+    {transform:'scale(1)',opacity:1},
+    {transform:'translate('+ (dx/2+36)+'px,'+(dy/2-45)+'px) rotate(135deg) scale(1.25)',opacity:1},
+    {transform:'translate('+dx+'px,'+dy+'px) rotate(360deg) scale(.1)',opacity:0}
+  ],{duration:690,direction:returning?'reverse':'normal',easing:'ease-in-out'}).onfinish=()=>sprite.remove();
+}
+function stealItem() {
+  if (captiveCells().length >= 3 - Math.min(3,talent('ward'))) return;
+  const pool = state.board.flatMap((t,i) =>
+    t?.kind==='item' && !t.inFlight && i!==drag.srcIdx && i!==selectedIdx ? [i] : []);
+  if (!pool.length) return;
+  const i = pool[Math.floor(Math.random()*pool.length)], item = state.board[i];
+  state.board[i] = {kind:'crack',uid:nextUid(),inside:item,captive:true};
+  saveState();
+  siphon(i,item);
+  SFX.playBadReview();
+  renderAll();
+}
 function wardOff() {
   if (!state.intruder) return showToast('现在没有伪人，照影剑已保留');
   if (state.propsBag.moon_sword > 0) state.propsBag.moon_sword--;
   else if (soldToday('moon_sword')) return showToast('照影剑今日已购，明天补货');
   else if (!purchaseOnce('moon_sword', swordPrice, 0, 0, () => {}))
     return showToast('还差 ' + (swordPrice - state.coins) + ' 金币，照影剑可在金币商店购买');
+  const held = captiveCells();
+  for (const i of held) {
+    state.board[i] = state.board[i].inside;
+    siphon(i,state.board[i],true);
+  }
   state.intruder = 0;
   saveState();
   SFX.cue('upgrade');
@@ -774,7 +841,7 @@ function wardOff() {
     setTimeout(() => node.remove(), 680);
   } else node?.remove();
   renderAll();
-  showToast('照影剑驱散了伪人，棋盘完好');
+  showToast(held.length ? '赶走了伪人，夺回 '+held.length+' 件商品' : '照影剑驱散了伪人，棋盘完好');
 }
 function showIntruder() {
   if (!state.intruder) return;
@@ -790,6 +857,12 @@ function showIntruder() {
     $('app-shell').append(node);
     node.querySelector('button').onclick = wardOff;
   }
+  const protectedCount = Math.min(3, talent('ward'));
+  node.querySelector('small').textContent =
+    protectedCount === 3
+      ? '守夜镜将自动保护全部格子'
+      : '已吸走 '+captiveCells().length+' 件 · 驱散可夺回，超时裂 '+(3-protectedCount)+' 格';
+  node.querySelector('button').hidden = protectedCount === 3;
   node.querySelector('b').textContent = '伪人现身　' + state.intruder + ' 秒';
   node.querySelector('img').src = SPRITES['face' + (state.intruder % 4 === 1 ? 42 : 40)];
   node.querySelector('button').textContent = state.propsBag.moon_sword
@@ -815,6 +888,7 @@ function tickIntruder() {
     saveState();
   } else state.intruder--;
   if (state.intruder) {
+    if ([20,13,6].includes(state.intruder)) stealItem();
     showIntruder();
     return;
   }
@@ -824,15 +898,32 @@ function tickIntruder() {
     .filter(
       ({ t, i }) => (!t || (t.kind === 'item' && !t.inFlight)) && i !== drag.srcIdx && i !== selectedIdx,
     );
+  const protectedCount = Math.min(3, talent('ward'));
+  const held = captiveCells();
+  const lost = held.splice(Math.max(0,3-protectedCount));
+  for (const i of lost) state.board[i] = state.board[i].inside;
+  for (const i of held) delete state.board[i].captive;
   const chosen = cells
     .filter((c) => !c.t)
     .concat(cells.filter((c) => c.t))
-    .slice(0, 3);
+    .slice(0, 3 - protectedCount - held.length);
+  if (!chosen.length && !held.length) {
+    const seeds = Math.max(0, talent('ward') - 3);
+    if (seeds) {
+      if (!state.garden) gardenHTML();
+      state.garden.seeds += seeds;
+    }
+    SFX.cue('upgrade');
+    if (lost.length) renderAll();
+    showToast('守夜镜挡住了伪人' + (seeds ? ' · 速生种子 +' + seeds : '，棋盘完好'));
+    saveState();
+    return;
+  }
   for (const { i, t } of chosen) state.board[i] = { kind: 'crack', uid: nextUid(), inside: t || null };
   SFX.playError();
   saveState();
   renderAll();
-  showToast('伪人损坏了 ' + chosen.length + ' 格，点裂纹可修复');
+  showToast('伪人损坏了 ' + (chosen.length+held.length) + ' 格，修复可取回商品');
 }
 let repairIndex = -1;
 function repairPanel() {
@@ -1202,21 +1293,56 @@ function content() {
   if (current === '修理') return repairPanel();
   if (current === '随身道具') {
     const items = products.filter((p) => s.propsBag[p.id] > 0);
-    return items.length
-      ? items
-          .map((p) =>
-            row(
-              p.icon || 'prop_' + p.id,
-              p.name + ' ×' + s.propsBag[p.id],
-              p.desc,
-              button('使用', () => {
-                closeAllModals();
-                use(p.id);
-              }),
-            ),
-          )
-          .join('')
-      : '<p>背包里还没有道具。</p>' + button('去商店', () => page('金币'));
+    const reroll = talent('reroll')
+      ? row(
+          'prop_refresh_watch',
+          '换个客人 · 今日剩余 ' + usesLeft('reroll'),
+          '免差评，不消耗换单怀表。',
+          usesLeft('reroll')
+            ? button('选订单', () => {
+                sheet = '换单';
+              })
+            : '今日用完',
+        )
+      : '';
+    if (sheet === '换单')
+      return s.orders
+        .map((o, i) =>
+          row(
+            'cust_' + o.customerId,
+            getCustomerCfg(o.customerId).name,
+            o.reqs.map((r) => D.CHAINS[r.chainId].items[r.level - 1].name).join('、'),
+            servingLocks[i]
+              ? '交付中'
+              : button('免费换单', () => {
+                  if (servingLocks[i] || s.orders[i] !== o || !spendSkill('reroll')) return;
+                  s.orders[i] = generateOrder(s, i);
+                  sheet = '';
+                  closeAllModals();
+                  SFX.playOrderBell();
+                  showToast('已换单，今天还可换 ' + usesLeft('reroll') + ' 次');
+                }),
+          ),
+        )
+        .join('');
+    return (
+      reroll +
+      (items.length
+        ? items
+            .map((p) =>
+              row(
+                p.icon || 'prop_' + p.id,
+                p.name + ' ×' + s.propsBag[p.id],
+                p.desc,
+                button('使用', () => {
+                  closeAllModals();
+                  use(p.id);
+                }),
+              ),
+            )
+            .join('')
+        : '<p>背包里还没有道具。</p>' + button('去商店', () => page('金币')))
+    );
   }
   if (current === '评分') return ratingPage(s);
   if (current === '蓝钻') return bluePanel();
@@ -1289,7 +1415,7 @@ function content() {
           return row(
             p.icon || 'prop_' + p.id,
             p.name + (s.propsBag[p.id] ? ' ×' + s.propsBag[p.id] : ''),
-            p.desc + (bag ? '' : ' 每个游戏日限购一件。'),
+            p.desc + (bag ? ' · ' + propGroup(p) + '道具' : ' 每个游戏日限购一件。'),
             bag
               ? button('使用', () => use(p.id))
               : dailyOffer(p.id, c ? c + ' 金币' : d + ' 红钻', c, d, () => {
@@ -1335,7 +1461,13 @@ function content() {
           'gen_' + id,
           g.name,
           has
-            ? l + ' 星 · 上限 ' + m + ' 级'
+            ? l +
+                ' 星 · 上限 ' +
+                m +
+                ' 级 · 基础跳级率 ' +
+                [0, 5, 10, 16][l] +
+                '%' +
+                (l < 3 ? ' → ' + [0, 5, 10, 16][l + 1] + '%' : '')
             : '购买后放在棋盘空格。解锁第六个及以后的品类，每次赠送 2 个仓位。',
           !has
             ? button(g.unlockCost + ' 金币', () => unlockNewGenerator(id))

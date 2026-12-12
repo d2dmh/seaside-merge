@@ -25,7 +25,7 @@ const cropsMore = [
 for (const [id, n, minutes, p] of cropsMore)
   GARDEN_CROPS.push({ id, n, t: minutes * 60, p, xp: Math.ceil(p / 2) });
 for (const c of GARDEN_CROPS) c.p = Math.max(1, Math.round(Math.sqrt(c.p) * 1.25));
-const harvestEnergy = [4,6,9,13,17,24,45,7,5,10,8,12,15,11,20,16,22,5,8];
+const harvestEnergy = [12,20,30,45,60,95,180,22,16,34,26,40,52,36,75,56,85,16,26];
 function grantHome(amount) {
  state.stamina+=amount;
  return amount;
@@ -41,7 +41,7 @@ function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
   return [
     Math.round(harvestEnergy[i] * factor * (1 + talent('harvest'))),
-    Math.ceil(GARDEN_CROPS[i].p * 0.35 * factor),
+    Math.ceil(GARDEN_CROPS[i].p * 0.9 * factor),
   ];
 }
 const produceKey = (i) => (i < 7 ? 'farm' + i : 'fresh' + (i - 7));
@@ -96,7 +96,8 @@ recipes.push(
   ['南瓜派', [5, 7], '双倍订单 2 次'],
   ['薄荷茶', [17], ''],
 );
-const mealEnergy = [22,15,30,60,19,14,21,24,22,18,26,31,48,23,38,10];
+const mealEnergy = [78,55,112,240,65,50,80,92,85,66,105,115,185,82,145,40];
+const mealCoins = i => Math.ceil(mealEnergy[i] / 5);
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
 const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
@@ -631,10 +632,11 @@ function farmView(g) {
       delay *= 0.5;
       g.seeds--;
     }
-    const spray = g.spray > 0;
+    const auto=spendSkill('irrigate');
+    const spray = auto||g.spray > 0;
     if (spray) {
       delay *= 0.8;
-      g.spray--;
+      if(!auto)g.spray--;
     }
     SFX.cue('plant');
     g.plots[i] = { i: g.crop, planted: Date.now(), end: Date.now() + delay, water: spray };
@@ -873,7 +875,7 @@ function kitchenView(g) {
   const machine = [0, 1, 0, 2, 3, 1, 6, 2, 0, 4, 5, 2, 0, 3, 2, 4][i];
   const group = Object.keys(menuGroups).find((k) => menuGroups[k].includes(i));
   const first = g.tastingDay !== state.day && i === 3;
-  const bonus = '体力 +' + mealReward(i) + (first ? ' · 今日首份红钻 +1' : '');
+  const bonus = '体力 +' + mealReward(i) + ' · 金币 +' + mealCoins(i) + (first ? ' · 今日首份红钻 +1' : '');
   const caption = ready ? '享用料理' : missing.length ? '去种' + cropName(missing[0]) : '开始制作';
   function cook() {
     if (g.cooking) {
@@ -897,6 +899,7 @@ function kitchenView(g) {
         null,
       ][i]?.();
       grantHome(mealReward(i));
+      state.coins += mealCoins(i);
       if (first) {
         if (g.tastingDay !== state.day) g.tasted = [];
         g.tastingDay = state.day;

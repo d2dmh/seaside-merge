@@ -11,7 +11,7 @@ window.MINIGAMES = (() => {
   };
   const remainingCooldown = () => Math.max(0, cooldownUntil() - Date.now());
   const setCooldown = () => {
-    try { localStorage.setItem(COOLDOWN_KEY, String(Date.now() + COOLDOWN_MS)); }
+    try { localStorage.setItem(COOLDOWN_KEY, String(Date.now() + (window.GAME?.restSeconds?.()*1000||COOLDOWN_MS))); }
     catch (_) {}
   };
   let cooldownTicker = 0;

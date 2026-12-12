@@ -53,7 +53,7 @@ for (const playerLv of [1, 5, 10, 15, 20, 35]) {
 const game = sandbox.GAME;
 assert.equal(game.GARDEN_CROPS.length, 19);
 assert.equal(game.recipes.length, 16);
-assert.deepEqual([...game.harvestPrize(0)], [4, 2]);
+assert.deepEqual([...game.harvestPrize(0)], [12, 4]);
 for (const [i, c] of game.GARDEN_CROPS.entries()) {
   const [e, m] = game.harvestPrize(i);
   assert(e > 0 && m > 0 && game.harvestPrize(i, 3)[0] > e, c.n);
@@ -62,7 +62,7 @@ for (const [i, c] of game.GARDEN_CROPS.entries()) {
     c.n,
   );
 }
-for (const [i, r] of game.recipes.entries()) assert(game.mealEnergy[i] >= 1 && game.mealEnergy[i] <= 60, r[0]);
+for (const [i, r] of game.recipes.entries()) assert(game.mealEnergy[i] >= 40 && game.mealEnergy[i] <= 240, r[0]);
 for (let i = 0; i < 8; i++) {
   const p = { i },
     moods = new Set();

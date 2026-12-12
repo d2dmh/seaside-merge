@@ -566,6 +566,17 @@ window.GAME_DATA = {
 
   // 永久天赋（钻石升级，永久生效，跨版本存档永久保留！）
   PERMANENT_TALENTS: [
+    ...[
+      ['reroll','换个客人','prop_refresh_watch',[1,2,3,4,5],[1,3,5,8,12],n=>'每天免费换单 '+n+' 次，点棋盘上方「道具」使用'],
+      ['substitute','灵活交付','prop_chain_wand',[1,2,3,4,5],[3,5,8,12,18],n=>'每天 '+n+' 次，用同系列低一级商品补最后一件，最高可替代 8 级'],
+      ['ward','守夜镜','charm1',[1,2,3,4,5],[2,4,6,9,14],n=>n?'阻止吸取并保护 '+Math.min(n,3)+' 格'+(n>3?'，并找回 '+(n-3)+' 粒速生种子':''):'减少伪人吸走的商品和损坏的格子'],
+      ['irrigate','晨露喷淋','supply1',[2,4,6,8,12],[1,2,4,6,9],n=>'每天自动浇水 '+n+' 块田，优先于道具'],
+      ['shortbreak','快速返场','extra0',[10,20,30,40,60],[2,4,7,10,15],n=>'每局后休息 '+(120-n)+' 秒']
+    ].map(([id,name,icon,levels,costs,describe])=>{
+      const values=[0,...levels];
+      return {id,name,icon,maxLv:5,costs,values,formatEffect:lv=>describe(values[lv])};
+    }),
+
     {
       id: 'order_gold',
       name: '金杯商盟',

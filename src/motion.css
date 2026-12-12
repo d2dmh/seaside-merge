@@ -2134,3 +2134,8 @@ body.eco .sky-point.beacon:before {
 }
 .daily-note{text-align:center;color:#795631;font-size:12px;line-height:1.6}
 .sold-today{display:inline-block;color:#64736a;font-size:12px;white-space:nowrap;padding:4px}
+#app-shell .order-card button.flex-order{background:linear-gradient(#ffdf92,#e9a348);color:#54340f;text-shadow:none;border:1px solid #fff5d4}
+.stolen-goods {position:fixed;z-index:9999;pointer-events:none;filter:drop-shadow(0 0 7px #c69aff)}
+.stolen-goods img,.stolen-goods svg {width:100%;height:100%;object-fit:contain}
+#board-frame .cell.siphoned {background:radial-gradient(circle,#201034 35%,#6845a5 70%,#af83f5);box-shadow:inset 0 0 8px #23133f}
+.cell.siphoned img {width:70%;opacity:.8;animation:glitchMask 2.3s infinite}

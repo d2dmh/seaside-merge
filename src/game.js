@@ -332,7 +332,7 @@ window.GAME = (function () {
     }
   }
 
-  function serveOrder(orderIdx, isRoyalBellFree = false) {
+  function serveOrder(orderIdx, isRoyalBellFree = false, substitute = false) {
     if(state.night)return page('手记');
     if (servingLocks[orderIdx]) return;
     const ord = state.orders[orderIdx];
@@ -340,6 +340,11 @@ window.GAME = (function () {
 
     const { orderStatuses } = computeOrderMatches();
     const status = orderStatuses[orderIdx];
+    if(substitute&&!status.allMet){
+      const repl=replacement(ord,status);
+      if(!repl||!spendSkill('substitute'))return;
+      status.reqMatches[repl.j]=repl.index;status.allMet=true;
+    }
     if (!isRoyalBellFree && (!status || !status.allMet)) {
       SFX.playError();
       showToast('还没有凑齐这位顾客需要的物品哦～');
@@ -1048,6 +1053,9 @@ window.GAME = (function () {
       } else if (st.allMet) {
         btnHolder.innerHTML = `<button class="serve-btn" data-serve-idx="${idx}">交付</button>`;
         btnHolder.querySelector('button').onclick = (e) => { e.stopPropagation(); serveOrder(idx, false); };
+      } else if(!activeProp&&replacement(ord,st)){
+        btnHolder.innerHTML='<button class="serve-btn flex-order" title="用低一级商品补齐，剩余 '+usesLeft('substitute')+' 次">替交</button>';
+        btnHolder.querySelector('button').onclick=e=>{e.stopPropagation();serveOrder(idx,false,true)};
       } else {
         btnHolder.innerHTML = '';
       }
@@ -1109,6 +1117,11 @@ window.GAME = (function () {
       cell.className = `cell${isAlt ? ' alt' : ''}${isOrderMet ? ' order-needed' : ''}${isSel ? ' selected' : ''}${isPropValid ? ' prop-valid' : ''}`;
 
       if(tile?.kind==='crack'){
+        if(tile.captive){
+          cell.classList.add('siphoned');
+          if(cell.dataset.rkey!=='captive'){cell.dataset.rkey='captive';cell.innerHTML=pic('face40')}
+          continue;
+        }
         cell.classList.add('cracked');
         if(cell.dataset.rkey!=='crack'){cell.dataset.rkey='crack';cell.innerHTML=pic('charm2')}
         continue;
@@ -1304,6 +1317,7 @@ window.GAME = (function () {
       if (!cell) return;
       const idx = Number(cell.dataset.idx);
       const tile = state.board[idx];
+      if(tile?.captive){showToast('商品被吸走了，赶走伪人即可夺回');return}
       if(tile?.kind==='crack'){repairIndex=idx;page('修理');return}
       if (!tile || tile.inFlight) {
         if (!tile) {
@@ -1756,7 +1770,7 @@ window.GAME = (function () {
     init,
     recordStat:(key,value)=>{if(value>(state.records[key]||0)){state.records[key]=value;saveState()}},
     celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout,
-    openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
+    restSeconds:()=>120-talent('shortbreak'),openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
     bestScore:key=>state.records[key]||0,
     gameUnlocked:key=>!!state.gamesOpen?.includes(key),
     unlockGame(key,lv,cost){
