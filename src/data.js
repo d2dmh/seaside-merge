@@ -47,7 +47,7 @@ window.GAME_DATA = {
     });
     if ((reqs || []).length >= 3) total += 28;
     if (isMystery) total = Math.round(total * 0.92);
-    return Math.max(90, Math.min(720, total));
+    return Math.max(35, Math.min(320, Math.round(total * 0.45)));
   },
 
   // 小店好评度 (0~100%) 决定神秘贵宾登场概率

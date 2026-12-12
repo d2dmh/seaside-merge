@@ -32,55 +32,34 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       Math.cos(time * 61) * shake * 0.65,
     );
 
-  // Twilight sky and deep blue sea, with a soft horizon haze.
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#10264b');
-  sky.addColorStop(0.39, '#23648a');
-  sky.addColorStop(0.51, '#58b8c3');
-  sky.addColorStop(0.58, '#176681');
-  sky.addColorStop(1, '#071d3e');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
-  glow(194, 330, 235, '#a2f6e7', 0.12);
-  // Distant cloud banks drift against the scrolling water.
-  for (let i = 0; i < 6; i++) {
-    const x =
-      ((((i * 91 + 30 - time * (8 + (i % 3) * 2)) % (W + 150)) + W + 150) %
-        (W + 150)) -
-      75;
-    const y = 55 + ((i * 47) % 185);
-    ctx.globalAlpha = 0.11 + (i % 2) * 0.035;
-    ctx.fillStyle = i % 2 ? '#d5f6ed' : '#92c9de';
-    ctx.beginPath();
-    ctx.ellipse(x, y, 48 + (i % 3) * 12, 8 + (i % 2) * 3, 0, 0, Math.PI * 2);
-    ctx.fill();
+  // Fade tile edges into open water so the lighthouse always stays upright.
+  ctx.fillStyle='#073354';
+  ctx.fillRect(-12,-12,W+24,H+24);
+  const tileH=660, travel=time*32;
+  const offset=travel%tileH, drift=(195-player.x)*.072;
+  for(let i=-1;i<=1;i++){
+    const y=offset+tileH*i;
+    if(y>H+10 || y+tileH < -10) continue;
+    ctx.save();
+    ctx.translate(W/2+drift,y+tileH/2);
+
+    drawSprite(ctx,'falcon_sea',-220,-tileH/2-0.5,440,tileH+1);
+    const edge=ctx.createLinearGradient(0,-tileH/2,0,tileH/2);
+    edge.addColorStop(0,'#023453');
+    edge.addColorStop(.095,'rgba(2,52,83,0)');
+    edge.addColorStop(.905,'rgba(2,52,83,0)');
+    edge.addColorStop(1,'#023453');
+    ctx.fillStyle=edge;
+    ctx.fillRect(-220,-tileH/2-1,440,tileH+2);
+    ctx.restore();
   }
-  ctx.globalAlpha = 1;
-  // Sunlit horizon band.
-  const horizon = ctx.createLinearGradient(0, 300, 0, 380);
-  horizon.addColorStop(0, 'rgba(255,235,178,0)');
-  horizon.addColorStop(0.5, 'rgba(255,230,170,.2)');
-  horizon.addColorStop(1, 'rgba(255,235,178,0)');
-  ctx.fillStyle = horizon;
-  ctx.fillRect(0, 300, W, 80);
-  // Scrolling sea streaks and foam. Their phase wraps smoothly.
-  for (let i = 0; i < 42; i++) {
-    const baseY = 360 + ((i * 37) % 290);
-    const y = 360 + ((baseY - 360 + time * (24 + (i % 5) * 7)) % 300);
-    const x =
-      ((i * 67 + Math.sin(i * 12.7) * 25 + Math.sin(time * 0.7 + i) * 9) %
-        (W + 42)) -
-      21;
-    const len = 8 + ((i * 17) % 40);
-    ctx.globalAlpha = 0.08 + (i % 4) * 0.025;
-    ctx.strokeStyle = i % 5 === 0 ? '#c4fff1' : '#78d5dc';
-    ctx.lineWidth = i % 5 === 0 ? 1.5 : 1;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + len * 0.45, y - 2, x + len, y);
-    ctx.stroke();
+  ctx.fillStyle='rgba(0,19,46,.19)';
+  ctx.fillRect(-12,-12,W+24,H+24);
+  for(let i=0;i<36;i++){
+    const x=(i*139)%W, y=(i*97+time*(75+i%5*19))%(H+35)-24;
+    ctx.fillStyle='rgba(183,246,255,'+(.065+.045*Math.cos(time*3+i))+')';
+    ctx.fillRect(x,y,1,6+i%12);
   }
-  ctx.globalAlpha = 1;
   // Subtle vignette frames the playfield.
   const vignette = ctx.createRadialGradient(
     W / 2,
@@ -126,7 +105,7 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       const height = boss ? 94 : width * 0.91;
       drawSprite(
         ctx,
-        boss ? 'boss' : 'enemy',
+        boss ? 'falcon_manta' : 'enemy',
         x - width / 2,
         y - height / 2,
         width,
@@ -270,9 +249,15 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
   // Player exhaust plumes, thruster cores, then aircraft.
   const px = Number(player.x) || 195,
     py = Number(player.y) || 520;
+  const bank=player.bank||0;
+  ctx.save();
+  ctx.translate(px,py);
+  ctx.rotate(bank*.22);
+  ctx.scale(1-Math.abs(bank)*.13,1);
+  ctx.translate(-px,-py);
   const flicker =
     0.82 + Math.sin(time * 31) * 0.12 + Math.sin(time * 19) * 0.06;
-  for (const dx of [-10, 10]) {
+  for (const dx of [-6.5, 6.5]) {
     const ex = px + dx,
       ey = py + 21;
     const flame = ctx.createLinearGradient(ex, ey - 1, ex, ey + 31 * flicker);
@@ -290,7 +275,18 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     glow(ex, ey + 4, 10, '#49eaff', 0.45);
   }
   glow(px, py, 30, '#38bfff', 0.22);
-  if (drawSprite) drawSprite(ctx, 'fighter', px - 24, py - 25, 48, 53);
+  ctx.shadowColor='rgba(0,10,30,.68)';
+  ctx.shadowOffsetY=6;
+  ctx.shadowBlur=6;
+  drawSprite(ctx,'falcon_hero',px-28,py-28,56,56);
+  ctx.restore();
+  // Core marker remains fixed at the actual collision centre while banking.
+  ctx.beginPath();
+  ctx.arc(px,py,3.3,0,Math.PI*2);
+  ctx.fillStyle='#ebffff';
+  ctx.strokeStyle='#008ba7';
+  ctx.lineWidth=1.4;
+  ctx.fill();ctx.stroke();
   if (player.inv > 0) {
     ctx.strokeStyle = `rgba(130,239,255,${0.33 + 0.24 * Math.sin(time * 22)})`;
     ctx.lineWidth = 2;
@@ -347,29 +343,16 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     }
   }
 
-  // Small HUD accent for active spread / pierce upgrades, kept within the playfield.
-  if (mods.spread || mods.pierce || mods.missile || mods.wing) {
-    const active = [
-      mods.spread && '散射',
-      mods.pierce && '贯穿',
-      mods.missile && '追踪',
-      mods.wing && '僚机',
-    ].filter(Boolean);
-    ctx.font = '700 8px system-ui, sans-serif';
-    ctx.textBaseline = 'middle';
-    let hx = 12;
-    for (const label of active) {
-      const width = ctx.measureText(label).width + 12;
-      rr(hx, 12, width, 18, 8);
-      ctx.fillStyle = 'rgba(5,24,52,.65)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(110,232,245,.42)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.fillStyle = '#bbfaff';
-      ctx.fillText(label, hx + 6, 21);
-      hx += width + 5;
-    }
+  let hx=8;
+  for (const key of ['spread','pierce','missile','wing']) {
+    if(!mods[key]) continue;
+    ctx.save();
+    rr(hx,9,26,26,6);ctx.clip();
+    drawSprite(ctx,'perk_'+key,hx,9,26,26);
+    ctx.restore();
+    ctx.fillStyle='#ffe197';
+    for(let i=0;i<mods[key];i++)ctx.fillRect(hx+i*7,35,5,2);
+    hx+=31;
   }
   ctx.restore();
 };

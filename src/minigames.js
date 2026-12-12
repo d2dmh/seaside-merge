@@ -196,7 +196,7 @@ window.MINIGAMES = (() => {
     stopActive();
 
     $('arcade-modal-title').textContent = '海滨游乐场';
-    const scenes={memory:['lagoon','shell_10','轮'],catch:['meadow','tide_basket','分'],bubble:['tide_scene','award1','分'],pets:['pet_scene','award2','组'],flight:['landing','award0','秒'],water:['grill_scene','award3','连击']};
+    const scenes={memory:['lagoon','shell_10','轮'],catch:['meadow','tide_basket','分'],bubble:['tide_scene','award1','分'],pets:['pet_scene','award2','组'],flight:['falcon_sea','falcon_hero','秒'],water:['grill_scene','award3','连击']};
     $('arcade-modal-body').innerHTML=`<section class="pier" style="background-image:url('${ART.getSrc('pier')}')">
       <div class="booths">
       <button id="btn-lottery"><img src="${ART.getSrc('slot_cabinet')}"><span><b>幸运票亭</b><small>刮刮乐 · 轮盘 · 寻宝 · 老虎机</small></span><em>${GAME.ticketLabel()} ›</em></button>
@@ -260,13 +260,13 @@ window.MINIGAMES = (() => {
     else if (key === 'water') grill(level, game, reward);
     else {
       const arena = stage(
-        '拖动战机躲避弹幕 · 坚持越久奖励越高，周期旗舰持续升级！',
+        '按住任意位置拖动 · 保护机身中央的光点',
         game,
         level,
         '⚡ +0',
         '海隼突击',
         '准备起飞',
-        `<button class="arcade-action" id="flight-cashout">🪂 随时返航结算 (⚡ +0)</button>`,
+        `<button class="arcade-action" id="flight-cashout">返航结算</button>`,
       );
       cleanupFn = window.startFlight(arena, level, reward, drawSprite);
     }

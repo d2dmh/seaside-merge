@@ -783,6 +783,7 @@ function hintOrder(id, lv) {
 }
 function clocks() {
   dayClock();
+  showShopPet();
   state.orders.forEach((o, i) => {
     face(o, i);
     const el = $('customer-bar').children[i]?.querySelector('.wait');

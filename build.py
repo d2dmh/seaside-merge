@@ -30,7 +30,7 @@ for p in sorted((ROOT / "assets").glob("*.webp")):
 online_preload_js = (
     "window.SPRITES = " + json.dumps(online_sprites, ensure_ascii=False) + ";\n"
     "window.addEventListener('load', function(){\n"
-    "  var warm = ['cozy_bg','gen_shell','shell_1','shell_2','shell_3','shell_4','fighter','enemy','boss','tide_scene','grill_scene'];\n"
+    "  var warm = ['cozy_bg','gen_shell','shell_1','shell_2','shell_3','shell_4','falcon_hero','enemy','falcon_manta','falcon_sea','tide_scene','grill_scene'];\n"
     "  warm.forEach(function(k){ if(window.SPRITES[k]){ var i=new Image(); i.src=window.SPRITES[k]; } });\n"
     "});"
 )

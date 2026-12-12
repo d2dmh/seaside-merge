@@ -2186,3 +2186,38 @@ body.eco .sky-point.beacon:before {
 .seer-card p{font:600 14px/1.65 system-ui;color:#4a445b}
 .seer-card small{display:block;margin-bottom:14px}
 #app-shell .seer-card button{padding:10px 14px;border-radius:18px;background:#494178;color:#fff1bf;font-size:13px}
+#app-shell #shop-pet:not([hidden]){display:flex;order:5;align-items:center;gap:2px;flex:none;position:relative;pointer-events:auto;background:#0a4d47;color:#ffefbc;border:0;border-radius:15px;padding:0 6px 0 0;height:22px;font:700 10px system-ui;white-space:nowrap}
+#shop-pet img{width:26px;height:26px;object-fit:contain;margin-top:-1px;transform-origin:bottom;animation:shop-pet-paws 2.3s ease-in-out infinite}
+@keyframes shop-pet-paws{0%,60%,100%{transform:rotate(-3deg)}70%{transform:translateY(-3px) rotate(5deg)}80%{transform:translateY(0)}90%{transform:translateY(-2px)}}
+#app-shell .counter-ledge:has(#counter-ornament-spot[style*="block"]) {padding-left:38px}
+#app-shell .counter-ledge:has(#shop-pet:not([hidden])) #speech{min-width:0}
+#app-shell .counter-ledge:has(.status-banner[style*="flex"]) #shop-pet span{display:none}
+#app-shell .garden .sheet .is-row button:has(br){flex:none;white-space:nowrap;line-height:1.35}
+#app-shell #modal-arcade.modal-arcade .modal-panel{background:linear-gradient(160deg,#0d384c,#061a2c 70%);color:#f4efd9}
+#app-shell #modal-arcade.modal-arcade .modal-header{background:linear-gradient(110deg,#124559,#092339);border-bottom:1px solid #e9ba7180;padding:6px 12px}
+.modal-arcade #arcade-modal-title{display:flex;align-items:center;gap:8px;flex:1;color:#fff3d3;letter-spacing:.08em;font-size:17px}
+.modal-arcade #arcade-modal-title img{width:32px;height:32px;object-fit:contain;rotate:16deg}
+.modal-arcade #arcade-modal-title small{font-size:11px;color:#a2dadd}
+.modal-arcade #arcade-modal-title time{margin-left:auto;margin-right:10px;color:#ffe6ab;font:700 17px ui-monospace,monospace}
+#app-shell #modal-arcade.modal-arcade #arcade-modal-body{padding:0 6px 5px;background:none;overflow:hidden}
+#app-shell .modal-arcade #minigame-stage{height:100%;gap:5px;max-width:560px}
+#app-shell .flight-instruments{width:100%;box-sizing:border-box;border:none;box-shadow:none;background:none;padding:4px 9px;gap:18px}
+.flight-instruments .flight-readout{gap:5px}
+.flight-instruments [data-hp]{color:#fff;font-size:11px}
+.flight-instruments .flight-range span{font-size:12px;letter-spacing:0;text-align:center;color:#d1f7f1}
+.flight-instruments.boss-now .flight-range span{color:#ffbf9f}
+.flight-instruments.boss-now [data-progress]{background:#ff734d}
+.flight-score b{display:flex;align-items:center;justify-content:flex-end;color:#ffdc84;gap:4px}
+.flight-score b img{width:15px;height:17px;object-fit:contain}
+.flight-score b i{font:800 16px/1 ui-monospace,monospace}
+#app-shell .modal-arcade .arcade-canvas-wrap{border:1px solid #b0ded955;border-radius:14px;box-shadow:0 4px 14px #0004;background:#061d31}
+#app-shell .modal-arcade .arcade-controls{gap:8px}
+#app-shell .modal-arcade .arcade-controls button{border-radius:12px;min-height:36px;font-size:14px;padding:7px 22px}
+#app-shell .modal-arcade #flight-cashout{background:linear-gradient(#ffe6a3,#f6b763);color:#492f17;box-shadow:inset 0 -2px #ba733f;border:1px solid #ffeba5}
+#app-shell .modal-arcade .arcade-hint{font:500 11px system-ui;color:#a2c8ce}
+#app-shell .flight-draft-tactical{background:linear-gradient(#02162bbb,#072539d9),var(--air) center/cover}
+#app-shell .flight-draft-tactical button{background:linear-gradient(105deg,#1b5062f5,#092335f7);color:#ffedc1;border:1px solid #7bcac899;box-shadow:0 4px 12px #01121f88,inset 0 1px #dcfff81f}
+#app-shell .flight-choice-copy small,#app-shell .flight-draft-tactical button strong{color:#ffc971}
+#app-shell .flight-choice-copy em{color:#d0eded}
+#app-shell .flight-draft-tactical button.picked{border-color:#ffcc7d;box-shadow:0 0 16px #ffbe6366}
+@media(max-height:580px){#app-shell .modal-arcade .arcade-hint{display:none}#app-shell .flight-instruments{padding:1px 6px}.modal-arcade #arcade-modal-title img{height:22px}}

@@ -7,7 +7,7 @@ const code = html
   .slice(html.indexOf('// ===== data.js'), html.indexOf("window.addEventListener('DOMContentLoaded'"))
   .replace(
     '    init,\n    recordStat:',
-    '    generateOrder, harvestPrize, mealWait, mealInterval, recipes, mealEnergy, GARDEN_CROPS, petDay, setTestDay(day){state={day}},\n    init,\n    recordStat:',
+    '    generateOrder, harvestPrize, landPrice, seedPrices, mealWait, mealInterval, recipes, mealEnergy, GARDEN_CROPS, petDay, setTestDay(day){state={day}},\n    init,\n    recordStat:',
   );
 const sandbox = { window: null, addEventListener() {}, document: {}, console, SPRITES: {} };
 sandbox.window = sandbox;
@@ -61,9 +61,10 @@ for (const [meal, [name]] of game.recipes.entries()) {
   assert.equal(game.mealWait(cooling, 300999), 1, name);
   assert.equal(game.mealWait(cooling, 301000), 0, name);
 }
-assert.deepEqual([...game.harvestPrize(0)], [12, 4]);
+assert.deepEqual([...game.harvestPrize(0)], [5, 4]);
 for (const [i, c] of game.GARDEN_CROPS.entries()) {
   const [e, m] = game.harvestPrize(i);
+  assert(game.seedPrices[i] > m + c.p);
   assert(e > 0 && m > 0 && game.harvestPrize(i, 3)[0] > e, c.n);
   assert(
     game.recipes.some((r) => r[1].includes(i)),
@@ -84,3 +85,8 @@ for (let i = 0; i < 8; i++) {
   }
   assert.equal(moods.size, 6);
 }
+
+assert.equal(game.landPrice(4),1500);
+assert(game.landPrice(16)>game.landPrice(8));
+assert.equal(d.getOrderPatienceSeconds([{level:1}]),35);
+assert.equal(d.getOrderPatienceSeconds([{level:12},{level:12}]),320);

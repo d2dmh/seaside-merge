@@ -45,6 +45,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     nextBossTime = bossTime,
     ended = false,
     choosing = false;
+  let lastX=player.x, lastHud=-1, lastHp=maxHp;
   let raf,
     previous,
     lastBlast = -10,
@@ -279,6 +280,9 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       590,
     );
 
+    const lean=limit((player.x-lastX)/Math.max(.01,dt)/360,-1,1);
+    player.bank=(player.bank||0)+(lean-(player.bank||0))*(1-Math.exp(-dt*12));
+    lastX=player.x;
     if (!bossStarted && v.t >= nextBossTime) {
       bossStarted = true;SFX.cue('boss');
       v.foes = [];
@@ -509,22 +513,22 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       draft();
 
     if (v.t - lastBlast > 1) v.combo = 0;
+    if (ended || (v.t-lastHud<0.1 && lastHp===player.hp)) return;
+    lastHud=v.t;
+    lastHp=player.hp;
     const remainSec = Math.max(0, Math.ceil(nextBossTime - v.t));
-    const stageName = v.t < 18 ? '前哨编队' : v.t < 40 ? '高压机群' : '生存压制';
     const phase = bossStarted
-      ? (turretsAlive ? `已撑 ${Math.floor(v.t)}s · 拆两翼炮塔` : `已撑 ${Math.floor(v.t)}s · 核心决战`)
-      : `已撑 ${Math.floor(v.t)}s · ${stageName} (${remainSec}s后第${bossRound + 1}波旗舰)`;
-    const progress = bossStarted ? 1 : Math.min(1, v.t / nextBossTime);
-    const liveReward = calcLiveReward(false);
-    hud.update(player.hp, kills, phase, progress, GAME.arcadePayout("flight",liveReward));
-    if(cashBtn)cashBtn.textContent="返航结算";
+      ? (turretsAlive ? '旗舰来袭 · 击破双翼' : '旗舰核心已暴露')
+      : '第 '+(bossRound+1)+' 波旗舰 · '+remainSec+' 秒';
+    const progress = bossStarted ? 1 : 1-(nextBossTime-v.t)/(bossRound?Math.max(24,48-bossRound*2.5):bossTime);
+    hud.update(player.hp,kills,phase,progress,GAME.arcadePayout('flight',calcLiveReward()),Math.floor(v.t),bossStarted);
   }
 
   function loop(now) {
     if (!choosing && !ended && !document.hidden)
       update(Math.min(0.045, (now - (previous ?? now)) / 1000));
     previous = now;
-    window.drawFlight(ctx, v, drawSprite);
+    if (!choosing && !document.hidden && !ended) window.drawFlight(ctx, v, drawSprite);
     if (!ended) raf = requestAnimationFrame(loop);
   }
   raf = requestAnimationFrame(loop);

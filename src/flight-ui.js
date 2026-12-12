@@ -6,17 +6,24 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 4) {
   const hud = document.createElement('header');
   hud.className = 'flight-instruments';
   const bars = '<i></i>'.repeat(maxHp);
-  hud.innerHTML = `<div class="flight-readout"><span>装甲</span><div class="flight-armor" aria-label="装甲">${bars}</div><b data-hp>${maxHp}/${maxHp}</b></div><div class="flight-readout flight-range"><span>航程</span><b><i data-progress></i></b><small data-phase>旗舰拦截 · ${level} 区</small></div><div class="flight-readout flight-score"><span>体力</span><b data-reward style="color:#ffe17f">⚡ +0</b><small>击落 <i data-kills style="font-style:normal">0</i></small></div>`;
-  wrap.parentElement?.insertBefore(hud, wrap);
-  if (topHud) topHud.hidden = true;
-  else stat.hidden = true;
-  function update(hp, kills, phase, progress, liveReward = 0) {
-    hud.querySelector('[data-hp]').textContent = `${hp}/${maxHp}`;
-    hud.querySelectorAll('.flight-armor i').forEach((seg, i) => seg.classList.toggle('spent', i >= hp));
-    hud.querySelector('[data-kills]').textContent = kills;
-    hud.querySelector('[data-reward]').textContent = `⚡ +${liveReward}`;
-    hud.querySelector('[data-phase]').textContent = phase;
-    hud.querySelector('[data-progress]').style.width = `${Math.max(0, Math.min(100, progress * 100))}%`;
+  hud.innerHTML = `<div class="flight-readout"><span>装甲 <b data-hp></b></span><div class="flight-armor">${bars}</div></div>
+    <div class="flight-readout flight-range"><span data-phase></span><b><i data-progress></i></b></div>
+    <div class="flight-readout flight-score"><b><img src="${ART.getSrc('ui_bolt')}" alt="体力"><i data-reward></i></b><small data-kills></small></div>`;
+  wrap.parentElement.insertBefore(hud,wrap);
+  if (topHud) topHud.style.display='none';
+  const title=document.getElementById('arcade-modal-title');
+  title.innerHTML='<img alt="" src="'+ART.getSrc('falcon_hero')+'">海隼突击 <small>第 '+level+' 关</small> <time>0:00</time>';
+  const clock=title.querySelector('time');
+  const show=(el,value)=>{ if(el.textContent!==value)el.textContent=value; };
+  function update(hp,kills,phase,progress,liveReward=0,seconds=0,boss=false) {
+    show(clock,Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
+    show(hud.querySelector('[data-hp]'),hp+'/'+maxHp);
+    hud.querySelectorAll('.flight-armor i').forEach((seg,i)=>seg.classList.toggle('spent',i>=hp));
+    show(hud.querySelector('[data-kills]'),'击落 '+kills);
+    show(hud.querySelector('[data-reward]'),'+'+liveReward);
+    show(hud.querySelector('[data-phase]'),phase);
+    hud.classList.toggle('boss-now',boss);
+    hud.querySelector('[data-progress]').style.width = Math.max(0,Math.min(100,progress*100))+'%';
   }
   function draft(choices, mods, perks, onPick) {
     const panel = document.createElement('div');
@@ -31,7 +38,7 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 4) {
           return `<button data-perk="${key}" style="--i:${i}"><img alt="" src="${ART.getSrc('perk_' + key)}"><span class="flight-choice-copy"><b>${title} <small>Lv.${levelNow}</small></b><em>${description}</em></span><strong>›</strong></button>`;
         })
         .join('');
-    panel.style.setProperty('--air', 'url("' + ART.getSrc('landing') + '")');
+    panel.style.setProperty('--air', 'url("' + ART.getSrc('falcon_sea') + '")');
     wrap.appendChild(panel);
     panel.onclick = (event) => {
       const button = event.target.closest('button[data-perk]');
@@ -53,7 +60,8 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 4) {
     hud.remove();
     wrap.querySelector('.flight-draft')?.remove();
     document.getElementById('modal-arcade')?.classList.remove('modal-arcade');
-    if (topHud) topHud.hidden = false;
+    if (topHud) topHud.style.display='';
+    title.textContent='海隼突击 · 第 '+level+' 关';
     stat.hidden = false;
   }
   return { update, draft, close };

@@ -102,7 +102,7 @@ for (const t of d.PERMANENT_TALENTS) {
 s.garden.pets = [{ active: true, i: 2, aff: 330 }];
 s.garden.builds = [0];
 assert.equal(game.cropSeconds(0), 60);
-assert.equal(game.harvestPrize(0)[0], 21);
+assert.equal(game.harvestPrize(0)[0], 9);
 assert.equal(game.mealReward(3), 510);
 assert.equal(game.mealReward(3,true),765);
 assert(d.flightReward(180,100,2)>200);

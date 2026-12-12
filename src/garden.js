@@ -26,6 +26,12 @@ for (const [id, n, minutes, p] of cropsMore)
   GARDEN_CROPS.push({ id, n, t: minutes * 60, p, xp: Math.ceil(p / 2) });
 for (const c of GARDEN_CROPS) c.p = Math.max(1, Math.round(Math.sqrt(c.p) * 1.25));
 const harvestEnergy = [12,20,30,45,60,95,180,22,16,34,26,40,52,36,75,56,85,16,26];
+// Each sowing buys one seed. Speed seeds are separate growth boosters.
+const seedPrices = [40,65,100,150,210,320,600,70,55,115,90,135,165,125,245,175,285,50,85];
+function landPrice(count) {
+  const n = Math.max(0,count-4);
+  return 1500 + n * 350 + n * n * 25;
+}
 function grantHome(amount) {
  state.stamina+=amount;
  return amount;
@@ -40,7 +46,7 @@ function petPower(p) {
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
   return [
-    Math.round(harvestEnergy[i] * factor * (1 + talent('harvest') + decorBonus('harvest'))),
+    Math.floor(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest') + decorBonus('harvest'))) * 0.45),
     Math.ceil(GARDEN_CROPS[i].p * 0.9 * factor),
   ];
 }
@@ -773,6 +779,21 @@ function farmView(g) {
       if (motionAllowed()) document.querySelector('.furrows')?.animate([{translate:dir*65+'% 0',opacity:0},{translate:'0 0',opacity:1}],{duration:310,easing:'ease-out'});
     });
   }
+  function seedOffer(targets) {
+    const crop=g.crop, count=targets.length, cost=count*seedPrices[crop];
+    if (!count) return '<p>本页没有空地。</p>';
+    return row(produceKey(crop),cropName(crop)+' ×'+count,
+      '每粒 '+seedPrices[crop]+' 金币 · 余额 '+state.coins+
+      (g.seeds?'<br>自动使用 '+Math.min(count,g.seeds)+' 粒速生种子加速':''),
+      button('购买并播种<br>'+cost+' 金币',()=>{
+        if (g.crop!==crop || targets.some(i=>g.plots[i])) return;
+        pay(cost,0,()=>{
+          targets.forEach(plant);
+          sheet='';
+          SFX.playSpawn();
+        });
+      }));
+  }
   function plant(i) {
     if (g.plots[i]) return;
     let delay = cropSeconds(g.crop) * 1000;
@@ -838,21 +859,20 @@ function farmView(g) {
                 c.n +
                 '<small>' +
                 +(cropSeconds(i) / 60).toFixed(2) +
-                ' 分<br>体力 +' +
+                ' 分 · '+seedPrices[i]+' 金币/粒<br>体力 +' +
                 harvestPrize(i)[0] +
                 '<br>金币 +' +
                 harvestPrize(i)[1] +
                 '</small>',
               () => {
                 g.crop = i;
-                if (chosen === -1) ids.forEach(plant);
-                else if (chosen >= 0) plant(chosen);
-                sheet = '';
+                sheet = chosen === -1 ? '购买种子' : '';
                 SFX.playSpawn();
               },
             ),
       ).join('') +
       '</div>';
+  if (sheet === '购买种子') panel=seedOffer(chosen===-1 ? ids.filter(i=>!g.plots[i]) : [chosen]);
   if (sheet === '照料') {
     const t = g.plots[chosen];
     panel = Object.entries(careJobs).map(([key,[name,percent,icon]]) =>
@@ -886,8 +906,8 @@ function farmView(g) {
         label = t ? cropName(t.i) : '播种' + cropName(g.crop);
       const action = () => {
         if (!t) {
-          plant(i);
-          SFX.playSpawn();
+          chosen=i;
+          sheet='购买种子';
           return;
         }
         if (harvest(i)) return;
@@ -941,9 +961,9 @@ function farmView(g) {
     panel = row(
       'garden_spade',
       '开垦'+fieldNames[pageIndex],
-      '用园艺铲永久开出一块田，铲子可反复使用。',
-      button(g.plots.length * 50 + ' 金币', () =>
-        pay(g.plots.length * 50, 0, () => {
+      '永久增加 1 块地 · 余额 '+state.coins+' 金币。',
+      button(landPrice(g.plots.length) + ' 金币', () =>
+        pay(landPrice(g.plots.length), 0, () => {
           (g.plotPages ??= {})[g.plots.length] = pageIndex;
           g.plots.push(null);
           farmEffect(g.plots.length-1,'dig');
@@ -963,7 +983,7 @@ function farmView(g) {
     unlock +
     '</div>' +
     '<div class="seed-choice">' +
-    button(pic(produceKey(g.crop)) + '<span>当前种子<b>' + cropName(g.crop) + ' ▾</b></span>', () => {
+    button(pic(produceKey(g.crop)) + '<span>'+seedPrices[g.crop]+' 金币/粒<b>' + cropName(g.crop) + ' ▾</b></span>', () => {
       chosen = -2;
       sheet = '选种';
     }) +
@@ -972,6 +992,7 @@ function farmView(g) {
     '<div class="farm-tools">' +
     button(pic('farm7') + '一键播种', () => {
       if (!ids.length) { sheet='开垦'; return; }
+      if(ids.every(i=>g.plots[i])) return showToast('本页没有空地');
       chosen = -1;
       sheet = '选种';
     }) +
@@ -2105,6 +2126,29 @@ function cottageBind(el, g) {
 // Track only seconds in the open shop. Keep one pending delivery until a cell is free.
 function deliveryLevel(){ return ownsBlue(15)?3:6; }
 function deliveryInterval(){ return 60-talent('courier')-decorBonus('delivery'); }
+function showShopPet() {
+  const dock=$('shop-pet'), g=state.garden;
+  if (!dock) return;
+  const staff=g?.pets.filter(p=>p.active && !p.end) || [];
+  dock.hidden=!staff.length;
+  if (!staff.length) return;
+  const eligible=staff.filter(p=>petLevel(p)>=deliveryLevel());
+  const pet=eligible.length ? eligible[(g.helperIndex||0)%eligible.length] : staff[0];
+  const wait=Math.max(0,deliveryInterval()-(g.shift||0));
+  const status=!eligible.length ? 'Lv.'+deliveryLevel()+' 送货' : wait ? wait+'秒送货' :
+    !state.board.includes(null) ? '等空格' : '等缺货';
+  const icon=petFrame(pet,motionAllowed() && state.openSeconds%5===1 ? 2 : 0);
+  if(dock.dataset.icon!==icon) {
+    dock.dataset.icon=icon;
+    dock.querySelector('img').src=SPRITES[icon];
+  }
+  dock.querySelector('span').textContent=status;
+  dock.onclick=()=>{
+    SFX.pet(pet.i,2);
+    spring(dock);
+    showToast(pet.name+' · Lv.'+petLevel(pet)+' · '+(!eligible.length?'正在迎客，升到 '+deliveryLevel()+' 级开始送货':wait?'再营业 '+wait+' 秒，送来订单缺货':!state.board.includes(null)?'请腾出一格':'订单暂时不缺货，随时可以送'));
+  };
+}
 function petShift() {
   const g = state.garden;
   if (!g) return;
