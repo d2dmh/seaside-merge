@@ -44,7 +44,7 @@ function memoryGame(level, game) {
   let last = performance.now(),
     round = 0;
   const btn = $('memory-cash');
-  const stamina = (n) => (n <= 0 ? 0 : Math.min(10,n));
+  const stamina = (n) => GAME_DATA.progressReward(n,goal);
   function hud() {
     const v = stamina(score);
     setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
@@ -286,11 +286,12 @@ function catchGame(level, game) {
     spawn = 0,
     items = [],
     fx = [];
-  const stamina = (n) => (n <= 0 ? 0 : Math.floor(n/5));
+  const goal=Math.min(45,25+Math.floor((level-1)*1.5));
+  const stamina = (n) => GAME_DATA.progressReward(n,goal);
   function hud() {
     const v = stamina(score);
     setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
-    stat.textContent = `得分 ${score} · 连击 ${combo} · ${left.toFixed(1)}s`;
+    stat.textContent = `得分 ${score}/${goal} · 连击 ${combo} · ${left.toFixed(1)}s`;
     if (btn && btn.textContent !== '收好果篮') btn.textContent = '收好果篮';
   }
   function settle(timeout = false) {
@@ -300,7 +301,7 @@ function catchGame(level, game) {
       return;
     }
     running = false;
-    const win = score >= Math.min(45, 25 + Math.floor((level - 1) * 1.5));
+    const win = score >= goal;
     finish(
       win,
       timeout ? `时间到！得分 ${score}` : `满篮收摊！得分 ${score}`,

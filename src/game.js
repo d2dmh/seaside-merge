@@ -367,6 +367,7 @@ window.GAME = (function () {
     // 皇冠免单铃给双倍金币，但额外惊喜钻石仅限真实交付物品获得（严防刷钻漏洞）
     const finalCoins = Math.round(payout(ord)*(isRoyalBellFree?2:shine?1.5:1));
     complete(ord,finalCoins,isRoyalBellFree);
+    const stars=state.reviews[0].stars;
     const finalGems = isRoyalBellFree ? 0 : ord.diamonds;
 
     state.coins += finalCoins;
@@ -394,8 +395,8 @@ window.GAME = (function () {
         const btn = cardEl.querySelector('.serve-btn');
         if (btn) btn.remove();
       }
-      showCustomerSpeech(orderIdx, ord.vip&&!isRoyalBellFree?'送你一颗蓝钻，好好收着！':pickLine(custCfg.thanks), true, 1500);
-      spawnCustomerHearts(cardEl);
+      showCustomerSpeech(orderIdx, stars+' 星 · '+(stars===2?'我都快走了。':stars===3?'下次能快一点吗？':ord.vip&&!isRoyalBellFree?'送你一颗蓝钻！':pickLine(custCfg.thanks)), stars>=4, 1500);
+      if(stars>=4)spawnCustomerHearts(cardEl);
       flyCoinsToTop(cardEl.querySelector('.reward-stack'), finalCoins);
       if(ord.vip&&!isRoyalBellFree)parcel('azure0',centerOf(cardEl.querySelector('.order-tray')),$('nav').lastElementChild.querySelector('img'),150,1);
       if(finalGems)parcel('ui_gem',centerOf(cardEl.querySelector('.reward-stack')),$('pill-diamond'),120,finalGems);
@@ -715,11 +716,10 @@ window.GAME = (function () {
 
   function arcadePayout(key,base){
     const mult=1+talent('arcade_stam')+(state.playerLv>=9?.1:0)+bonus('arcade')+(key==='bubble'?bonus('sea'):0);
-    return Math.max(0,Math.min(12-state.playEnergy,Math.round(base*mult)));
+    return Math.max(0,Math.min(100,Math.round(base*mult)));
   }
   function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0) {
     const reward=arcadePayout(gameKey,earnedStamina);
-    state.playEnergy+=reward;
     state.stamina+=reward;
     if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=3}
 
@@ -935,7 +935,7 @@ window.GAME = (function () {
     }
 
     document.querySelector('.top-bar').classList.toggle('dense',state.day>99||[state.stamina,state.coins,state.diamonds].reduce((a,n)=>a+String(n).length,0)>8);
-    $('rating-number').textContent=state.rating;
+    $('rating-number').textContent=state.rating.toFixed(1);
     $('lv-crest-btn').classList.toggle('can-level',state.xp>=D.xpGoal(state.playerLv));
     $('mult-label').textContent='×'+state.multiplier;
     const nextLockedChain = GAME_DATA.CHAIN_ORDER.find((cid) => !state.unlockedChains.includes(cid));
@@ -1755,7 +1755,7 @@ window.GAME = (function () {
     sceneLife,
     init,
     recordStat:(key,value)=>{if(value>(state.records[key]||0)){state.records[key]=value;saveState()}},
-    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout, playLeft:()=>12-state.playEnergy,
+    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout,
     openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
     bestScore:key=>state.records[key]||0,
     gameUnlocked:key=>!!state.gamesOpen?.includes(key),

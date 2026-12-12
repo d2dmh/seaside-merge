@@ -295,14 +295,7 @@ function storyCard() {
           page('家园');
         }) + button('睡到明天 · 体力 +8', sleepNight)
       : '<p>小店营业时计时，入夜后订单保留。</p>') +
-    button('延时沙漏 · 160 金币', () =>
-      pay(160, 0, () => {
-        s.seconds += 180;
-        s.night = false;
-        closeAllModals();
-        showToast('已延长营业 3 分钟');
-      }),
-    ) +
+    extendOffer(true) +
     '<details><summary>翻看往日手记</summary>' +
     Object.keys(s.diary)
       .reverse()
@@ -329,8 +322,6 @@ function sleepNight() {
   s.night = false;
   s.seconds = 480;
   s.stamina += 8;
-  s.playEnergy = 0;
-  s.homeEnergy = 0;
   s.openSeconds = 0;
   s.event = null;
   s.free = 0;

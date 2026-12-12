@@ -25,15 +25,10 @@ const cropsMore = [
 for (const [id, n, minutes, p] of cropsMore)
   GARDEN_CROPS.push({ id, n, t: minutes * 60, p, xp: Math.ceil(p / 2) });
 for (const c of GARDEN_CROPS) c.p = Math.max(1, Math.round(Math.sqrt(c.p) * 1.25));
-const harvestEnergy = [1, 1, 2, 2, 3, 4, 7, 1, 1, 2, 1, 2, 2, 2, 3, 2, 4, 1, 1];
-function homeAvailable(n) {
-  return Math.max(0, Math.min(n, 16 - (state?.homeEnergy || 0)));
-}
-function grantHome(n) {
-  const amount = homeAvailable(n);
-  state.homeEnergy += amount;
-  state.stamina += amount;
-  return amount;
+const harvestEnergy = [4,6,9,13,17,24,45,7,5,10,8,12,15,11,20,16,22,5,8];
+function grantHome(amount) {
+ state.stamina+=amount;
+ return amount;
 }
 function petLevel(p) {
   return Math.min(12, 1 + Math.floor(p.aff / 30));
@@ -45,7 +40,7 @@ function petPower(p) {
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
   return [
-    homeAvailable(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest')))),
+    Math.round(harvestEnergy[i] * factor * (1 + talent('harvest'))),
     Math.ceil(GARDEN_CROPS[i].p * 0.35 * factor),
   ];
 }
@@ -89,7 +84,7 @@ const recipes = [
 ];
 recipes.push(
   ['玉米浓汤', [7, 0], ''],
-  ['清脆青瓜', [8, 17], '好评 +4'],
+  ['清脆青瓜', [8, 17], '全员耐心 +15 秒'],
   ['炭烤彩蔬', [9, 10], '暴击产出 8 次'],
   ['蜜桃挞', [11, 2], '双倍订单 1 次'],
   ['鲜榨葡萄汁', [12], '幸运 +12'],
@@ -101,7 +96,7 @@ recipes.push(
   ['南瓜派', [5, 7], '双倍订单 2 次'],
   ['薄荷茶', [17], ''],
 );
-const mealEnergy = [3, 2, 4, 8, 3, 2, 3, 3, 3, 2, 4, 4, 7, 3, 6, 1];
+const mealEnergy = [22,15,30,60,19,14,21,24,22,18,26,31,48,23,38,10];
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
 const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
@@ -133,11 +128,11 @@ function gardenBonus(k) {
   return v + (k === 'crit' && g.salad > Date.now() ? 0.1 : 0);
 }
 function mealReward(i) {
-  return homeAvailable(Math.round(mealEnergy[i] * (1 + talent('cooking') + (ownsBlue(10) ? 0.1 : 0))));
+  return Math.round(mealEnergy[i] * (1 + talent('cooking') + (ownsBlue(10) ? 0.1 : 0)));
 }
 function pearlReward(i) {
   const f = 1 + talent('pearls');
-  return [homeAvailable(Math.round([1, 2, 3][i] * f)), Math.round([2, 5, 12][i] * f)];
+  return [Math.round([4,9,18][i]*f), Math.round([2, 5, 12][i] * f)];
 }
 function cropSeconds(i) {
   const reduction = Math.min(0.5, gardenBonus('farm') + talent('farm_time') + (ownsBlue(11) ? 0.1 : 0));
@@ -177,11 +172,11 @@ function gardenRewards() {
 const districts = [
   [1, '农场', 1, 0, '种菜、浇水和收获'],
   [5, '小屋', 1, 0, '布置家具，睡到明天'],
-  [3, '宠物间', 2, 80, '领养伙伴，陪伴成长'],
-  [4, '厨房', 3, 150, '用收获烹饪 16 道料理'],
+  [3, '宠物间', 5, 80, '领养伙伴，陪伴成长'],
+  [4, '厨房', 10, 150, '用收获烹饪 16 道料理'],
   [6, '花园', 1, 0, '自由布置庭院和地标'],
-  [7, '珍珠湾', 4, 280, '养育珍珠贝，收获金币和体力'],
-  [8, '观星台', 6, 480, '连起每天的星图，领取蓝钻'],
+  [7, '珍珠湾', 15, 280, '养育珍珠贝，收获金币和体力'],
+  [8, '观星台', 20, 480, '连起每天的星图，领取蓝钻'],
 ];
 function gardenHTML() {
   const g = (state.garden ??= {
@@ -883,14 +878,13 @@ function kitchenView(g) {
   function cook() {
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
-      if (!homeAvailable(1)) return showToast('今日家园体力已领完，料理可留到明天');
       [
         null,
         () => (g.salad = Date.now() + 45000),
         () => state.orders.forEach((o) => (o.left += 30)),
         () => (state.luck = Math.min(100, state.luck + 50)),
         null,
-        () => (state.rating = Math.min(100, state.rating + 4)),
+        () => state.orders.forEach(o=>o.left+=15),
         () => (state.frenzyCharges += 8),
         () => (state.double = (state.double || 0) + 1),
         () => (state.luck = Math.min(100, state.luck + 12)),
@@ -918,7 +912,6 @@ function kitchenView(g) {
       setTimeout(() => thanks.remove(), 1800);
       return;
     }
-    if (!homeAvailable(1)) return showToast('今日家园体力已领完，明天再做吧');
     if (missing.length) {
       g.crop = missing[0];
       g.tab = 1;
@@ -1546,7 +1539,7 @@ const roomItems = [
   ['橡木书柜', 210, '读游记 · 幸运 +3', 29, 51, 14],
   ['暖光落地灯', 80, '开灯 · 幸运 +5', 28, 42, 36],
   ['花织毯', 75, '伸展 · 体力 +1', 58, 58, 64],
-  ['鎏金穿衣镜', 245, '整理仪容 · 好评 +2', 26, 89, 39],
+  ['鎏金穿衣镜', 245, '整理仪容 · 全员耐心 +10 秒', 26, 89, 39],
   ['绣球花篮', 90, '摘花 · 金币 +2', 13, 32, 59],
   ['海风钢琴', 320, '弹奏 · 体力 +2', 33, 19, 80],
   ['童梦宝箱', 390, '寻宝 · 红钻 +1', 18, 83, 81],
@@ -1816,10 +1809,6 @@ function cottageBind(el, g) {
 
       return;
     }
-    if ([1, 5, 8, 11].includes(i) && !homeAvailable(1)) {
-      animate(b, i);
-      return showToast('今日家园体力已领完');
-    }
     home.used.push(i);
     if (i < 2) grantHome(1);
     if (i === 2) state.luck = Math.min(100, state.luck + 10);
@@ -1829,7 +1818,7 @@ function cottageBind(el, g) {
     if (i === 6) state.luck = Math.min(100, state.luck + 3);
     if (i === 7) state.luck = Math.min(100, state.luck + 5);
     if (i === 8) grantHome(1);
-    if (i === 9) state.rating = Math.min(100, state.rating + 2);
+    if (i === 9) state.orders.forEach(o=>o.left+=10);
     if (i === 10) state.coins += 2;
     if (i === 11) grantHome(2);
     if (i === 12) state.diamonds++;

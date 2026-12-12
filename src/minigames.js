@@ -218,7 +218,7 @@ window.MINIGAMES = (() => {
     function updateLobbyCooldown(){
       const ms=remainingCooldown(),secs=Math.ceil(ms/1000);
       $('arcade-modal-body').querySelectorAll('[data-game]').forEach(el=>{el.disabled=ms>0;});
-      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'今日小游戏还可补 '+GAME.playLeft()+'/12 体力';
+      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'通关得 50–100 体力 · 提前结算按表现计奖';
       if(ms>0)cooldownTicker=setTimeout(updateLobbyCooldown,Math.min(1000,ms));
       else cooldownTicker=0;
     }
@@ -309,7 +309,7 @@ window.MINIGAMES = (() => {
       if (c <= 0) return 0;
 
 
-      return Math.floor(c/7)+(c>=passGoal?1:0);
+      return GAME_DATA.progressReward(c,passGoal);
     }
 
     // 铺满丰盛分层海货（总价值约 38~46 分，越往深海大货越多，贪心多捡奖励翻倍！）
@@ -769,7 +769,7 @@ window.MINIGAMES = (() => {
       if (g <= 0) return 0;
 
 
-      return Math.floor(g/3)+(g>=passGroups?1:0);
+      return GAME_DATA.progressReward(g,passGroups);
     }
 
     function syncPetHud() {
@@ -1319,7 +1319,7 @@ window.MINIGAMES = (() => {
       '同时照看多串 · 火候合适时翻面，再拖给对应顾客',
       game,
       level,
-      reward,
+      '通关 50–100 体力',
       '烤好订单食材',
       '0 / 3 份上桌',
       `<span class="grill-tip">点烤串翻面 · 拖成品给顾客</span>`,
@@ -1483,7 +1483,7 @@ window.MINIGAMES = (() => {
         finish(
           true,
           '火候精准，顾客吃得开心！',
-          reward + Number(!rescues) + Math.min(2, bestStreak),
+          GAME_DATA.grillReward(level,rescues,bestStreak),
           'water',
           level + 1,
           bestStreak,

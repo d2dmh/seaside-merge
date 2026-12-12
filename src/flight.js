@@ -224,7 +224,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
 
   // 坚持越久奖励越高：按全程存活秒数 + 击坠战果实时递增体力。
   function calcLiveReward(beatBoss = false) {
-    return Math.min(12,Math.floor(v.t/10)+Math.min(2,Math.floor(kills/30))+bossRound);
+    return GAME_DATA.flightReward(v.t,kills,bossRound);
   }
 
   const cashBtn = document.getElementById('flight-cashout');

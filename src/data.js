@@ -4,6 +4,16 @@ window.GAME_DATA = {
   BOARD_ROWS: 9,
 
   INITIAL_WAREHOUSE_SLOTS: 6,
+  progressReward(score,goal){
+    if(score<=0)return 0;
+    return Math.min(100,Math.max(1,Math.floor(55*score/goal)));
+  },
+  flightReward(seconds,kills,waves){
+    return Math.min(100,Math.max(waves?55:0,Math.floor(seconds*1.3)+Math.floor(kills/4)+waves*8));
+  },
+  grillReward(level,rescues,streak){
+    return Math.min(100,50+Math.min(15,level-1)+Math.max(0,15-rescues*5)+Math.min(20,streak*5));
+  },
   xpGoal(lv){return 80+45*(lv-1)},
   shopFee(lv){return lv<=5 ? 30*2**(lv-1):480+160*(lv-5)},
   starFee(id,lv){return Math.round(this.CHAINS[id].generator.upgradeBaseCost*2**lv)},
@@ -346,9 +356,9 @@ window.GAME_DATA = {
       id: 'time_hourglass',
       name: '琥珀定格沙漏',
       cost: 2,
-      tag: '全员延时+涨好评',
+      tag: '全员延时',
       tagColor: '#d97706',
-      desc: '立即为吧台所有等候顾客延长 +150秒 耐心时间，并当场提升小店 ⭐+8% 好评度！',
+      desc: '立即为吧台所有等候顾客延长 +150秒 耐心时间。',
       needTarget: 'instant'
     },
     {
@@ -393,7 +403,7 @@ window.GAME_DATA = {
       cost: 3,
       tag: '必招神秘贵宾',
       tagColor: '#db2777',
-      desc: '喷洒皇室香氛提升 ⭐+10% 好评度，并有剩余名额时召唤一位神秘顾客。',
+      desc: '评分和剩余名额允许时，召唤一位神秘顾客。',
       needTarget: 'instant'
     },
     {
@@ -490,31 +500,31 @@ window.GAME_DATA = {
     {
       lv: 2,
       title: '新秀阳光甜水铺',
-      unlockDesc: '解锁【×2 翻倍体力档（直出2级）】+ 票亭解锁【幽灵船灯塔寻宝】。可购买宠物间（80 金币）、珍珠记忆（90 金币）。',
+      unlockDesc: '解锁【×2 翻倍体力档（直出2级）】+ 票亭解锁【幽灵船灯塔寻宝】。可购买珍珠记忆（90 金币）。',
       rewards: { stamina: 2, coins: 5, diamonds: 1, tickets: 0 }
     },
     {
       lv: 3,
       title: '海湾口碑人气店',
-      unlockDesc: '正式开启【神秘皇室贵宾造访特权】+ 全店顾客耐心时间永久 +15秒。可用 150 金币开厨房。',
+      unlockDesc: '正式开启【神秘皇室贵宾造访特权】+ 全店顾客耐心时间永久 +15秒。',
       rewards: { stamina: 2, coins: 8, diamonds: 1, tickets: 0, prop: 'refresh_watch' }
     },
     {
       lv: 4,
       title: '金龙潮音游艺馆',
-      unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【月夜岔路】。可购买珍珠湾（280 金币）、海湾接果子（180 金币）。',
+      unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【月夜岔路】。可购买海湾接果子（180 金币）。',
       rewards: { stamina: 3, coins: 10, diamonds: 1, tickets: 0, prop: 'magnet_cube' }
     },
     {
       lv: 5,
       title: '星耀假日名厨坊',
-      unlockDesc: '解锁【名店星级分红：所有订单金币永久 +10%】+ 免费赠送 1 个保鲜仓库槽位！',
+      unlockDesc: '解锁【名店星级分红：所有订单金币永久 +10%】+ 免费赠送 1 个保鲜仓库槽位！可用 80 金币开放宠物间。',
       rewards: { stamina: 3, coins: 12, diamonds: 1, tickets: 0, prop: 'mystery_box', whSlot: 1 }
     },
     {
       lv: 6,
       title: '碧海皇家珍宝阁',
-      unlockDesc: '解锁【神秘贵宾概率额外 +3%】+ 票亭等级幸运加成达到 +10。可用 480 金币建观星台。',
+      unlockDesc: '解锁【神秘贵宾概率额外 +3%】+ 票亭等级幸运加成达到 +10。',
       rewards: { stamina: 3, coins: 15, diamonds: 1, tickets: 0, prop: 'upgrade_star' }
     },
     {
@@ -538,7 +548,7 @@ window.GAME_DATA = {
     {
       lv: 10,
       title: '四海至尊海王圣殿',
-      unlockDesc: '解锁【海王金冕终极特权：全店订单金币再 +25% & 票亭等级幸运加成达到 +18】！',
+      unlockDesc: '解锁【海王金冕终极特权：全店订单金币再 +25% & 票亭等级幸运加成达到 +18】！可用 150 金币开放厨房。',
       rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0, prop: 'mythic_catalyst' }
     }
   ],
@@ -549,7 +559,7 @@ window.GAME_DATA = {
     return {
       lv,
       title: `海王巅峰殿堂 · ${lv}阶`,
-      unlockDesc: `巅峰荣耀加成：全店订单赏金累计额外 +50%！`,
+      unlockDesc: lv===15?"可用 280 金币开放珍珠湾。":lv===20?"可用 480 金币开放观星台。":"订单金币累计加成 +50%。",
       rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0 }
     };
   },

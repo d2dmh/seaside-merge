@@ -8761,6 +8761,8 @@ body.eco .sky-point.beacon:before {
     width: 24px;
   }
 }
+.daily-note{text-align:center;color:#795631;font-size:12px;line-height:1.6}
+.sold-today{display:inline-block;color:#64736a;font-size:12px;white-space:nowrap;padding:4px}
 
   </style>
 </head>
@@ -8777,7 +8779,7 @@ body.eco .sky-point.beacon:before {
           <span class="juicy-num" id="ui-lv">1</span>
         </button>
 
-        <button id="shop-rating" aria-label="店铺评分"><span>★</span><b id="rating-number">75</b></button>
+        <button id="shop-rating" aria-label="店铺评分"><span>★</span><b id="rating-number">4.0</b></button>
         <div class="res-group">
           <div class="res-pill" id="pill-stamina" title="去游乐场补充体力">
             <span class="res-art" id="top-bolt-icon"></span>
@@ -8912,6 +8914,16 @@ window.GAME_DATA = {
   BOARD_ROWS: 9,
 
   INITIAL_WAREHOUSE_SLOTS: 6,
+  progressReward(score,goal){
+    if(score<=0)return 0;
+    return Math.min(100,Math.max(1,Math.floor(55*score/goal)));
+  },
+  flightReward(seconds,kills,waves){
+    return Math.min(100,Math.max(waves?55:0,Math.floor(seconds*1.3)+Math.floor(kills/4)+waves*8));
+  },
+  grillReward(level,rescues,streak){
+    return Math.min(100,50+Math.min(15,level-1)+Math.max(0,15-rescues*5)+Math.min(20,streak*5));
+  },
   xpGoal(lv){return 80+45*(lv-1)},
   shopFee(lv){return lv<=5 ? 30*2**(lv-1):480+160*(lv-5)},
   starFee(id,lv){return Math.round(this.CHAINS[id].generator.upgradeBaseCost*2**lv)},
@@ -9254,9 +9266,9 @@ window.GAME_DATA = {
       id: 'time_hourglass',
       name: '琥珀定格沙漏',
       cost: 2,
-      tag: '全员延时+涨好评',
+      tag: '全员延时',
       tagColor: '#d97706',
-      desc: '立即为吧台所有等候顾客延长 +150秒 耐心时间，并当场提升小店 ⭐+8% 好评度！',
+      desc: '立即为吧台所有等候顾客延长 +150秒 耐心时间。',
       needTarget: 'instant'
     },
     {
@@ -9301,7 +9313,7 @@ window.GAME_DATA = {
       cost: 3,
       tag: '必招神秘贵宾',
       tagColor: '#db2777',
-      desc: '喷洒皇室香氛提升 ⭐+10% 好评度，并有剩余名额时召唤一位神秘顾客。',
+      desc: '评分和剩余名额允许时，召唤一位神秘顾客。',
       needTarget: 'instant'
     },
     {
@@ -9398,31 +9410,31 @@ window.GAME_DATA = {
     {
       lv: 2,
       title: '新秀阳光甜水铺',
-      unlockDesc: '解锁【×2 翻倍体力档（直出2级）】+ 票亭解锁【幽灵船灯塔寻宝】。可购买宠物间（80 金币）、珍珠记忆（90 金币）。',
+      unlockDesc: '解锁【×2 翻倍体力档（直出2级）】+ 票亭解锁【幽灵船灯塔寻宝】。可购买珍珠记忆（90 金币）。',
       rewards: { stamina: 2, coins: 5, diamonds: 1, tickets: 0 }
     },
     {
       lv: 3,
       title: '海湾口碑人气店',
-      unlockDesc: '正式开启【神秘皇室贵宾造访特权】+ 全店顾客耐心时间永久 +15秒。可用 150 金币开厨房。',
+      unlockDesc: '正式开启【神秘皇室贵宾造访特权】+ 全店顾客耐心时间永久 +15秒。',
       rewards: { stamina: 2, coins: 8, diamonds: 1, tickets: 0, prop: 'refresh_watch' }
     },
     {
       lv: 4,
       title: '金龙潮音游艺馆',
-      unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【月夜岔路】。可购买珍珠湾（280 金币）、海湾接果子（180 金币）。',
+      unlockDesc: '解锁【×4 极速喷发档（直出3级）】+ 票亭解锁高额【月夜岔路】。可购买海湾接果子（180 金币）。',
       rewards: { stamina: 3, coins: 10, diamonds: 1, tickets: 0, prop: 'magnet_cube' }
     },
     {
       lv: 5,
       title: '星耀假日名厨坊',
-      unlockDesc: '解锁【名店星级分红：所有订单金币永久 +10%】+ 免费赠送 1 个保鲜仓库槽位！',
+      unlockDesc: '解锁【名店星级分红：所有订单金币永久 +10%】+ 免费赠送 1 个保鲜仓库槽位！可用 80 金币开放宠物间。',
       rewards: { stamina: 3, coins: 12, diamonds: 1, tickets: 0, prop: 'mystery_box', whSlot: 1 }
     },
     {
       lv: 6,
       title: '碧海皇家珍宝阁',
-      unlockDesc: '解锁【神秘贵宾概率额外 +3%】+ 票亭等级幸运加成达到 +10。可用 480 金币建观星台。',
+      unlockDesc: '解锁【神秘贵宾概率额外 +3%】+ 票亭等级幸运加成达到 +10。',
       rewards: { stamina: 3, coins: 15, diamonds: 1, tickets: 0, prop: 'upgrade_star' }
     },
     {
@@ -9446,7 +9458,7 @@ window.GAME_DATA = {
     {
       lv: 10,
       title: '四海至尊海王圣殿',
-      unlockDesc: '解锁【海王金冕终极特权：全店订单金币再 +25% & 票亭等级幸运加成达到 +18】！',
+      unlockDesc: '解锁【海王金冕终极特权：全店订单金币再 +25% & 票亭等级幸运加成达到 +18】！可用 150 金币开放厨房。',
       rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0, prop: 'mythic_catalyst' }
     }
   ],
@@ -9457,7 +9469,7 @@ window.GAME_DATA = {
     return {
       lv,
       title: `海王巅峰殿堂 · ${lv}阶`,
-      unlockDesc: `巅峰荣耀加成：全店订单赏金累计额外 +50%！`,
+      unlockDesc: lv===15?"可用 280 金币开放珍珠湾。":lv===20?"可用 480 金币开放观星台。":"订单金币累计加成 +50%。",
       rewards: { stamina: 5, coins: 30, diamonds: 2, tickets: 0 }
     };
   },
@@ -11331,7 +11343,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
 
   // 坚持越久奖励越高：按全程存活秒数 + 击坠战果实时递增体力。
   function calcLiveReward(beatBoss = false) {
-    return Math.min(12,Math.floor(v.t/10)+Math.min(2,Math.floor(kills/30))+bossRound);
+    return GAME_DATA.flightReward(v.t,kills,bossRound);
   }
 
   const cashBtn = document.getElementById('flight-cashout');
@@ -11871,7 +11883,7 @@ window.MINIGAMES = (() => {
     function updateLobbyCooldown(){
       const ms=remainingCooldown(),secs=Math.ceil(ms/1000);
       $('arcade-modal-body').querySelectorAll('[data-game]').forEach(el=>{el.disabled=ms>0;});
-      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'今日小游戏还可补 '+GAME.playLeft()+'/12 体力';
+      if(lobbyNotice)lobbyNotice.textContent=ms>0?`休息 ${secs} 秒再玩吧，去看看菜地？`:'通关得 50–100 体力 · 提前结算按表现计奖';
       if(ms>0)cooldownTicker=setTimeout(updateLobbyCooldown,Math.min(1000,ms));
       else cooldownTicker=0;
     }
@@ -11943,7 +11955,7 @@ function memoryGame(level, game) {
   let last = performance.now(),
     round = 0;
   const btn = $('memory-cash');
-  const stamina = (n) => (n <= 0 ? 0 : Math.min(10,n));
+  const stamina = (n) => GAME_DATA.progressReward(n,goal);
   function hud() {
     const v = stamina(score);
     setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
@@ -12185,11 +12197,12 @@ function catchGame(level, game) {
     spawn = 0,
     items = [],
     fx = [];
-  const stamina = (n) => (n <= 0 ? 0 : Math.floor(n/5));
+  const goal=Math.min(45,25+Math.floor((level-1)*1.5));
+  const stamina = (n) => GAME_DATA.progressReward(n,goal);
   function hud() {
     const v = stamina(score);
     setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
-    stat.textContent = `得分 ${score} · 连击 ${combo} · ${left.toFixed(1)}s`;
+    stat.textContent = `得分 ${score}/${goal} · 连击 ${combo} · ${left.toFixed(1)}s`;
     if (btn && btn.textContent !== '收好果篮') btn.textContent = '收好果篮';
   }
   function settle(timeout = false) {
@@ -12199,7 +12212,7 @@ function catchGame(level, game) {
       return;
     }
     running = false;
-    const win = score >= Math.min(45, 25 + Math.floor((level - 1) * 1.5));
+    const win = score >= goal;
     finish(
       win,
       timeout ? `时间到！得分 ${score}` : `满篮收摊！得分 ${score}`,
@@ -12402,7 +12415,7 @@ function catchGame(level, game) {
       if (c <= 0) return 0;
 
 
-      return Math.floor(c/7)+(c>=passGoal?1:0);
+      return GAME_DATA.progressReward(c,passGoal);
     }
 
     // 铺满丰盛分层海货（总价值约 38~46 分，越往深海大货越多，贪心多捡奖励翻倍！）
@@ -12862,7 +12875,7 @@ function catchGame(level, game) {
       if (g <= 0) return 0;
 
 
-      return Math.floor(g/3)+(g>=passGroups?1:0);
+      return GAME_DATA.progressReward(g,passGroups);
     }
 
     function syncPetHud() {
@@ -13412,7 +13425,7 @@ function catchGame(level, game) {
       '同时照看多串 · 火候合适时翻面，再拖给对应顾客',
       game,
       level,
-      reward,
+      '通关 50–100 体力',
       '烤好订单食材',
       '0 / 3 份上桌',
       `<span class="grill-tip">点烤串翻面 · 拖成品给顾客</span>`,
@@ -13576,7 +13589,7 @@ function catchGame(level, game) {
         finish(
           true,
           '火候精准，顾客吃得开心！',
-          reward + Number(!rescues) + Math.min(2, bestStreak),
+          GAME_DATA.grillReward(level,rescues,bestStreak),
           'water',
           level + 1,
           bestStreak,
@@ -15178,15 +15191,10 @@ const cropsMore = [
 for (const [id, n, minutes, p] of cropsMore)
   GARDEN_CROPS.push({ id, n, t: minutes * 60, p, xp: Math.ceil(p / 2) });
 for (const c of GARDEN_CROPS) c.p = Math.max(1, Math.round(Math.sqrt(c.p) * 1.25));
-const harvestEnergy = [1, 1, 2, 2, 3, 4, 7, 1, 1, 2, 1, 2, 2, 2, 3, 2, 4, 1, 1];
-function homeAvailable(n) {
-  return Math.max(0, Math.min(n, 16 - (state?.homeEnergy || 0)));
-}
-function grantHome(n) {
-  const amount = homeAvailable(n);
-  state.homeEnergy += amount;
-  state.stamina += amount;
-  return amount;
+const harvestEnergy = [4,6,9,13,17,24,45,7,5,10,8,12,15,11,20,16,22,5,8];
+function grantHome(amount) {
+ state.stamina+=amount;
+ return amount;
 }
 function petLevel(p) {
   return Math.min(12, 1 + Math.floor(p.aff / 30));
@@ -15198,7 +15206,7 @@ function petPower(p) {
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
   return [
-    homeAvailable(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest')))),
+    Math.round(harvestEnergy[i] * factor * (1 + talent('harvest'))),
     Math.ceil(GARDEN_CROPS[i].p * 0.35 * factor),
   ];
 }
@@ -15242,7 +15250,7 @@ const recipes = [
 ];
 recipes.push(
   ['玉米浓汤', [7, 0], ''],
-  ['清脆青瓜', [8, 17], '好评 +4'],
+  ['清脆青瓜', [8, 17], '全员耐心 +15 秒'],
   ['炭烤彩蔬', [9, 10], '暴击产出 8 次'],
   ['蜜桃挞', [11, 2], '双倍订单 1 次'],
   ['鲜榨葡萄汁', [12], '幸运 +12'],
@@ -15254,7 +15262,7 @@ recipes.push(
   ['南瓜派', [5, 7], '双倍订单 2 次'],
   ['薄荷茶', [17], ''],
 );
-const mealEnergy = [3, 2, 4, 8, 3, 2, 3, 3, 3, 2, 4, 4, 7, 3, 6, 1];
+const mealEnergy = [22,15,30,60,19,14,21,24,22,18,26,31,48,23,38,10];
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
 const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
@@ -15286,11 +15294,11 @@ function gardenBonus(k) {
   return v + (k === 'crit' && g.salad > Date.now() ? 0.1 : 0);
 }
 function mealReward(i) {
-  return homeAvailable(Math.round(mealEnergy[i] * (1 + talent('cooking') + (ownsBlue(10) ? 0.1 : 0))));
+  return Math.round(mealEnergy[i] * (1 + talent('cooking') + (ownsBlue(10) ? 0.1 : 0)));
 }
 function pearlReward(i) {
   const f = 1 + talent('pearls');
-  return [homeAvailable(Math.round([1, 2, 3][i] * f)), Math.round([2, 5, 12][i] * f)];
+  return [Math.round([4,9,18][i]*f), Math.round([2, 5, 12][i] * f)];
 }
 function cropSeconds(i) {
   const reduction = Math.min(0.5, gardenBonus('farm') + talent('farm_time') + (ownsBlue(11) ? 0.1 : 0));
@@ -15330,11 +15338,11 @@ function gardenRewards() {
 const districts = [
   [1, '农场', 1, 0, '种菜、浇水和收获'],
   [5, '小屋', 1, 0, '布置家具，睡到明天'],
-  [3, '宠物间', 2, 80, '领养伙伴，陪伴成长'],
-  [4, '厨房', 3, 150, '用收获烹饪 16 道料理'],
+  [3, '宠物间', 5, 80, '领养伙伴，陪伴成长'],
+  [4, '厨房', 10, 150, '用收获烹饪 16 道料理'],
   [6, '花园', 1, 0, '自由布置庭院和地标'],
-  [7, '珍珠湾', 4, 280, '养育珍珠贝，收获金币和体力'],
-  [8, '观星台', 6, 480, '连起每天的星图，领取蓝钻'],
+  [7, '珍珠湾', 15, 280, '养育珍珠贝，收获金币和体力'],
+  [8, '观星台', 20, 480, '连起每天的星图，领取蓝钻'],
 ];
 function gardenHTML() {
   const g = (state.garden ??= {
@@ -16036,14 +16044,13 @@ function kitchenView(g) {
   function cook() {
     if (g.cooking) {
       if (g.cooking.end > Date.now()) return;
-      if (!homeAvailable(1)) return showToast('今日家园体力已领完，料理可留到明天');
       [
         null,
         () => (g.salad = Date.now() + 45000),
         () => state.orders.forEach((o) => (o.left += 30)),
         () => (state.luck = Math.min(100, state.luck + 50)),
         null,
-        () => (state.rating = Math.min(100, state.rating + 4)),
+        () => state.orders.forEach(o=>o.left+=15),
         () => (state.frenzyCharges += 8),
         () => (state.double = (state.double || 0) + 1),
         () => (state.luck = Math.min(100, state.luck + 12)),
@@ -16071,7 +16078,6 @@ function kitchenView(g) {
       setTimeout(() => thanks.remove(), 1800);
       return;
     }
-    if (!homeAvailable(1)) return showToast('今日家园体力已领完，明天再做吧');
     if (missing.length) {
       g.crop = missing[0];
       g.tab = 1;
@@ -16699,7 +16705,7 @@ const roomItems = [
   ['橡木书柜', 210, '读游记 · 幸运 +3', 29, 51, 14],
   ['暖光落地灯', 80, '开灯 · 幸运 +5', 28, 42, 36],
   ['花织毯', 75, '伸展 · 体力 +1', 58, 58, 64],
-  ['鎏金穿衣镜', 245, '整理仪容 · 好评 +2', 26, 89, 39],
+  ['鎏金穿衣镜', 245, '整理仪容 · 全员耐心 +10 秒', 26, 89, 39],
   ['绣球花篮', 90, '摘花 · 金币 +2', 13, 32, 59],
   ['海风钢琴', 320, '弹奏 · 体力 +2', 33, 19, 80],
   ['童梦宝箱', 390, '寻宝 · 红钻 +1', 18, 83, 81],
@@ -16969,10 +16975,6 @@ function cottageBind(el, g) {
 
       return;
     }
-    if ([1, 5, 8, 11].includes(i) && !homeAvailable(1)) {
-      animate(b, i);
-      return showToast('今日家园体力已领完');
-    }
     home.used.push(i);
     if (i < 2) grantHome(1);
     if (i === 2) state.luck = Math.min(100, state.luck + 10);
@@ -16982,7 +16984,7 @@ function cottageBind(el, g) {
     if (i === 6) state.luck = Math.min(100, state.luck + 3);
     if (i === 7) state.luck = Math.min(100, state.luck + 5);
     if (i === 8) grantHome(1);
-    if (i === 9) state.rating = Math.min(100, state.rating + 2);
+    if (i === 9) state.orders.forEach(o=>o.left+=10);
     if (i === 10) state.coins += 2;
     if (i === 11) grantHome(2);
     if (i === 12) state.diamonds++;
@@ -17256,13 +17258,48 @@ const blueGoods = [
     },
   },
 ];
+// One purchase per product and game day, regardless of entry point.
+function soldToday(id) {
+  return state.dailyPurchases?.day === state.day && state.dailyPurchases.ids.includes(id);
+}
+function purchaseOnce(id, coins, red, blue, deliver) {
+  if (soldToday(id) || state.coins < coins || state.diamonds < red || state.blue < blue) return false;
+  if (state.dailyPurchases?.day !== state.day) state.dailyPurchases = { day: state.day, ids: [] };
+  state.dailyPurchases.ids.push(id);
+  state.coins -= coins;
+  state.diamonds -= red;
+  state.blue -= blue;
+  deliver();
+  return true;
+}
+function dailyOffer(id, label, coins, red, deliver) {
+  if (soldToday(id)) return '<span class="sold-today">今日已购</span>';
+  return button(label, () => {
+    if (purchaseOnce(id, coins, red, 0, deliver)) return SFX.playDiamond();
+    if (soldToday(id)) return showToast('今日已购，明天再来');
+    showToast(
+      state.coins < coins
+        ? '还差 ' + (coins - state.coins) + ' 金币'
+        : '还差 ' + (red - state.diamonds) + ' 红钻',
+    );
+  });
+}
+function extendOffer(journal = false) {
+  if (journal && soldToday('extend')) return '<p>延时沙漏 · 今日已购</p>';
+  return dailyOffer('extend', journal ? '延时沙漏 · 160 金币' : '160 金币', 160, 0, () => {
+    state.seconds += 180;
+    state.night = false;
+    if (journal) closeAllModals();
+    showToast('营业时间 +3 分钟');
+  });
+}
 function buyBlue(i) {
   const item = blueGoods[i];
   if (!item || (!item.apply && ownsBlue(i)) || state.blue < item.cost) return false;
   if (!state.garden) gardenHTML();
+  if (item.apply) return purchaseOnce('blue-' + i, 0, 0, item.cost, () => item.apply(state.garden));
   state.blue -= item.cost;
-  if (item.apply) item.apply(state.garden);
-  else {
+  {
     state.blueOwned.push(i);
     if (item.group === '花园') {
       state.garden.decor.push({ i: 16 + i, stored: true });
@@ -17285,18 +17322,21 @@ function bluePanel() {
         return row(
           t.icon,
           t.name,
-          t.desc + (t.apply ? ' 可重复购买。' : ''),
-          ownsBlue(i)
-            ? t.group === '花园'
-              ? '已收藏'
-              : '已生效'
-            : button(t.cost + ' 蓝钻', () => {
-                if (!buyBlue(i)) return showToast('还差 ' + Math.max(0, t.cost - state.blue) + ' 颗蓝钻');
-                SFX.playDiamond();
-                showToast(
-                  t.name + (t.group === '花园' ? '已放入花园家具箱' : t.apply ? '已收到' : '已永久生效'),
-                );
-              }),
+          t.desc + (t.apply ? ' 每天限购一份。' : ''),
+          t.apply && soldToday('blue-' + i)
+            ? '<span class="sold-today">今日已购</span>'
+            : ownsBlue(i)
+              ? t.group === '花园'
+                ? '已收藏'
+                : '已生效'
+              : button(t.cost + ' 蓝钻', () => {
+                  if (t.apply && soldToday('blue-' + i)) return showToast('今日已购，明天再来');
+                  if (!buyBlue(i)) return showToast('还差 ' + Math.max(0, t.cost - state.blue) + ' 颗蓝钻');
+                  SFX.playDiamond();
+                  showToast(
+                    t.name + (t.group === '花园' ? '已放入花园家具箱' : t.apply ? '已收到' : '已永久生效'),
+                  );
+                }),
         );
       })
       .join('')
@@ -17357,8 +17397,6 @@ function loadState() {
     vipToday: 0,
     invites: 0,
     seats: 0,
-    playEnergy: 0,
-    homeEnergy: 0,
     openSeconds: 0,
     reviews: [],
     blue: 0,
@@ -17369,7 +17407,8 @@ function loadState() {
     diary: {},
     today: 0,
     special: '晴朗的开业日',
-    rating: 75,
+    rating: 4,
+    ratingScale: 5,
     streak: 0,
     merges: 0,
     earned: 0,
@@ -17396,6 +17435,12 @@ function loadState() {
       lastSave = raw;
 
       Object.assign(state, old);
+      if (old.ratingScale !== 5) {
+        state.rating = Math.max(1, Math.round((old.rating ?? 80) / 2) / 10);
+        state.ratingScale = 5;
+        state.reviews = [];
+        state.legacyScore = state.rating;
+      }
 
       state.board.forEach((t) => {
         if (t) t.inFlight = t.justLanded = t.justMerged = t.justSpawned = false;
@@ -17405,7 +17450,10 @@ function loadState() {
     blocked = true;
     setTimeout(() => showToast('读取异常，已暂停写入。请到「我的 · 存档」恢复备份。'), 600);
   }
-  state.orders.forEach((o) => (o.left ??= patience(o)));
+  state.orders.forEach((o) => {
+    o.left ??= patience(o);
+    o.patience ??= Math.max(o.left, patience(o));
+  });
   if (state.garden) {
     state.garden.pets.forEach(growthGems);
     gardenRewards();
@@ -17474,11 +17522,11 @@ function vipLimit(s) {
   return 1 + (s.seats || 0);
 }
 function vipRate(s) {
-  return s.playerLv < 3 || s.rating < 50
+  return s.playerLv < 3 || s.rating < 2.5
     ? 0
     : Math.min(
         0.22,
-        D.getMysteryChanceByRating(s.rating) +
+        D.getMysteryChanceByRating(s.rating * 20) +
           (s.playerLv >= 6 ? 0.03 : 0) +
           bonus('vip') +
           0.02 * (s.invites || 0),
@@ -17523,20 +17571,50 @@ function issueTicket(s) {
   s.tickets++;
   return true;
 }
-function review(o, delta) {
-  const old = state.rating;
-  state.rating = Math.max(0, Math.min(100, old + delta));
+function budgetRate(score = 4) {
+  const n = Math.min(5, Math.max(1, score));
+  return 1 + (n - 4) * (n > 4 ? 0.2 : 0.1);
+}
+function weightedStars(log, legacy) {
+  let sum = 0,
+    total = 0;
+  for (const [i, r] of log.entries()) {
+    const weight = r.weight * (i < 5 ? 2 : 1);
+    sum += r.stars * weight;
+    total += weight;
+  }
+  if (legacy && log.length < 20) {
+    sum += legacy;
+    total++;
+  }
+  return total ? Math.round((sum / total) * 10) / 10 : 4;
+}
+function review(o, delivered) {
+  const left = o.left ?? o.patience ?? 1;
+  const ratio = left / Math.max(1, o.patience ?? left);
+  const stars = !delivered ? 1 : ratio >= 0.65 ? 5 : ratio >= 0.35 ? 4 : ratio >= 0.12 ? 3 : 2;
+  const weight = 1 + 0.1 * Math.min(4, o.reqs.length - 1);
   const log = (state.reviews ??= []);
-  log.unshift({ day: state.day, customer: o.customerId, good: delta > 0, change: state.rating - old });
-  log.length = Math.min(log.length, 6);
+  log.unshift({ day: state.day, customer: o.customerId, stars, weight });
+  if (log.length > 20) log.pop();
+  state.rating = weightedStars(log, state.legacyScore);
+  return stars;
 }
 function ratingPage(s) {
   const chance = Math.round(vipChance(s) * 100);
+  const adjustment = Math.round((budgetRate(s.rating) - 1) * 100);
   const full = s.orders.filter((o) => o.vip).length >= (s.playerLv >= 8 ? 2 : 1);
   return (
     '<section class="ratings"><h2>★ ' +
-    s.rating +
-    ' / 100</h2><p>按时交单 +2　超时 −8　护盾可挡一次差评</p><p>' +
+    s.rating.toFixed(1) +
+    ' / 5.0</h2><p><b>新客预算 ' +
+    (adjustment > 0 ? '+' : '') +
+    adjustment +
+    '%</b> · 4.0 分为原价，已接订单不变。</p><p>最近 20 条评价加权，最新 5 条权重翻倍。每多一件商品，权重增加 10%。超时记 1 星，护盾可挡一次。</p>' +
+    (s.legacyScore && s.reviews.length < 20
+      ? '<p>历史评分 ' + s.legacyScore.toFixed(1) + ' 分，计入 1 份权重。</p>'
+      : '') +
+    '<p>' +
     (s.playerLv < 3
       ? '小店 3 级开启神秘顾客，每天最多 1 位'
       : '神秘顾客 · 今日到访 ' +
@@ -17554,13 +17632,20 @@ function ratingPage(s) {
         '% · 蓝钻商店可升级') +
     '</p><h3>最近评价</h3>' +
     (s.reviews
-      .map((r) => {
+      .map((r, i) => {
         const c = getCustomerCfg(r.customer);
         return row(
-          c.face == null ? 'cust_' + c.id : 'face' + (c.face * 4 + (r.good ? 1 : 2)),
+          c.face == null
+            ? 'cust_' + c.id
+            : 'face' + (c.face * 4 + (r.stars >= 4 ? 1 : r.stars === 3 ? 0 : 2)),
           c.name,
-          '第 ' + r.day + ' 天 · ' + (r.good ? '按时收到' : '超时离开'),
-          '<b>' + (r.change > 0 ? '+' : '') + r.change + '</b>',
+          '第 ' +
+            r.day +
+            ' 天 · ' +
+            ['', '等到超时', '临近超时', '等得有点久', '按时收到', '很快就收到了'][r.stars] +
+            ' · 权重 ×' +
+            (r.weight * (i < 5 ? 2 : 1)).toFixed(1),
+          '<b style="white-space:nowrap;color:#92571e">★ ' + r.stars + '</b>',
         );
       })
       .join('') || '<p>还没有顾客留下评价。</p>') +
@@ -17649,12 +17734,12 @@ function generateOrder(s, i = 0, force = null, vip = false) {
     slotRole: i,
     customerId,
     reqs,
-    coins,
+    coins: Math.round(coins * budgetRate(s.rating)),
     diamonds: reqs.reduce((a, r) => a + Math.max(0, r.level - 7), vip ? 1 : 0),
     vip,
     cruise,
   };
-  o.left = patience(o);
+  o.left = o.patience = Math.round(patience(o));
   return o;
 }
 function payout(o) {
@@ -17686,8 +17771,8 @@ function complete(o, c, free = false) {
   state.today++;
   if (state.trays) state.trays--;
   state.earned += c;
-  review(o, 2);
-  state.streak++;
+  const stars = review(o, true);
+  state.streak = stars >= 4 ? state.streak + 1 : 0;
   const visits = (state.regulars[o.customerId] = (state.regulars[o.customerId] || 0) + 1);
   state.tipJar += Math.ceil(
     c *
@@ -17710,12 +17795,13 @@ function complete(o, c, free = false) {
   if (!free && o.reqs.some((r) => r.level >= 5) && Math.random() < talent('vip_gem')) {
     state.diamonds++;
   }
-  if ([3, 5, 10].includes(state.streak) || state.streak % 10 === 0) {
+  if ([3, 5, 10].includes(state.streak) || (state.streak > 0 && state.streak % 10 === 0)) {
     state.coins += 4;
 
     showToast('连续好评 ' + state.streak + ' 次 · 金币 +4');
   }
-  if (o.reqs.some((r) => r.level >= 10) || o.cruise || state.streak % 10 === 0) celebrate();
+  if (o.reqs.some((r) => r.level >= 10) || o.cruise || (state.streak > 0 && state.streak % 10 === 0))
+    celebrate();
   if (Math.random() < 0.035) {
     give('mystery_box');
     showToast('漂流瓶送来一只神秘宝箱');
@@ -17785,8 +17871,9 @@ const swordPrice = 240,
 function wardOff() {
   if (!state.intruder) return showToast('现在没有伪人，照影剑已保留');
   if (state.propsBag.moon_sword > 0) state.propsBag.moon_sword--;
-  else if (state.coins >= swordPrice) state.coins -= swordPrice;
-  else return showToast('还差 ' + (swordPrice - state.coins) + ' 金币，照影剑可在金币商店购买');
+  else if (soldToday('moon_sword')) return showToast('照影剑今日已购，明天补货');
+  else if (!purchaseOnce('moon_sword', swordPrice, 0, 0, () => {}))
+    return showToast('还差 ' + (swordPrice - state.coins) + ' 金币，照影剑可在金币商店购买');
   state.intruder = 0;
   saveState();
   SFX.cue('upgrade');
@@ -17817,7 +17904,9 @@ function showIntruder() {
   node.querySelector('img').src = SPRITES['face' + (state.intruder % 4 === 1 ? 42 : 40)];
   node.querySelector('button').textContent = state.propsBag.moon_sword
     ? '使用照影剑'
-    : swordPrice + ' 金币驱散';
+    : soldToday('moon_sword')
+      ? '今日已购'
+      : swordPrice + ' 金币驱散';
 }
 function tickIntruder() {
   if (!state.intruder) {
@@ -17905,10 +17994,10 @@ function tick() {
         state.shield--;
         showToast('保护卡抵消了一次差评');
       } else {
-        review(o, -8);
+        review(o, false);
         state.streak = 0;
         SFX.playBadReview();
-        showToast(getCustomerCfg(o.customerId).name + ' 等太久离开了 · 好评度 −8');
+        showToast(getCustomerCfg(o.customerId).name + ' 等太久离开了 · 1 星');
       }
       state.orders[i] = generateOrder(state, i);
       redraw = true;
@@ -18118,14 +18207,14 @@ function use(id) {
       break;
     case 'time_hourglass':
       state.orders.forEach((o) => (o.left += 150));
-      state.rating = Math.min(100, state.rating + 8);
+
       break;
     case 'stamina_feast':
       state.stamina += 6;
       break;
     case 'vip_perfume':
       if (state.orders[2].vip || !vipChance(state)) return showToast('请先确认贵宾名额、好评度和第三位席位');
-      state.rating = Math.min(100, state.rating + 10);
+
       state.orders[2] = generateOrder(state, 2, null, true);
       break;
     case 'ticket_bundle':
@@ -18271,6 +18360,7 @@ function content() {
         .map((t) => button(t, () => (shopGroup = t)))
         .join('') +
       '</div>' +
+      (bag ? '' : '<div class="daily-note">第 ' + s.day + ' 天 · 每种道具限购一件，睡醒后补货</div>') +
       (!['全部', '经营'].includes(shopGroup)
         ? ''
         : bag
@@ -18294,14 +18384,8 @@ function content() {
             : row(
                 'prop_time_hourglass',
                 '延时沙漏',
-                '立即延长今天的营业时间 3 分钟。',
-                button('160 金币', () =>
-                  pay(160, 0, () => {
-                    state.seconds += 180;
-                    state.night = false;
-                    showToast('营业时间 +3 分钟');
-                  }),
-                ),
+                '立即延长今天的营业时间 3 分钟。与手记共用每日一次额度。',
+                extendOffer(),
               )) +
       (products
         .filter(
@@ -18315,15 +18399,13 @@ function content() {
           return row(
             p.icon || 'prop_' + p.id,
             p.name + (s.propsBag[p.id] ? ' ×' + s.propsBag[p.id] : ''),
-            p.desc,
+            p.desc + (bag ? '' : ' 每个游戏日限购一件。'),
             bag
               ? button('使用', () => use(p.id))
-              : button(c ? c + ' 金币' : d + ' 钻石', () =>
-                  pay(c, d, () => {
-                    give(p.id);
-                    showToast('已放入背包 · ' + p.name);
-                  }),
-                ),
+              : dailyOffer(p.id, c ? c + ' 金币' : d + ' 红钻', c, d, () => {
+                  give(p.id);
+                  showToast('已放入背包 · ' + p.name);
+                }),
           );
         })
         .join('') || '<p>购买的道具会放在这里。</p>')
@@ -18384,8 +18466,8 @@ function content() {
   if (current === '成长')
     return (
       '<p>好评 ' +
-      s.rating +
-      '%　·　' +
+      s.rating.toFixed(1) +
+      ' / 5.0　·　' +
       (s.playerLv >= 3 ? '贵宾当前概率 ' + Math.round(vipChance(s) * 100) + '%' : '3 级开启神秘顾客') +
       '</p>' +
       '<p>Lv.' +
@@ -18571,8 +18653,6 @@ function refreshPage() {
     state.diamonds +
     (shop || current === '背包' ? pic('azure0') + state.blue : '') +
     '</small>';
-  if (current === '家园' && [1, 4, 7].includes(state.garden?.tab))
-    $('shop-modal-title').firstChild.textContent = '今日可补 ' + homeAvailable(16) + '/16';
   if (current === '修理') $('shop-modal-title').textContent = '棋盘修理';
   if (current === '随身道具') $('shop-modal-title').textContent = '随身道具';
   if (current === '评分') $('shop-modal-title').textContent = '店铺评分';
@@ -19058,14 +19138,7 @@ function storyCard() {
           page('家园');
         }) + button('睡到明天 · 体力 +8', sleepNight)
       : '<p>小店营业时计时，入夜后订单保留。</p>') +
-    button('延时沙漏 · 160 金币', () =>
-      pay(160, 0, () => {
-        s.seconds += 180;
-        s.night = false;
-        closeAllModals();
-        showToast('已延长营业 3 分钟');
-      }),
-    ) +
+    extendOffer(true) +
     '<details><summary>翻看往日手记</summary>' +
     Object.keys(s.diary)
       .reverse()
@@ -19092,8 +19165,6 @@ function sleepNight() {
   s.night = false;
   s.seconds = 480;
   s.stamina += 8;
-  s.playEnergy = 0;
-  s.homeEnergy = 0;
   s.openSeconds = 0;
   s.event = null;
   s.free = 0;
@@ -19946,6 +20017,7 @@ function openPoker(stake) {
     // 皇冠免单铃给双倍金币，但额外惊喜钻石仅限真实交付物品获得（严防刷钻漏洞）
     const finalCoins = Math.round(payout(ord)*(isRoyalBellFree?2:shine?1.5:1));
     complete(ord,finalCoins,isRoyalBellFree);
+    const stars=state.reviews[0].stars;
     const finalGems = isRoyalBellFree ? 0 : ord.diamonds;
 
     state.coins += finalCoins;
@@ -19973,8 +20045,8 @@ function openPoker(stake) {
         const btn = cardEl.querySelector('.serve-btn');
         if (btn) btn.remove();
       }
-      showCustomerSpeech(orderIdx, ord.vip&&!isRoyalBellFree?'送你一颗蓝钻，好好收着！':pickLine(custCfg.thanks), true, 1500);
-      spawnCustomerHearts(cardEl);
+      showCustomerSpeech(orderIdx, stars+' 星 · '+(stars===2?'我都快走了。':stars===3?'下次能快一点吗？':ord.vip&&!isRoyalBellFree?'送你一颗蓝钻！':pickLine(custCfg.thanks)), stars>=4, 1500);
+      if(stars>=4)spawnCustomerHearts(cardEl);
       flyCoinsToTop(cardEl.querySelector('.reward-stack'), finalCoins);
       if(ord.vip&&!isRoyalBellFree)parcel('azure0',centerOf(cardEl.querySelector('.order-tray')),$('nav').lastElementChild.querySelector('img'),150,1);
       if(finalGems)parcel('ui_gem',centerOf(cardEl.querySelector('.reward-stack')),$('pill-diamond'),120,finalGems);
@@ -20294,11 +20366,10 @@ function openPoker(stake) {
 
   function arcadePayout(key,base){
     const mult=1+talent('arcade_stam')+(state.playerLv>=9?.1:0)+bonus('arcade')+(key==='bubble'?bonus('sea'):0);
-    return Math.max(0,Math.min(12-state.playEnergy,Math.round(base*mult)));
+    return Math.max(0,Math.min(100,Math.round(base*mult)));
   }
   function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0) {
     const reward=arcadePayout(gameKey,earnedStamina);
-    state.playEnergy+=reward;
     state.stamina+=reward;
     if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=3}
 
@@ -20514,7 +20585,7 @@ function openPoker(stake) {
     }
 
     document.querySelector('.top-bar').classList.toggle('dense',state.day>99||[state.stamina,state.coins,state.diamonds].reduce((a,n)=>a+String(n).length,0)>8);
-    $('rating-number').textContent=state.rating;
+    $('rating-number').textContent=state.rating.toFixed(1);
     $('lv-crest-btn').classList.toggle('can-level',state.xp>=D.xpGoal(state.playerLv));
     $('mult-label').textContent='×'+state.multiplier;
     const nextLockedChain = GAME_DATA.CHAIN_ORDER.find((cid) => !state.unlockedChains.includes(cid));
@@ -21334,7 +21405,7 @@ function openPoker(stake) {
     sceneLife,
     init,
     recordStat:(key,value)=>{if(value>(state.records[key]||0)){state.records[key]=value;saveState()}},
-    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout, playLeft:()=>12-state.playEnergy,
+    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout,
     openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
     bestScore:key=>state.records[key]||0,
     gameUnlocked:key=>!!state.gamesOpen?.includes(key),

@@ -2132,3 +2132,5 @@ body.eco .sky-point.beacon:before {
     width: 24px;
   }
 }
+.daily-note{text-align:center;color:#795631;font-size:12px;line-height:1.6}
+.sold-today{display:inline-block;color:#64736a;font-size:12px;white-space:nowrap;padding:4px}
