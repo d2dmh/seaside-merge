@@ -78,12 +78,12 @@
   font-size: inherit;
   font-weight: 700;
 }
-#app-shell .top-bar :is(#warehouse-dock-btn, #shop-workshop, #btn-mult, #settings) {
+#app-shell .top-bar :is(#warehouse-dock-btn, #quick-props, #btn-mult, #settings) {
   width: clamp(26px, 8cqw, 43px);
   background: transparent;
 }
-#app-shell .top-bar :is(#dock-fridge-icon, #shop-art, #settings img),
-#app-shell .top-bar :is(#dock-fridge-icon, #shop-art) img {
+#app-shell .top-bar :is(#dock-fridge-icon, #quick-props img, #settings img),
+#app-shell .top-bar #dock-fridge-icon img {
   width: clamp(23px, 7cqw, 35px);
   height: clamp(23px, 7cqw, 35px);
   object-fit: contain;
@@ -336,7 +336,7 @@
 #app-shell .top-bar.dense .res-art {
   width: clamp(12px, 3.6cqw, 22px);
 }
-#app-shell .top-bar.dense :is(#warehouse-dock-btn, #shop-workshop, #btn-mult, #settings) {
+#app-shell .top-bar.dense :is(#warehouse-dock-btn, #quick-props, #btn-mult, #settings) {
   width: 7.6cqw;
   max-width: 42px;
 }
@@ -1786,35 +1786,10 @@ body.eco .sky-point.beacon:before {
   color: white;
   font-size: 11px;
 }
-#app-shell #quick-props {
-  height: 100%;
-  border: none;
-  border-radius: 0;
-  background: #0b514f;
-  color: #ffefbc;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 9px;
-  white-space: nowrap;
-  font: 700 12px system-ui;
-  flex: none;
-  box-shadow: none;
-  pointer-events: auto;
-}
-#quick-props img {
-  width: 21px;
-  height: 21px;
-  object-fit: contain;
-}
 #app-shell .counter-ledge #inspect {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-#app-shell .counter-ledge:has(#cancel-prop-btn) #quick-props {
-  display: none;
 }
 .counter-helper {
   position: absolute;
@@ -2128,7 +2103,7 @@ body.eco .sky-point.beacon:before {
     min-width: 20px;
     font-size: 10px;
   }
-  #app-shell .top-bar :is(#warehouse-dock-btn, #shop-workshop, #btn-mult, #settings) {
+  #app-shell .top-bar :is(#warehouse-dock-btn, #quick-props, #btn-mult, #settings) {
     width: 24px;
   }
 }
@@ -2139,3 +2114,26 @@ body.eco .sky-point.beacon:before {
 .stolen-goods img,.stolen-goods svg {width:100%;height:100%;object-fit:contain}
 #board-frame .cell.siphoned {background:radial-gradient(circle,#201034 35%,#6845a5 70%,#af83f5);box-shadow:inset 0 0 8px #23133f}
 .cell.siphoned img {width:70%;opacity:.8;animation:glitchMask 2.3s infinite}
+#modal-shop[data-page="随身道具"] {
+  background: #102c3926;
+  backdrop-filter: none;
+  align-items: flex-start;
+  padding: var(--pocket-top, 54px) 8px 0;
+}
+#modal-shop[data-page="随身道具"] .modal-panel {
+  width: min(350px, 96%, calc(100dvh * .68));
+  min-width: min(285px, 100%);
+  min-height: 0;
+  max-height: min(46dvh, 360px);
+  border-radius: 17px;
+  transform-origin: 78% top;
+  animation: pocket-open .18s ease-out;
+}
+@keyframes pocket-open {from {opacity:0;transform:translateY(-6px) scale(.96)}}
+#modal-shop[data-page="随身道具"] .modal-header {padding:5px 10px}
+#modal-shop[data-page="随身道具"] .close-x {width:30px;height:30px;font-size:15px}
+#modal-shop[data-page="随身道具"] #shop-modal-body {padding:3px 8px 6px;flex:0 1 auto;overflow-y:auto}
+#modal-shop[data-page="随身道具"] .is-row {padding:6px;gap:6px;text-align:left}
+#modal-shop[data-page="随身道具"] .is-row img {width:39px;height:40px}
+#modal-shop[data-page="随身道具"] .is-row button {flex:none;min-height:34px;padding:4px 10px}
+#pocket-back {color:#fff3be;font-size:14px}

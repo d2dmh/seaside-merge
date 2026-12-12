@@ -1672,7 +1672,6 @@ window.GAME = (function () {
     document.getElementById('top-coin-icon').innerHTML = ART.renderUI('ui_coin');
     document.getElementById('top-gem-icon').innerHTML = ART.renderUI('ui_gem');
     $('dock-fridge-icon').innerHTML=pic('hud1');
-    $('shop-art').innerHTML=pic('hud2');
 
     $('lv-crest-btn').style.backgroundImage='url("'+SPRITES.hud0+'")';
   }
@@ -1726,7 +1725,6 @@ window.GAME = (function () {
     document.getElementById('pill-stamina').onclick = () => openArcadeModal();
     document.getElementById('pill-diamond').onclick = () => page('红钻');
     document.getElementById('pill-coin').onclick = () => openWorkshopModal();
-    $('shop-workshop').onclick=openWorkshopModal;
     const info=document.querySelector('.info-card');
     $('inspect').onclick=()=>info.classList.toggle('show');
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('.info-card,#inspect'))info.classList.remove('show')});

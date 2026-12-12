@@ -6707,12 +6707,12 @@ body {
   font-size: inherit;
   font-weight: 700;
 }
-#app-shell .top-bar :is(#warehouse-dock-btn, #shop-workshop, #btn-mult, #settings) {
+#app-shell .top-bar :is(#warehouse-dock-btn, #quick-props, #btn-mult, #settings) {
   width: clamp(26px, 8cqw, 43px);
   background: transparent;
 }
-#app-shell .top-bar :is(#dock-fridge-icon, #shop-art, #settings img),
-#app-shell .top-bar :is(#dock-fridge-icon, #shop-art) img {
+#app-shell .top-bar :is(#dock-fridge-icon, #quick-props img, #settings img),
+#app-shell .top-bar #dock-fridge-icon img {
   width: clamp(23px, 7cqw, 35px);
   height: clamp(23px, 7cqw, 35px);
   object-fit: contain;
@@ -6965,7 +6965,7 @@ body {
 #app-shell .top-bar.dense .res-art {
   width: clamp(12px, 3.6cqw, 22px);
 }
-#app-shell .top-bar.dense :is(#warehouse-dock-btn, #shop-workshop, #btn-mult, #settings) {
+#app-shell .top-bar.dense :is(#warehouse-dock-btn, #quick-props, #btn-mult, #settings) {
   width: 7.6cqw;
   max-width: 42px;
 }
@@ -8415,35 +8415,10 @@ body.eco .sky-point.beacon:before {
   color: white;
   font-size: 11px;
 }
-#app-shell #quick-props {
-  height: 100%;
-  border: none;
-  border-radius: 0;
-  background: #0b514f;
-  color: #ffefbc;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 9px;
-  white-space: nowrap;
-  font: 700 12px system-ui;
-  flex: none;
-  box-shadow: none;
-  pointer-events: auto;
-}
-#quick-props img {
-  width: 21px;
-  height: 21px;
-  object-fit: contain;
-}
 #app-shell .counter-ledge #inspect {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-#app-shell .counter-ledge:has(#cancel-prop-btn) #quick-props {
-  display: none;
 }
 .counter-helper {
   position: absolute;
@@ -8757,7 +8732,7 @@ body.eco .sky-point.beacon:before {
     min-width: 20px;
     font-size: 10px;
   }
-  #app-shell .top-bar :is(#warehouse-dock-btn, #shop-workshop, #btn-mult, #settings) {
+  #app-shell .top-bar :is(#warehouse-dock-btn, #quick-props, #btn-mult, #settings) {
     width: 24px;
   }
 }
@@ -8768,6 +8743,29 @@ body.eco .sky-point.beacon:before {
 .stolen-goods img,.stolen-goods svg {width:100%;height:100%;object-fit:contain}
 #board-frame .cell.siphoned {background:radial-gradient(circle,#201034 35%,#6845a5 70%,#af83f5);box-shadow:inset 0 0 8px #23133f}
 .cell.siphoned img {width:70%;opacity:.8;animation:glitchMask 2.3s infinite}
+#modal-shop[data-page="随身道具"] {
+  background: #102c3926;
+  backdrop-filter: none;
+  align-items: flex-start;
+  padding: var(--pocket-top, 54px) 8px 0;
+}
+#modal-shop[data-page="随身道具"] .modal-panel {
+  width: min(350px, 96%, calc(100dvh * .68));
+  min-width: min(285px, 100%);
+  min-height: 0;
+  max-height: min(46dvh, 360px);
+  border-radius: 17px;
+  transform-origin: 78% top;
+  animation: pocket-open .18s ease-out;
+}
+@keyframes pocket-open {from {opacity:0;transform:translateY(-6px) scale(.96)}}
+#modal-shop[data-page="随身道具"] .modal-header {padding:5px 10px}
+#modal-shop[data-page="随身道具"] .close-x {width:30px;height:30px;font-size:15px}
+#modal-shop[data-page="随身道具"] #shop-modal-body {padding:3px 8px 6px;flex:0 1 auto;overflow-y:auto}
+#modal-shop[data-page="随身道具"] .is-row {padding:6px;gap:6px;text-align:left}
+#modal-shop[data-page="随身道具"] .is-row img {width:39px;height:40px}
+#modal-shop[data-page="随身道具"] .is-row button {flex:none;min-height:34px;padding:4px 10px}
+#pocket-back {color:#fff3be;font-size:14px}
 
   </style>
 </head>
@@ -8806,7 +8804,7 @@ body.eco .sky-point.beacon:before {
 
         <button id="day" title="打开海岛手记"><span id="day-label"></span><b id="time-label"></b></button>
         <button id="warehouse-dock-btn" title="仓库" aria-label="仓库"><span id="dock-fridge-icon"></span></button>
-        <button id="shop-workshop" aria-label="工坊" title="工坊"><span id="shop-art"></span></button>
+        <button id="quick-props" aria-label="道具" title="随身道具" aria-haspopup="dialog"></button>
         <button id="btn-mult" aria-label="切换产出倍率" title="切换产出倍率"><b id="mult-label"></b></button>
         <button id="settings" aria-label="设置" title="游戏设置"></button>
       </header>
@@ -8823,7 +8821,7 @@ body.eco .sky-point.beacon:before {
 
       <!-- 第3排：开放式餐厅吧台 + 3位立体厚涂顾客（支持1~5件丰富组合订单） + 吧台立体摆件 -->
       <section class="customer-bar" id="customer-bar"></section>
-      <div class="counter-ledge"><button id="quick-props" aria-label="道具">道具</button>
+      <div class="counter-ledge">
         <span id="fps-pill" class="fps-pill" hidden></span>
         <span id="speech" aria-live="polite"></span>
         <span id="buff"></span><div class="status-banner" id="board-banner" style="display:none"></div>
@@ -18417,10 +18415,27 @@ function pay(c, d, fn) {
   fn();
   SFX.playDiamond();
 }
+function wishChoices() {
+    return state.unlockedChains
+      .map((id) =>
+        row(
+          'gen_' + id,
+          D.CHAINS[id].name,
+          '更换左侧订单',
+          button('许愿', () => {
+            state.orders[0] = generateOrder(state, 0, id);
+            state.propsBag.wish--;
+            closeAllModals();
+          }),
+        ),
+      )
+      .join('');
+}
 function content() {
   const s = state;
   if (current === '修理') return repairPanel();
   if (current === '随身道具') {
+    if (sheet === '许愿') return wishChoices();
     const items = products.filter((p) => s.propsBag[p.id] > 0);
     const reroll = talent('reroll')
       ? row(
@@ -18464,34 +18479,24 @@ function content() {
                 p.name + ' ×' + s.propsBag[p.id],
                 p.desc,
                 button('使用', () => {
+                  if (p.id === 'wish') {
+                    sheet = '许愿';
+                    return;
+                  }
                   closeAllModals();
                   use(p.id);
                 }),
               ),
             )
             .join('')
-        : '<p>背包里还没有道具。</p>' + button('去商店', () => page('金币')))
+        : (reroll ? '' : '<p>还没有道具，获得后会出现在这里。</p>'))
     );
   }
   if (current === '评分') return ratingPage(s);
   if (current === '蓝钻') return bluePanel();
   if (current === '手记') return storyCard();
   if (current === '家园') return gardenHTML();
-  if (current === '许愿')
-    return s.unlockedChains
-      .map((id) =>
-        row(
-          'gen_' + id,
-          D.CHAINS[id].name,
-          '更换左侧订单',
-          button('许愿', () => {
-            s.orders[0] = generateOrder(s, 0, id);
-            s.propsBag.wish--;
-            closeAllModals();
-          }),
-        ),
-      )
-      .join('');
+  if (current === '许愿') return wishChoices();
   if (['金币', '红钻', '背包'].includes(current)) {
     const bag = current === '背包';
     return (
@@ -18805,7 +18810,12 @@ function refreshPage() {
     (shop || current === '背包' ? pic('azure0') + state.blue : '') +
     '</small>';
   if (current === '修理') $('shop-modal-title').textContent = '棋盘修理';
-  if (current === '随身道具') $('shop-modal-title').textContent = '随身道具';
+  if (current === '随身道具') {
+    $('shop-modal-title').innerHTML = sheet
+      ? '<button id="pocket-back">‹ 道具</button>' + (sheet === '换单' ? '选一位顾客' : '选择许愿品类')
+      : '随身道具';
+    if (sheet) $('pocket-back').onclick = () => { sheet = ''; refreshPage(); };
+  }
   if (current === '评分') $('shop-modal-title').textContent = '店铺评分';
   if (current === '设置') $('shop-modal-title').textContent = '游戏设置';
   host.innerHTML =
@@ -18942,8 +18952,15 @@ function setupIsland() {
   for (const k of ['yard', 'panel', 'board', 'dock', 'plank', 'meadowWide', 'petroom', 'loft'])
     document.documentElement.style.setProperty('--' + k, 'url("' + SPRITES[k] + '")');
   $('settings').innerHTML = pic('gear');
-  $('quick-props').innerHTML = pic('ui_chest') + '道具';
-  $('quick-props').onclick = () => page('随身道具');
+  $('quick-props').innerHTML = pic('ui_chest');
+  $('quick-props').onclick = () => {
+    const rect = $('quick-props').getBoundingClientRect();
+    $('modal-shop').style.setProperty('--pocket-top', rect.bottom + 5 + 'px');
+    page('随身道具');
+  };
+  $('modal-shop').addEventListener('click', e => {
+    if (current === '随身道具' && e.target === $('modal-shop')) closeAllModals();
+  });
   $('settings').onclick = () => page('设置');
   $('fps-pill').hidden = !state.showFPS;
   $('day').onclick = () => page('手记');
@@ -21473,7 +21490,6 @@ function openPoker(stake) {
     document.getElementById('top-coin-icon').innerHTML = ART.renderUI('ui_coin');
     document.getElementById('top-gem-icon').innerHTML = ART.renderUI('ui_gem');
     $('dock-fridge-icon').innerHTML=pic('hud1');
-    $('shop-art').innerHTML=pic('hud2');
 
     $('lv-crest-btn').style.backgroundImage='url("'+SPRITES.hud0+'")';
   }
@@ -21527,7 +21543,6 @@ function openPoker(stake) {
     document.getElementById('pill-stamina').onclick = () => openArcadeModal();
     document.getElementById('pill-diamond').onclick = () => page('红钻');
     document.getElementById('pill-coin').onclick = () => openWorkshopModal();
-    $('shop-workshop').onclick=openWorkshopModal;
     const info=document.querySelector('.info-card');
     $('inspect').onclick=()=>info.classList.toggle('show');
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('.info-card,#inspect'))info.classList.remove('show')});

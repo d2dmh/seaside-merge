@@ -1288,10 +1288,27 @@ function pay(c, d, fn) {
   fn();
   SFX.playDiamond();
 }
+function wishChoices() {
+    return state.unlockedChains
+      .map((id) =>
+        row(
+          'gen_' + id,
+          D.CHAINS[id].name,
+          '更换左侧订单',
+          button('许愿', () => {
+            state.orders[0] = generateOrder(state, 0, id);
+            state.propsBag.wish--;
+            closeAllModals();
+          }),
+        ),
+      )
+      .join('');
+}
 function content() {
   const s = state;
   if (current === '修理') return repairPanel();
   if (current === '随身道具') {
+    if (sheet === '许愿') return wishChoices();
     const items = products.filter((p) => s.propsBag[p.id] > 0);
     const reroll = talent('reroll')
       ? row(
@@ -1335,34 +1352,24 @@ function content() {
                 p.name + ' ×' + s.propsBag[p.id],
                 p.desc,
                 button('使用', () => {
+                  if (p.id === 'wish') {
+                    sheet = '许愿';
+                    return;
+                  }
                   closeAllModals();
                   use(p.id);
                 }),
               ),
             )
             .join('')
-        : '<p>背包里还没有道具。</p>' + button('去商店', () => page('金币')))
+        : (reroll ? '' : '<p>还没有道具，获得后会出现在这里。</p>'))
     );
   }
   if (current === '评分') return ratingPage(s);
   if (current === '蓝钻') return bluePanel();
   if (current === '手记') return storyCard();
   if (current === '家园') return gardenHTML();
-  if (current === '许愿')
-    return s.unlockedChains
-      .map((id) =>
-        row(
-          'gen_' + id,
-          D.CHAINS[id].name,
-          '更换左侧订单',
-          button('许愿', () => {
-            s.orders[0] = generateOrder(s, 0, id);
-            s.propsBag.wish--;
-            closeAllModals();
-          }),
-        ),
-      )
-      .join('');
+  if (current === '许愿') return wishChoices();
   if (['金币', '红钻', '背包'].includes(current)) {
     const bag = current === '背包';
     return (
@@ -1676,7 +1683,12 @@ function refreshPage() {
     (shop || current === '背包' ? pic('azure0') + state.blue : '') +
     '</small>';
   if (current === '修理') $('shop-modal-title').textContent = '棋盘修理';
-  if (current === '随身道具') $('shop-modal-title').textContent = '随身道具';
+  if (current === '随身道具') {
+    $('shop-modal-title').innerHTML = sheet
+      ? '<button id="pocket-back">‹ 道具</button>' + (sheet === '换单' ? '选一位顾客' : '选择许愿品类')
+      : '随身道具';
+    if (sheet) $('pocket-back').onclick = () => { sheet = ''; refreshPage(); };
+  }
   if (current === '评分') $('shop-modal-title').textContent = '店铺评分';
   if (current === '设置') $('shop-modal-title').textContent = '游戏设置';
   host.innerHTML =
@@ -1813,8 +1825,15 @@ function setupIsland() {
   for (const k of ['yard', 'panel', 'board', 'dock', 'plank', 'meadowWide', 'petroom', 'loft'])
     document.documentElement.style.setProperty('--' + k, 'url("' + SPRITES[k] + '")');
   $('settings').innerHTML = pic('gear');
-  $('quick-props').innerHTML = pic('ui_chest') + '道具';
-  $('quick-props').onclick = () => page('随身道具');
+  $('quick-props').innerHTML = pic('ui_chest');
+  $('quick-props').onclick = () => {
+    const rect = $('quick-props').getBoundingClientRect();
+    $('modal-shop').style.setProperty('--pocket-top', rect.bottom + 5 + 'px');
+    page('随身道具');
+  };
+  $('modal-shop').addEventListener('click', e => {
+    if (current === '随身道具' && e.target === $('modal-shop')) closeAllModals();
+  });
   $('settings').onclick = () => page('设置');
   $('fps-pill').hidden = !state.showFPS;
   $('day').onclick = () => page('手记');
