@@ -22,7 +22,7 @@
 
       <!-- 第1排：等级徽章 + 清爽三大核心资源胶囊 + 设置 -->
       <header class="top-bar">
-        <button class="lv-crest-btn" id="lv-crest-btn" aria-label="等级与好评" title="等级越高，顾客订单越丰盛高赏！">
+        <button class="lv-crest-btn" id="lv-crest-btn" aria-label="等级与好评" title="店铺等级">
 
           <span class="juicy-num" id="ui-lv">1</span>
         </button>
@@ -31,18 +31,18 @@
         <div class="res-group">
           <div class="res-pill" id="pill-stamina" title="去游乐场补充体力">
             <span class="res-art" id="top-bolt-icon"></span>
-            <span class="res-val" id="ui-stamina">45</span>
+            <span class="res-val" id="ui-stamina">24</span>
             <span class="res-plus">+</span>
           </div>
 
           <div class="res-pill" id="pill-coin" title="打开集市总店">
             <span class="res-art" id="top-coin-icon"></span>
-            <span class="res-val" id="ui-coins">40</span>
+            <span class="res-val" id="ui-coins">20</span>
           </div>
 
-          <div class="res-pill" id="pill-diamond" title="红钻商店">
+          <div class="res-pill" id="pill-diamond" title="合成道具">
             <span class="res-art" id="top-gem-icon"></span>
-            <span class="res-val" id="ui-diamonds">2</span>
+            <span class="res-val" id="ui-diamonds">1</span>
             <span class="res-plus">+</span>
           </div>
         </div>
@@ -59,13 +59,22 @@
           <button class="info-i-btn" id="info-codex-btn">i</button>
         </div>
         <div class="info-card-body">
-          <div class="info-desc" id="info-desc">点击消耗体力产出贝壳，两个相同棋子拖拽合成！</div>
+          <div class="info-desc" id="info-desc">点珊瑚捡贝壳</div>
           <div class="info-btns" id="info-btns"></div>
         </div>
       </div>
 
       <!-- 第3排：开放式餐厅吧台 + 3位立体厚涂顾客（支持1~5件丰富组合订单） + 吧台立体摆件 -->
       <section class="customer-bar" id="customer-bar"></section>
+      <div id="shift-bar">
+        <button id="route-open" type="button"><span>海图</span></button>
+        <button id="shift-toggle" type="button" aria-haspopup="dialog">
+          <img id="shift-icon" alt=""><span id="shift-title"></span>
+          <span id="shift-track"><span></span></span><b id="shift-progress"></b><span aria-hidden="true">›</span>
+        </button>
+        <button id="manifest-open" type="button" hidden>配货</button>
+        <button type="button" id="skip-coach" hidden>跳过</button>
+      </div>
       <div class="counter-ledge">
         <span id="fps-pill" class="fps-pill" hidden></span>
         <span id="speech" aria-live="polite"></span>
@@ -85,9 +94,11 @@
     <nav id="nav"></nav>
   </div>
 
+  <section id="modal-route" aria-label="海岛经营地图" hidden></section>
   <div id="drag-ghost"></div>
   <div id="fx-layer"></div>
   <div id="toast-box"></div>
+  <div id="album-note" role="status" hidden></div>
 
   <!-- 弹窗1：无限金币扩容仓库 -->
   <div class="modal-mask" id="modal-warehouse">

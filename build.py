@@ -7,7 +7,7 @@ import json
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
-raw_css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css", "garden.css", "island.css", "coast.css", "scenes.css", "life.css","motion.css"] if (SRC/name).exists())
+raw_css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css", "garden.css", "island.css", "coast.css", "scenes.css", "life.css","motion.css", "market-polish.css", "shift.css", "market-pages.css","playfield.css","counter.css","harbor.css","album.css","arcade-play.css","flight-polish.css"] if (SRC/name).exists())
 
 # 离线版 CSS：将背景图内联为 base64；线上版 CSS：直接使用轻量同源 assets/*.webp
 offline_css = raw_css
@@ -16,10 +16,10 @@ for name in ("wheel-cabinet", "shell-ticket", "lighthouse-sea", "sailboat", "tic
     encoded = base64.b64encode((ROOT / asset).read_bytes()).decode("ascii")
     offline_css = offline_css.replace(asset, "data:image/webp;base64," + encoded)
 
-core_js_files = ["data.js", "audio.js", "art.js", "flight-render.js", "flight-ui.js", "flight.js", "minigames.js", "poker.js", "tickets.js", "lottery.js", "game.js"]
+core_js_files = ["data.js", "shift-rules.js", "audio.js", "art.js", "flight-render.js", "flight-ui.js", "flight.js", "minigames.js", "poker.js", "tickets.js", "lottery.js", "game.js"]
 core_js = "\n\n".join(f"// ===== {name} =====\n" + (SRC / name).read_text(encoding="utf-8") for name in core_js_files if (SRC / name).exists())
 
-core_js = core_js.replace('/* ISLAND */', '\n'.join((SRC/name).read_text() for name in ('garden.js','island.js','story.js','motion.js','table.js')))
+core_js = core_js.replace('/* ISLAND */', '\n'.join((SRC/name).read_text() for name in ('garden.js','island.js','story.js','motion.js','table.js','guests.js','shift-ui.js','harbor.js','manifest.js','route-map.js','album.js')))
 core_js = core_js.replace('/* SEASIDE_GAMES */', (SRC/'seaside-games.js').read_text())
 arcade_keys = sorted(p.stem for p in (ROOT/"assets").glob("*.webp"))
 # 1. 构建线上极速版精灵映射 (直接指向 assets/<key>.webp + 空闲预热街机贴图)

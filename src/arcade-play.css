@@ -1,0 +1,588 @@
+/* Keep all six games, the ticket booth and supplies reachable on a phone. */
+#app-shell .pier {
+  box-sizing: border-box;
+  align-items: center;
+  padding: calc(2.4dvh + env(safe-area-inset-top)) 4vw 2dvh;
+}
+#app-shell .pier .booths {
+  width: min(100%, 620px);
+  gap: clamp(10px, 1.7dvh, 18px) clamp(9px, 3vw, 19px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.arcade-sign {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: #fff9df;
+  background: linear-gradient(110deg, #00444cde, #047477dd);
+  border: 1px solid #bffff2c9;
+  border-radius: 20px;
+  box-shadow: 0 3px 0 #225b60cc;
+  padding: 10px 12px;
+}
+.arcade-sign h2 {
+  margin: 0;
+  font: 900 clamp(16px, 5vw, 24px) system-ui;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.arcade-sign #mg-lobby-cooldown {
+  font: 750 clamp(11px, 3.05vw, 14px) system-ui;
+  text-align: right;
+  color: #fff1c7;
+}
+#app-shell .pier .booths .stall {
+  height: clamp(117px, 20.4dvh, 224px);
+  min-height: 0;
+  border-width: 2px;
+  border-radius: 20px;
+  box-shadow:
+    0 3px #ad623a,
+    0 6px 10px #582e2544;
+}
+#app-shell .pier .stall > img {
+  height: calc(100% - 75px);
+  width: 66%;
+  margin: 0 0 3px;
+  object-fit: contain;
+}
+.pier .stall > small,
+.pier .stall > i {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  left: 5px;
+  margin: 0;
+  color: #fff;
+  letter-spacing: 0;
+  font: 800 clamp(10px, 2.7vw, 13px) system-ui;
+  padding: 3px 7px;
+  background: #062f3fbf;
+  border-radius: 9px;
+}
+.pier .stall > i {
+  left: auto;
+  right: 5px;
+  color: #fff8c8;
+}
+#app-shell .pier .stall.station-relief > small {
+  background: #da5129;
+}
+#app-shell .pier .stall.station-locked > img {
+  filter: saturate(0.52) drop-shadow(0 4px 4px #30484077);
+}
+#app-shell .pier .stall:disabled {
+  filter: saturate(0.52);
+  opacity: 1;
+}
+#app-shell .pier .stall:disabled > small {
+  background: #712d26;
+}
+#app-shell .pier .stall > span {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  align-items: center;
+  padding: 6px 8px;
+  text-align: left;
+  background: linear-gradient(#fffcefff, #ffedcfff);
+}
+#app-shell .pier .stall > span b {
+  grid-column: 1/-1;
+  font: 900 clamp(15px, 4.2vw, 20px) system-ui;
+}
+#app-shell .pier .stall > span em,
+#app-shell .pier .stall > span strong {
+  font: 750 clamp(10px, 2.6vw, 13px) system-ui;
+  white-space: nowrap;
+  margin: 0;
+}
+#app-shell .pier .stall > span strong {
+  display: flex;
+  align-items: center;
+  color: #066c65;
+}
+#app-shell .pier .stall > span strong img {
+  width: 12px;
+  height: 15px;
+  margin-inline: 1px;
+  animation: none;
+  filter: none;
+}
+#app-shell .pier #btn-lottery {
+  width: min(100%, 480px);
+  justify-self: center;
+  border-radius: 17px;
+  border-width: 2px;
+  padding: 5px 10px;
+}
+#app-shell .pier #btn-lottery img {
+  height: clamp(42px, 6.5dvh, 68px);
+  width: auto;
+  margin: 0;
+}
+#app-shell .pier #btn-lottery b {
+  font-size: 15px;
+}
+#app-shell .pier #btn-lottery small {
+  font-size: 11px;
+  margin-top: 1px;
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #app-shell .pier {
+    padding: 7px 10px 10px;
+  }
+  #app-shell .pier .booths {
+    gap: 9px;
+  }
+  .arcade-sign {
+    padding: 6px 10px;
+  }
+  #app-shell .pier .booths .stall {
+    height: clamp(107px, 21.75dvh, 147px);
+  }
+  #app-shell .pier:has(.supply-strip:not([hidden])) .booths .stall {
+    height: clamp(98px, 19dvh, 137px);
+    min-height: 0;
+  }
+  #app-shell .pier .stall > img {
+    height: calc(100% - 59px);
+    margin-bottom: 0;
+  }
+  #app-shell .pier .stall > span {
+    padding: 3px 6px;
+    gap: 0;
+  }
+  #app-shell .pier .stall > span b {
+    font-size: 14px;
+  }
+  #app-shell .pier .stall > span strong img {
+    width: 10px;
+  }
+  #app-shell .pier .stall > span em,
+  #app-shell .pier .stall > span strong {
+    font-size: 10px;
+  }
+  #app-shell .pier #btn-lottery {
+    padding: 2px 6px;
+  }
+  #app-shell .pier #btn-lottery small {
+    font-size: 10px;
+  }
+  #app-shell .pier #btn-lottery img {
+    height: 37px;
+  }
+}
+@media (min-width: 701px), (orientation: landscape) {
+  #app-shell .pier .booths {
+    width: min(92%, 885px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #app-shell .pier .booths .stall {
+    height: clamp(144px, 27.5dvh, 273px);
+  }
+  #app-shell .pier .stall > img {
+    height: calc(100% - 87px);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #app-shell .pier {
+    padding: 7px 7px 9px;
+  }
+  #app-shell .pier .booths {
+    gap: 8px 12px;
+  }
+  #app-shell .pier .booths .stall {
+    height: clamp(72px, 27.5dvh, 137px);
+    border-radius: 13px;
+  }
+  #app-shell .pier .stall > img {
+    height: calc(100% - 34px);
+    margin: 0;
+  }
+  #app-shell .pier .stall > span {
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    padding: 4px 6px;
+  }
+  #app-shell .pier .stall > span b {
+    grid-column: 1;
+    font-size: 13px;
+  }
+  #app-shell .pier .stall > span em {
+    display: none;
+  }
+  #app-shell .pier .stall > span strong {
+    font-size: 11px;
+  }
+  .pier .stall > small,
+  .pier .stall > i {
+    font-size: 10px;
+  }
+  #app-shell .pier #btn-lottery {
+    padding: 3px 9px;
+    justify-content: center;
+  }
+  #app-shell .pier #btn-lottery img {
+    height: 33px;
+  }
+  #app-shell .pier #btn-lottery span {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .arcade-sign {
+    padding: 4px 13px;
+  }
+  .arcade-sign h2 {
+    font-size: 17px;
+  }
+}
+#app-shell #modal-arcade:has(#minigame-stage) .modal-panel {
+  background: radial-gradient(ellipse at 48% 15%, #27555f, #092e40 65%, #10273a);
+}
+#app-shell #modal-arcade:has(#minigame-stage) .modal-header {
+  padding: calc(5px + env(safe-area-inset-top)) 10px 5px;
+  border: none;
+}
+#app-shell #modal-arcade:has(#minigame-stage) #arcade-modal-body {
+  min-height: 0;
+  overflow: hidden;
+  padding: 5px 7px 7px;
+}
+#app-shell #modal-arcade #minigame-stage {
+  height: 100%;
+  max-width: 540px;
+  position: relative;
+  min-height: 0;
+  gap: 6px;
+  align-items: stretch;
+}
+#app-shell #minigame-stage .arcade-canvas-wrap {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  min-height: 0;
+  max-width: 100%;
+}
+#app-shell #minigame-stage canvas {
+  height: auto;
+  width: auto;
+  max-height: 100%;
+  max-width: 100%;
+  aspect-ratio: 390/620;
+  object-fit: fill;
+  box-shadow: 0 4px 12px #03152644;
+}
+#app-shell #minigame-stage .arcade-hud {
+  padding: 2px 7px 1px;
+  flex-shrink: 0;
+}
+#app-shell #minigame-stage .arcade-hud b {
+  font-size: clamp(12px, 3vw, 14px);
+}
+#app-shell #minigame-stage .arcade-reward {
+  font-size: 14px;
+  padding: 4px 8px;
+}
+#app-shell #minigame-stage .arcade-controls {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  justify-content: center;
+  margin: 0 0 2px;
+  flex-shrink: 0;
+}
+#app-shell #minigame-stage .arcade-controls button {
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 14px;
+  font-size: clamp(12px, 3.6vw, 15px);
+  font-weight: 850;
+  padding: 4px clamp(6px, 3vw, 15px);
+  white-space: nowrap;
+}
+#app-shell #minigame-stage .arcade-controls .arcade-action {
+  flex: auto;
+}
+#app-shell #minigame-stage .arcade-controls button:disabled {
+  filter: saturate(0.5);
+  opacity: 0.72;
+}
+#app-shell #minigame-stage .arcade-controls #grill-fire[aria-pressed='true'] {
+  background: linear-gradient(#ffbe6a, #fa7153) !important;
+}
+#app-shell #minigame-stage .arcade-toast {
+  top: 3%;
+  background: #103844f2;
+  max-width: 98%;
+  padding: 6px 12px;
+  text-align: center;
+  white-space: normal;
+  font-size: 13px;
+}
+#app-shell #minigame-stage:is([data-score='bubble'], [data-score='pets']) .arcade-toast {
+  top: auto;
+  bottom: 3%;
+}
+#app-shell #minigame-stage[data-score='pets'] .arcade-toast {
+  bottom: 16%;
+}
+#app-shell #mg-cover:not([hidden]) {
+  position: absolute;
+  display: grid;
+  inset: 0;
+  z-index: 15;
+  place-items: center;
+  overflow: auto;
+  background:
+    linear-gradient(#07324459, #082c40b5),
+    var(--arc-bg, none) center/cover;
+  border-radius: 20px;
+  padding: 10px;
+}
+#app-shell #minigame-stage.on-break #mg-cover {
+  background: #0a243fb8;
+  backdrop-filter: blur(6px);
+}
+.round-card {
+  box-sizing: border-box;
+  padding: 20px 19px 14px;
+  max-width: 310px;
+  width: 96%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  border-radius: 24px;
+  border: 3px solid #ffffe6;
+  background: linear-gradient(#fffce9, #ffe4b3);
+  color: #12494e;
+  box-shadow: 0 8px 24px #02263666;
+}
+.round-card img {
+  width: 112px;
+  height: 100px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 3px #56361744);
+}
+.round-card small {
+  font: 750 13px system-ui;
+  color: #996035;
+}
+.round-card b {
+  font: 900 clamp(18px, 5.4vw, 23px) system-ui;
+}
+.round-card p {
+  font: 650 14px/1.6 system-ui;
+  margin: 0 0 8px;
+  text-align: left;
+}
+.round-card button {
+  width: 90%;
+  border: 0;
+  border-radius: 14px;
+  font: 850 16px system-ui;
+  min-height: 44px;
+  color: white;
+  background: linear-gradient(#15bca2, #068276);
+  box-shadow: 0 3px 0 #0f5b51;
+}
+.round-card button:last-child {
+  min-height: 38px;
+  box-shadow: none;
+  background: none;
+  color: #835523;
+  font-size: 14px;
+}
+.round-outcome {
+  font: 750 14px system-ui;
+  color: #0d7771;
+}
+@media (max-height: 655px) {
+  #app-shell #minigame-stage .arcade-controls button {
+    min-height: 38px;
+    padding: 3px 7px;
+  }
+  .round-card {
+    gap: 5px;
+    padding: 10px 13px 5px;
+  }
+  .round-card img {
+    height: 74px;
+  }
+  .round-card p {
+    font-size: 13px;
+    margin: 0 0 3px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #app-shell:has(#modal-arcade.open #minigame-stage) #nav {
+    display: none;
+  }
+  #app-shell #modal-arcade:has(#minigame-stage) .modal-panel {
+    --controls: min(44vw, 340px);
+    --board: calc(100dvh * 390 / 620);
+    --game: calc(var(--controls) + var(--board) + 14px);
+  }
+  #app-shell #modal-arcade:has(#minigame-stage) .modal-header {
+    position: absolute;
+    z-index: 4;
+    right: calc((100% - var(--game)) / 2);
+    width: var(--controls);
+    top: 0;
+    background: none;
+  }
+  #app-shell #modal-arcade:has(#minigame-stage) #arcade-modal-body {
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+  #app-shell #modal-arcade #minigame-stage {
+    display: grid;
+    grid-template-columns: var(--board) var(--controls);
+    gap: 6px 14px;
+    width: var(--game);
+    max-width: 100%;
+    grid-template-rows: minmax(40px, 1fr) auto auto auto minmax(0, 1fr);
+  }
+  #app-shell #minigame-stage #mg-canvas-wrap {
+    grid-area: 1/1/-1/2;
+    height: 100%;
+    align-self: center;
+  }
+  #app-shell #minigame-stage :is(.arcade-hud, .flight-instruments) {
+    grid-area: 2/2;
+  }
+  #app-shell #minigame-stage .arcade-controls {
+    grid-area: 4/2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #app-shell #minigame-stage .arcade-controls button {
+    font-size: 13px;
+    min-height: 39px;
+  }
+  #app-shell #modal-arcade:has(.waiting #mg-begin) .modal-header {
+    visibility: hidden;
+  }
+  #app-shell .round-card img {
+    display: none;
+  }
+  #app-shell .postcard {
+    padding-top: 20px;
+  }
+  #app-shell .postcard .award {
+    height: 60px;
+  }
+  #app-shell #arcade-modal-body .souvenir {
+    overflow: auto;
+  }
+}
+@media (max-height: 420px) {
+  .postcard .award {
+    display: none;
+  }
+}
+
+.postcard button.arcade-feat {
+  display: block;
+  margin: 6px auto 0;
+  padding: 6px 14px;
+  min-height: 35px;
+  box-shadow: none;
+  background: #ffe498;
+  color: #793b19;
+  border: 1px solid #dcad68;
+}
+#app-shell .arcade-sign #arcade-goals {
+  border: 1px solid #fef9e2;
+  border-radius: 12px;
+  background: linear-gradient(#ffefb8, #ffcf74);
+  box-shadow: 0 2px #ba783c;
+  font: 800 clamp(11px, 3.05vw, 14px) system-ui;
+  white-space: nowrap;
+  color: #6e391f;
+  padding: 6px 9px;
+  min-height: 32px;
+}
+#app-shell .arcade-sign h2 {
+  letter-spacing: 0;
+}
+#app-shell .arcade-sign {
+  padding: 6px 9px;
+}
+#app-shell .arcade-sign #mg-lobby-cooldown {
+  margin-left: auto;
+}
+#app-shell #minigame-stage:is([data-score='bubble'], [data-score='pets']) .arcade-toast {
+  top: 12%;
+  bottom: auto;
+  max-width: 90%;
+  text-wrap: balance;
+}
+body:has(#modal-arcade.open .souvenir) #album-note:not([hidden]) {
+  bottom: auto;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 12px;
+  right: auto;
+}
+@media (max-width: 370px) {
+  #app-shell .arcade-sign h2 {
+    font-size: 15px;
+  }
+  #app-shell .arcade-sign #mg-lobby-cooldown {
+    font-size: 10px;
+  }
+  #app-shell .arcade-sign #arcade-goals {
+    padding: 4px 7px;
+  }
+  #app-shell .arcade-sign {
+    padding: 4px 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #app-shell .arcade-sign {
+    padding: 3px 9px;
+  }
+  #app-shell .arcade-sign #arcade-goals {
+    min-height: 29px;
+    padding: 3px 7px;
+  }
+}
+
+.round-rules {
+  width: 100%;
+  color: #76512f;
+  font: 700 14px/1.5 system-ui;
+}
+.round-rules summary {
+  cursor: pointer;
+  padding: 6px 0;
+  min-height: 34px;
+}
+.round-rules p {
+  padding: 4px 10px 8px;
+  text-align: left;
+  font-weight: 500;
+}
+#app-shell .round-card:has(.round-rules[open]) img {
+  display: none;
+}
+#app-shell .pier .stall > span strong:empty {
+  display: none;
+}
+#app-shell #minigame-stage .arcade-controls #pet-shuffle {
+  font-size: 12px;
+  padding-inline: 7px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #app-shell .pier .stall.station-locked > span em {
+    display: block;
+    font-size: 11px;
+  }
+}

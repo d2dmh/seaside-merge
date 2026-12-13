@@ -3,9 +3,7 @@
   const RANKS = '23456789TJQKA',
     SUITS = 'cdhs',
     N = 6,
-    START = 300,
-    SB = 5,
-    BB = 10;
+    START = 300;
   const cardValue = (c) => RANKS.indexOf(c[0]) + 2;
   const deck = () => SUITS.split('').flatMap((s) => RANKS.split('').map((r) => r + s));
   const shuffle = (a) => {
@@ -214,6 +212,16 @@
   }
   function settle(s) {
     if (s.done) return;
+    // A bet above every other stack is an uncalled return, not a winning side pot.
+    const [high, next] = [...s.seats].sort((a, b) => b.totalBet - a.totalBet);
+    const excess = high.totalBet - next.totalBet;
+    if (excess > 0) {
+      high.chips += excess;
+      high.totalBet -= excess;
+      high.bet = Math.max(0, high.bet - excess);
+      s.pot -= excess;
+      s.uncalled = { seat: s.seats.indexOf(high), amount: excess };
+    }
     const contenders = live(s);
     if (contenders.length === 1) {
       const w = contenders[0];
@@ -266,9 +274,10 @@
     if (toCall) out.push({ type: 'fold' }, { type: 'call', amount: Math.min(toCall, p.chips) });
     else out.push({ type: 'check' });
     const maxTo = p.bet + p.chips;
-    if (maxTo > s.currentBet) {
+    // A short all-in does not reopen raising for a player who already acted.
+    if (maxTo > s.currentBet && (!p.acted || toCall >= s.minRaise)) {
       const minTo = s.currentBet === 0 ? s.bigBlind : s.currentBet + s.minRaise;
-      if (maxTo >= minTo) out.push({ type: 'raise', amount: minTo });
+      if (maxTo > minTo) out.push({ type: 'raise', amount: minTo });
       out.push({ type: 'allin', amount: maxTo });
     }
     return out;
@@ -288,7 +297,7 @@
       put = Math.min(Math.max(0, old - p.bet), p.chips);
     } else if (type === 'raise' || type === 'allin') {
       const target = type === 'allin' ? p.bet + p.chips : Number(a.amount);
-      if (!Number.isFinite(target) || target <= old || target > p.bet + p.chips)
+      if (!Number.isSafeInteger(target) || target <= old || target > p.bet + p.chips)
         throw new Error('invalid raise amount');
       const minTo = old === 0 ? s.bigBlind : old + s.minRaise;
       if (type === 'raise' && target < minTo) throw new Error('raise below minimum');
@@ -303,11 +312,13 @@
     }
     if (p.bet > s.currentBet) {
       const inc = p.bet - s.currentBet;
-      if (inc >= s.minRaise) s.minRaise = inc;
+      if (inc >= s.minRaise) {
+        s.minRaise = inc;
+        s.seats.forEach((x) => {
+          if (x !== p && !x.folded && !x.allIn) x.acted = false;
+        });
+      }
       s.currentBet = p.bet;
-      s.seats.forEach((x) => {
-        if (x !== p && !x.folded && !x.allIn) x.acted = false;
-      });
     }
     p.acted = true;
     s.actedThisStreet.push(i);
@@ -321,32 +332,30 @@
       call = opts.find((x) => x.type === 'call'),
       check = opts.find((x) => x.type === 'check'),
       fold = opts.find((x) => x.type === 'fold');
-    if (check) {
-      if (Math.random() < 0.2) {
-        const raise = opts.find((x) => x.type === 'raise');
-        if (raise && Math.random() < 0.22) return raise;
-      }
-      return check;
-    }
-    const strength = p.cards.reduce((a, c) => a + cardValue(c), 0) / 28,
-      callCost = call ? call.amount : 0,
-      ratio = callCost / Math.max(1, p.chips + callCost);
-    let equity = 0.17 + strength * 0.57 + Math.random() * 0.22;
+    // Only this seat's cards and the public board are visible to the computer.
+    // Cheap calls shouldn't get less attractive as the public pot grows.
+    const [hi, lo] = p.cards.map(cardValue).sort((a, b) => b - a);
+    let strength = (hi + lo) / 36 + (hi === lo ? 0.27 : 0) +
+      (p.cards[0][1] === p.cards[1][1] ? 0.055 : 0) + (hi - lo === 1 ? 0.035 : 0);
     if (s.board.length) {
-      try {
-        const ev = evaluate([...p.cards, ...s.board]);
-        equity = 0.12 + ev.rank * 0.095 + ev.score[0] / 180 + Math.random() * 0.19;
-      } catch (_) {}
+      const ev = evaluate([...p.cards, ...s.board]);
+      const madePair = ev.rank === 1 && (hi === ev.score[0] || lo === ev.score[0]);
+      strength = [0.12, madePair ? 0.40 : 0.19, 0.57, 0.71, 0.79, 0.84, 0.91, 0.96, 1][ev.rank] +
+        (madePair ? ev.score[0] : hi) / 100;
     }
-    if (equity < ratio + 0.11) return fold || call;
+    const cost = call?.amount || 0;
+    const price = cost / Math.max(1, s.pot + cost);
+    const exposure = cost / Math.max(1, p.chips);
+    const read = strength + (Math.random() - 0.5) * 0.2;
+    if (fold && read < 0.08 + price * 0.72 + exposure * 0.29) return fold;
     const raise = opts.find((x) => x.type === 'raise');
-    if (raise && equity > ratio + 0.38 && Math.random() < 0.34) return raise;
-    if (!call && opts.some((x) => x.type === 'allin') && equity > 0.82 && Math.random() < 0.12)
-      return opts.find((x) => x.type === 'allin');
+    const raised = s.currentBet > (s.street === 'preflop' ? s.bigBlind : 0);
+    if (raise && !raised && read > (s.board.length ? 0.45 : 0.58) && Math.random() < 0.37)
+      return raise;
     return call || check || fold;
   }
-  function create(stake=START) {
-    return newHand(1, 0, Array(N).fill(stake));
+  function create(stake = START, dealer = 0) {
+    return newHand(1, dealer, Array(N).fill(stake));
   }
   function next(s) {
     if (!s.done) throw new Error('current hand is not finished');

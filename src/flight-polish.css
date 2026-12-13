@@ -1,0 +1,226 @@
+/* 海隼的装备、波次和技能在画布外。其余项目沿用游乐场外壳。 */
+#app-shell #arcade-modal-title.flight-title {
+  min-width: 0;
+  gap: 6px;
+  font: 850 clamp(14px, 4vw, 17px)/1.2 system-ui;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#app-shell .flight-title time {
+  font-size: 15px;
+  margin-right: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.flight-loadout { display: flex; gap: 4px }
+.flight-loadout span {
+  position: relative;
+  display: inline-flex;
+  box-shadow: 0 1px 3px #031b2f73;
+}
+#app-shell .flight-loadout img {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  rotate: none;
+  border: 1px solid #86c7d4;
+  border-radius: 6px;
+}
+.flight-loadout b {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  background: #ffdc8b;
+  color: #45301c;
+  border-radius: 4px;
+  font: 850 10px/1.1 system-ui;
+  padding-inline: 2px;
+  text-shadow: none;
+}
+#app-shell #minigame-stage[data-score='flight'] .flight-instruments {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: clamp(6px, 2.1vw, 15px);
+  padding: 2px 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#app-shell .flight-instruments .flight-readout { gap: 4px }
+.flight-health > span { letter-spacing: 0 }
+.flight-health .flight-armor i { width: 13px; height: 8px }
+.flight-instruments.critical .flight-armor i:not(.spent) {
+  background: #ff7959;
+  border-color: #ffc8af;
+  box-shadow: 0 0 6px #ff7241b5;
+}
+#app-shell .flight-range .flight-xp {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  align-items: baseline;
+  line-height: 1;
+}
+.flight-xp b { font-size: 13px; color: #ffdf94 }
+.flight-xp em { color: #e4fffe; font: 700 11px/1.1 system-ui }
+#app-shell .flight-range > b { height: 6px; background: #071e35 }
+#app-shell .flight-range [data-progress] {
+  background: linear-gradient(90deg, #24b7bf, #7ef3d3);
+  transition: width .12s;
+}
+#app-shell .flight-range [data-phase] { color: #bce3ef; font-size: 11px; text-align: center; line-height: 1.2 }
+#app-shell .boss-now [data-phase] { color: #ffbc85 }
+.flight-score b i { font-size: 14px }
+#app-shell #flight-surge {
+  --charged: 0%;
+  position: relative;
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+  background: linear-gradient(90deg, #097f81 var(--charged), #0c3549 var(--charged));
+  color: #d4fffa;
+  border: 1px solid #6bbebf;
+  border-radius: 13px;
+  padding: 3px 6px;
+  font: 800 14px/1.25 system-ui;
+  min-height: 44px;
+  min-width: 59px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#flight-surge small { font-size: 10px; margin-top: 2px }
+#app-shell #flight-surge:not(:disabled) {
+  color: #512d0f;
+  background: linear-gradient(#fff4ad, #ffb661);
+  border-color: #fff7d6;
+  box-shadow: 0 2px #93491d, 0 0 12px #f5b64d6b;
+  cursor: pointer;
+}
+#app-shell #flight-surge:not(:disabled):active { translate: 0 2px }
+#app-shell #flight-surge.surging { color: #ffefaa; border-color: #ffda81 }
+#app-shell #minigame-stage[data-score='flight'] #mg-canvas-wrap {
+  touch-action: none;
+  container-type: size;
+  background: #051d3061;
+}
+#app-shell #minigame-stage[data-score='flight'] canvas {
+  width: min(100cqw, 62.9032cqh);
+  height: min(158.9744cqw, 100cqh);
+}
+.flight-standby {
+  position: absolute;
+  z-index: 3;
+  max-width: 90%;
+  padding: 10px 13px;
+  color: #fff3bf;
+  background: #04233ce8;
+  box-shadow: 0 2px 9px #021c34a8;
+  border: 1px solid #ffd18c;
+  border-radius: 13px;
+  text-align: center;
+  text-wrap: balance;
+  font: 750 clamp(12px, 3.5cqw, 15px)/1.45 system-ui;
+  pointer-events: none;
+}
+#app-shell .flight-draft-tactical {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  padding: clamp(4px, 2.5cqw, 14px);
+  gap: clamp(4px, 2cqh, 13px);
+  background: linear-gradient(#04213ebd, #062136e8), var(--air) center/cover;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#app-shell .flight-draft-tactical .flight-draft-head { flex: none; margin: 0 }
+#app-shell .flight-draft-head h3 { font: 850 clamp(16px, 5.2cqw, 23px)/1.3 system-ui; color: #ffeba7 }
+#app-shell .flight-draft-head p { font-size: 12px; color: #d5f3ff }
+#app-shell .flight-draft-tactical button {
+  flex: 0 1 108px;
+  grid-template-columns: clamp(34px, 17cqw, 74px) minmax(0, 1fr) auto;
+  width: 100%;
+  max-width: 450px;
+  gap: clamp(4px, 2.6cqw, 13px);
+  margin: 0;
+  min-height: min-content;
+  height: auto;
+  padding: clamp(5px, 2cqh, 13px);
+  background: linear-gradient(120deg, #195969, #0a2b43 90%);
+  border: 1px solid #77bebe;
+  box-shadow: inset 0 1px #c9fcff40, 0 3px #072134;
+  animation-duration: .22s;
+  animation-delay: calc(.035s * var(--i));
+}
+#app-shell .flight-draft-tactical button img {
+  height: auto;
+  aspect-ratio: 1;
+  max-height: none;
+}
+#app-shell .flight-choice-copy { gap: 4px }
+#app-shell .flight-choice-copy b { color: #fff3bf; font-size: clamp(14px, 4.3cqw, 18px); line-height: 1.2 }
+#app-shell .flight-choice-copy small { font-size: 12px; letter-spacing: 0 }
+#app-shell .flight-choice-copy em { font-size: clamp(11px, 3.2cqw, 14px); font-weight: 600; color: #ebfffe }
+#app-shell .flight-choice-copy .flight-pair {
+  font-size: clamp(10px, 3.1cqw, 13px);
+  color: #a9d8e4;
+  line-height: 1.3;
+}
+#app-shell .flight-choice-copy .flight-pair.fresh { color: #95ffce; font-weight: 800 }
+#app-shell .flight-draft-tactical button strong {
+  color: #d1f9ff;
+  background: #13374c;
+  border: 1px solid #659797;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+#app-shell .flight-draft-tactical button.picked {
+  border-color: #ffdc71;
+  background: #145766;
+  scale: 1.015;
+}
+@container (max-width: 340px) {
+  #app-shell .flight-draft-tactical button {
+    grid-template-columns: min(17cqw, 50px) minmax(0, 1fr);
+  }
+  #app-shell .flight-draft-tactical button strong { display: none }
+}
+@container (max-width: 252px) {
+  #app-shell .flight-draft-tactical button { padding: 4px; gap: 4px }
+  #app-shell .flight-choice-copy { gap: 2px }
+  #app-shell .flight-choice-copy b { font-size: 13px }
+  #app-shell .flight-choice-copy em { font-size: 10.5px }
+}
+@media (max-width: 399px), (max-height: 520px) and (orientation: landscape) {
+  #app-shell #arcade-modal-title.flight-title { gap: 4px; min-height: 22px }
+  #app-shell .flight-title > img { display: none }
+  #app-shell .flight-loadout img { width: 19px; height: 19px }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #app-shell #arcade-modal-title.flight-title { font-size: 14px }
+  #app-shell #arcade-modal-title.flight-title small { display: none }
+  #app-shell #minigame-stage[data-score='flight'] .flight-instruments {
+    grid-template-columns: auto minmax(0,1fr) auto;
+    row-gap: 11px;
+    padding: 4px 2px;
+  }
+  #app-shell #flight-surge {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 39px;
+    gap: 10px;
+  }
+  #app-shell #flight-surge small { margin-top: 0; font-size: 12px }
+  #app-shell #minigame-stage[data-score='flight'] .arcade-controls { grid-template-columns: 1fr 1fr }
+  #app-shell #flight-cashout { grid-column: 1/-1 }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  #app-shell #minigame-stage[data-score='flight'] .arcade-hint { display: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app-shell .flight-draft-tactical button { animation: none }
+  #app-shell .flight-instruments [data-progress] { transition: none }
+}

@@ -1,0 +1,711 @@
+/* Small daily objective strip. It lives inside the cafe, including in split view. */
+#shift-bar {
+  display: flex;
+  position: relative;
+  z-index: 4;
+  flex: 0 0 32px;
+  min-width: 0;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 clamp(5px, 1.9cqw, 12px);
+  background: linear-gradient(#fff9e7, #ffedcb);
+  box-shadow:
+    inset 0 1px #fffceb,
+    inset 0 -1px #c4924f8c;
+}
+#shift-bar button {
+  font: 750 clamp(11px, 3.1cqw, 13px) / 1.2 system-ui;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #174d52;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: left;
+}
+#shift-toggle {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+}
+#shift-toggle img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: none;
+}
+#shift-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#shift-toggle #shift-progress {
+  font: 800 12px system-ui;
+  color: #80421c;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+#shift-toggle span:last-child {
+  font-size: 21px;
+  color: #9a5526;
+}
+#shift-track {
+  min-width: 20px;
+  flex: 1;
+  border-radius: 10px;
+  height: 7px;
+  background: #dacba8;
+  box-shadow: inset 0 1px 2px #78481d4d;
+  overflow: hidden;
+}
+#shift-track span {
+  display: block;
+  width: var(--filled, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(#35bfac, #0b8b82);
+  transition: width 0.22s ease;
+}
+#shift-bar[data-mode='guide'] #shift-track,
+#shift-bar[data-mode='closed'] #shift-track {
+  display: none;
+}
+#shift-bar #skip-coach {
+  color: #92551a;
+  border-left: 1px solid #d3a47580;
+  text-align: center;
+  min-width: 43px;
+}
+#shift-bar[data-mode='rush'] {
+  background: linear-gradient(#ffefb9, #ffcf6e);
+}
+#shift-bar[data-mode='rush'] #shift-track span {
+  background: linear-gradient(#f4863c, #bb4f21);
+}
+#app-shell .order-card.rush-seat {
+  box-shadow:
+    inset 0 0 0 3px #ffda60,
+    0 2px 7px #883200;
+}
+#app-shell .order-card.rush-seat .order-value {
+  background: #ffdf75;
+}
+#app-shell .coach-mark {
+  outline: 3px solid #fff5a3;
+  outline-offset: -3px;
+  box-shadow:
+    inset 0 0 0 4px #f39825,
+    0 0 8px #fff9a1;
+}
+#app-shell .coach-mark:after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px #ffac2a;
+  pointer-events: none;
+}
+body:not(.eco) #app-shell .coach-mark:after {
+  animation: guide-glow 1.25s ease-in-out infinite alternate;
+}
+@keyframes guide-glow {
+  from {
+    box-shadow:
+      0 0 0 1px #ffe59b,
+      inset 0 0 5px #fff2a4;
+  }
+  to {
+    box-shadow:
+      0 0 0 3px #f69d16,
+      inset 0 0 15px #ffe88b;
+  }
+}
+#app-shell .cafe-header-scene[data-phase='sunset'] .scene-vignette {
+  background: linear-gradient(#ffd9a129, #ff99742b);
+}
+#app-shell .cafe-header-scene[data-phase='night'] .scene-vignette {
+  background: linear-gradient(#2234795e, #593c6338);
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #shift-bar {
+    flex-basis: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app-shell .coach-mark:after,
+  #shift-track span {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* Order pad with daily totals, story and seven completed days. */
+#modal-shop[data-page='手记'] .modal-panel {
+  width: min(436px, 100%);
+  min-height: 0;
+  max-height: 92dvh;
+  background: #fff8e6;
+  border-color: #ffebbe;
+}
+#modal-shop[data-page='手记'] #shop-modal-body {
+  padding: 0 13px 14px;
+  min-height: 0;
+  flex: 0 1 auto;
+  font-variant-numeric: tabular-nums;
+}
+.ledger-nav {
+  display: flex;
+  gap: 5px;
+  padding: 10px 0;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #fff8e6;
+}
+.ledger-nav > div {
+  flex: 1;
+}
+#modal-shop .ledger-nav button,
+.vista-options button,
+.vista-card button {
+  border-radius: 11px;
+  font: 750 13px system-ui;
+  padding: 8px 10px;
+  background: #f8eace;
+  color: #744d2d;
+  border: 0;
+  min-height: 36px;
+  cursor: pointer;
+}
+#modal-shop .ledger-nav button {
+  width: 100%;
+  white-space: nowrap;
+}
+#modal-shop .ledger-nav .selected button,
+.vista-card button {
+  background: #126e69;
+  color: #fff9e6;
+  box-shadow: 0 2px #064d4c;
+}
+#modal-shop .daily-ledger {
+  padding: 0;
+  color: #285154;
+  font: 650 13px/1.5 system-ui;
+}
+.daily-ledger > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  gap: 10px;
+  min-height: 102px;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 1px #b3783644;
+  text-shadow: 0 2px 5px #081f35;
+}
+.daily-ledger header small {
+  font: 700 12px system-ui;
+}
+.daily-ledger h3 {
+  font: 900 23px/1.45 system-ui;
+  margin: 0;
+}
+.ledger-grade {
+  display: grid;
+  justify-items: center;
+  padding: 7px 12px;
+  color: #ffe5a0;
+  background: #114b54e8;
+  border: 1px solid #fff2b4;
+  box-shadow: 0 2px 4px #042c4599;
+  border-radius: 14px;
+}
+.ledger-grade b {
+  font:
+    900 31px/1.08 Georgia,
+    serif;
+}
+.ledger-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 2px;
+  padding: 13px 0 12px;
+  text-align: center;
+}
+.ledger-totals > div:not(:nth-child(3n)) {
+  border-right: 1px solid #e7cca6;
+}
+.ledger-totals small,
+.ledger-totals b {
+  display: block;
+}
+.ledger-totals b {
+  font: 850 clamp(15px, 4.1vw, 18px) / 1.45 system-ui;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ledger-totals small,
+.ledger-history small {
+  color: #805e3c;
+  font-size: 12px;
+}
+.ledger-goals {
+  margin: 0;
+  padding: 7px 10px;
+  list-style: none;
+  background: #fffefa;
+  border: 1px solid #e7d6b7;
+  border-radius: 14px;
+}
+.ledger-goals li {
+  display: grid;
+  grid-template-columns: 47px 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+}
+.ledger-goals li + li {
+  border-top: 1px dashed #ead7ab;
+}
+.ledger-goals li span {
+  font-size: 11px;
+  color: #724b1d;
+  background: #faedd2;
+  text-align: center;
+  border-radius: 6px;
+  padding: 4px 0;
+}
+.ledger-goals em,
+.ledger-history em {
+  font-style: normal;
+  white-space: nowrap;
+}
+.ledger-goals strong {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  color: #90551d;
+  min-width: 46px;
+}
+.ledger-goals img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+.ledger-goals .fulfilled span {
+  background: #c6efe1;
+  color: #09615b;
+}
+.ledger-goals .fulfilled em {
+  color: #087560;
+}
+.ledger-goals .fulfilled em:before {
+  content: '✓ ';
+}
+.ledger-bonus,
+.ledger-lights > div:first-child,
+.vista-options {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.ledger-bonus {
+  font-size: 12px;
+  padding: 9px 1px;
+  color: #805935;
+}
+.ledger-bonus b {
+  color: #99551b;
+}
+.ledger-lights {
+  padding: 10px 12px 12px;
+  background: #17545d;
+  color: #fff5d8;
+  border-radius: 13px;
+}
+.ledger-lights small {
+  color: #cfebe3;
+  font-size: 11px;
+}
+.light-steps {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+.light-steps i {
+  height: 7px;
+  background: #42777e;
+  box-shadow: inset 0 1px 2px #08374e;
+  border-radius: 5px;
+}
+.light-steps .lit,
+.light-steps .pending {
+  background: #ffda6e;
+  box-shadow: 0 0 5px #ffcb6077;
+}
+.light-steps .pending {
+  background: repeating-linear-gradient(-45deg, #ffdd85 0 4px, #e7a534 4px 8px);
+}
+.ledger-weather {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  min-height: 42px;
+}
+.ledger-weather img {
+  width: 31px;
+  height: 30px;
+  object-fit: contain;
+}
+.ledger-acts {
+  display: flex;
+  gap: 6px;
+}
+#modal-shop .ledger-acts button {
+  flex: 1;
+  margin: 0;
+  min-height: 43px;
+  font-size: 13px;
+}
+#modal-shop .ledger-acts button:first-child {
+  flex: 1.6;
+}
+#modal-shop .ledger-acts button + button {
+  background: #f5e4c3;
+  color: #774a29;
+}
+.ledger-fine,
+.early-close {
+  background: #ffe8bc;
+  color: #744616;
+  font-size: 12px;
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 8px;
+}
+#modal-shop .ledger-help {
+  padding: 12px 3px 0;
+  font-size: 12px;
+  color: #745839;
+}
+.ledger-help summary {
+  cursor: pointer;
+}
+.ledger-help div {
+  margin-top: 6px;
+}
+.ledger-history article {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid #e6cfaa;
+  padding: 12px 0;
+}
+.ledger-history article strong {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  color: #ffebae;
+  background: #17545d;
+  border-radius: 10px;
+  font:
+    900 21px Georgia,
+    serif;
+}
+.ledger-history section {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.ledger-history em {
+  color: #965522;
+}
+.ledger-history > small {
+  display: block;
+  margin-top: 12px;
+}
+.vista-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+  max-width: 960px;
+  margin: auto;
+}
+.vista-options {
+  margin: 0 auto 12px;
+  max-width: 960px;
+}
+.vista-card {
+  overflow: hidden;
+  border-radius: 15px;
+  background: #fffdf4;
+  box-shadow: 0 2px 3px #855c2c30;
+}
+.vista-card > img {
+  width: 100%;
+  height: clamp(78px, 30vw, 164px);
+  display: block;
+  object-fit: cover;
+}
+.vista-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+}
+.vista-card b,
+.vista-card small {
+  display: block;
+}
+.vista-card small,
+.vista-options small {
+  color: #85552e;
+  margin-top: 3px;
+}
+.vista-card span {
+  color: #136460;
+  font-size: 12px;
+}
+@media (max-width: 360px), (max-height: 670px) {
+  #modal-shop[data-page='手记'] #shop-modal-body {
+    padding-inline: 9px;
+  }
+  .daily-ledger > header {
+    padding: 10px 13px;
+    min-height: 72px;
+  }
+  .ledger-grade {
+    padding: 4px 8px;
+  }
+  .ledger-totals {
+    padding: 8px 0;
+    gap: 5px;
+  }
+  .ledger-goals {
+    padding: 4px 7px;
+  }
+  .ledger-goals li {
+    font-size: 12px;
+    gap: 4px;
+    grid-template-columns: 40px 1fr auto auto;
+  }
+  #modal-shop .ledger-acts button {
+    padding-inline: 6px;
+  }
+  .ledger-nav {
+    padding: 7px 0;
+  }
+  #modal-shop .ledger-nav button {
+    padding: 5px;
+  }
+}
+
+.booths.empty-shop #btn-lottery {
+  order: 1;
+}
+.booths .supply-strip:not([hidden]) {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 5px;
+  width: min(100%, 510px);
+  justify-self: center;
+}
+.booths .supply-strip button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 2px;
+  border-radius: 17px;
+  font-size: clamp(12px, 3.5vw, 15px);
+  font-weight: 800;
+  border: 2px solid #fff4bd;
+  background: linear-gradient(#fffde1, #ffdfa4);
+}
+.booths .supply-strip img {
+  width: clamp(22px, 6vw, 32px);
+  height: auto;
+  max-height: 34px;
+  object-fit: contain;
+}
+
+/* Night ends at the cottage. Leave the paths and buildings interactive. */
+.night-receipt {
+  position: absolute;
+  z-index: 4;
+  top: calc(48px + env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  width: min(92%, 366px);
+}
+#app-shell .garden .night-receipt button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  padding: 7px 11px 7px 8px;
+  border-radius: 21px;
+  border: 1.5px solid #ffe0a1;
+  color: #fff7dc;
+  background: linear-gradient(125deg, #103854f2, #11525aeb);
+  box-shadow:
+    0 3px 0 #2e2132a6,
+    0 8px 16px #04234233;
+  cursor: pointer;
+  font: 700 13px/1.4 system-ui;
+  text-align: left;
+}
+.night-receipt strong {
+  display: grid;
+  place-items: center;
+  min-width: 37px;
+  height: 37px;
+  background: linear-gradient(#ffefa5, #ffbd56);
+  color: #804119;
+  border: 2px solid #fff7d4;
+  border-radius: 50%;
+  font:
+    bold 25px/1 Georgia,
+    serif;
+  box-shadow: inset 0 0 0 2px #e39a3b;
+}
+.night-receipt small {
+  display: block;
+  color: #c7ede8;
+  font: 600 12px/1.5 system-ui;
+}
+.night-receipt em {
+  font-style: normal;
+  margin-left: auto;
+  color: #ffe39d;
+  white-space: nowrap;
+}
+#app-shell .dusk .map-inner button:nth-child(2) span {
+  filter: drop-shadow(0 0 6px #ffd46b) drop-shadow(0 2px 2px #5b2818);
+  color: #753417;
+}
+#app-shell .dusk .map-inner button:nth-child(2) small {
+  color: #713400;
+}
+#app-shell .moon .house-bar button:first-child:not(:last-child) {
+  background: linear-gradient(#fff3b4, #ffc96c);
+  color: #63390f;
+}
+#app-shell .moon .house-piece[data-piece='0'] img {
+  filter: drop-shadow(0 0 7px #ffd482ba);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .night-receipt {
+    left: 12px;
+    translate: none;
+    width: min(25vw, 220px);
+  }
+  #app-shell .garden .night-receipt button {
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .night-receipt span {
+    flex: 1;
+  }
+  .night-receipt em {
+    width: 100%;
+    text-align: center;
+  }
+}
+@media (max-width: 360px) {
+  #app-shell .garden .night-receipt button {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #app-shell .dusk .map-inner button:nth-child(2) span {
+    padding-inline: 11px;
+  }
+  #app-shell .moon .house-bar button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+#app-shell .order-card .order-value .wait.soon {
+  background: linear-gradient(#ffa84e, #f79538);
+  color: #512806;
+}
+#app-shell .order-card.particular:before {
+  background: linear-gradient(#743868, #51294d);
+  color: #fff4d7;
+  box-shadow: inset 0 0 0 1px #ffc5a7;
+}
+#shift-bar[data-mode='guest'] {
+  background: linear-gradient(#ffede5, #ffd8bc);
+}
+#shift-bar[data-mode='guest'] #shift-title {
+  color: #6c2d4f;
+}
+#shift-bar[data-mode='guest'] #shift-track {
+  display: none;
+}
+#shift-bar[data-mode='guest'] #shift-icon {
+  width: 30px;
+  height: 30px;
+}
+.request-note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 9px;
+  background: #ffe8d0;
+  border-radius: 14px;
+  margin: 0 0 8px;
+  color: #603044;
+}
+#modal-shop .request-note > img {
+  width: 56px;
+  height: 60px;
+  object-fit: contain;
+}
+#modal-shop .request-note p {
+  font-size: 13px;
+  margin: 3px 0;
+  color: #4f3430;
+}
+#modal-shop .request-note small {
+  display: block;
+  font-size: 11px;
+  color: #75553c;
+}
+.ledger-guest {
+  padding-bottom: 8px;
+  color: #773c61;
+  font-weight: 700;
+}
+.night-advice {
+  padding: 0 0 10px;
+  color: #14635b;
+  font: 650 12px/1.6 system-ui;
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  #app-shell .pier:has(.supply-strip:not([hidden])) {
+    padding-top: 4dvh;
+  }
+  #app-shell .pier:has(.supply-strip:not([hidden])) .booths .stall {
+    min-height: clamp(98px, 17.8dvh, 114px);
+  }
+  .pier:has(.supply-strip:not([hidden])) .stall img {
+    height: 48px;
+  }
+}

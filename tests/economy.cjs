@@ -58,7 +58,10 @@ for (const lv of [1, 2, 5, 10, 15, 20, 30]) {
 const s = fresh();
 game.inject(s);
 assert.equal(game.blueGoods.length, 21);
-assert.equal(d.PERMANENT_TALENTS.length, 23);
+assert.equal(d.PERMANENT_TALENTS.length, 14);
+assert.equal(d.TALENT_EFFECTS.length, 23);
+assert.equal(d.trackFor.irrigate, 'farm_time');
+assert.equal(d.trackFor.pearls, 'harvest');
 let total = 0,
   red = 0;
 for (const [i, t] of game.blueGoods.entries()) {
@@ -112,7 +115,16 @@ assert.equal(game.expeditionMinutes(), 10);
 assert.equal(game.expeditionGold(), 58);
 s.blue = 0;
 const o = { vip: true, reqs: [{ level: 5 }], customerId: 'test', coins: 100 };
-assert.equal(game.patience(o), d.getOrderPatienceSeconds(o.reqs, true) + 160);
+const baseWait = d.getOrderPatienceSeconds(o.reqs, true);
+assert(game.patience(o)>baseWait+15 && game.patience(o)<=baseWait+70);
+assert.equal(d.orderXP([{level:4}]),17);
+assert.equal(d.getOrderItemValue(4),17);
+for(let lv=3;lv<=12;lv++) {
+  assert(d.orderXP([{level:lv}])>d.orderXP([{level:lv-1}]));
+  assert(d.getOrderItemValue(lv)>d.getOrderItemValue(lv-1));
+}
+for(let lv=7;lv<=12;lv++) for(let chain=0;chain<9;chain++)
+  assert(d.getOrderItemValue(lv,chain)>=2*d.getOrderItemValue(lv-1,chain));
 for (let i = 0; i < 100; i++) game.complete(o, 100, true);
 assert.equal(s.blue, 0);
 assert.equal(s.diamonds, 99);
@@ -245,7 +257,7 @@ assert(game.generateOrder(ratingState, 0, 'shell').coins > original);
 
 const skills = fresh();
 game.inject(skills);
-skills.talents = { substitute: 1, reroll: 2, irrigate: 1, shortbreak: 5 };
+skills.talents = { substitute: 1, reroll: 2, farm_time: 1, shortbreak: 5 };
 assert.equal(game.restSeconds(), 60);
 skills.talents.shortbreak=10;
 assert.equal(game.restSeconds(),30);

@@ -521,28 +521,28 @@ html, body {
 
 /* 新客人从远处小步欢快走近吧台动画 */
 .order-card.entering .cust-avatar {
-  animation: custWalkIn 0.68s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+  animation: custWalkIn 0.24s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
 }
 .order-card.entering .order-tray {
-  animation: trayPopIn 0.52s cubic-bezier(0.25, 1.4, 0.4, 1) forwards;
+  animation: trayPopIn 0.2s cubic-bezier(0.25, 1.4, 0.4, 1) forwards;
 }
 
 /* 客人拿到东西后：先开心雀跃庆祝，随后转身小步离开！ */
 .order-card.celebrating .cust-avatar {
-  animation: custHappyCelebrate 0.65s ease-in-out infinite;
+  animation: custHappyCelebrate 0.27s ease-in-out;
 }
 .order-card.leaving {
   pointer-events: none;
 }
 .order-card.leaving .cust-avatar {
-  animation: custWalkAway 0.52s cubic-bezier(0.4, 0, 0.75, 0.6) forwards;
+  animation: custWalkAway 0.17s cubic-bezier(0.4, 0, 0.75, 0.6) forwards;
 }
 .order-card.leaving .order-tray,
 .order-card.leaving .reward-stack,
 .order-card.leaving .serve-btn {
   opacity: 0;
   transform: scale(0.75) translateY(8px);
-  transition: all 0.32s ease-in;
+  transition: all 0.16s ease-in;
 }
 
 .cust-sp-img {

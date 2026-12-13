@@ -628,10 +628,6 @@
   background-size: 100% 100%;
   overflow: hidden;
 }
-.cottage.moon {
-  background-color: #56689d;
-  background-blend-mode: multiply;
-}
 .house-floor {
   position: absolute;
   top: 33%;
@@ -830,10 +826,6 @@
     background-size: 100% 100%;
     z-index: 0;
   }
-}
-.baymap.dusk .map-inner {
-  background-color: #7788ac;
-  background-blend-mode: multiply;
 }
 #app-shell .map-inner button {
   position: absolute;
@@ -2221,3 +2213,44 @@ body.eco .sky-point.beacon:before {
 #app-shell .flight-choice-copy em{color:#d0eded}
 #app-shell .flight-draft-tactical button.picked{border-color:#ffcc7d;box-shadow:0 0 16px #ffbe6366}
 @media(max-height:580px){#app-shell .modal-arcade .arcade-hint{display:none}#app-shell .flight-instruments{padding:1px 6px}.modal-arcade #arcade-modal-title img{height:22px}}
+
+/* Shared market navigation. Keep categories separate from the purchase action. */
+#app-shell .scene-page #shop-modal-body > .market-tabs button {
+  flex-direction: row;
+  gap: 5px;
+  font-size: clamp(12px, 3.35vw, 14px);
+}
+#app-shell .scene-page #shop-modal-body > .market-tabs img {
+  width: 26px;
+  height: 26px;
+}
+.market-switch, .bag-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  gap: 6px;
+}
+#app-shell .market-switch button, #app-shell .bag-links button {
+  background: #fffdf4;
+  border: 1px solid #e5c9a0;
+  border-radius: 12px;
+  color: #805635;
+  font: 700 13px system-ui;
+  padding: 9px 13px;
+  min-height: 38px;
+}
+#app-shell .market-switch button { flex: 1; max-width: 175px }
+#app-shell .market-switch button.chosen { background: #116d65; color: #fff8df; border-color: #116d65 }
+#modal-shop .detail p { line-height: 1.6 }
+#modal-shop .detail p b { display: inline-block; margin-top: 8px; color: #93591b }
+#modal-shop .detail button { min-height: 40px; padding: 7px 10px }
+#modal-shop .detail > button:not(:only-of-type):first-of-type {
+  background: #f5e4bd;
+  color: #70461e;
+}
+#modal-shop .use-pair { display: flex; justify-content: center; gap: 3px }
+#modal-shop .is-row .use-pair { flex-direction: column }
+
+.talent-note { margin: 4px auto 10px; color: #7a5031; text-align: center; font-size: 12px }
+#app-shell .talent-list article { overflow-wrap: anywhere }

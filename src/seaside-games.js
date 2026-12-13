@@ -1,441 +1,571 @@
-// 海滨游乐场新增游戏片段。由 minigames.js 闭包内调用，依赖 stage/drawSprite/point/
-// rounded/bg/play/later/$/clamp/rafId/cleanupFn 等现有私有工具。
+// 海滨游乐场。沿用 stage 的暂停时钟、音效、关卡和体力结算。
+const seasideDuration = 38000;
+function memoryRules(level) {
+  const tier = Math.floor((level - 1) / 2);
+  return {
+    count: Math.min(6, 4 + tier),
+    goal: Math.min(8, 5 + tier),
+    // Keep a readable gap between flashes, including repeated taps on one pad.
+    beat: Math.max(380, 560 - (level - 1) * 26),
+  };
+}
+
 function memoryGame(level, game) {
+  const { count, goal, beat } = memoryRules(level);
   const s = stage(
-    '跟着亮光依次点选，点错扣 2 秒，保留已得珍珠。',
+    '记住顺序。第 3 轮起可选倒序，全对多得一颗。',
     game,
     level,
     '⚡ +0',
-    '珍珠记忆 · 顺序挑战',
+    '珍珠记忆 · 完成 ' + goal + ' 轮',
     '观察亮起顺序',
-    '<button class="arcade-action" id="memory-cash">🫧 结算带走 (⚡ +0)</button>',
+    '<button class="arcade-action" id="memory-cash">收下珍珠</button>' +
+      '<button class="arcade-exit" id="memory-replay">重播 ×1</button>',
   );
-  const { canvas, ctx, stat, setReward, finish, toast } = s;
-  const icons = Array.from({ length: 6 }, (_, i) => 'reef' + i);
-  const goal = Math.min(8, 5 + Math.floor((level - 1) / 2));
-  let flashAt = 0,
-    flashDuration = 350,
-    wrong = false,
-    shown = 0,
-    lastPad = 0;
-  icons.forEach((key) => drawSprite(ctx, key, -500, -500, 1, 1));
-  const count = Math.min(6, 4 + Math.floor((level - 1) / 2));
-  const pads = Array.from({ length: count }, (_, i) => {
-    const cols = count === 4 ? 2 : 3,
-      w = count === 4 ? 116 : 98,
-      h = w,
-      gap = count === 4 ? 26 : 15,
-      x =
-        195 -
-        (Math.min(cols, count - Math.floor(i / cols) * cols) * (w + gap) - gap) / 2 +
-        (i % cols) * (w + gap),
-      y = 174 + Math.floor(i / cols) * 154;
-    return { x, y, w, h, key: icons[i], phase: 0 };
+  const {canvas, ctx, stat, setReward, finish, toast} = s;
+  const replay = $('memory-replay'), cash = $('memory-cash');
+  const pads = Array.from({length:count}, (_, i) => {
+    const cols = count === 4 ? 2 : 3;
+    const row = Math.floor(i / cols), columns = Math.min(cols, count - row * cols);
+    return {
+      x: 195 + (i % cols - (columns - 1) / 2) * (cols === 2 ? 151 : 119),
+      y: 220 + row * 151,
+      radius: cols === 2 ? 59 : 50,
+      key: 'reef' + i,
+    };
   });
-  const timeMax = Math.max(30, 38 - (level - 1) * 1.2);
-  let left = timeMax,
-    score = 0,
-    seq = [],
-    input = 0,
-    mode = 'show',
-    flash = -1,
-    flashUntil = 0,
-    running = true;
-  let last = performance.now(),
-    round = 0;
-  const btn = $('memory-cash');
-  const stamina = (n) => GAME_DATA.progressReward(n,goal);
-  function hud() {
-    const v = stamina(score);
-    setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
-    stat.textContent = `珍珠 ${score} 颗 · ${left.toFixed(1)}s`;
-    if (btn && btn.textContent !== '收下珍珠') btn.textContent = '收下珍珠';
+  for (const pad of pads) drawSprite(ctx, pad.key, -500, -500, 1, 1);
+
+  const seq = [];
+  let end = s.now() + seasideDuration, score = 0, input = 0, shown = 0;
+  let mode = 'show', running = true, protection = true, replayLeft = true, mistakes = 0;
+  let flash = -1, flashAt = 0, flashDuration = 0, lastPad = 0;
+  let reverse = false, perfect = true, extra = 0;
+  const bonusRound = () => score >= 2 && score % 2 === 0;
+  const canChoose = () => bonusRound() && !input && perfect && (mode === 'show' || mode === 'input');
+  const expected = () => seq[reverse ? seq.length-1-input : input];
+  const stamina = () => GAME_DATA.progressReward(score + extra, goal);
+  function hud(now) {
+    const label = score + '/' + goal + ' 轮 · ' + (score+extra) + ' 颗 · ' + (Math.max(0, end-now)/1000).toFixed(1) + 's';
+    if (stat.textContent !== label) stat.textContent = label;
+    const disabled = mode !== 'input' || !replayLeft;
+    if (replay.disabled !== disabled) replay.disabled = disabled;
   }
-  function startRound(retry = false) {
-    round++;
-    shown = 0;
-    wrong = false;
-    if (!retry) seq.push(Math.floor(Math.random() * count));
-    input = 0;
+  function settle(timeout) {
+    if (!running || s.done() || s.paused()) return;
+    if (!timeout && !score) return toast('先完成一轮');
+    running = false;
+    const win = score >= goal;
+    const detail = extra ? '倒序加赏 ' + extra + ' 颗' : mistakes ? '失误 ' + mistakes + ' 次' : score ? '全对' : '';
+    finish(win, score + ' 轮'+(detail?' · '+detail:''),
+      stamina(), game.key, level + Number(win), score, {manualExit:!timeout, mistakes, goal, extra});
+  }
+  function active() {
+    if (!running || s.done()) return false;
+    if (s.now() < end) return true;
+    settle(true);
+    return false;
+  }
+  function light(i, ms) {
+    flash = i;
+    flashAt = s.now();
+    flashDuration = ms;
+  }
+  function demonstrate() {
+    if (!active()) return;
     mode = 'show';
+    input = shown = 0;
     flash = -1;
-    const delay = Math.max(260, 460 - (level - 1) * 16);
-    seq.forEach((p, i) =>
-      later(
-        () => {
-          if (!running || s.done() || mode !== 'show') return;
-          flash = p;
-          flashUntil = performance.now() + delay * 0.72;
-          flashAt = performance.now();
-          flashDuration = delay * 0.72;
-          shown = i + 1;
-          play('cue', 'star', p + 1);
-        },
-        420 + i * delay,
-      ),
-    );
-    later(
-      () => {
-        if (running && !s.done() && mode === 'show') {
-          mode = 'input';
-          flash = -1;
-          play('playTubeDone');
-        }
-      },
-      420 + seq.length * delay,
-    );
+    // Chain the flashes instead of dispatching several unseen notes together
+    // after a slow frame. The same clock stops both the countdown and the notes.
+    function note() {
+      if (!active() || mode !== 'show') return;
+      if (shown === seq.length) {
+        mode = 'input';
+        flash = -1;
+        play('playTubeDone');
+        hud(s.now());
+        return;
+      }
+      const pad = seq[shown++];
+      light(pad, beat * .7);
+      play('cue', 'star', pad + 1);
+      later(note, beat);
+    }
+    hud(s.now());
+    later(note, 300);
   }
-  function settle(timeout = false) {
-    if (!running || s.done()) return;
-    if (!score && !timeout) {
-      toast('先完成一轮记忆再结算吧');
+  function nextRound() {
+    if (!active()) return;
+    reverse = false;
+    perfect = true;
+    // Four-round phrases grow 2–5, then 4–7 notes. After the goal, keep
+    // progressively longer challenges without ever giving points for waiting.
+    if (score % 4 === 0) seq.length = 0;
+    const length = Math.min(9, 2 + 2 * Math.floor(score / 4) + score % 4);
+    while (seq.length < length) {
+      const last = seq.at(-1);
+      const choices = pads.map((_,i)=>i).filter(i =>
+        !(i === last && (count === 4 || seq.at(-2) === last)) &&
+        !(bonusRound() && seq.length === length-1 && i === seq[0]));
+      seq.push(choices[Math.floor(Math.random()*choices.length)]);
+    }
+    demonstrate();
+  }
+  replay.onclick = () => {
+    if (s.paused() || !active() || mode !== 'input' || !replayLeft) return;
+    replayLeft = false;
+    replay.textContent = '已重播';
+    demonstrate();
+  };
+  cash.onclick = () => settle(s.now() >= end);
+  function down(e) {
+    if (s.paused() || !active() || e.isPrimary === false) return;
+    const p = point(canvas,e);
+    if (canChoose() && p.x >= 55 && p.x <= 335 && p.y >= 545 && p.y <= 604) {
+      reverse = !reverse;
+      play('cue','star',reverse ? 6 : 2);
       return;
     }
-    running = false;
-    finish(
-      score >= Math.min(8, 5 + Math.floor((level - 1) / 2)),
-      timeout ? `时间到！完成 ${score} 轮珍珠记忆` : `收好 ${score} 轮珍珠记忆`,
-      stamina(score),
-      'memory',
-      level + Number(score >= Math.min(8, 5 + Math.floor((level - 1) / 2))),
-      score,
-      { manualExit: !timeout },
-    );
-  }
-  if (btn) btn.onclick = () => settle(false);
-  function down(e) {
-    if (!running || mode !== 'input' || s.done()) return;
-    const p = point(canvas, e),
-      i = pads.findIndex((a) => p.x >= a.x && p.x <= a.x + a.w && p.y >= a.y && p.y <= a.y + a.h);
+    if (mode !== 'input') return;
+    const i = pads.findIndex(a => Math.abs(p.x-a.x) <= a.radius+5 && Math.abs(p.y-a.y) <= a.radius+5);
     if (i < 0) return;
-    flash = i;
-    flashUntil = performance.now() + 190;
-    lastPad = i;
-    flashAt = performance.now();
-    flashDuration = 190;
-    if (i === seq[input]) {
-      play('cue', 'star', i + 1);
-      input++;
-      if (input === seq.length) {
-        score++;
-        mode = 'pause';
-        play('playDiamond');
-
-        later(() => {
-          if (running && !s.done()) startRound();
-        }, 760);
-      }
-    } else {
-      wrong = true;
-      left = Math.max(0, left - 2);
-      flashUntil = performance.now() + 600;
-      mode = 'pause';
+    if (i !== expected()) {
+      mistakes++;
+      perfect=false;
+      const protectedTap = protection;
+      protection = false;
+      mode = protectedTap ? 'save' : 'retry';
+      light(i, 430);
       play('playError');
+      if (!protectedTap) end -= 1000;
+      if (!active()) return;
       later(() => {
-        if (running && !s.done()) {
-          round--;
-          startRound(true);
-        }
-      }, 1100);
+        if (!active()) return;
+        if (!protectedTap) return demonstrate();
+        flash = -1;
+        mode = 'input';
+        hud(s.now());
+      }, 520);
+    } else {
+      lastPad = i;
+      light(i, 190);
+      play('cue', 'star', i+1);
+      if (++input === seq.length) {
+        if (reverse && perfect) extra++;
+        score++;
+        mode = 'won';
+        setReward('⚡ +' + GAME.arcadePayout(game.key, stamina()));
+        if (score === goal) play('cue', 'full');
+        else play('playDiamond');
+        later(nextRound, 500);
+      }
     }
-    hud();
+    hud(s.now());
   }
-  canvas.addEventListener('pointerdown', down);
-  cleanupFn = () => canvas.removeEventListener('pointerdown', down);
+  canvas.addEventListener('pointerdown',down);
+  cleanupFn = () => {
+    running = false;
+    canvas.removeEventListener('pointerdown',down);
+    replay.onclick = cash.onclick = null;
+  };
   function draw(now) {
-    if (!running || s.done()) return;
-    left = Math.max(0, left - (now - last) / 1000);
-    last = now;
-    if (flash >= 0 && now > flashUntil) flash = -1;
-    hud();
-    bg(ctx, '#8ee4df', '#147a91');
-    drawSprite(ctx, 'lagoon', 0, 0, 390, 620);
+    if (!active()) return;
+    const wrong = mode === 'save' || mode === 'retry';
+    if (now > flashAt + flashDuration) flash = -1;
+    hud(now);
+    if (!drawSprite(ctx, 'lagoon', 0, 0, 390, 620)) bg(ctx, '#8ee4df', '#147a91');
     const t = now / 1000;
-    for (let i = 0; i < 27; i++) {
-      const x = ((i * 113) % 390) + Math.sin(t + i) * 6,
-        y = 620 - ((t * (24 + (i % 8)) + i * 41) % 650);
+    for (let i = 0; i < 19; i++) {
+      const x = ((i * 113) % 390) + Math.sin(t + i) * 6;
+      const y = 620 - ((t * (24 + (i % 8)) + i * 41) % 650);
       ctx.beginPath();
       ctx.arc(x, y, 1 + (i % 4), 0, Math.PI * 2);
       ctx.strokeStyle = '#edffff80';
       ctx.stroke();
     }
-    const shade = ctx.createLinearGradient(0, 0, 0, 200);
-    shade.addColorStop(0, '#032e47bc');
+    const shade = ctx.createLinearGradient(0, 0, 0, 218);
+    shade.addColorStop(0, '#032e47ef');
     shade.addColorStop(1, '#03446800');
     ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, 390, 200);
+    ctx.fillRect(0, 0, 390, 218);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fff8df';
     ctx.shadowColor = '#033451';
     ctx.shadowBlur = 5;
-    ctx.font = 'bold 26px "Songti SC",serif';
-    ctx.fillText(
-      mode === 'show'
-        ? '记住亮起的顺序'
-        : mode === 'input'
-          ? '轮到你了'
-          : wrong
-            ? '再试一次'
-            : '一颗珍珠到手',
-      195,
-      72,
-    );
-    ctx.font = 'bold 14px system-ui';
-    ctx.fillText('第 ' + round + ' 轮', 195, 36);
+    ctx.font = 'bold 25px system-ui';
+    const title = mode === 'show' ? (reverse ? '倒序' : '记住顺序') :
+      mode === 'input' ? (reverse ? '倒着点' : '轮到你了') :
+      mode === 'save' ? '从这里继续' : mode === 'retry' ? '重来 −1 秒' :
+      reverse && perfect ? '珍珠 +2' : score === goal ? '过关' : '珍珠 +1';
+    ctx.fillText(title, 195, 76);
+    ctx.font = 'bold 16px system-ui';
+    const number = mode === 'won' ? score : score + 1;
+    ctx.fillText((number > goal ? '加赛 ' + (number-goal) : '第 ' + number + ' 轮') +
+      '　·　' + seq.length + ' 步', 195, 37);
     ctx.shadowBlur = 0;
-    const gap = Math.min(26, 300 / seq.length);
+    const progress = mode === 'show' ? shown : input;
     seq.forEach((_, j) => {
-      const x = 195 + (j - (seq.length - 1) / 2) * gap;
+      const x = 195 + (j - (seq.length - 1) / 2) * 27;
       ctx.beginPath();
-      ctx.arc(x, 111, 7, 0, Math.PI * 2);
-      ctx.fillStyle = mode === 'show' && j < shown ? '#ffdf8a' : j < input ? '#d2fff4' : '#123f59a0';
+      ctx.arc(x, 111, 8, 0, Math.PI * 2);
+      const filled = reverse && mode !== 'show' ? j >= seq.length-progress : j < progress;
+      ctx.fillStyle = filled ? (mode === 'show' ? '#ffdb7c' : '#8affda') : '#123f59c9';
       ctx.fill();
-      ctx.strokeStyle = '#fdf6dfcc';
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#fffce4e0';
       ctx.stroke();
     });
-    pads.forEach((a, i) => {
-      const on = flash === i,
-        hint = wrong && i === seq[input],
-        hit = on && mode !== 'show';
-      const lift = on ? Math.max(0, Math.sin((Math.PI * (now - flashAt)) / flashDuration)) : 0;
+    pads.forEach((a,i) => {
+      const on = flash === i, hint = mode === 'save' && i === expected();
+      const lift = on ? Math.max(0,Math.sin(Math.PI * (now-flashAt) / flashDuration)) : 0;
+      const {radius} = a;
       ctx.save();
-      ctx.translate(a.x + a.w / 2, a.y + a.h / 2 + Math.sin(t * 1.8 + i) * 3);
-      const radius = count === 4 ? 56 : 49;
-      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, radius + 9);
-      glow.addColorStop(0, on || hint ? '#ffefad' : '#133a57a8');
-      glow.addColorStop(1, '#15495e00');
-      ctx.fillStyle = glow;
-      ctx.fillRect(-74, -74, 148, 148);
+      ctx.translate(a.x, a.y + Math.sin(t*1.8+i)*2);
+      const color = hint ? '#ffe585' : !on ? '#d5fffcc4' : wrong ? '#ff7762' :
+        mode === 'show' ? '#ffdc6b' : '#65fbd1';
       ctx.beginPath();
-      ctx.arc(0, 0, radius - 3, 0, Math.PI * 2);
-      ctx.fillStyle = on ? (wrong ? '#f58978c9' : hit ? '#95ffe9e0' : '#fff3b3ed') : '#07374e70';
+      ctx.arc(0, 0, radius, 0, Math.PI*2);
+      ctx.fillStyle = on || hint ? color : '#07374e85';
       ctx.fill();
-      ctx.strokeStyle = hint ? '#ffe091' : on ? '#fffcea' : '#dfffff8c';
-      ctx.lineWidth = hint || on ? 4 : 1;
+      ctx.lineWidth = on || hint ? 5 : 1.7;
+      ctx.strokeStyle = on || hint ? '#fffbdc' : color;
       ctx.stroke();
       if (on || hint) {
         ctx.beginPath();
-        ctx.arc(0, 0, radius + lift * 8, 0, Math.PI * 2);
-        ctx.strokeStyle = wrong && !hint ? '#ff6b60' : '#fff6bf';
-        ctx.lineWidth = 2;
+        ctx.arc(0, 0, radius+5+lift*5, 0, Math.PI*2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
         ctx.stroke();
       }
-      const r = radius * (0.76 + 0.21 * lift);
-      drawSprite(ctx, a.key, -r, -r - lift * 8, 2 * r, 2 * r);
+      const r = radius * (.76 + .13 * lift);
+      drawSprite(ctx, a.key, -r, -r-lift*7, 2*r, 2*r);
+      if (on || hint) {
+        rounded(ctx,-15,radius-20,30,28,14,'#07374e');
+        ctx.fillStyle = '#fffde0';
+        ctx.font = 'bold 19px system-ui';
+        ctx.fillText(hint ? String(reverse ? seq.length-input : input+1) : wrong ? '×' : mode === 'show' ? String(shown) : '✓', 0, radius+1);
+      }
       ctx.restore();
     });
-    for (let j = 0; j < goal; j++) {
-      const x = 195 + (j - (goal - 1) / 2) * 26;
-      const grad = ctx.createRadialGradient(x - 3, 505, 0, x, 508, 10);
-      grad.addColorStop(0, '#fff');
-      grad.addColorStop(0.66, '#ffe9bb');
-      grad.addColorStop(1, '#efa78a');
-      ctx.fillStyle = j < score ? grad : '#08425b66';
+    rounded(ctx,42,465,306,canChoose()?145:68,27,'#052f49d6');
+    const pearlX = i => 195 + (i - (goal-1)/2)*29;
+    for (let j=0; j<goal; j++) {
+      const x = pearlX(j);
+      const grad = ctx.createRadialGradient(x-4,494,0,x,498,11);
+      grad.addColorStop(0,'#fff');
+      grad.addColorStop(.67,'#ffe9bb');
+      grad.addColorStop(1,'#efa78a');
+      ctx.fillStyle = j < score ? grad : '#052336';
       ctx.beginPath();
-      ctx.arc(x, 508, 9, 0, Math.PI * 2);
+      ctx.arc(x,498,10,0,Math.PI*2);
       ctx.fill();
       ctx.strokeStyle = '#fff1b4';
       ctx.stroke();
     }
-    ctx.fillStyle = '#083949';
-    ctx.font = 'bold 14px system-ui';
-    ctx.fillText('集齐 ' + goal + ' 颗过关', 195, 545);
-    if (mode === 'pause' && !wrong && score <= goal) {
-      const u = Math.min(1, (now - flashAt) / 600),
-        a = pads[lastPad];
-      const x = (a.x + a.w / 2) * (1 - u) + (195 + (score - 1 - (goal - 1) / 2) * 26) * u;
-      const y = (a.y + a.h / 2) * (1 - u) + 508 * u - 85 * Math.sin(Math.PI * u);
+    ctx.fillStyle = '#fffbd7';
+    ctx.font = 'bold 17px system-ui';
+    if (canChoose()) {
+      rounded(ctx,55,545,280,53,19,reverse?'#ffe18b':'#117a83');
+      ctx.fillStyle=reverse?'#704118':'#fff7d4';
+      ctx.font='bold 17px system-ui';
+      ctx.fillText(reverse?'取消倒序':'倒序全对 +1 颗',195,578);
+    }
+    if (mode === 'won' && score <= goal) {
+      const u = clamp((now-flashAt)/480,0,1), a=pads[lastPad];
       ctx.fillStyle = '#fffceb';
-      ctx.shadowColor = '#ffe486';
-      ctx.shadowBlur = 18;
       ctx.beginPath();
-      ctx.arc(x, y, 10, 0, Math.PI * 2);
+      ctx.arc(a.x*(1-u)+pearlX(score-1)*u, a.y*(1-u)+498*u-85*Math.sin(Math.PI*u), 10, 0, Math.PI*2);
       ctx.fill();
-      ctx.shadowBlur = 0;
     }
-    if (left <= 0) {
-      settle(true);
-      return;
-    }
-    rafId = requestAnimationFrame(draw);
+    rafId = s.frame(draw);
   }
-  startRound();
-  rafId = requestAnimationFrame(draw);
+  nextRound();
+  rafId = s.frame(draw);
 }
 
+// Each wave has one safe fruit and a single catch window. A gold alternative
+// is an intentional detour. The star can never cover either landing point.
+function catchRules(level) {
+  const goal = Math.min(45, 25 + Math.floor((level-1)*1.5));
+  const count = 30 + Math.floor((goal-25)*.85);
+  return {goal, count, tier:Math.min(14,level-1)};
+}
+function fruitWaves({count,tier}) {
+  const lanes = [47,121,195,269,343];
+  const fruits = ['fresh5','fresh6','fresh7','farm2'];
+  const pick = choices => choices[Math.floor(Math.random()*choices.length)];
+  let last = 195, lastGold;
+  return Array.from({length:count}, (_,i) => {
+    const u = i/(count-1);
+    const at = 2400 + Math.round(35100 * (u + .12*u*(1-u)));
+    const flight = 2300 - 35*tier - 330*u;
+    const x = pick(lanes.filter(v => v!==last && v!==lastGold && Math.abs(v-last)<=148));
+    lastGold = undefined;
+    const options = [{x, key:pick(fruits), value:1}];
+    if ((i+1)%5===0) {
+      const detour = lanes.filter(v=>Math.abs(v-x)>=148 && v!==last);
+      const far = detour.filter(v=>Math.abs(v-last)>=148);
+      lastGold = pick(far.length?far:detour);
+      options.push({x:lastGold, key:'farm4', value:2});
+    }
+    if (i>=2 && (options.length===2 || i%(tier<5?3:2)===0)) {
+      const free = lanes.filter(v=>!options.some(a=>a.x===v));
+      const neighbor = options.at(-1).x;
+      const close = free.filter(v=>Math.abs(v-neighbor)===74);
+      options.push({x:pick(close.length?close:free),key:'reef4',value:0});
+    }
+    last = x;
+    return {at,flight,options};
+  });
+}
 function catchGame(level, game) {
+  const rules=catchRules(level);
+  const {goal} = rules;
   const s = stage(
-    '拖动小篮子接住海风送来的果子，避开海星；连串接中提高分数，随时结算。',
+    '点按或拖篮接果，金果 2 分。五连加 1 分，开磁吸扩大范围、抵挡海星。',
     game,
     level,
     '⚡ +0',
-    '海湾接果子 · 轻快收集',
-    '拖动篮子接果子',
-    '<button class="arcade-action" id="catch-cash">🧺 结算收获 (⚡ +0)</button>',
+    '海湾接果子 · ' + goal + ' 分过关',
+    '点按或拖动果篮',
+    '<button class="arcade-action" id="catch-cash">收好果篮</button>' +
+      '<button class="arcade-exit" id="catch-power" disabled>磁吸 0/5</button>',
   );
-  const { canvas, ctx, stat, setReward, finish, toast } = s,
-    btn = $('catch-cash');
-  const duration = Math.max(30, 38 - (level - 1) * 1.1);
-  let left = duration,
-    score = 0,
-    miss = 0,
-    combo = 0,
-    basketX = 195,
-    running = true,
-    last = performance.now(),
-    spawn = 0,
-    items = [],
-    fx = [];
-  const goal=Math.min(45,25+Math.floor((level-1)*1.5));
-  const stamina = (n) => GAME_DATA.progressReward(n,goal);
-  function hud() {
-    const v = stamina(score);
-    setReward(`⚡ +${GAME.arcadePayout(game.key,v)}`);
-    stat.textContent = `得分 ${score}/${goal} · 连击 ${combo} · ${left.toFixed(1)}s`;
-    if (btn && btn.textContent !== '收好果篮') btn.textContent = '收好果篮';
+  const {canvas,ctx,stat,setReward,finish,toast}=s;
+  const cash=$('catch-cash'), power=$('catch-power');
+  const waves=fruitWaves(rules);
+  const start=s.now(), rim=512;
+  let score=0, combo=0, best=0, misses=0, stars=0, reached=false, running=true;
+  let basketX=195, target=195, last=0, cursor=0, armedUntil=-1, pointer=null;
+  let fx=null, shield=true, moved=false;
+  let charged=false, magnetic=0, powers=0;
+  const stamina = () => GAME_DATA.progressReward(score,goal);
+  for (const key of ['fresh5','fresh6','fresh7','farm2','farm4','reef4','tide_basket']) {
+    drawSprite(ctx,key,-500,-500,1,1);
   }
-  function settle(timeout = false) {
-    if (!running || s.done()) return;
-    if (!score && !timeout) {
-      toast('先接到几颗果子再结算吧');
-      return;
+  function hud(t) {
+    const label = score+'/'+goal+' 分 · '+combo+' 连 · '+(Math.max(0,seasideDuration-t)/1000).toFixed(1)+'s';
+    if (stat.textContent!==label) stat.textContent=label;
+    const skill = magnetic ? '磁吸 ×'+magnetic : charged ? '开磁吸' : '磁吸 '+combo%5+'/5';
+    if (power.textContent!==skill) power.textContent=skill;
+    const disabled = !charged || magnetic>0;
+    if (power.disabled!==disabled) power.disabled=disabled;
+  }
+  function settle(timeout) {
+    if (!running || s.done() || s.paused()) return;
+    if (!score && !timeout) return toast('篮子还是空的');
+    running=false;
+    finish(reached, '收获 '+score+' 分 · 最高 '+best+' 连击', stamina(),
+      game.key, level+Number(reached),score,{manualExit:!timeout,misses,stars,best,goal,powers});
+  }
+  function collect(option,t) {
+    armedUntil=-1;
+    const before=score;
+    if (!option.value) {
+      stars++;
+      if (!shield) {
+        combo=0;
+        score=Math.max(reached?goal:0,score-2);
+      }
+      fx={at:t,x:basketX,bad:!shield,text:shield?'护盾保连':score<before?'−'+(before-score):'连击中断'};
+      shield=false;
+      play('playError');
+    } else {
+      combo++;
+      best=Math.max(best,combo);
+      const bonus=combo%5===0;
+      if (bonus) charged=true;
+      const points=option.value+Number(bonus);
+      score+=points;
+      fx={at:t,x:basketX,text:(bonus?'连击 ':'')+'+'+points,gold:option.value===2||bonus};
+      play('cue', option.value===2?'rare':'match',combo);
+      if (!reached && score>=goal) {
+        reached=true;
+        play('cue','full');
+        toast('过关，分数保底');
+      }
     }
-    running = false;
-    const win = score >= goal;
-    finish(
-      win,
-      timeout ? `时间到！得分 ${score}` : `满篮收摊！得分 ${score}`,
-      stamina(score),
-      'catch',
-      level + Number(win),
-      score,
-      { manualExit: !timeout, kills: miss },
-    );
+    setReward('⚡ +'+GAME.arcadePayout(game.key,stamina()));
   }
-  if (btn) btn.onclick = () => settle(false);
-  function pos(e) {
-    const r = canvas.getBoundingClientRect();
-    basketX = clamp(((e.clientX - r.left) * 390) / r.width, 44, 346);
+  function magnetTarget(wave) {
+    if (!magnetic || armedUntil<wave.at) return;
+    // Gold takes priority when both routes converge within range.
+    for (let i=wave.options.length-1;i>=0;i--) {
+      const a=wave.options[i];
+      if (a.value && Math.abs(basketX-a.x)<112) return a;
+    }
+  }
+  // Resolve by clock time instead of frame count. The whole wave is consumed
+  // on contact, so catching both fruit from one fork is impossible.
+  function update(t) {
+    if (!running || s.done() || s.paused()) return false;
+    const step=Math.max(0,t-last)*.95;
+    basketX+=clamp(target-basketX,-step,step);
+    last=t;
+    while (cursor<waves.length && waves[cursor].at<=t) {
+      const wave=waves[cursor];
+      const hit=magnetic ? magnetTarget(wave) : armedUntil>=wave.at &&
+        wave.options.find(a=>Math.abs(basketX-a.x)<(a.value?42:30));
+      if (hit) {
+        collect(hit,t);
+      } else {
+        if (t<wave.at+130) break;
+        misses++;
+        combo=0;
+      }
+      if (magnetic) magnetic--;
+      cursor++;
+    }
+    if (t>=seasideDuration) {
+      settle(true);
+      return false;
+    }
+    return true;
+  }
+  function aim(e,press) {
+    const t=s.now()-start;
+    if (!update(t)) return;
+    const x=clamp(point(canvas,e).x,43,347);
+    if (!press && Math.abs(x-target)<5) return;
+    target=x;
+    moved=true;
+    // Renew once per deliberate placement, not for an idle finger or a parked basket.
+    armedUntil=t+2400;
   }
   function down(e) {
-    canvas.setPointerCapture?.(e.pointerId);
-    pos(e);
+    if (!running || s.done() || s.paused() || e.isPrimary===false || pointer!==null) return;
+    pointer=e.pointerId;
+    canvas.setPointerCapture?.(pointer);
+    aim(e,true);
   }
   function move(e) {
-    if (e.buttons || e.pointerType === 'touch') pos(e);
+    if (e.pointerId===pointer) aim(e,false);
   }
-  canvas.addEventListener('pointerdown', down);
-  canvas.addEventListener('pointermove', move);
-  cleanupFn = () => {
-    canvas.removeEventListener('pointerdown', down);
-    canvas.removeEventListener('pointermove', move);
+  function release(e) {
+    if (e.pointerId===pointer) pointer=null;
+  }
+  cash.onclick=()=>{
+    if (update(s.now()-start)) settle(false);
   };
-  function draw(now) {
-    if (!running || s.done()) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    left = Math.max(0, left - dt);
-    spawn -= dt;
-    if (spawn <= 0) {
-      items.push({
-        x: 28 + Math.random() * 334,
-        y: -34,
-        r: 20 + Math.random() * 5,
-        v: 178 + Math.min(120, level * 6) + Math.random() * 48,
-        kind:
-          Math.random() < 0.22
-            ? 'bad'
-            : ['fresh5', 'fresh6', 'fresh7', 'farm2', 'farm4'][Math.floor(Math.random() * 5)],
-      });
-      spawn = Math.max(0.38, 0.82 - (level - 1) * 0.025) + Math.random() * 0.22;
-    }
-    bg(ctx, '#8de2dc', '#16768b');
-    drawSprite(ctx, 'meadow', 0, 0, 390, 620);
-    // 海面与远岸
-    ctx.fillStyle = 'rgba(10,82,105,.32)';
+  power.onclick=()=>{
+    const t=s.now()-start;
+    if (!charged || magnetic || !update(t)) return;
+    charged=false;
+    magnetic=3;
+    powers++;
+    play('cue','upgrade');
+    hud(t);
+  };
+  s.onHold=()=>{pointer=null};
+  const handlers={pointerdown:down,pointermove:move,pointerup:release,pointercancel:release,lostpointercapture:release};
+  for (const [type,fn] of Object.entries(handlers)) canvas.addEventListener(type,fn);
+  cleanupFn=()=>{
+    running=false;
+    cash.onclick=power.onclick=null;
+    for (const [type,fn] of Object.entries(handlers)) canvas.removeEventListener(type,fn);
+  };
+
+  function drawFruit(a,y,t,x=a.x) {
+    const gold=a.value===2, bad=!a.value;
+    const radius=gold?29:bad?26:24;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(Math.sin(t*.004+a.x)*.15);
     ctx.beginPath();
-    ctx.moveTo(0, 105);
-    for (let x = 0; x <= 390; x += 10) ctx.lineTo(x, 102 + Math.sin(x / 31 + now / 650) * 8);
-    ctx.lineTo(390, 620);
-    ctx.lineTo(0, 620);
+    ctx.arc(0,0,radius,0,Math.PI*2);
+    ctx.fillStyle=bad?'#9d203bbb':gold?'#ffc441b3':'#fffcd650';
     ctx.fill();
-    for (let i = 0; i < 30; i++) {
-      const x = (i * 71 + now * 0.018) % 390,
-        y = ((i * 37 + now * 0.035) % 560) + 45;
-      ctx.fillStyle = `rgba(255,255,255,${0.1 + (i % 3) * 0.05})`;
-      ctx.beginPath();
-      ctx.arc(x, y, 1 + (i % 2), 0, 7);
-      ctx.fill();
+    ctx.lineWidth=bad||gold?3:1.5;
+    ctx.strokeStyle=bad?'#ff495b':gold?'#ffed8b':'#fffcdfb3';
+    ctx.stroke();
+    drawSprite(ctx,a.key,-radius+2,-radius+2,2*radius-4,2*radius-4);
+    if (bad || gold) {
+      rounded(ctx,4,8,32,20,10,bad?'#b72140':'#ffe683');
+      ctx.fillStyle=bad?'#fff':'#72390f';
+      ctx.font='900 15px system-ui';
+      ctx.fillText(bad?'×':'+2',20,23);
     }
-    for (let i = items.length - 1; i >= 0; i--) {
-      const a = items[i];
-      a.y += a.v * dt;
-      if (a.y > 516 && a.y < 565 && Math.abs(a.x - basketX) < 49) {
-        items.splice(i, 1);
-        if (a.kind === 'bad') {
-          score = Math.max(0, score - 3);
-          combo = 0;
-          toast('海星会扎手，小心避开！');
-          play('playError');
-        } else {
-          score += 1 + Math.min(2, Math.floor(combo / 5));
-          combo++;
-          fx.push({ x: a.x, y: 515, t: 0, points: 1 + Math.min(2, Math.floor((combo - 1) / 5)) });
-          play('cue', 'grill', Math.min(3, combo % 4));
-        }
-        continue;
-      }
-      if (a.y > 625) {
-        items.splice(i, 1);
-        if (a.kind !== 'bad') {
-          miss++;
-          combo = 0;
-        }
-        continue;
-      }
-      if (a.kind === 'bad') {
-        drawSprite(ctx, 'reef4', a.x - 27, a.y - 27, 54, 54);
-        ctx.save();
-        ctx.strokeStyle = '#ff6454';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, 28, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      } else if (!drawSprite(ctx, a.kind, a.x - 25, a.y - 25, 50, 50)) {
-        ctx.font = '32px system-ui';
-        ctx.textAlign = 'center';
-        ctx.fillText('🍊', a.x, a.y + 11);
-      }
-    }
-    // 篮子层次和捕获范围
-    drawSprite(
-      ctx,
-      'tide_basket',
-      basketX - 55,
-      481 + (fx.length ? Math.sin(fx[fx.length - 1].t * 12) * 5 : 0),
-      110,
-      110,
-    );
-    fx = fx.filter((a) => a.t < 0.45);
-    fx.forEach((a) => {
-      a.t += dt;
-      ctx.fillStyle = '#fff8b9';
-      ctx.font = 'bold 24px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText('+' + a.points, a.x, a.y - 42 - a.t * 96);
-      ctx.strokeStyle = `rgba(255,246,183,${1 - a.t / 0.45})`;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, 15 + a.t * 60, 0, 7);
-      ctx.stroke();
-    });
-    hud();
-    if (left <= 0) {
-      settle(true);
-      return;
-    }
-    rafId = requestAnimationFrame(draw);
+    ctx.restore();
   }
-  rafId = requestAnimationFrame(draw);
+  function draw(now) {
+    const t=now-start;
+    if (!update(t)) return;
+    hud(t);
+    if (!drawSprite(ctx,'meadow',0,0,390,620)) bg(ctx,'#93dfed','#227e92');
+    const shade=ctx.createLinearGradient(0,0,0,620);
+    shade.addColorStop(0,'#042c47b8');
+    shade.addColorStop(.4,'#16475552');
+    shade.addColorStop(1,'#123a4aaa');
+    ctx.fillStyle=shade;
+    ctx.fillRect(0,0,390,620);
+    ctx.textAlign='center';
+    ctx.lineWidth=1.4;
+    for (const x of [47,121,195,269,343]) {
+      ctx.beginPath();
+      ctx.moveTo(x,87);ctx.lineTo(x,rim);
+      ctx.strokeStyle='#ffffff25';ctx.stroke();
+      ctx.beginPath();ctx.ellipse(x,rim,30,7,0,0,Math.PI*2);
+      ctx.strokeStyle=Math.abs(x-target)<38 && t<armedUntil?'#fff6ae':'#fffcdd69';
+      ctx.stroke();
+    }
+    if (magnetic) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(basketX,rim,112,24+4*Math.sin(t*.012),0,0,Math.PI*2);
+      ctx.fillStyle='#30cbd560';
+      ctx.fill();
+      ctx.strokeStyle='#96fff9';
+      ctx.lineWidth=3;
+      ctx.stroke();
+      ctx.fillStyle='#edffff';
+      for(let n=0;n<12;n++) {
+        const u=(t/620+n/12)%1, angle=n*2.4;
+        ctx.globalAlpha=Math.sin(Math.PI*u);
+        ctx.beginPath();
+        ctx.arc(basketX+Math.cos(angle)*(114-79*u),rim+Math.sin(angle)*19-53*(1-u),2+n%3,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    for (let i=cursor; i<waves.length; i++) {
+      const wave=waves[i], u=(t-wave.at)/wave.flight+1;
+      if (u<0) break;
+      const y=-12+(rim+12)*(.65*u+.35*u*u);
+      const pulled=wave.at-t<230 && magnetTarget(wave);
+      for (const a of wave.options) if (a!==pulled) drawFruit(a,y,t);
+      if (pulled) {
+        const pull=clamp(1-(wave.at-t)/230,0,1);
+        drawFruit(pulled,y,t,pulled.x+(basketX-pulled.x)*pull*pull);
+      }
+    }
+    const age=fx?(t-fx.at)/520:2;
+    const bounce=age<1?Math.sin(age*Math.PI)*6:0;
+    ctx.save();
+    ctx.translate(basketX,536+bounce);
+    ctx.rotate(clamp((target-basketX)/270,-.135,.135));
+    if (t<armedUntil) {
+      ctx.beginPath();ctx.ellipse(0,-22,44,12,0,0,Math.PI*2);
+      ctx.strokeStyle='#ffffc6';ctx.lineWidth=3;ctx.stroke();
+    }
+    drawSprite(ctx,'tide_basket',-52,-52,104,104);
+    ctx.restore();
+    if (age<1) {
+      ctx.save();
+      ctx.globalAlpha=1-age*age;
+      ctx.font='900 22px system-ui';
+      ctx.shadowBlur=4;ctx.shadowColor='#052b39';
+      ctx.fillStyle=fx.bad?'#ffd3c9':fx.gold?'#ffeb76':'#fff';
+      ctx.fillText(fx.text,clamp(fx.x,61,329),452-age*58);
+      ctx.restore();
+    }
+    if(!moved || magnetic){
+      rounded(ctx,104,576,182,35,16,'#073c45ce');
+      ctx.fillStyle='#fffce7';
+      ctx.font='bold 16px system-ui';
+      ctx.fillText(!moved?'拖篮子，躲海星':'磁吸还剩 '+magnetic+' 波',195,598);
+    }
+    rafId=s.frame(draw);
+  }
+  rafId=s.frame(draw);
 }

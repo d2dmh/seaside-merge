@@ -289,13 +289,9 @@ function storyCard() {
     ' 单 · ' +
     escapeName(s.special) +
     '</p>' +
-    (s.night
-      ? button('回家聊聊', () => {
-          if (s.garden) s.garden.tab = 0;
-          page('家园');
-        }) + button(sleepLabel(), sleepNight)
-      : '<p>小店营业时计时，入夜后订单保留。</p>') +
-    extendOffer(true) +
+    (s.awaitOpening && s.day>1 ? morningBrief(s):'') +
+    (s.night ? button('回家园', returnHome) : '') +
+    (!s.awaitOpening?extendOffer(true):'') +
     '<details><summary>翻看往日手记</summary>' +
     Object.keys(s.diary)
       .reverse()
@@ -320,12 +316,20 @@ function sleepLabel() {
   return '睡到明天 · 体力 +' + sleepEnergy();
 }
 function sleepNight() {
-  if (!state.night) return;
+  if (!state.night || current !== '家园' || state.garden?.tab !== 5) return;
   const s = state;
+  const summary=SHIFT.settle(s);
+  if(!summary) return;
+  const nextWeather=SHIFT.forecast(s);
+  // The night contributes two minutes of growth once; collecting is still manual.
+  const dawn=Date.now();
+  s.garden.plots.forEach(t=>{if(t && t.end>dawn)t.end=Math.max(dawn,t.end-120000)});
+  s.garden.tab=0;
   s.day++;
   s.today = 0;
   s.vipToday = 0;
   s.night = false;
+  s.awaitOpening=true;
   s.seconds = 480;
   s.stamina += sleepEnergy();
   s.openSeconds = 0;
@@ -333,14 +337,9 @@ function sleepNight() {
   s.free = 0;
   s.festival = 0;
   s.special = '风平浪静';
-  if (Math.random() < 0.2 || s.day === 2) {
-    const n = Math.floor(Math.random() * 4);
-    s.special = [
-      '清晨细雨 · 作物提前成熟，额外体力 +10',
-      '邮船来信 · 金币 +6',
-      '海星潮 · 幸运 +8',
-      '岛民节 · 30 秒内订单多付 10%',
-    ][n];
+  if (nextWeather>=0) {
+    const n=nextWeather;
+    s.special=SHIFT.weather[n];
     if (n === 0) {
       s.garden?.plots.forEach((t) => {
         if (t) t.end = Date.now();
@@ -351,17 +350,27 @@ function sleepNight() {
     if (n === 3) s.festival = 30;
     if (n === 2) s.luck = Math.min(100, s.luck + 8);
   }
-  s.orders.forEach((o) => (o.left = Math.max(o.left, patience(o))));
+  const oldTea=s.shift.breakfast==='tea';
+  s.coach=null;
+  SHIFT.setup(s);
+  s.orders.forEach((o) => {
+    if(oldTea)o.left-=12;
+    o.patience = patience(o);
+    o.left = Math.max(o.left, o.patience);
+  });
+  SHIFT.forecast(s);
   SFX.playWinStage();
   saveState();
-  page('手记');
-  showToast('早安！体力 +' + sleepEnergy() + ' · ' + s.special);
+  renderAll();
+  page('手记','全部','故事');
+  showToast('早安 · 体力 +'+(sleepEnergy()+(nextWeather===0?10:0))+(summary.reward?' · 昨日奖金 +'+summary.reward:''));
+
 }
 function dayClock() {
   $('day-label').dataset.short = state.day + '日';
   const s = state;
   $('day-label').textContent = '第' + s.day + '天';
-  $('time-label').textContent = s.night
+  $('time-label').textContent = s.awaitOpening ? '待开店' : s.night
     ? '夜晚'
     : Math.floor(s.seconds / 60) + ':' + String(s.seconds % 60).padStart(2, '0');
   $('day').classList.toggle('unread', !s.diary[s.day]);
@@ -372,7 +381,7 @@ function face(o, i) {
   if (c.face == null) return;
   const img = $('customer-bar').children[i]?.querySelector('.cust-sp-img');
   if (!img) return;
-  const mood = servingLocks[i] ? 1 : o.left < 30 ? 2 : prevReadyFlags[i] ? 3 : 0;
+  const mood = servingLocks[i] ? 1 : orderUrgency(o)!=='normal' ? 2 : prevReadyFlags[i] ? 3 : 0;
   if (img.dataset.mood != mood) {
     img.src = SPRITES['face' + (4 * c.face + mood)];
     img.dataset.mood = mood;

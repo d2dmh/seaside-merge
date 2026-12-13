@@ -1,0 +1,203 @@
+/* 海风小摊 · 只画棋盘表面，行列、格距和手势范围由原棋盘管理。 */
+#app-shell #board-frame[data-skin='jade'] {
+  background:
+    linear-gradient(180deg, #003b625e, #135f6629 32%, #22696554 73%, #97622d40),
+    var(--board) center / 100% 100% no-repeat #3fa99e;
+  box-shadow: inset 0 0 0 3px #a86a36, inset 0 0 14px #073f44a1;
+}
+
+/* 岸线只铺在空格背景下，木边和四角铜钉不占用网格空间。 */
+#app-shell #board-frame[data-skin='jade']::before,
+#app-shell #board-frame[data-skin='jade']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#app-shell #board-frame[data-skin='jade']::before {
+  top: 70%;
+  background: var(--dock) center / 100% 100% no-repeat;
+  scale: -1 1;
+  -webkit-mask-image: linear-gradient(transparent, #000 24%);
+  mask-image: linear-gradient(transparent, #000 24%);
+}
+#app-shell #board-frame[data-skin='jade']::after {
+  --pin: radial-gradient(circle, #fff3b5 0.7px, #dca753 1px, #925127 2px, transparent 2.6px);
+  border: 3px solid transparent;
+  border-image: var(--plank) 9 16 / 3px stretch;
+  background:
+    var(--pin) left top, var(--pin) right top,
+    var(--pin) left bottom, var(--pin) right bottom;
+  background-origin: border-box;
+  background-size: 9px 9px;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px #965227c9;
+  z-index: 3;
+}
+
+/* 浅滩的透光玻璃格。水纹跨格连续，商品下方的釉面更实。 */
+#app-shell #board-frame .cell {
+  --rim: inset 0 1px 0 #ffffffc9, inset 1px 0 #ffffff63, inset -1px 0 #ffffff47,
+    inset 0 -2px #13787936, 0 1px 1px #03484855;
+  border-radius: 15%;
+}
+#app-shell #board-frame[data-skin='jade'] .cell:not(.selected, .order-needed, .prop-valid, .siphoned, .cracked) {
+  --sea-glass: #e6fff599;
+  background: linear-gradient(150deg, #ffffff40, transparent 50%), var(--sea-glass);
+  box-shadow: inset 0 1px #ffffffe0, inset 1px 0 #ffffff5e, inset -1px 0 #ffffff6a,
+    inset 0 -3px #02685729, 0 1px 1px #03464790;
+}
+#app-shell #board-frame[data-skin='jade'] .cell.alt:empty {
+  --sea-glass: #c1f1e26b;
+}
+#app-shell #board-frame[data-skin='jade'] .cell:empty::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 6% 8% auto;
+  height: 15%;
+  background: radial-gradient(ellipse 18% 22% at 19% 33%, #ffffff91, transparent);
+}
+#app-shell #board-frame[data-skin='jade'] .cell:nth-child(5n):empty::before {
+  background: radial-gradient(ellipse 16% 21% at 79% 31%, #ffffff99, transparent);
+}
+#app-shell #board-frame[data-skin='jade'] .cell:has(.tile-item):not(.selected, .order-needed, .prop-valid, .merge-hover, .coach-mark) {
+  background: radial-gradient(ellipse at 45% 31%, #fffef3, #f6fcdfeb 57%, #b1e2d8d9);
+  box-shadow: var(--rim), inset 0 -4px 8px #25888026;
+}
+
+/* 保留四款收藏皮肤各自的纹理和边饰。珊瑚、竹编原图下沿带有相邻贴图的一条边。 */
+#app-shell #board-frame:is([data-skin='coral'], [data-skin='bamboo']) {
+  background-position: center top;
+  background-size: 100% 106.7%;
+}
+#app-shell #board-frame:not([data-skin='jade']) .cell:has(.tile-item):not(.selected, .order-needed, .prop-valid, .merge-hover, .coach-mark) {
+  background: radial-gradient(ellipse at 50% 46%, #fffef5d6, #fff5dc8c 60%, #fff8ee21);
+  box-shadow: var(--rim);
+}
+
+/* 商品落影跟随原有动作，不接管棋子及拖影的 transform。 */
+#app-shell #board-frame .sp-wrap::after {
+  background: radial-gradient(ellipse, #61334152, #63341a22 42%, transparent 72%);
+}
+body:not(.eco) #app-shell #board-frame .sp-img {
+  filter: saturate(1.18) contrast(1.07) drop-shadow(0 1px 1px #60311540);
+}
+#app-shell #board-frame .sp-wrap:is(.lv8-aura, .lv10-aura, .lv12-aura)::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #fffec7 12%, #ffde7070 48%, transparent 70%);
+}
+
+/* 生成器用蜂蜜色底座。 */
+#app-shell #board-frame[data-skin] .cell:has(.gen-sp):not(.selected, .coach-mark) {
+  background: radial-gradient(ellipse at 50% 43%, #fffdee 23%, #ffe6a0 63%, #efaa4f);
+  box-shadow: inset 0 0 0 1px #fff9cf, inset 0 -3px 0 #cc8345, 0 1px 2px #64371580;
+}
+#app-shell #board-frame .cell :is(.tile-check-ico, .gen-crown-ico, .gen-bolt-ico, .max-crown-ico) {
+  width: clamp(12px, 34%, 29px);
+  height: clamp(12px, 34%, 29px);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#app-shell #board-frame .cell :is(.tile-check-ico, .gen-crown-ico, .gen-bolt-ico, .max-crown-ico) img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#app-shell #board-frame .cell .gen-crown-ico {
+  top: -1px;
+  bottom: auto;
+  left: -1px;
+  filter: drop-shadow(0 1px 0 #87421577);
+}
+#app-shell #board-frame .cell :is(.gen-bolt-ico, .tile-check-ico) {
+  right: -1px;
+  bottom: -1px;
+  filter: drop-shadow(0 1px 1px #32482966);
+}
+#app-shell #board-frame .cell .shine {
+  top: 0;
+  right: auto;
+  left: 3%;
+  color: #ffb000;
+  line-height: 1;
+  font-size: clamp(12px, 3.9vmin, 22px);
+  text-shadow: 0 1px #cd7013, 0 0 3px #fff, 0 0 5px #fff;
+  pointer-events: none;
+}
+
+/* 青柠色勾代表订单已有此件。选中和教学仍有独立的边框。 */
+#app-shell #board-frame[data-skin] .cell.order-needed:not(.prop-valid) {
+  background: radial-gradient(ellipse at 42% 23%, #ffffd1, #d6f88f 54%, #85db65);
+  border: 0;
+  box-shadow: inset 0 0 0 2px #fbffce, inset 0 -4px #4ba84e, 0 1px 2px #12572f88;
+}
+#app-shell #board-frame[data-skin] .cell.selected:not(.prop-valid, .coach-mark) {
+  outline: none;
+  background: radial-gradient(ellipse at 42% 32%, #fffbdc, #ffdf8b 54%, #ffb34f);
+  box-shadow: inset 0 -4px #df7932;
+}
+#app-shell #board-frame[data-skin] .cell.selected:not(.merge-hover, .coach-mark)::after {
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid #fff9df;
+  box-shadow: 0 0 0 1.5px #ed8328, inset 0 0 0 1px #ffa03c;
+}
+#app-shell #board-frame[data-skin] .cell.coach-mark {
+  background: radial-gradient(ellipse at 50% 38%, #fffff2, #ffea9b 63%, #fcbc5d);
+  outline: 2px solid #fff4a1;
+  outline-offset: -1px;
+  z-index: 2;
+}
+#app-shell #board-frame .cell.coach-mark::after {
+  inset: 1px;
+  border: 1px solid #fff9d9;
+  border-radius: inherit;
+}
+#app-shell #board-frame[data-skin] .cell.prop-valid {
+  background: linear-gradient(155deg, #fff9cd, #ffd4a3);
+  box-shadow: inset 0 0 0 2px #fff6ad, inset 0 0 0 4px #ff9353, 0 0 8px #ffcc55;
+}
+/* 提示类在抖动结束后仍然保留，配对框只在这次抖动期间出现。 */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.eco) #app-shell #board-frame .cell:has(.hint-nudge):not(.coach-mark, .prop-valid, .merge-hover)::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: 1px;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px #01a997, inset 0 0 0 3px #fff;
+    animation: pair-glint 850ms ease both;
+  }
+  @keyframes pair-glint {
+    0%, 100% { opacity: 0 }
+    20%, 70% { opacity: 1 }
+  }
+}
+#app-shell #board-frame[data-skin] .cell.merge-hover:not(.prop-valid) {
+  z-index: 3;
+  background: radial-gradient(ellipse, #fff, #8effc4);
+}
+#app-shell #board-frame .cell.merge-hover::after {
+  border-color: #fff9af;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px #079387, 0 0 12px #aaffda;
+}
+
+/* 对破裂和被吸走的格子使用深色凹槽，避免被主题底色覆盖。 */
+#app-shell #board-frame[data-skin] .cell:is(.cracked, .siphoned):not(.selected) {
+  background: radial-gradient(ellipse, #322452, #164359);
+  box-shadow: inset 0 0 0 1px #7bdfed, inset 0 3px 6px #060c3dbf, 0 1px #f1fff4b0;
+}
+#app-shell #board-frame .cell.cracked img {
+  border-radius: inherit;
+}
+#app-shell #board-frame .cell.siphoned img {
+  width: 81%;
+  height: 81%;
+  object-fit: contain;
+}

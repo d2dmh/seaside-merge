@@ -1,0 +1,449 @@
+/* 小店 · 海水、贝母与黄铜。顶栏按吧台宽度适配，横屏时吧台也可能只有 310px。 */
+#app-shell .cafe-header-scene .top-bar {
+  padding-inline: 1cqw;
+  gap: clamp(1px, .42cqw, 4px);
+  background: linear-gradient(#21747a, #105461 75%, #0b4853);
+  border-bottom: 2px solid #ebbd77;
+  box-shadow: inset 0 1px #ffffff42, 0 1px #975b30, 0 3px 6px #053c5040;
+}
+#app-shell .cafe-header-scene .top-bar.dense { gap: .2cqw }
+#app-shell .top-bar #lv-crest-btn {
+  width: min(8.8cqw, 43px);
+  filter: drop-shadow(0 2px 1px #002a37a6);
+}
+#app-shell .top-bar #shop-rating {
+  width: min(7.6cqw, 40px);
+  min-width: 0;
+  color: #fff5d4;
+  font-size: clamp(10px, 2.85cqw, 14px);
+}
+#app-shell #shop-rating span {
+  color: #ffd462;
+  text-shadow: 0 1px #9a511d;
+}
+#app-shell .top-bar .res-group,
+#app-shell .top-bar.dense .res-group {
+  flex: 1 1 auto;
+  margin: 0;
+  gap: 0;
+  height: 93%;
+  border-radius: 11px;
+  background: linear-gradient(#fffdf3, #ffedc7);
+  box-shadow: inset 0 1px #fff, inset 0 -2px #e9ba7f, 0 2px 3px #002e3980;
+}
+#app-shell .top-bar .res-pill {
+  flex: 1 0 max-content;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  gap: 0;
+  border-radius: inherit;
+  padding-bottom: 1px;
+}
+#app-shell .top-bar .res-pill + .res-pill::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 65%;
+  width: 1px;
+  background: #bf8d533f;
+}
+#app-shell .top-bar .res-pill .res-art {
+  width: clamp(17px, 5cqw, 24px);
+  height: 51%;
+}
+#app-shell .top-bar .res-pill .res-val {
+  font: 800 clamp(11px, 3.15cqw, 15px)/1.12 system-ui;
+  font-variant-numeric: tabular-nums;
+  color: #563312;
+}
+#app-shell .top-bar.dense .res-pill .res-val {
+  font: 800 clamp(9.5px, 2.95cqw, 15px)/1.15 Arial, sans-serif;
+}
+#app-shell .top-bar #day {
+  width: clamp(37px, 12.5cqw, 65px);
+  height: 100%;
+  padding: 0;
+  color: #cceee8;
+  line-height: 1.15;
+}
+#app-shell .top-bar #time-label {
+  color: #ffda85;
+  text-shadow: 0 1px 1px #04383e;
+}
+#app-shell .top-bar :is(#warehouse-dock-btn, #quick-props, #btn-mult, #settings) {
+  width: clamp(24px, 8cqw, 46px);
+}
+#app-shell .top-bar #mult-label {
+  background: linear-gradient(#4bc8b6, #08766f);
+  box-shadow: inset 0 0 0 1px #b2f3d9, 0 2px #043b45;
+  color: white;
+  text-shadow: 0 1px #095659;
+}
+#app-shell .top-bar .res-pill:active {
+  background: #ffc45d66;
+  transform: scale(.94);
+}
+@container (min-width: 640px) {
+  #app-shell .cafe-header-scene .top-bar .res-group { height: 74% }
+  #app-shell .top-bar .res-pill { flex-direction: row; gap: 3px }
+  #app-shell .top-bar .res-pill .res-art { height: 75% }
+}
+
+/* 三份订单。时长与报酬各自占一段，数字更新时图标保持稳定。 */
+#app-shell .customer-bar {
+  --ticket-height: 22px;
+  --ticket-font: clamp(10px, 3cqw, 14px);
+  --bonus-font: clamp(9px, 2.6cqw, 13px);
+  padding: 5px 6px 3px;
+  gap: 5px;
+}
+#app-shell .order-card {
+  background: linear-gradient(#eaffff36, #4fabb323 48%, #09536e77);
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 1px #fffbe399, 0 2px 4px #0b43512b;
+}
+#app-shell .order-card .order-value {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: var(--ticket-height);
+  gap: 0;
+  padding: 0;
+  color: #583313;
+  background: linear-gradient(#fffdf2, #ffefcc);
+  border-radius: 11px 11px 7px 7px;
+  box-shadow: inset 0 1px #fff, 0 2px 3px #14414a36;
+}
+#app-shell .order-card .order-value :is(.wait, .reward-tag) {
+  font: 800 var(--ticket-font)/1 Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  gap: 2px;
+}
+#app-shell .order-card .order-value .wait {
+  flex: 1 0 auto;
+  justify-content: center;
+  height: 100%;
+  padding: 0 3px;
+  gap: 3px;
+  color: #fff;
+  background: linear-gradient(#19737b, #0d525f);
+  box-shadow: inset 0 0 0 1px #ddffedab;
+  border: 0;
+  border-radius: 11px 5px 5px 7px;
+}
+#app-shell .order-card .wait.urgent {
+  background: linear-gradient(#df5635, #af3020);
+  box-shadow: inset 0 0 0 1px #fff0c2;
+}
+#app-shell .order-value:not(:has(.gem-tag)) .wait::before {
+  content: '';
+  width: .68em;
+  height: .68em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor 0 0) center 32% / 1px 38% no-repeat,
+    linear-gradient(currentColor 0 0) 75% center / 35% 1px no-repeat;
+}
+#app-shell .order-value .reward-stack {
+  flex: 1 0 auto;
+  justify-content: center;
+}
+#app-shell .order-value .tag-ico {
+  width: 1.22em;
+  height: 1.22em;
+}
+#app-shell .order-value .tag-ico,
+#app-shell .order-tray .req-check-ico {
+  display: flex;
+  pointer-events: none;
+}
+#app-shell .order-card .order-value:has(.gem-tag) :is(.wait, .reward-tag) {
+  font-size: var(--bonus-font);
+  gap: 1px;
+}
+#app-shell .order-card .order-value:has(.gem-tag) .tag-ico {
+  width: 1.08em;
+  height: 1.08em;
+}
+/* 身份文字在订单本身的 data-rank 上。 */
+#app-shell .order-card .cust-stage::before { content: none }
+#app-shell .order-card:where([data-rank]:not([data-rank='']))::before {
+  content: attr(data-rank);
+  position: absolute;
+  z-index: 2;
+  right: 2px;
+  top: calc(var(--ticket-height) + 2px);
+  padding: 1px 4px;
+  border-radius: 7px;
+  color: #fff6d5;
+  background: #185569;
+  box-shadow: inset 0 0 0 1px #fffbdd99;
+  font: 750 clamp(9px, 2.3cqw, 12px)/1.25 system-ui;
+  pointer-events: none;
+}
+#app-shell .order-card.vip-order::before {
+  color: #743a14;
+  background: linear-gradient(#ffedb2, #ffc75c);
+}
+#app-shell .order-card:has(.serve-btn) .cust-avatar { margin-right: 35% }
+#app-shell .order-card .serve-btn {
+  right: 3px;
+  bottom: 5px;
+  min-width: clamp(40px, 12cqw, 66px);
+  padding: 6px 7px;
+  border: 1px solid #fffde6;
+  border-radius: 12px;
+  background: linear-gradient(#30c387, #039368 54%, #027153);
+  box-shadow: inset 0 1px #b1ffcf99, 0 2px #045946, 0 3px 5px #073d4580;
+  font: 800 clamp(12px, 3.25cqw, 15px)/1.2 system-ui;
+  text-shadow: 0 1px 1px #064b3e;
+  transition: translate .12s, box-shadow .12s;
+}
+#app-shell .order-card :is(.flex-order, [data-bell-idx]) {
+  background: linear-gradient(#ffe39f, #f5ad44);
+  box-shadow: inset 0 1px #fff5b9, 0 2px #975321, 0 3px 5px #3b250e70;
+  color: #603309;
+  text-shadow: none;
+}
+#app-shell .order-card .serve-btn[data-bell-idx] {
+  font-size: 11px;
+  padding-inline: 3px;
+}
+#app-shell .order-card .serve-btn:active {
+  translate: 0 2px;
+  box-shadow: inset 0 2px 4px #16382538;
+}
+/* 按键四周的空隙也可点，保留 ::after 给新手引导的光圈。 */
+#app-shell .order-card .serve-btn::before {
+  content: '';
+  position: absolute;
+  inset: -3px -2px;
+}
+#app-shell .order-card .order-tray {
+  padding: 2px;
+  gap: 1px;
+  border: 1px solid #fffbee;
+  border-bottom: 2px solid #dba760;
+  border-radius: 9px 9px 12px 12px;
+  background: linear-gradient(#fffef5, #ffeac5);
+  box-shadow: inset 0 -1px #fffbdf, 0 2px 3px #57361744;
+}
+#app-shell .order-card.vip-order .order-tray {
+  background: linear-gradient(#fffbdf, #ffdd84);
+  border-color: #ffcd65;
+}
+#app-shell .order-card.ready .order-tray {
+  background: linear-gradient(#f4ffe6, #bdecc7);
+  border-color: #ecfff4;
+  border-bottom-color: #3fa37f;
+}
+#app-shell .order-card .order-tray .req-slot {
+  flex: 1 1 0;
+  height: 100%;
+  max-width: 44px;
+}
+#app-shell .order-tray .req-slot.met {
+  background: #89d89654;
+  box-shadow: inset 0 0 0 1px #5ab07a57;
+}
+#app-shell .order-tray .req-slot:active { transform: scale(.93) }
+#app-shell .order-tray .req-lv-dot {
+  left: 0;
+  top: -1px;
+  color: #fffbeb;
+  background: #215362;
+  border-radius: 6px;
+  padding: 0 2px;
+  font: bold 10px/13px Arial, sans-serif;
+  min-width: 13px;
+  text-align: center;
+  box-shadow: 0 1px 1px #06283538;
+}
+#app-shell .order-tray .req-check-ico {
+  bottom: -1px;
+  right: 0;
+  width: 14px;
+  height: 14px;
+}
+#app-shell .order-tray:is([data-count='4'], [data-count='5']) .req-lv-dot {
+  font-size: 9px;
+  line-height: 11px;
+  height: 11px;
+  min-width: 11px;
+}
+#app-shell .order-tray:is([data-count='4'], [data-count='5']) .req-check-ico {
+  width: 11px;
+  height: 11px;
+}
+@media (max-height: 680px) {
+  #app-shell .order-card .serve-btn {
+    padding-block: 5px;
+    bottom: 4px;
+    font-size: 12px;
+  }
+}
+
+/* 大屏分栏的托盘与报酬放在客人的右侧，窄横屏的三个区块横向排开。 */
+@media (min-width: 850px) and (min-aspect-ratio: 11/10) and (min-height: 481px) {
+  #app-shell .customer-bar {
+    --ticket-height: clamp(23px, 4dvh, 34px);
+    --ticket-font: clamp(14px, 3.9cqw, 17px);
+    --bonus-font: clamp(13px, 3.7cqw, 16px);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  #app-shell .order-card {
+    border-radius: 19px;
+    background: linear-gradient(120deg, #07456167, #0a58679e);
+    box-shadow: inset 0 1px #fffbe352, 0 2px 5px #09395236;
+    padding: 6px 10px 6px 4px;
+  }
+  #app-shell .order-card::before {
+    top: 5px;
+    left: 6px;
+    right: auto;
+    font-size: 11px;
+  }
+  #app-shell .order-card:has(.serve-btn) .cust-avatar {
+    margin: 0;
+    align-self: flex-start;
+    max-height: calc(100% - 19px);
+  }
+  #app-shell .order-card .serve-btn {
+    right: 50%;
+    bottom: 2px;
+    min-width: 66px;
+    font-size: 14px;
+  }
+  #app-shell .order-card .order-tray .req-slot {
+    max-width: 70px;
+    border-radius: 11px;
+  }
+  #app-shell .order-card .order-tray .req-lv-dot {
+    height: 15px;
+    min-width: 15px;
+    font: bold 11px/15px Arial, sans-serif;
+  }
+  #app-shell .order-card .order-tray .req-check-ico {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #app-shell .order-card {
+    grid-template-columns: 30% 30% 40%;
+    grid-template-rows: 100%;
+    padding-inline: 2px;
+    border: 0;
+    background: #1352677a;
+  }
+  #app-shell .order-card::before {
+    right: 71%;
+    top: 4px;
+  }
+  #app-shell .order-card .order-value,
+  #app-shell .order-card .order-value:has(.gem-tag) {
+    display: flex;
+    flex-direction: column;
+    height: 37px;
+    width: calc(100% - 5px);
+    padding: 0;
+    border-radius: 8px;
+  }
+  #app-shell .order-card .order-value .wait {
+    width: 100%;
+    height: 18px;
+    border-radius: 8px 8px 4px 4px;
+  }
+  #app-shell .order-card .order-value .reward-stack {
+    flex-direction: row;
+    height: 19px;
+  }
+  #app-shell .order-card .serve-btn {
+    transform: none;
+    right: 0;
+    bottom: 5px;
+    padding: 4px 6px;
+  }
+}
+
+/* 保留海面纹理与棋盘的原始内边距。换装、道具或特殊棋格沿用自身图案。 */
+#app-shell #board-frame[data-skin='jade'] {
+  background-image: linear-gradient(#086277a6, #135c58a1), var(--board);
+  box-shadow: inset 0 0 0 1px #0e4246, inset 0 0 0 2px #ffda8d, inset 0 0 12px #033c42aa;
+}
+#app-shell #board-frame[data-skin='jade'] .cell:not(.selected, .order-needed, .prop-valid, .siphoned) {
+  --glaze: #9be8d5b3;
+  background: linear-gradient(150deg, #ffffff2e, transparent 65%), var(--glaze);
+  box-shadow: inset 0 1px #dcfff0a1, inset 0 -2px #12656642, inset 0 0 0 1px #effff138;
+}
+#app-shell #board-frame[data-skin='jade'] .cell.alt { --glaze: #54c3b6ad }
+#app-shell #board-frame[data-skin='jade'] .cell.order-needed:not(.prop-valid) {
+  border: 0;
+  background: linear-gradient(145deg, #fbffb6, #99e492);
+  box-shadow: inset 0 0 0 2px #f7ffd4, inset 0 -4px #65ba75;
+}
+#app-shell #board-frame[data-skin='jade'] .cell.selected:not(.prop-valid, .coach-mark) {
+  outline: none;
+  background: linear-gradient(#fff4b4, #ffc55b);
+  box-shadow: inset 0 0 0 2px #fffbd2, inset 0 -4px #d89138;
+}
+#app-shell #board-frame[data-skin='jade'] .cell.selected:not(.merge-hover, .coach-mark)::after {
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid #fff8e2;
+  box-shadow: 0 0 5px #ffa92a;
+}
+#app-shell #board-frame[data-skin='jade'].frenzy-active {
+  outline: 3px solid #ffd653;
+  outline-offset: -3px;
+}
+
+/* 只在小店处理共享的五个导航按钮。 */
+#app-shell[data-scene='0'] #nav {
+  border-color: #764a28;
+  background-image: linear-gradient(#fff8dc61, #f5c98345), var(--dock);
+  box-shadow: inset 0 2px #fff7d4;
+}
+#app-shell[data-scene='0'] #nav button {
+  color: #174955;
+  font-weight: 750;
+  text-shadow: 0 1px 1px #fffbe5;
+  border-radius: 15px;
+  transition: transform .13s;
+}
+#app-shell[data-scene='0'] #nav button[aria-current='page'] {
+  position: relative;
+  isolation: isolate;
+  color: #fffde7;
+  background: none;
+  box-shadow: none;
+  text-shadow: 0 1px 1px #053944;
+}
+#app-shell[data-scene='0'] #nav button[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  max-width: 104px;
+  margin-inline: auto;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(#24928d, #0b6269);
+  box-shadow: inset 0 0 0 1px #fff6c8, inset 0 2px #ade9c6, 0 2px #12434c, 0 3px 5px #7a391438;
+}
+#app-shell[data-scene='0'] #nav button[aria-current='page'] img {
+  transform: scale(1.03);
+}
+@media (min-width: 640px) and (min-height: 721px) {
+  #app-shell[data-scene='0'] #nav button {
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app-shell .order-card .serve-btn,
+  #app-shell .top-bar .res-pill,
+  #app-shell[data-scene='0'] #nav button { transition: none }
+}
