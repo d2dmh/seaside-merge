@@ -3,6 +3,9 @@
 from pathlib import Path
 import base64
 import json
+import hashlib
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -52,6 +55,16 @@ online_out = (
 )
 
 music = (ROOT / "assets/audio/harbor-afternoon.m4a").read_bytes()
+# Select the separate all-in-one entry before starting the main game.
+stamp = hashlib.sha256((offline_all_sprites_js + online_out + (SRC/'wechat-compat.js').read_text() + (ROOT/'build-wechat.cjs').read_text()).encode()).hexdigest()[:12]
+redirect = """<!--WX_START--><script>
+if ((/MicroMessenger/i.test(navigator.userAgent) && !/[?&]standard=1(?:&|$)/.test(location.search)) ||
+    /[?&]wx=1(?:&|$)/.test(location.search)) {
+  location.replace('wechat.html?v=%s'+location.hash);
+}
+</script><!--WX_END-->""" % stamp
+online_out = online_out.replace('  <meta charset="UTF-8" />', '  <meta charset="UTF-8" />\n  '+redirect)
+
 offline_out = (
     tpl.replace("/*__INLINE_CSS__*/", offline_css)
        .replace("/*__INLINE_JS__*/", offline_all_sprites_js + "\n\n" + core_js)
@@ -62,3 +75,6 @@ offline_out = offline_out.replace('  <link rel="manifest" href="manifest.json" /
 (ROOT / "index.html").write_text(online_out, encoding="utf-8")
 (ROOT / "海滨假日集市.html").write_text(offline_out, encoding="utf-8")
 print(f"Built fast online index.html ({len(online_out):,} bytes) & offline 海滨假日集市.html ({len(offline_out):,} bytes)")
+
+if '--wechat' in sys.argv:
+    subprocess.run(['node', 'build-wechat.cjs'], cwd=ROOT, check=True)

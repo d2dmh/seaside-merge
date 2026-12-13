@@ -1765,7 +1765,7 @@ window.GAME = (function () {
 
     mountShellArt();sceneLife($('cafe-header-scene'));
     bindBoardPointerEvents();
-    new ResizeObserver(fitBoardToStage).observe(document.querySelector('.board-stage'));
+    if(window.ResizeObserver) new ResizeObserver(fitBoardToStage).observe(document.querySelector('.board-stage'));
     fitBoardToStage();
     requestAnimationFrame(fitBoardToStage);
     window.addEventListener('resize', fitBoardToStage);

@@ -1767,7 +1767,7 @@ function gardenBind(el) {
     }, 140);
   });
   const supplyStamp=!g.tab?JSON.stringify(readySupplies(g)):null;
-  const mealButton = root.querySelector('.cook-bottom:has(.meal-rule) button');
+  const mealButton = root.querySelector('.cook-bottom .meal-rule')?.closest('.cook-bottom')?.querySelector('button');
   const mealCaption = mealButton?.textContent;
   function update() {
     if (mealButton) {

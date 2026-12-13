@@ -15,7 +15,7 @@ function viewUnlocked(v) {
 function currentView() {
   return (
     shopfronts.find((v) => v.id === state.shopView && viewUnlocked(v)) ||
-    shopfronts.filter((v) => v.lv && viewUnlocked(v)).at(-1) ||
+    shopfronts.filter((v) => v.lv && viewUnlocked(v)).slice(-1)[0] ||
     shopfronts[0]
   );
 }
