@@ -11,6 +11,7 @@ window.SFX = (function () {
   let bgmStarted = false;
   let musicLevel = 0.23;
   let fallbackScore = false;
+  let harborBuffer, harborStartedAt = 0, harborOffset = 0;
   let ambient,
     harbor,
     effects = 0.78,
@@ -282,8 +283,8 @@ window.SFX = (function () {
       }
       return unit * (swing ? (step % 2 ? 0.76 : 1.24) : 1);
     }
-    setInterval(() => {
-      if (document.hidden || c.state !== 'running') return;
+    scoreTimer = setInterval(() => {
+      if (!trackClock(c)) return;
       const arcade = document.querySelector('#modal-arcade.open');
       const mode = arcade
         ? arcade.querySelector('.souvenir')
@@ -320,9 +321,6 @@ window.SFX = (function () {
       if (next < c.currentTime) next = c.currentTime + 0.008;
       while (next < c.currentTime + 0.105) next += beat(scene, next, index++);
     }, 32);
-    document.addEventListener('visibilitychange', () => {
-      if(document.hidden){flightMix?.stop();c.suspend()}else c.resume();
-    });
   }
 
   let mergeCombo = 0;
@@ -349,11 +347,112 @@ window.SFX = (function () {
     return conv;
   }
 
-  function ensureCtx() {
+  // One shared output for the score, sea ambience and game effects. WebViews
+  // can interrupt this output without changing the visibility of the page.
+  let scoreTimer, listening = false, away = false;
+  let lastClock = -1, movedAt = 0, retriedAt = 0, attempts = 0, resetting = false;
+  const inBackground = () => away || document.hidden;
+
+  function wakeAudio(c, gesture = false) {
+    if (c !== ctx || inBackground() || c.state === 'closed' || c.state === 'running') return;
+    const now = performance.now();
+    // Never keep queuing promises if the host is waiting for a user gesture.
+    if (!gesture && (attempts >= 3 || now < retriedAt)) return;
+    attempts++;
+    retriedAt = now + 650;
+    movedAt = now;
+    c.resume().catch(() => {}); // A later touch can resume a rejected or pending request.
+  }
+
+  function pauseAudio(c) {
+    flightMix?.stop();
+    // A short app switch may finish before suspend resolves.
+    c.suspend().then(() => wakeAudio(c), () => {});
+  }
+
+  function trackClock(c) {
+    if (c !== ctx || inBackground() || c.state === 'closed') return false;
+    if (c.state !== 'running') {
+      wakeAudio(c);
+      return false;
+    }
+    const now = performance.now();
+    if (lastClock !== c.currentTime) {
+      lastClock = c.currentTime;
+      movedAt = now;
+      attempts = 0;
+      resetting = false;
+    } else if (!resetting && now - movedAt > 1250) {
+      // A WebView can return as "running" with a frozen render clock.
+      // Restart the output once, keeping the decoded loop and all volume settings.
+      resetting = true;
+      pauseAudio(c);
+    }
+    return !resetting;
+  }
+
+  function bindAudioLifecycle() {
+    if (listening) return;
+    listening = true;
+    const hide = () => {
+      if (ctx && ctx.state !== 'closed') pauseAudio(ctx);
+    };
+    const show = () => {
+      if (!ctx || inBackground()) return;
+      movedAt = performance.now();
+      attempts = retriedAt = 0;
+      wakeAudio(ctx);
+    };
+    const touch = () => {
+      if (ctx && ctx.state !== 'running') ensureCtx(true);
+    };
+    document.addEventListener('visibilitychange', () => document.hidden ? hide() : show());
+    window.addEventListener('pagehide', () => { away = true; hide(); });
+    window.addEventListener('pageshow', () => { away = false; show(); });
+    window.addEventListener('focus', show);
+    document.addEventListener('WeixinJSBridgeReady', show);
+    // Some mobile hosts grant audio at the end of a tap, after pointerdown.
+    for (const event of ['touchend','pointerup','keydown']) {
+      window.addEventListener(event, touch, { passive:true, capture:true });
+    }
+  }
+
+  function ensureCtx(gesture = false) {
+    if (inBackground()) return null;
+    // Replace a dead output only from a gesture. A paused or interrupted
+    // context still belongs to the host and may resume normally.
+    const stuck = resetting && ctx?.state === 'running' && ctx.currentTime === lastClock &&
+      performance.now() - movedAt > 2500;
+    if (ctx?.state === 'closed' || stuck) {
+      if (!gesture) return null;
+      clearInterval(scoreTimer);
+      ctx.onstatechange = null;
+      flightMix?.stop();
+      if (harbor && harborBuffer) {
+        harborOffset = (harborOffset + ctx.currentTime - harborStartedAt) % harborBuffer.duration;
+      }
+      if (stuck) {
+        masterGain.disconnect();
+        ctx.close().catch(() => {});
+      }
+      ctx = flightMix = harbor = harborMode = null;
+      fallbackScore = bgmStarted = false;
+      for (const key of Object.keys(lastCue)) delete lastCue[key];
+    }
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      ctx = new AC();
+      try { ctx = new AC(); } catch { return null; }
+      const c=ctx;
+      lastClock = c.currentTime;
+      movedAt = performance.now();
+      attempts = retriedAt = 0;
+      resetting = false;
+      c.onstatechange = () => {
+        if (c.state === 'closed') clearInterval(scoreTimer);
+        else if (c.state !== 'running') wakeAudio(c);
+      };
+      bindAudioLifecycle();
 
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14;
@@ -380,13 +479,11 @@ window.SFX = (function () {
       bgmBus.connect(masterGain);
       seaside();
     }
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
+    wakeAudio(ctx,gesture);
     if (!bgmStarted && !bgmMuted) {
       startCozyBGM();
     }
-    return ctx;
+    return ctx.state === 'running' && !resetting ? ctx : null;
   }
 
   function vibrate(pattern) {
@@ -509,6 +606,7 @@ window.SFX = (function () {
   async function startCozyBGM() {
     if (bgmStarted || !ctx) return;
     bgmStarted = true;
+    const c = ctx;
     try {
       const url =
         location.protocol === 'file:' ? '__OFFLINE_HARBOR_MUSIC__' : 'assets/audio/harbor-afternoon.m4a';
@@ -516,19 +614,24 @@ window.SFX = (function () {
         fallbackScore = true;
         return;
       }
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Music unavailable');
-      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
+      if (!harborBuffer) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Music unavailable');
+        const buffer = await c.decodeAudioData(await response.arrayBuffer());
+        if (c !== ctx || c.state === 'closed') return;
+        harborBuffer = buffer;
+      }
+      const source = c.createBufferSource();
+      source.buffer = harborBuffer;
       source.loop = true;
-      harbor = ctx.createGain();
+      harbor = c.createGain();
       harbor.gain.value = 0;
       source.connect(harbor);
       harbor.connect(bgmBus);
-      source.start();
+      harborStartedAt = c.currentTime;
+      source.start(0, harborOffset);
     } catch {
-      fallbackScore = true;
+      if (c === ctx) fallbackScore = true;
     }
   }
 
@@ -659,7 +762,7 @@ window.SFX = (function () {
       bgmBus.gain.value = bgmMuted ? 0 : musicLevel;
     },
     unlock() {
-      ensureCtx();
+      ensureCtx(true);
     },
     isMuted() {
       return sfxMuted && bgmMuted;
