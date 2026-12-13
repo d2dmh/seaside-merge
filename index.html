@@ -5,7 +5,7 @@
   <!--WX_START--><script>
 if ((/MicroMessenger/i.test(navigator.userAgent) && !/[?&]standard=1(?:&|$)/.test(location.search)) ||
     /[?&]wx=1(?:&|$)/.test(location.search)) {
-  location.replace('wechat.html?v=8568276b3aca'+location.hash);
+  location.replace('wechat.html?v=a0f8a69786fc'+location.hash);
 }
 </script><!--WX_END-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -12730,6 +12730,26 @@ body:has(#modal-arcade.open .souvenir) #album-note:not([hidden]) {
   #app-shell .flight-instruments [data-progress] { transition: none }
 }
 
+#app-shell .flight-health [data-kills] { font-size:10px; letter-spacing:0 }
+#app-shell .flight-score b { gap:2px }
+#app-shell .flight-score b img { width:14px; height:14px }
+#app-shell .flight-score b i { font-size:13px }
+#app-shell .flight-score b:first-child { color:#a9fff2 }
+#app-shell .flight-range [data-phase] { overflow:hidden; text-overflow:ellipsis }
+#app-shell .flight-loadout { gap:3px }
+#app-shell .flight-loadout img { width:clamp(16px,5.25vw,22px); height:clamp(16px,5.25vw,22px) }
+@media(max-width:440px) {
+  #app-shell .flight-title > img {display:none}
+  #app-shell .flight-title time {font-size:13px; margin-right:0}
+}
+@media(max-width:359px) {
+  #app-shell .flight-loadout {gap:2px}
+  #app-shell .flight-loadout img {width:15px;height:15px}
+  #app-shell .flight-loadout b {font-size:9px}
+  #app-shell .flight-range [data-phase] {font-size:10px}
+  #app-shell #arcade-modal-title.flight-title {gap:3px;font-size:13px}
+}
+
   </style>
 </head>
 <body>
@@ -12882,7 +12902,7 @@ body:has(#modal-arcade.open .souvenir) #album-note:not([hidden]) {
   </div>
 
   <script>
-window.SPRITES = {"action0": "assets/action0.webp", "action1": "assets/action1.webp", "action2": "assets/action2.webp", "action3": "assets/action3.webp", "action4": "assets/action4.webp", "action5": "assets/action5.webp", "action6": "assets/action6.webp", "action7": "assets/action7.webp", "action8": "assets/action8.webp", "adult0": "assets/adult0.webp", "adult1": "assets/adult1.webp", "adult10": "assets/adult10.webp", "adult11": "assets/adult11.webp", "adult12": "assets/adult12.webp", "adult13": "assets/adult13.webp", "adult14": "assets/adult14.webp", "adult15": "assets/adult15.webp", "adult16": "assets/adult16.webp", "adult17": "assets/adult17.webp", "adult18": "assets/adult18.webp", "adult19": "assets/adult19.webp", "adult2": "assets/adult2.webp", "adult20": "assets/adult20.webp", "adult21": "assets/adult21.webp", "adult22": "assets/adult22.webp", "adult23": "assets/adult23.webp", "adult24": "assets/adult24.webp", "adult25": "assets/adult25.webp", "adult26": "assets/adult26.webp", "adult27": "assets/adult27.webp", "adult28": "assets/adult28.webp", "adult29": "assets/adult29.webp", "adult3": "assets/adult3.webp", "adult30": "assets/adult30.webp", "adult31": "assets/adult31.webp", "adult4": "assets/adult4.webp", "adult5": "assets/adult5.webp", "adult6": "assets/adult6.webp", "adult7": "assets/adult7.webp", "adult8": "assets/adult8.webp", "adult9": "assets/adult9.webp", "award0": "assets/award0.webp", "award1": "assets/award1.webp", "award2": "assets/award2.webp", "award3": "assets/award3.webp", "azure0": "assets/azure0.webp", "azure1": "assets/azure1.webp", "azure10": "assets/azure10.webp", "azure11": "assets/azure11.webp", "azure12": "assets/azure12.webp", "azure2": "assets/azure2.webp", "azure3": "assets/azure3.webp", "azure4": "assets/azure4.webp", "azure5": "assets/azure5.webp", "azure6": "assets/azure6.webp", "azure7": "assets/azure7.webp", "azure8": "assets/azure8.webp", "azure9": "assets/azure9.webp", "bakery_1": "assets/bakery_1.webp", "bakery_10": "assets/bakery_10.webp", "bakery_11": "assets/bakery_11.webp", "bakery_12": "assets/bakery_12.webp", "bakery_2": "assets/bakery_2.webp", "bakery_3": "assets/bakery_3.webp", "bakery_4": "assets/bakery_4.webp", "bakery_5": "assets/bakery_5.webp", "bakery_6": "assets/bakery_6.webp", "bakery_7": "assets/bakery_7.webp", "bakery_8": "assets/bakery_8.webp", "bakery_9": "assets/bakery_9.webp", "baymap-night": "assets/baymap-night.webp", "baymap": "assets/baymap.webp", "baysign": "assets/baysign.webp", "board": "assets/board.webp", "boss": "assets/boss.webp", "build0": "assets/build0.webp", "build1": "assets/build1.webp", "build2": "assets/build2.webp", "build3": "assets/build3.webp", "build4": "assets/build4.webp", "build5": "assets/build5.webp", "build6": "assets/build6.webp", "build7": "assets/build7.webp", "build8": "assets/build8.webp", "cafe-bakery": "assets/cafe-bakery.webp", "cafe-beacon": "assets/cafe-beacon.webp", "cafe-festival": "assets/cafe-festival.webp", "cafe-marina": "assets/cafe-marina.webp", "cafe-terrace": "assets/cafe-terrace.webp", "cafe": "assets/cafe.webp", "care0": "assets/care0.webp", "care1": "assets/care1.webp", "care2": "assets/care2.webp", "care3": "assets/care3.webp", "care4": "assets/care4.webp", "care5": "assets/care5.webp", "care6": "assets/care6.webp", "care7": "assets/care7.webp", "care8": "assets/care8.webp", "charm0": "assets/charm0.webp", "charm1": "assets/charm1.webp", "charm2": "assets/charm2.webp", "charm3": "assets/charm3.webp", "cook0": "assets/cook0.webp", "cook1": "assets/cook1.webp", "cook2": "assets/cook2.webp", "cook3": "assets/cook3.webp", "cottage-night": "assets/cottage-night.webp", "cottage": "assets/cottage.webp", "cozy_bg": "assets/cozy_bg.webp", "cub0": "assets/cub0.webp", "cub1": "assets/cub1.webp", "cub10": "assets/cub10.webp", "cub11": "assets/cub11.webp", "cub12": "assets/cub12.webp", "cub13": "assets/cub13.webp", "cub14": "assets/cub14.webp", "cub15": "assets/cub15.webp", "cub16": "assets/cub16.webp", "cub17": "assets/cub17.webp", "cub18": "assets/cub18.webp", "cub19": "assets/cub19.webp", "cub2": "assets/cub2.webp", "cub20": "assets/cub20.webp", "cub21": "assets/cub21.webp", "cub22": "assets/cub22.webp", "cub23": "assets/cub23.webp", "cub24": "assets/cub24.webp", "cub25": "assets/cub25.webp", "cub26": "assets/cub26.webp", "cub27": "assets/cub27.webp", "cub28": "assets/cub28.webp", "cub29": "assets/cub29.webp", "cub3": "assets/cub3.webp", "cub30": "assets/cub30.webp", "cub31": "assets/cub31.webp", "cub4": "assets/cub4.webp", "cub5": "assets/cub5.webp", "cub6": "assets/cub6.webp", "cub7": "assets/cub7.webp", "cub8": "assets/cub8.webp", "cub9": "assets/cub9.webp", "cust_captain": "assets/cust_captain.webp", "cust_chef": "assets/cust_chef.webp", "cust_girl": "assets/cust_girl.webp", "cust_grandma": "assets/cust_grandma.webp", "cust_kid": "assets/cust_kid.webp", "cust_lady": "assets/cust_lady.webp", "cust_mystery_king": "assets/cust_mystery_king.webp", "cust_mystery_mermaid": "assets/cust_mystery_mermaid.webp", "cust_mystery_pirate": "assets/cust_mystery_pirate.webp", "cust_raccoon": "assets/cust_raccoon.webp", "cust_surfer": "assets/cust_surfer.webp", "decor0": "assets/decor0.webp", "decor1": "assets/decor1.webp", "decor10": "assets/decor10.webp", "decor11": "assets/decor11.webp", "decor12": "assets/decor12.webp", "decor13": "assets/decor13.webp", "decor14": "assets/decor14.webp", "decor15": "assets/decor15.webp", "decor2": "assets/decor2.webp", "decor3": "assets/decor3.webp", "decor4": "assets/decor4.webp", "decor5": "assets/decor5.webp", "decor6": "assets/decor6.webp", "decor7": "assets/decor7.webp", "decor8": "assets/decor8.webp", "decor9": "assets/decor9.webp", "dock": "assets/dock.webp", "drink_1": "assets/drink_1.webp", "drink_10": "assets/drink_10.webp", "drink_11": "assets/drink_11.webp", "drink_12": "assets/drink_12.webp", "drink_2": "assets/drink_2.webp", "drink_3": "assets/drink_3.webp", "drink_4": "assets/drink_4.webp", "drink_5": "assets/drink_5.webp", "drink_6": "assets/drink_6.webp", "drink_7": "assets/drink_7.webp", "drink_8": "assets/drink_8.webp", "drink_9": "assets/drink_9.webp", "enemy": "assets/enemy.webp", "extra0": "assets/extra0.webp", "extra1": "assets/extra1.webp", "extra2": "assets/extra2.webp", "extra3": "assets/extra3.webp", "extra4": "assets/extra4.webp", "extra5": "assets/extra5.webp", "extra6": "assets/extra6.webp", "extra7": "assets/extra7.webp", "extra8": "assets/extra8.webp", "face0": "assets/face0.webp", "face1": "assets/face1.webp", "face10": "assets/face10.webp", "face11": "assets/face11.webp", "face12": "assets/face12.webp", "face13": "assets/face13.webp", "face14": "assets/face14.webp", "face15": "assets/face15.webp", "face16": "assets/face16.webp", "face17": "assets/face17.webp", "face18": "assets/face18.webp", "face19": "assets/face19.webp", "face2": "assets/face2.webp", "face20": "assets/face20.webp", "face21": "assets/face21.webp", "face22": "assets/face22.webp", "face23": "assets/face23.webp", "face24": "assets/face24.webp", "face25": "assets/face25.webp", "face26": "assets/face26.webp", "face27": "assets/face27.webp", "face28": "assets/face28.webp", "face29": "assets/face29.webp", "face3": "assets/face3.webp", "face30": "assets/face30.webp", "face31": "assets/face31.webp", "face32": "assets/face32.webp", "face33": "assets/face33.webp", "face34": "assets/face34.webp", "face35": "assets/face35.webp", "face36": "assets/face36.webp", "face37": "assets/face37.webp", "face38": "assets/face38.webp", "face39": "assets/face39.webp", "face4": "assets/face4.webp", "face40": "assets/face40.webp", "face41": "assets/face41.webp", "face42": "assets/face42.webp", "face43": "assets/face43.webp", "face44": "assets/face44.webp", "face45": "assets/face45.webp", "face46": "assets/face46.webp", "face47": "assets/face47.webp", "face48": "assets/face48.webp", "face49": "assets/face49.webp", "face5": "assets/face5.webp", "face50": "assets/face50.webp", "face51": "assets/face51.webp", "face52": "assets/face52.webp", "face53": "assets/face53.webp", "face54": "assets/face54.webp", "face55": "assets/face55.webp", "face56": "assets/face56.webp", "face57": "assets/face57.webp", "face58": "assets/face58.webp", "face59": "assets/face59.webp", "face6": "assets/face6.webp", "face7": "assets/face7.webp", "face8": "assets/face8.webp", "face9": "assets/face9.webp", "falcon_hero": "assets/falcon_hero.webp", "falcon_manta": "assets/falcon_manta.webp", "falcon_sea": "assets/falcon_sea.webp", "farm0": "assets/farm0.webp", "farm1": "assets/farm1.webp", "farm10": "assets/farm10.webp", "farm11": "assets/farm11.webp", "farm12": "assets/farm12.webp", "farm13": "assets/farm13.webp", "farm14": "assets/farm14.webp", "farm15": "assets/farm15.webp", "farm2": "assets/farm2.webp", "farm3": "assets/farm3.webp", "farm4": "assets/farm4.webp", "farm5": "assets/farm5.webp", "farm6": "assets/farm6.webp", "farm7": "assets/farm7.webp", "farm8": "assets/farm8.webp", "farm9": "assets/farm9.webp", "felt": "assets/felt.webp", "field": "assets/field.webp", "fighter": "assets/fighter.webp", "floraNew13": "assets/floraNew13.webp", "floraNew14": "assets/floraNew14.webp", "floraNew15": "assets/floraNew15.webp", "flora_1": "assets/flora_1.webp", "flora_10": "assets/flora_10.webp", "flora_11": "assets/flora_11.webp", "flora_12": "assets/flora_12.webp", "flora_2": "assets/flora_2.webp", "flora_3": "assets/flora_3.webp", "flora_4": "assets/flora_4.webp", "flora_5": "assets/flora_5.webp", "flora_6": "assets/flora_6.webp", "flora_7": "assets/flora_7.webp", "flora_8": "assets/flora_8.webp", "flora_9": "assets/flora_9.webp", "foil0": "assets/foil0.webp", "foil1": "assets/foil1.webp", "foil2": "assets/foil2.webp", "foil3": "assets/foil3.webp", "fresh0": "assets/fresh0.webp", "fresh1": "assets/fresh1.webp", "fresh10": "assets/fresh10.webp", "fresh11": "assets/fresh11.webp", "fresh12": "assets/fresh12.webp", "fresh13": "assets/fresh13.webp", "fresh14": "assets/fresh14.webp", "fresh15": "assets/fresh15.webp", "fresh2": "assets/fresh2.webp", "fresh3": "assets/fresh3.webp", "fresh4": "assets/fresh4.webp", "fresh5": "assets/fresh5.webp", "fresh6": "assets/fresh6.webp", "fresh7": "assets/fresh7.webp", "fresh8": "assets/fresh8.webp", "fresh9": "assets/fresh9.webp", "garden_spade": "assets/garden_spade.webp", "gear": "assets/gear.webp", "gen_bakery": "assets/gen_bakery.webp", "gen_drink": "assets/gen_drink.webp", "gen_flora": "assets/gen_flora.webp", "gen_jewelry": "assets/gen_jewelry.webp", "gen_music": "assets/gen_music.webp", "gen_pottery": "assets/gen_pottery.webp", "gen_seafood": "assets/gen_seafood.webp", "gen_shell": "assets/gen_shell.webp", "gen_toy": "assets/gen_toy.webp", "grill_scene": "assets/grill_scene.webp", "grow0": "assets/grow0.webp", "grow1": "assets/grow1.webp", "grow10": "assets/grow10.webp", "grow11": "assets/grow11.webp", "grow12": "assets/grow12.webp", "grow13": "assets/grow13.webp", "grow14": "assets/grow14.webp", "grow15": "assets/grow15.webp", "grow2": "assets/grow2.webp", "grow3": "assets/grow3.webp", "grow4": "assets/grow4.webp", "grow5": "assets/grow5.webp", "grow6": "assets/grow6.webp", "grow7": "assets/grow7.webp", "grow8": "assets/grow8.webp", "grow9": "assets/grow9.webp", "harbor-route": "assets/harbor-route.webp", "hud0": "assets/hud0.webp", "hud1": "assets/hud1.webp", "hud2": "assets/hud2.webp", "hud3": "assets/hud3.webp", "icon_block": "assets/icon_block.webp", "icon_bubble": "assets/icon_bubble.webp", "icon_water": "assets/icon_water.webp", "indoor0": "assets/indoor0.webp", "indoor1": "assets/indoor1.webp", "indoor10": "assets/indoor10.webp", "indoor11": "assets/indoor11.webp", "indoor12": "assets/indoor12.webp", "indoor2": "assets/indoor2.webp", "indoor3": "assets/indoor3.webp", "indoor4": "assets/indoor4.webp", "indoor5": "assets/indoor5.webp", "indoor6": "assets/indoor6.webp", "indoor7": "assets/indoor7.webp", "indoor8": "assets/indoor8.webp", "indoor9": "assets/indoor9.webp", "jewelry_1": "assets/jewelry_1.webp", "jewelry_10": "assets/jewelry_10.webp", "jewelry_11": "assets/jewelry_11.webp", "jewelry_12": "assets/jewelry_12.webp", "jewelry_2": "assets/jewelry_2.webp", "jewelry_3": "assets/jewelry_3.webp", "jewelry_4": "assets/jewelry_4.webp", "jewelry_5": "assets/jewelry_5.webp", "jewelry_6": "assets/jewelry_6.webp", "jewelry_7": "assets/jewelry_7.webp", "jewelry_8": "assets/jewelry_8.webp", "jewelry_9": "assets/jewelry_9.webp", "kitchen": "assets/kitchen.webp", "lagoon": "assets/lagoon.webp", "landing": "assets/landing.webp", "lighthouse-sea": "assets/lighthouse-sea.webp", "loft": "assets/loft.webp", "lottery_royal_card": "assets/lottery_royal_card.webp", "lottery_slot_machine": "assets/lottery_slot_machine.webp", "meadow": "assets/meadow.webp", "meadowWide": "assets/meadowWide.webp", "motion0": "assets/motion0.webp", "motion1": "assets/motion1.webp", "motion10": "assets/motion10.webp", "motion11": "assets/motion11.webp", "motion12": "assets/motion12.webp", "motion13": "assets/motion13.webp", "motion14": "assets/motion14.webp", "motion15": "assets/motion15.webp", "motion16": "assets/motion16.webp", "motion17": "assets/motion17.webp", "motion18": "assets/motion18.webp", "motion19": "assets/motion19.webp", "motion2": "assets/motion2.webp", "motion20": "assets/motion20.webp", "motion21": "assets/motion21.webp", "motion22": "assets/motion22.webp", "motion23": "assets/motion23.webp", "motion24": "assets/motion24.webp", "motion25": "assets/motion25.webp", "motion26": "assets/motion26.webp", "motion27": "assets/motion27.webp", "motion28": "assets/motion28.webp", "motion29": "assets/motion29.webp", "motion3": "assets/motion3.webp", "motion30": "assets/motion30.webp", "motion31": "assets/motion31.webp", "motion4": "assets/motion4.webp", "motion5": "assets/motion5.webp", "motion6": "assets/motion6.webp", "motion7": "assets/motion7.webp", "motion8": "assets/motion8.webp", "motion9": "assets/motion9.webp", "musicNew13": "assets/musicNew13.webp", "musicNew14": "assets/musicNew14.webp", "musicNew15": "assets/musicNew15.webp", "music_1": "assets/music_1.webp", "music_10": "assets/music_10.webp", "music_11": "assets/music_11.webp", "music_12": "assets/music_12.webp", "music_2": "assets/music_2.webp", "music_3": "assets/music_3.webp", "music_4": "assets/music_4.webp", "music_5": "assets/music_5.webp", "music_6": "assets/music_6.webp", "music_7": "assets/music_7.webp", "music_8": "assets/music_8.webp", "music_9": "assets/music_9.webp", "nightyard": "assets/nightyard.webp", "orn_cat": "assets/orn_cat.webp", "orn_helm": "assets/orn_helm.webp", "orn_jelly": "assets/orn_jelly.webp", "orn_mermaid": "assets/orn_mermaid.webp", "orn_pineapple": "assets/orn_pineapple.webp", "pan0": "assets/pan0.webp", "pan1": "assets/pan1.webp", "pan2": "assets/pan2.webp", "pan3": "assets/pan3.webp", "panel": "assets/panel.webp", "perk_missile": "assets/perk_missile.webp", "perk_pierce": "assets/perk_pierce.webp", "perk_spread": "assets/perk_spread.webp", "perk_wing": "assets/perk_wing.webp", "pet_bunny": "assets/pet_bunny.webp", "pet_cat": "assets/pet_cat.webp", "pet_dog": "assets/pet_dog.webp", "pet_duck": "assets/pet_duck.webp", "pet_emblem": "assets/pet_emblem.webp", "pet_fox": "assets/pet_fox.webp", "pet_otter": "assets/pet_otter.webp", "pet_panda": "assets/pet_panda.webp", "pet_scene": "assets/pet_scene.webp", "petroom": "assets/petroom.webp", "pier": "assets/pier.webp", "plank": "assets/plank.webp", "plant0": "assets/plant0.webp", "plant1": "assets/plant1.webp", "plant2": "assets/plant2.webp", "plant3": "assets/plant3.webp", "plant4": "assets/plant4.webp", "plant5": "assets/plant5.webp", "plant6": "assets/plant6.webp", "plant7": "assets/plant7.webp", "plant8": "assets/plant8.webp", "potNew13": "assets/potNew13.webp", "potNew14": "assets/potNew14.webp", "potNew15": "assets/potNew15.webp", "pottery_1": "assets/pottery_1.webp", "pottery_10": "assets/pottery_10.webp", "pottery_11": "assets/pottery_11.webp", "pottery_12": "assets/pottery_12.webp", "pottery_2": "assets/pottery_2.webp", "pottery_3": "assets/pottery_3.webp", "pottery_4": "assets/pottery_4.webp", "pottery_5": "assets/pottery_5.webp", "pottery_6": "assets/pottery_6.webp", "pottery_7": "assets/pottery_7.webp", "pottery_8": "assets/pottery_8.webp", "pottery_9": "assets/pottery_9.webp", "prop_chain_wand": "assets/prop_chain_wand.webp", "prop_copy_mirror": "assets/prop_copy_mirror.webp", "prop_frenzy_card": "assets/prop_frenzy_card.webp", "prop_golden_dice": "assets/prop_golden_dice.webp", "prop_magnet_cube": "assets/prop_magnet_cube.webp", "prop_mystery_box": "assets/prop_mystery_box.webp", "prop_mythic_catalyst": "assets/prop_mythic_catalyst.webp", "prop_rain_horn": "assets/prop_rain_horn.webp", "prop_refresh_watch": "assets/prop_refresh_watch.webp", "prop_royal_bell": "assets/prop_royal_bell.webp", "prop_split_scissors": "assets/prop_split_scissors.webp", "prop_stamina_feast": "assets/prop_stamina_feast.webp", "prop_ticket_bundle": "assets/prop_ticket_bundle.webp", "prop_time_hourglass": "assets/prop_time_hourglass.webp", "prop_upgrade_star": "assets/prop_upgrade_star.webp", "prop_vip_perfume": "assets/prop_vip_perfume.webp", "reef0": "assets/reef0.webp", "reef1": "assets/reef1.webp", "reef2": "assets/reef2.webp", "reef3": "assets/reef3.webp", "reef4": "assets/reef4.webp", "reef5": "assets/reef5.webp", "reef6": "assets/reef6.webp", "reef7": "assets/reef7.webp", "reef8": "assets/reef8.webp", "ring_scene": "assets/ring_scene.webp", "sailboat": "assets/sailboat.webp", "seafood_1": "assets/seafood_1.webp", "seafood_10": "assets/seafood_10.webp", "seafood_11": "assets/seafood_11.webp", "seafood_12": "assets/seafood_12.webp", "seafood_2": "assets/seafood_2.webp", "seafood_3": "assets/seafood_3.webp", "seafood_4": "assets/seafood_4.webp", "seafood_5": "assets/seafood_5.webp", "seafood_6": "assets/seafood_6.webp", "seafood_7": "assets/seafood_7.webp", "seafood_8": "assets/seafood_8.webp", "seafood_9": "assets/seafood_9.webp", "shell-ticket": "assets/shell-ticket.webp", "shell_1": "assets/shell_1.webp", "shell_10": "assets/shell_10.webp", "shell_11": "assets/shell_11.webp", "shell_12": "assets/shell_12.webp", "shell_2": "assets/shell_2.webp", "shell_3": "assets/shell_3.webp", "shell_4": "assets/shell_4.webp", "shell_5": "assets/shell_5.webp", "shell_6": "assets/shell_6.webp", "shell_7": "assets/shell_7.webp", "shell_8": "assets/shell_8.webp", "shell_9": "assets/shell_9.webp", "shrimp_cooked": "assets/shrimp_cooked.webp", "shrimp_raw": "assets/shrimp_raw.webp", "skin_bamboo": "assets/skin_bamboo.webp", "skin_coral": "assets/skin_coral.webp", "skin_royal": "assets/skin_royal.webp", "skin_sapphire": "assets/skin_sapphire.webp", "slot_777_crown": "assets/slot_777_crown.webp", "slot_cabinet": "assets/slot_cabinet.webp", "soil": "assets/soil.webp", "souvenir0": "assets/souvenir0.webp", "souvenir1": "assets/souvenir1.webp", "souvenir10": "assets/souvenir10.webp", "souvenir11": "assets/souvenir11.webp", "souvenir2": "assets/souvenir2.webp", "souvenir3": "assets/souvenir3.webp", "souvenir4": "assets/souvenir4.webp", "souvenir5": "assets/souvenir5.webp", "souvenir6": "assets/souvenir6.webp", "souvenir7": "assets/souvenir7.webp", "souvenir8": "assets/souvenir8.webp", "souvenir9": "assets/souvenir9.webp", "starlight": "assets/starlight.webp", "supply0": "assets/supply0.webp", "supply1": "assets/supply1.webp", "supply10": "assets/supply10.webp", "supply11": "assets/supply11.webp", "supply12": "assets/supply12.webp", "supply13": "assets/supply13.webp", "supply14": "assets/supply14.webp", "supply15": "assets/supply15.webp", "supply2": "assets/supply2.webp", "supply3": "assets/supply3.webp", "supply4": "assets/supply4.webp", "supply5": "assets/supply5.webp", "supply6": "assets/supply6.webp", "supply7": "assets/supply7.webp", "supply8": "assets/supply8.webp", "supply9": "assets/supply9.webp", "talent_arcade_stam": "assets/talent_arcade_stam.webp", "talent_crit_boost": "assets/talent_crit_boost.webp", "talent_merge_gold": "assets/talent_merge_gold.webp", "talent_order_gold": "assets/talent_order_gold.webp", "talent_vip_gem": "assets/talent_vip_gem.webp", "talent_wh_discount": "assets/talent_wh_discount.webp", "ticket-window": "assets/ticket-window.webp", "tide_basket": "assets/tide_basket.webp", "tide_oracle": "assets/tide_oracle.webp", "tide_scene": "assets/tide_scene.webp", "tool_gold_scraper": "assets/tool_gold_scraper.webp", "tool_luck_clover": "assets/tool_luck_clover.webp", "tool_xray_lens": "assets/tool_xray_lens.webp", "toyNew13": "assets/toyNew13.webp", "toyNew14": "assets/toyNew14.webp", "toyNew15": "assets/toyNew15.webp", "toy_1": "assets/toy_1.webp", "toy_10": "assets/toy_10.webp", "toy_11": "assets/toy_11.webp", "toy_12": "assets/toy_12.webp", "toy_2": "assets/toy_2.webp", "toy_3": "assets/toy_3.webp", "toy_4": "assets/toy_4.webp", "toy_5": "assets/toy_5.webp", "toy_6": "assets/toy_6.webp", "toy_7": "assets/toy_7.webp", "toy_8": "assets/toy_8.webp", "toy_9": "assets/toy_9.webp", "ui_bolt": "assets/ui_bolt.webp", "ui_book": "assets/ui_book.webp", "ui_check": "assets/ui_check.webp", "ui_chest": "assets/ui_chest.webp", "ui_coin": "assets/ui_coin.webp", "ui_crown_star": "assets/ui_crown_star.webp", "ui_fridge": "assets/ui_fridge.webp", "ui_gem": "assets/ui_gem.webp", "ui_mult_badge": "assets/ui_mult_badge.webp", "wheel-cabinet": "assets/wheel-cabinet.webp", "yard": "assets/yard.webp"};
+window.SPRITES = {"action0": "assets/action0.webp", "action1": "assets/action1.webp", "action2": "assets/action2.webp", "action3": "assets/action3.webp", "action4": "assets/action4.webp", "action5": "assets/action5.webp", "action6": "assets/action6.webp", "action7": "assets/action7.webp", "action8": "assets/action8.webp", "adult0": "assets/adult0.webp", "adult1": "assets/adult1.webp", "adult10": "assets/adult10.webp", "adult11": "assets/adult11.webp", "adult12": "assets/adult12.webp", "adult13": "assets/adult13.webp", "adult14": "assets/adult14.webp", "adult15": "assets/adult15.webp", "adult16": "assets/adult16.webp", "adult17": "assets/adult17.webp", "adult18": "assets/adult18.webp", "adult19": "assets/adult19.webp", "adult2": "assets/adult2.webp", "adult20": "assets/adult20.webp", "adult21": "assets/adult21.webp", "adult22": "assets/adult22.webp", "adult23": "assets/adult23.webp", "adult24": "assets/adult24.webp", "adult25": "assets/adult25.webp", "adult26": "assets/adult26.webp", "adult27": "assets/adult27.webp", "adult28": "assets/adult28.webp", "adult29": "assets/adult29.webp", "adult3": "assets/adult3.webp", "adult30": "assets/adult30.webp", "adult31": "assets/adult31.webp", "adult4": "assets/adult4.webp", "adult5": "assets/adult5.webp", "adult6": "assets/adult6.webp", "adult7": "assets/adult7.webp", "adult8": "assets/adult8.webp", "adult9": "assets/adult9.webp", "award0": "assets/award0.webp", "award1": "assets/award1.webp", "award2": "assets/award2.webp", "award3": "assets/award3.webp", "azure0": "assets/azure0.webp", "azure1": "assets/azure1.webp", "azure10": "assets/azure10.webp", "azure11": "assets/azure11.webp", "azure12": "assets/azure12.webp", "azure2": "assets/azure2.webp", "azure3": "assets/azure3.webp", "azure4": "assets/azure4.webp", "azure5": "assets/azure5.webp", "azure6": "assets/azure6.webp", "azure7": "assets/azure7.webp", "azure8": "assets/azure8.webp", "azure9": "assets/azure9.webp", "bakery_1": "assets/bakery_1.webp", "bakery_10": "assets/bakery_10.webp", "bakery_11": "assets/bakery_11.webp", "bakery_12": "assets/bakery_12.webp", "bakery_2": "assets/bakery_2.webp", "bakery_3": "assets/bakery_3.webp", "bakery_4": "assets/bakery_4.webp", "bakery_5": "assets/bakery_5.webp", "bakery_6": "assets/bakery_6.webp", "bakery_7": "assets/bakery_7.webp", "bakery_8": "assets/bakery_8.webp", "bakery_9": "assets/bakery_9.webp", "baymap-night": "assets/baymap-night.webp", "baymap": "assets/baymap.webp", "baysign": "assets/baysign.webp", "board": "assets/board.webp", "boss": "assets/boss.webp", "build0": "assets/build0.webp", "build1": "assets/build1.webp", "build2": "assets/build2.webp", "build3": "assets/build3.webp", "build4": "assets/build4.webp", "build5": "assets/build5.webp", "build6": "assets/build6.webp", "build7": "assets/build7.webp", "build8": "assets/build8.webp", "cafe-bakery": "assets/cafe-bakery.webp", "cafe-beacon": "assets/cafe-beacon.webp", "cafe-festival": "assets/cafe-festival.webp", "cafe-marina": "assets/cafe-marina.webp", "cafe-terrace": "assets/cafe-terrace.webp", "cafe": "assets/cafe.webp", "care0": "assets/care0.webp", "care1": "assets/care1.webp", "care2": "assets/care2.webp", "care3": "assets/care3.webp", "care4": "assets/care4.webp", "care5": "assets/care5.webp", "care6": "assets/care6.webp", "care7": "assets/care7.webp", "care8": "assets/care8.webp", "charm0": "assets/charm0.webp", "charm1": "assets/charm1.webp", "charm2": "assets/charm2.webp", "charm3": "assets/charm3.webp", "cook0": "assets/cook0.webp", "cook1": "assets/cook1.webp", "cook2": "assets/cook2.webp", "cook3": "assets/cook3.webp", "cottage-night": "assets/cottage-night.webp", "cottage": "assets/cottage.webp", "cozy_bg": "assets/cozy_bg.webp", "cub0": "assets/cub0.webp", "cub1": "assets/cub1.webp", "cub10": "assets/cub10.webp", "cub11": "assets/cub11.webp", "cub12": "assets/cub12.webp", "cub13": "assets/cub13.webp", "cub14": "assets/cub14.webp", "cub15": "assets/cub15.webp", "cub16": "assets/cub16.webp", "cub17": "assets/cub17.webp", "cub18": "assets/cub18.webp", "cub19": "assets/cub19.webp", "cub2": "assets/cub2.webp", "cub20": "assets/cub20.webp", "cub21": "assets/cub21.webp", "cub22": "assets/cub22.webp", "cub23": "assets/cub23.webp", "cub24": "assets/cub24.webp", "cub25": "assets/cub25.webp", "cub26": "assets/cub26.webp", "cub27": "assets/cub27.webp", "cub28": "assets/cub28.webp", "cub29": "assets/cub29.webp", "cub3": "assets/cub3.webp", "cub30": "assets/cub30.webp", "cub31": "assets/cub31.webp", "cub4": "assets/cub4.webp", "cub5": "assets/cub5.webp", "cub6": "assets/cub6.webp", "cub7": "assets/cub7.webp", "cub8": "assets/cub8.webp", "cub9": "assets/cub9.webp", "cust_captain": "assets/cust_captain.webp", "cust_chef": "assets/cust_chef.webp", "cust_girl": "assets/cust_girl.webp", "cust_grandma": "assets/cust_grandma.webp", "cust_kid": "assets/cust_kid.webp", "cust_lady": "assets/cust_lady.webp", "cust_mystery_king": "assets/cust_mystery_king.webp", "cust_mystery_mermaid": "assets/cust_mystery_mermaid.webp", "cust_mystery_pirate": "assets/cust_mystery_pirate.webp", "cust_raccoon": "assets/cust_raccoon.webp", "cust_surfer": "assets/cust_surfer.webp", "decor0": "assets/decor0.webp", "decor1": "assets/decor1.webp", "decor10": "assets/decor10.webp", "decor11": "assets/decor11.webp", "decor12": "assets/decor12.webp", "decor13": "assets/decor13.webp", "decor14": "assets/decor14.webp", "decor15": "assets/decor15.webp", "decor2": "assets/decor2.webp", "decor3": "assets/decor3.webp", "decor4": "assets/decor4.webp", "decor5": "assets/decor5.webp", "decor6": "assets/decor6.webp", "decor7": "assets/decor7.webp", "decor8": "assets/decor8.webp", "decor9": "assets/decor9.webp", "dock": "assets/dock.webp", "drink_1": "assets/drink_1.webp", "drink_10": "assets/drink_10.webp", "drink_11": "assets/drink_11.webp", "drink_12": "assets/drink_12.webp", "drink_2": "assets/drink_2.webp", "drink_3": "assets/drink_3.webp", "drink_4": "assets/drink_4.webp", "drink_5": "assets/drink_5.webp", "drink_6": "assets/drink_6.webp", "drink_7": "assets/drink_7.webp", "drink_8": "assets/drink_8.webp", "drink_9": "assets/drink_9.webp", "enemy": "assets/enemy.webp", "extra0": "assets/extra0.webp", "extra1": "assets/extra1.webp", "extra2": "assets/extra2.webp", "extra3": "assets/extra3.webp", "extra4": "assets/extra4.webp", "extra5": "assets/extra5.webp", "extra6": "assets/extra6.webp", "extra7": "assets/extra7.webp", "extra8": "assets/extra8.webp", "face0": "assets/face0.webp", "face1": "assets/face1.webp", "face10": "assets/face10.webp", "face11": "assets/face11.webp", "face12": "assets/face12.webp", "face13": "assets/face13.webp", "face14": "assets/face14.webp", "face15": "assets/face15.webp", "face16": "assets/face16.webp", "face17": "assets/face17.webp", "face18": "assets/face18.webp", "face19": "assets/face19.webp", "face2": "assets/face2.webp", "face20": "assets/face20.webp", "face21": "assets/face21.webp", "face22": "assets/face22.webp", "face23": "assets/face23.webp", "face24": "assets/face24.webp", "face25": "assets/face25.webp", "face26": "assets/face26.webp", "face27": "assets/face27.webp", "face28": "assets/face28.webp", "face29": "assets/face29.webp", "face3": "assets/face3.webp", "face30": "assets/face30.webp", "face31": "assets/face31.webp", "face32": "assets/face32.webp", "face33": "assets/face33.webp", "face34": "assets/face34.webp", "face35": "assets/face35.webp", "face36": "assets/face36.webp", "face37": "assets/face37.webp", "face38": "assets/face38.webp", "face39": "assets/face39.webp", "face4": "assets/face4.webp", "face40": "assets/face40.webp", "face41": "assets/face41.webp", "face42": "assets/face42.webp", "face43": "assets/face43.webp", "face44": "assets/face44.webp", "face45": "assets/face45.webp", "face46": "assets/face46.webp", "face47": "assets/face47.webp", "face48": "assets/face48.webp", "face49": "assets/face49.webp", "face5": "assets/face5.webp", "face50": "assets/face50.webp", "face51": "assets/face51.webp", "face52": "assets/face52.webp", "face53": "assets/face53.webp", "face54": "assets/face54.webp", "face55": "assets/face55.webp", "face56": "assets/face56.webp", "face57": "assets/face57.webp", "face58": "assets/face58.webp", "face59": "assets/face59.webp", "face6": "assets/face6.webp", "face7": "assets/face7.webp", "face8": "assets/face8.webp", "face9": "assets/face9.webp", "falcon_hero": "assets/falcon_hero.webp", "falcon_manta": "assets/falcon_manta.webp", "falcon_sea": "assets/falcon_sea.webp", "farm0": "assets/farm0.webp", "farm1": "assets/farm1.webp", "farm10": "assets/farm10.webp", "farm11": "assets/farm11.webp", "farm12": "assets/farm12.webp", "farm13": "assets/farm13.webp", "farm14": "assets/farm14.webp", "farm15": "assets/farm15.webp", "farm2": "assets/farm2.webp", "farm3": "assets/farm3.webp", "farm4": "assets/farm4.webp", "farm5": "assets/farm5.webp", "farm6": "assets/farm6.webp", "farm7": "assets/farm7.webp", "farm8": "assets/farm8.webp", "farm9": "assets/farm9.webp", "felt": "assets/felt.webp", "field": "assets/field.webp", "fighter": "assets/fighter.webp", "floraNew13": "assets/floraNew13.webp", "floraNew14": "assets/floraNew14.webp", "floraNew15": "assets/floraNew15.webp", "flora_1": "assets/flora_1.webp", "flora_10": "assets/flora_10.webp", "flora_11": "assets/flora_11.webp", "flora_12": "assets/flora_12.webp", "flora_2": "assets/flora_2.webp", "flora_3": "assets/flora_3.webp", "flora_4": "assets/flora_4.webp", "flora_5": "assets/flora_5.webp", "flora_6": "assets/flora_6.webp", "flora_7": "assets/flora_7.webp", "flora_8": "assets/flora_8.webp", "flora_9": "assets/flora_9.webp", "foil0": "assets/foil0.webp", "foil1": "assets/foil1.webp", "foil2": "assets/foil2.webp", "foil3": "assets/foil3.webp", "fresh0": "assets/fresh0.webp", "fresh1": "assets/fresh1.webp", "fresh10": "assets/fresh10.webp", "fresh11": "assets/fresh11.webp", "fresh12": "assets/fresh12.webp", "fresh13": "assets/fresh13.webp", "fresh14": "assets/fresh14.webp", "fresh15": "assets/fresh15.webp", "fresh2": "assets/fresh2.webp", "fresh3": "assets/fresh3.webp", "fresh4": "assets/fresh4.webp", "fresh5": "assets/fresh5.webp", "fresh6": "assets/fresh6.webp", "fresh7": "assets/fresh7.webp", "fresh8": "assets/fresh8.webp", "fresh9": "assets/fresh9.webp", "garden_spade": "assets/garden_spade.webp", "gear": "assets/gear.webp", "gen_bakery": "assets/gen_bakery.webp", "gen_drink": "assets/gen_drink.webp", "gen_flora": "assets/gen_flora.webp", "gen_jewelry": "assets/gen_jewelry.webp", "gen_music": "assets/gen_music.webp", "gen_pottery": "assets/gen_pottery.webp", "gen_seafood": "assets/gen_seafood.webp", "gen_shell": "assets/gen_shell.webp", "gen_toy": "assets/gen_toy.webp", "grill_scene": "assets/grill_scene.webp", "grow0": "assets/grow0.webp", "grow1": "assets/grow1.webp", "grow10": "assets/grow10.webp", "grow11": "assets/grow11.webp", "grow12": "assets/grow12.webp", "grow13": "assets/grow13.webp", "grow14": "assets/grow14.webp", "grow15": "assets/grow15.webp", "grow2": "assets/grow2.webp", "grow3": "assets/grow3.webp", "grow4": "assets/grow4.webp", "grow5": "assets/grow5.webp", "grow6": "assets/grow6.webp", "grow7": "assets/grow7.webp", "grow8": "assets/grow8.webp", "grow9": "assets/grow9.webp", "harbor-route": "assets/harbor-route.webp", "hud0": "assets/hud0.webp", "hud1": "assets/hud1.webp", "hud2": "assets/hud2.webp", "hud3": "assets/hud3.webp", "icon_block": "assets/icon_block.webp", "icon_bubble": "assets/icon_bubble.webp", "icon_water": "assets/icon_water.webp", "indoor0": "assets/indoor0.webp", "indoor1": "assets/indoor1.webp", "indoor10": "assets/indoor10.webp", "indoor11": "assets/indoor11.webp", "indoor12": "assets/indoor12.webp", "indoor2": "assets/indoor2.webp", "indoor3": "assets/indoor3.webp", "indoor4": "assets/indoor4.webp", "indoor5": "assets/indoor5.webp", "indoor6": "assets/indoor6.webp", "indoor7": "assets/indoor7.webp", "indoor8": "assets/indoor8.webp", "indoor9": "assets/indoor9.webp", "jewelry_1": "assets/jewelry_1.webp", "jewelry_10": "assets/jewelry_10.webp", "jewelry_11": "assets/jewelry_11.webp", "jewelry_12": "assets/jewelry_12.webp", "jewelry_2": "assets/jewelry_2.webp", "jewelry_3": "assets/jewelry_3.webp", "jewelry_4": "assets/jewelry_4.webp", "jewelry_5": "assets/jewelry_5.webp", "jewelry_6": "assets/jewelry_6.webp", "jewelry_7": "assets/jewelry_7.webp", "jewelry_8": "assets/jewelry_8.webp", "jewelry_9": "assets/jewelry_9.webp", "kitchen": "assets/kitchen.webp", "lagoon": "assets/lagoon.webp", "landing": "assets/landing.webp", "lighthouse-sea": "assets/lighthouse-sea.webp", "loft": "assets/loft.webp", "lottery_royal_card": "assets/lottery_royal_card.webp", "lottery_slot_machine": "assets/lottery_slot_machine.webp", "meadow": "assets/meadow.webp", "meadowWide": "assets/meadowWide.webp", "motion0": "assets/motion0.webp", "motion1": "assets/motion1.webp", "motion10": "assets/motion10.webp", "motion11": "assets/motion11.webp", "motion12": "assets/motion12.webp", "motion13": "assets/motion13.webp", "motion14": "assets/motion14.webp", "motion15": "assets/motion15.webp", "motion16": "assets/motion16.webp", "motion17": "assets/motion17.webp", "motion18": "assets/motion18.webp", "motion19": "assets/motion19.webp", "motion2": "assets/motion2.webp", "motion20": "assets/motion20.webp", "motion21": "assets/motion21.webp", "motion22": "assets/motion22.webp", "motion23": "assets/motion23.webp", "motion24": "assets/motion24.webp", "motion25": "assets/motion25.webp", "motion26": "assets/motion26.webp", "motion27": "assets/motion27.webp", "motion28": "assets/motion28.webp", "motion29": "assets/motion29.webp", "motion3": "assets/motion3.webp", "motion30": "assets/motion30.webp", "motion31": "assets/motion31.webp", "motion4": "assets/motion4.webp", "motion5": "assets/motion5.webp", "motion6": "assets/motion6.webp", "motion7": "assets/motion7.webp", "motion8": "assets/motion8.webp", "motion9": "assets/motion9.webp", "musicNew13": "assets/musicNew13.webp", "musicNew14": "assets/musicNew14.webp", "musicNew15": "assets/musicNew15.webp", "music_1": "assets/music_1.webp", "music_10": "assets/music_10.webp", "music_11": "assets/music_11.webp", "music_12": "assets/music_12.webp", "music_2": "assets/music_2.webp", "music_3": "assets/music_3.webp", "music_4": "assets/music_4.webp", "music_5": "assets/music_5.webp", "music_6": "assets/music_6.webp", "music_7": "assets/music_7.webp", "music_8": "assets/music_8.webp", "music_9": "assets/music_9.webp", "nightyard": "assets/nightyard.webp", "orn_cat": "assets/orn_cat.webp", "orn_helm": "assets/orn_helm.webp", "orn_jelly": "assets/orn_jelly.webp", "orn_mermaid": "assets/orn_mermaid.webp", "orn_pineapple": "assets/orn_pineapple.webp", "pan0": "assets/pan0.webp", "pan1": "assets/pan1.webp", "pan2": "assets/pan2.webp", "pan3": "assets/pan3.webp", "panel": "assets/panel.webp", "perk_arc": "assets/perk_arc.webp", "perk_frost": "assets/perk_frost.webp", "perk_missile": "assets/perk_missile.webp", "perk_orbit": "assets/perk_orbit.webp", "perk_pierce": "assets/perk_pierce.webp", "perk_prism": "assets/perk_prism.webp", "perk_solar": "assets/perk_solar.webp", "perk_spread": "assets/perk_spread.webp", "perk_vortex": "assets/perk_vortex.webp", "perk_wing": "assets/perk_wing.webp", "pet_bunny": "assets/pet_bunny.webp", "pet_cat": "assets/pet_cat.webp", "pet_dog": "assets/pet_dog.webp", "pet_duck": "assets/pet_duck.webp", "pet_emblem": "assets/pet_emblem.webp", "pet_fox": "assets/pet_fox.webp", "pet_otter": "assets/pet_otter.webp", "pet_panda": "assets/pet_panda.webp", "pet_scene": "assets/pet_scene.webp", "petroom": "assets/petroom.webp", "pier": "assets/pier.webp", "plank": "assets/plank.webp", "plant0": "assets/plant0.webp", "plant1": "assets/plant1.webp", "plant2": "assets/plant2.webp", "plant3": "assets/plant3.webp", "plant4": "assets/plant4.webp", "plant5": "assets/plant5.webp", "plant6": "assets/plant6.webp", "plant7": "assets/plant7.webp", "plant8": "assets/plant8.webp", "potNew13": "assets/potNew13.webp", "potNew14": "assets/potNew14.webp", "potNew15": "assets/potNew15.webp", "pottery_1": "assets/pottery_1.webp", "pottery_10": "assets/pottery_10.webp", "pottery_11": "assets/pottery_11.webp", "pottery_12": "assets/pottery_12.webp", "pottery_2": "assets/pottery_2.webp", "pottery_3": "assets/pottery_3.webp", "pottery_4": "assets/pottery_4.webp", "pottery_5": "assets/pottery_5.webp", "pottery_6": "assets/pottery_6.webp", "pottery_7": "assets/pottery_7.webp", "pottery_8": "assets/pottery_8.webp", "pottery_9": "assets/pottery_9.webp", "prop_chain_wand": "assets/prop_chain_wand.webp", "prop_copy_mirror": "assets/prop_copy_mirror.webp", "prop_frenzy_card": "assets/prop_frenzy_card.webp", "prop_golden_dice": "assets/prop_golden_dice.webp", "prop_magnet_cube": "assets/prop_magnet_cube.webp", "prop_mystery_box": "assets/prop_mystery_box.webp", "prop_mythic_catalyst": "assets/prop_mythic_catalyst.webp", "prop_rain_horn": "assets/prop_rain_horn.webp", "prop_refresh_watch": "assets/prop_refresh_watch.webp", "prop_royal_bell": "assets/prop_royal_bell.webp", "prop_split_scissors": "assets/prop_split_scissors.webp", "prop_stamina_feast": "assets/prop_stamina_feast.webp", "prop_ticket_bundle": "assets/prop_ticket_bundle.webp", "prop_time_hourglass": "assets/prop_time_hourglass.webp", "prop_upgrade_star": "assets/prop_upgrade_star.webp", "prop_vip_perfume": "assets/prop_vip_perfume.webp", "reef0": "assets/reef0.webp", "reef1": "assets/reef1.webp", "reef2": "assets/reef2.webp", "reef3": "assets/reef3.webp", "reef4": "assets/reef4.webp", "reef5": "assets/reef5.webp", "reef6": "assets/reef6.webp", "reef7": "assets/reef7.webp", "reef8": "assets/reef8.webp", "ring_scene": "assets/ring_scene.webp", "sailboat": "assets/sailboat.webp", "seafood_1": "assets/seafood_1.webp", "seafood_10": "assets/seafood_10.webp", "seafood_11": "assets/seafood_11.webp", "seafood_12": "assets/seafood_12.webp", "seafood_2": "assets/seafood_2.webp", "seafood_3": "assets/seafood_3.webp", "seafood_4": "assets/seafood_4.webp", "seafood_5": "assets/seafood_5.webp", "seafood_6": "assets/seafood_6.webp", "seafood_7": "assets/seafood_7.webp", "seafood_8": "assets/seafood_8.webp", "seafood_9": "assets/seafood_9.webp", "shell-ticket": "assets/shell-ticket.webp", "shell_1": "assets/shell_1.webp", "shell_10": "assets/shell_10.webp", "shell_11": "assets/shell_11.webp", "shell_12": "assets/shell_12.webp", "shell_2": "assets/shell_2.webp", "shell_3": "assets/shell_3.webp", "shell_4": "assets/shell_4.webp", "shell_5": "assets/shell_5.webp", "shell_6": "assets/shell_6.webp", "shell_7": "assets/shell_7.webp", "shell_8": "assets/shell_8.webp", "shell_9": "assets/shell_9.webp", "shrimp_cooked": "assets/shrimp_cooked.webp", "shrimp_raw": "assets/shrimp_raw.webp", "skin_bamboo": "assets/skin_bamboo.webp", "skin_coral": "assets/skin_coral.webp", "skin_royal": "assets/skin_royal.webp", "skin_sapphire": "assets/skin_sapphire.webp", "sky-boss-crab": "assets/sky-boss-crab.webp", "sky-boss-dragon": "assets/sky-boss-dragon.webp", "sky-boss-jelly": "assets/sky-boss-jelly.webp", "sky-boss-kraken": "assets/sky-boss-kraken.webp", "sky-boss-ray": "assets/sky-boss-ray.webp", "sky-boss-sun": "assets/sky-boss-sun.webp", "sky-loot-chest": "assets/sky-loot-chest.webp", "sky-loot-heart": "assets/sky-loot-heart.webp", "sky-loot-hour": "assets/sky-loot-hour.webp", "sky-loot-magnet": "assets/sky-loot-magnet.webp", "sky-loot-power": "assets/sky-loot-power.webp", "sky-loot-ward": "assets/sky-loot-ward.webp", "sky-mob-imp": "assets/sky-mob-imp.webp", "sky-mob-puffer": "assets/sky-mob-puffer.webp", "sky-mob-skate": "assets/sky-mob-skate.webp", "sky-mob-wisp": "assets/sky-mob-wisp.webp", "slot_777_crown": "assets/slot_777_crown.webp", "slot_cabinet": "assets/slot_cabinet.webp", "soil": "assets/soil.webp", "souvenir0": "assets/souvenir0.webp", "souvenir1": "assets/souvenir1.webp", "souvenir10": "assets/souvenir10.webp", "souvenir11": "assets/souvenir11.webp", "souvenir2": "assets/souvenir2.webp", "souvenir3": "assets/souvenir3.webp", "souvenir4": "assets/souvenir4.webp", "souvenir5": "assets/souvenir5.webp", "souvenir6": "assets/souvenir6.webp", "souvenir7": "assets/souvenir7.webp", "souvenir8": "assets/souvenir8.webp", "souvenir9": "assets/souvenir9.webp", "starlight": "assets/starlight.webp", "supply0": "assets/supply0.webp", "supply1": "assets/supply1.webp", "supply10": "assets/supply10.webp", "supply11": "assets/supply11.webp", "supply12": "assets/supply12.webp", "supply13": "assets/supply13.webp", "supply14": "assets/supply14.webp", "supply15": "assets/supply15.webp", "supply2": "assets/supply2.webp", "supply3": "assets/supply3.webp", "supply4": "assets/supply4.webp", "supply5": "assets/supply5.webp", "supply6": "assets/supply6.webp", "supply7": "assets/supply7.webp", "supply8": "assets/supply8.webp", "supply9": "assets/supply9.webp", "talent_arcade_stam": "assets/talent_arcade_stam.webp", "talent_crit_boost": "assets/talent_crit_boost.webp", "talent_merge_gold": "assets/talent_merge_gold.webp", "talent_order_gold": "assets/talent_order_gold.webp", "talent_vip_gem": "assets/talent_vip_gem.webp", "talent_wh_discount": "assets/talent_wh_discount.webp", "ticket-window": "assets/ticket-window.webp", "tide_basket": "assets/tide_basket.webp", "tide_oracle": "assets/tide_oracle.webp", "tide_scene": "assets/tide_scene.webp", "tool_gold_scraper": "assets/tool_gold_scraper.webp", "tool_luck_clover": "assets/tool_luck_clover.webp", "tool_xray_lens": "assets/tool_xray_lens.webp", "toyNew13": "assets/toyNew13.webp", "toyNew14": "assets/toyNew14.webp", "toyNew15": "assets/toyNew15.webp", "toy_1": "assets/toy_1.webp", "toy_10": "assets/toy_10.webp", "toy_11": "assets/toy_11.webp", "toy_12": "assets/toy_12.webp", "toy_2": "assets/toy_2.webp", "toy_3": "assets/toy_3.webp", "toy_4": "assets/toy_4.webp", "toy_5": "assets/toy_5.webp", "toy_6": "assets/toy_6.webp", "toy_7": "assets/toy_7.webp", "toy_8": "assets/toy_8.webp", "toy_9": "assets/toy_9.webp", "ui_bolt": "assets/ui_bolt.webp", "ui_book": "assets/ui_book.webp", "ui_check": "assets/ui_check.webp", "ui_chest": "assets/ui_chest.webp", "ui_coin": "assets/ui_coin.webp", "ui_crown_star": "assets/ui_crown_star.webp", "ui_fridge": "assets/ui_fridge.webp", "ui_gem": "assets/ui_gem.webp", "ui_mult_badge": "assets/ui_mult_badge.webp", "wheel-cabinet": "assets/wheel-cabinet.webp", "yard": "assets/yard.webp"};
 window.addEventListener('load', function(){
   var warm = ['cozy_bg','gen_shell','shell_1','shell_2','shell_3','shell_4','falcon_hero','enemy','falcon_manta','falcon_sea','tide_scene','grill_scene'];
   warm.forEach(function(k){ if(window.SPRITES[k]){ var i=new Image(); i.src=window.SPRITES[k]; } });
@@ -12904,23 +12924,22 @@ window.GAME_DATA = {
   },
   arcadeScale(key, lv) {
     // Short games pay less per run. Marginal gains stay positive beyond the goal.
-    const durationWeight = {bubble:0.86, pets:1.55, flight:1.55, water:0.56, memory:1.65, catch:1.65};
+    const durationWeight = {bubble:0.86, pets:1.55, flight:.76, water:0.56, memory:1.65, catch:1.65};
     return (durationWeight[key] || 1) * (1 + Math.min(9, Math.max(0, lv - 2) * 0.6));
   },
   arcadeMerit(key, base, stage = 1) {
     if (!Number.isFinite(base) || base <= 0) return 0;
-    // Long survival runs and additional grill orders already cost real play time.
-    // A single cascade can produce many groups, so pay diminishing, uncapped
-    // returns beyond the target in the four score-based rounds.
+    // 飞过第一轮后，额外体力平缓增长，击破首领和宝箱的金币另算。
     const slope = { pets: .5, bubble: .78, memory: .85, catch: .85 }[key];
-    const earned = slope && base > 55 ? 55 * (1 + slope * Math.log(base / 55)) : base;
+    const earned = key==='flight' && base>75 ? 75*(1+Math.log(base/75))
+      : slope && base > 55 ? 55 * (1 + slope * Math.log(base / 55)) : base;
     const mastery = Math.min(10, Math.max(0, stage - 1)) * .02;
     return earned * (1 + mastery);
   },
   arcadeFeats: {
     bubble: '赶海分别完成深海和浅滩委托并过关',
     pets: '过关时一局用两次彩虹爪',
-    flight: '同一局发动潮汐并击退旗舰',
+    flight: '同一局发动潮汐并击退首领',
     water: '烤串过关并完成三次完美连击',
     memory: '记忆过关且两次倒序全对',
     catch: '接果过关、开磁吸并达到十连击',
@@ -12944,6 +12963,13 @@ window.GAME_DATA = {
   },
   flightReward(seconds,kills,waves){
     return Math.max(waves?55:0,Math.floor(seconds*1.3)+Math.floor(kills/4)+waves*8);
+  },
+  flightChest: 6,
+  flightCoins({kills=0,bossRound=0,chests=0},stage=1,shop=1){
+    // 金币看战果，体力天赋不再放大金币。宝箱单独按件计。
+    const rate=1+Math.min(14,Math.max(0,stage-1))*.025+Math.min(16,Math.max(0,shop-1))*.025;
+    const bounty=Math.floor(Math.min(40,kills)*.45+Math.max(0,kills-40)*.14);
+    return Math.floor((bounty+bossRound*15)*rate)+chests*this.flightChest;
   },
   grillReward(level,rescues,streak){
     return 50+Math.min(12, Math.max(0,level-1))+Math.max(0,15-rescues*5)+streak*5;
@@ -15107,6 +15133,781 @@ window.ART = (function () {
 })();
 
 
+// ===== flight-sea.js =====
+// 海域、敌群与拾取物都使用本局的时钟，暂停或选技能时不会消耗时间。
+window.FLIGHT_SEA = (() => {
+  const bosses = [
+    ['crab', '赤潮巨蟹', 0.875, 1, '双钳夹击'],
+    ['ray', '逐浪飞鳐', 0.777, 0.91, '掠海飞浪'],
+    ['jelly', '霓光水母', 0.946, 1.06, '旋转星环'],
+    ['kraken', '深渊巨章', 0.882, 0.96, '深海裂隙'],
+    ['manta', '铁翼旗舰', 0.495, 0.75, '铁翼星环'],
+    ['sun', '日冕金乌', 0.917, 1.05, '日轮绽放'],
+    ['dragon', '苍澜海龙', 0.866, 1.1, '双龙摆尾'],
+  ];
+  const mobs = {
+    puffer: [0.818, 18, 1.7],
+    skate: [0.818, 16, 1.14],
+    wisp: [0.948, 17, 1.62],
+    imp: [0.74, 16, 1.3],
+  };
+  const names = { power: '强能', chest: '宝箱', ward: '护盾', magnet: '磁吸', heart: '修复', hour: '缓时' };
+  const drops = Object.keys(names);
+  const colors = {
+    power: '#ffbb63',
+    chest: '#ffdf67',
+    ward: '#87d7ff',
+    magnet: '#d2adff',
+    heart: '#ff97ae',
+    hour: '#77ffe1',
+  };
+  const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
+  function bossAt(level) {
+    const index = (level - 1) % bosses.length,
+      cycle = Math.floor((level - 1) / bosses.length);
+    const [id, name, ratio, hp, move] = bosses[index];
+    // 后续海域会借用另一位首领的招式。相邻关卡始终换首领。
+    const echo = cycle ? bosses[(index + 1 + ((cycle - 1) % (bosses.length - 1))) % bosses.length] : null;
+    return {
+      id,
+      name,
+      ratio,
+      hp,
+      move,
+      cycle,
+      echo: echo?.[0],
+      echoMove: echo?.[4],
+      sprite: id === 'manta' ? 'falcon_manta' : 'sky-boss-' + id,
+    };
+  }
+  const isMob = (e) => e.kind !== 'turret' && e.kind !== 'boss';
+  function school(spawn, kind, x, y, hp, side = 0) {
+    if (!mobs[kind]) return spawn(kind, x, y, hp, kind === 'elite' ? 21 : 15, 0, side * 53);
+    const [ratio, r, weight] = mobs[kind];
+    const e = spawn(kind, x, y, hp * weight, r, 0, side * 55);
+    e.sprite = 'sky-mob-' + kind;
+    e.shielded = true;
+    e.ratio = ratio;
+    return e;
+  }
+  function swim(e, dt, speed, p) {
+    e.age = (e.age || 0) + dt;
+    const a = e.age;
+    let stride = 1,
+      wobble = 16,
+      phase = e.y * 0.018 + e.phase;
+    if (e.kind === 'skate') {
+      wobble = 64;
+      phase = a * 3.55 + e.phase;
+      stride = 1.13;
+    }
+    if (e.kind === 'puffer') {
+      stride = e.y < 132 ? 0.87 : a < 3.05 ? 0.23 : 1.23;
+      wobble = 25;
+    }
+    if (e.kind === 'wisp') {
+      stride = 0.86;
+      wobble = 28;
+      phase = a * 4;
+      e.home += clamp((p.x - e.home) * 0.78, -69, 69) * dt;
+    }
+    if (e.kind === 'imp') {
+      if (e.y >= 90 && e.dive == null) e.dive = clamp((p.x - e.x) / Math.max(150, p.y - e.y), -0.63, 0.63);
+      if (e.dive != null) {
+        wobble = 0;
+        stride = 1.38;
+        e.home += speed * stride * e.dive * dt;
+      }
+    }
+    e.y += dt * speed * stride;
+    if (e.sprite) e.shielded = e.y < 52;
+    if (e.driftVx) {
+      e.home += e.driftVx * dt;
+      if (e.home < 26 || e.home > 364) e.driftVx = -e.driftVx;
+    }
+    e.home = clamp(e.home, 20, 370);
+    e.x = clamp(e.home + Math.sin(phase) * wobble, 20, 370);
+  }
+  function moveBoss(e, dt, shielded, difficulty) {
+    e.shielded = shielded;
+    e.rage = e.hp <= e.maxHp * 0.5;
+    const entered = e.age > 1.85;
+    e.age += dt;
+    const rate = 1 + difficulty * 0.17 + (e.rage ? 0.19 : 0);
+    const t = (e.orbit += dt * rate);
+    const id = e.type.id;
+    let x,
+      y = 109;
+    switch (id) {
+      case 'crab':
+        x = 100 * Math.sin(t * 0.95) ** 3;
+        y += 12 * Math.cos(2 * t);
+        break;
+      case 'ray':
+        x = 114 * Math.sin(t * 1.47);
+        y += 58 * Math.sin(t * 1.47) ** 2;
+        break;
+      case 'jelly':
+        x = 73 * Math.cos(t * 0.89);
+        y += 21 * Math.sin(t * 2.65);
+        break;
+      case 'kraken':
+        x = 91 * Math.tanh(Math.sin(t * 0.87) * 3);
+        y += 18 * Math.cos(t * 1.74);
+        break;
+      case 'manta':
+        x = (shielded ? 74 : 100) * Math.sin(t * (shielded ? 0.81 : 1.06));
+        break;
+      case 'sun':
+        x = 67 * Math.cos(t * 1.3);
+        y += 25 * Math.sin(t * 1.3);
+        break;
+      case 'dragon':
+        x = 103 * Math.sin(t * 1.21);
+        y += 32 + 49 * Math.cos(t * 2.42);
+        break;
+    }
+    e.x = 195 + x * Math.min(1, e.age);
+    e.y = entered ? e.y + (y - e.y) * Math.min(1, dt * 12) : -70 + (y + 70) * Math.min(1, e.age / 1.85);
+  }
+  // 先按当时的位置画出扇面或通道，再沿同一组路径放出红点。预警后不再追踪玩家。
+  function warn(e, v, delay) {
+    const marks = [],
+      boss = e.kind === 'boss',
+      n = (e.pattern = (e.pattern || 0) + 1);
+    const rage = e.rage,
+      echo = boss && e.type.echo && n % 3 === 0;
+    const kind = boss ? (echo ? e.type.echo : e.type.id) : e.kind;
+    const x = e.x,
+      y = e.y + (boss ? 24 : 7),
+      p = v.player;
+    const aim = Math.atan2(p.y - y, p.x - x);
+    function dot(angle, speed, dx = 0, dy = 0, turn = 0) {
+      marks.push({
+        x: clamp(x + dx, 7, 383),
+        y: y + dy,
+        vx: speed * Math.cos(angle),
+        vy: speed * Math.sin(angle),
+        turn,
+      });
+    }
+    function fan(count, gap, speed, center = aim, dx = 0, turn = 0) {
+      for (let i = 0; i < count; i++) dot(center + (i - (count - 1) / 2) * gap, speed, dx, 0, turn);
+    }
+    const down = Math.PI / 2;
+    switch (kind) {
+      case 'crab':
+        for (const side of [-1, 1])
+          fan(rage ? 3 : 2, 0.23, 202, aim + side * (n % 2 ? 0.16 : -0.36), side * 48);
+        if (rage && n % 2 === 0) dot(aim, 252);
+        break;
+      case 'ray': {
+        const opening = (n * 3) % 7;
+        for (let i = 0; i < 7; i++)
+          if (i !== opening && (i + 3) % 7 !== opening) dot(down, 194 + (i % 2) * 21, 29 + i * 55 - x);
+        if (rage && n % 2 === 0) fan(2, 0.43, 230);
+        break;
+      }
+      case 'jelly':
+        fan(rage ? 12 : 9, (Math.PI * 2) / (rage ? 12 : 9), 176, n * 0.55, 0, n % 2 ? 0.42 : -0.42);
+        if (rage && n % 2) dot(aim, 236);
+        break;
+      case 'kraken':
+        for (const side of [-1, 1])
+          fan(rage ? 3 : 2, 0.31, 182, down + side * (n % 2 ? 0.42 : 0.68), side * 170 + 195 - x);
+        if (n % 2 === 0) dot(aim, 224);
+        break;
+      case 'manta':
+        if (n % 2 === 1) fan(rage ? 7 : 5, 0.24, 219);
+        else fan(10, Math.PI / 5, 185, n * 0.33);
+        break;
+      case 'sun':
+        fan(7, 0.45, 186, down + Math.sin(n) * 0.29);
+        if (rage || n % 2 === 0) fan(3, 0.33, 257);
+        break;
+      case 'dragon':
+        for (const side of [-1, 1]) fan(rage ? 3 : 2, 0.31, 222, aim + side * 0.43, side * 29, -side * 0.44);
+        if (rage && n % 2 === 0) dot(aim, 261);
+        break;
+      case 'turret':
+        fan(3, 0.28, 218);
+        break;
+      case 'elite':
+        fan(3, 0.24, 205);
+        break;
+      case 'puffer':
+        fan(7, (Math.PI * 2) / 7, 157);
+        break;
+      case 'wisp':
+        fan(2, 0.55, 183, aim - 0.34, 0, 0.32);
+        break;
+      case 'skate':
+        fan(2, 0.4, 213);
+        break;
+      case 'imp':
+        dot(aim, 241);
+        break;
+      default:
+        dot(aim, 195 + Math.min(35, v.t * 0.5));
+    }
+    e.warning = { at: v.t + delay, marks, kind, echo };
+  }
+  function drift(b, dt) {
+    if (b.turn) {
+      const a = b.turn * dt,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      [b.vx, b.vy] = [b.vx * c - b.vy * s, b.vx * s + b.vy * c];
+    }
+    b.x += dt * b.vx;
+    b.y += dt * b.vy;
+  }
+  function supplies(v, maxHp) {
+    let nextDrop = 4.2,
+      earned = 0,
+      index = 0;
+    const p = v.player;
+    v.loot = [];
+    v.buffs = { ward: 0, hour: 0, magnet: 0, power: 0 };
+    v.chests = v.pickups = 0;
+    function drop(e, xp) {
+      earned += xp;
+      const win = e.kind === 'boss';
+      if (!win && (v.t < nextDrop || earned < 7)) return;
+      const kind = win ? 'chest' : drops[index++ % drops.length];
+      if (!win) {
+        earned = 0;
+        nextDrop = v.t + 6.9;
+      }
+      v.loot.push({ kind, x: clamp(e.x, 25, 365), y: clamp(e.y, 24, 540), age: 0, bonus: win });
+    }
+    function take(kind) {
+      v.pickups++;
+      const buffs = v.buffs;
+      if (kind === 'chest') v.chests++;
+      else if (kind === 'heart' && p.hp < maxHp) p.hp++;
+      else if (kind === 'heart' || kind === 'ward') {
+        if (buffs.ward) p.inv = Math.max(p.inv, 2);
+        else buffs.ward = 1;
+        kind = 'ward';
+      } else buffs[kind] = { power: 5, hour: 4, magnet: 12 }[kind];
+      v.picked = { kind, until: v.t + 0.82, x: p.x, y: p.y };
+      window.SFX?.cue('upgrade');
+    }
+    function step(dt) {
+      for (const k of ['hour', 'power', 'magnet']) v.buffs[k] = Math.max(0, v.buffs[k] - dt);
+      for (const d of v.loot) {
+        d.age += dt;
+        const dx = p.x - d.x,
+          dy = p.y - d.y,
+          dist = Math.hypot(dx, dy);
+        if (dist < 31) {
+          take(d.kind);
+          d.used = true;
+          continue;
+        }
+        if (d.bonus || v.buffs.magnet || dist < 64) {
+          const speed = Math.min(465 * dt, dist);
+          d.x += (dx * speed) / dist;
+          d.y += (dy * speed) / dist;
+        } else d.y += dt * 87;
+      }
+      if (v.loot.length) v.loot = v.loot.filter((d) => !d.used && d.y < 646 && d.age < 8);
+    }
+    return { drop, step };
+  }
+  return {
+    bossAt,
+    school,
+    swim,
+    isMob,
+    moveBoss,
+    warn,
+    drift,
+    supplies,
+    names,
+    colors,
+    mobKinds: Object.keys(mobs),
+  };
+})();
+
+
+// ===== flight-magic.js =====
+// 海隼突击的六种星术。只使用本局模拟时钟，绘图不改变判定或编队随机数。
+window.FLIGHT_MAGIC = (() => {
+  const storm = '霜雷 · 闪电击中霜冻目标会碎冰增伤';
+  const twins = '双星 · 坠星后再落一颗翡翠星';
+  const tide = '虹潮 · 折光在旋涡内引发彩虹波';
+  const perks = {
+    arc: ['鎏金闪电', (n) => '金色闪电连锁至多 ' + (n + 2) + ' 个目标', 'frost', storm],
+    frost: ['霜花绽放', (n) => '冰花绽放，周围减速 ' + chill(n + 1).toFixed(1) + ' 秒', 'arc', storm],
+    orbit: ['翡翠星环', (n) => '召唤 ' + (n + 2) + ' 颗护星，轮流追敌并挡红点', 'solar', twins],
+    solar: ['日曜坠星', (n) => '优先追击强敌，星落波及半径 ' + sunRadius(n + 1), 'orbit', twins],
+    vortex: ['引力旋涡', (n) => '旋涡牵引并持续消耗，半径 ' + wellRadius(n + 1), 'prism', tide],
+    prism: ['虹彩棱镜', (n) => '棱镜折出 ' + (n + 2) + ' 道彩光，分散追敌', 'vortex', tide],
+  };
+  const tau = Math.PI * 2;
+  const rainbow = ['#ff9bcd', '#ffbf75', '#fff787', '#7affbc', '#65eaff', '#b399ff'];
+  const chill = (rank) => 0.5 + 0.2 * rank;
+  const sunRadius = (rank) => 45 + 9 * rank;
+  const wellRadius = (rank) => 52 + 8 * rank;
+  const guardRadius = (rank) => 40 + 3 * rank;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+  const alive = (e) => e && e.hp > 0 && !e.shielded && e.y >= 0 && e.y <= 620 && e.x >= -10 && e.x <= 400;
+
+  function create(v, { damage, nearest }) {
+    const m = v.mods,
+      p = v.player;
+    const effects = [],
+      falling = [];
+    const cooldown = {};
+    let well = null,
+      guard = 0,
+      spin = 0,
+      nextStar = 0,
+      cleared = false;
+    // damage() may synchronously clear a scene. Stop this cast and discard
+    // even the other effects scheduled for the very same simulation tick.
+    function clear() {
+      cleared = true;
+      effects.length = falling.length = 0;
+      well = null;
+      for (const e of v.foes) if (e.chill > 0) e.chill = 0;
+      guard = nextStar = spin = 0;
+      Object.assign(cooldown, {
+        frost: 0.02,
+        arc: 0.11,
+        orbit: 0.19,
+        solar: 0.08,
+        vortex: 0.04,
+        prism: 0.23,
+      });
+    }
+    clear();
+    function fx(type, origin, life, extra) {
+      if (cleared || effects.length >= (v.calm ? 18 : 36)) return;
+      effects.push({ type, x: origin.x, y: origin.y, age: 0, life, ...extra });
+    }
+    function hurt(e, n, key) {
+      if (!cleared && alive(e)) damage(e, n, key);
+    }
+    function closeTo(center, radius, skip) {
+      let best = null,
+        d = radius * radius;
+      for (const e of v.foes) {
+        if (!alive(e) || skip?.includes(e)) continue;
+        const q = dist2(e, center);
+        if (q <= d) {
+          d = q;
+          best = e;
+        }
+      }
+      return best;
+    }
+    function focus() {
+      const e = nearest(p.x, p.y);
+      return alive(e) ? e : closeTo(p, 800);
+    }
+    function area(center, radius, first, key, amount, scale, slow = 0) {
+      let remaining = 3;
+      if (slow) first.chill = Math.max(first.chill || 0, slow);
+      hurt(first, amount, key);
+      for (const e of v.foes) {
+        if (cleared || !remaining) break;
+        if (e === first || !alive(e) || dist2(center, e) > radius * radius) continue;
+        if (slow) e.chill = Math.max(e.chill || 0, slow);
+        hurt(e, amount * scale, key);
+        remaining--;
+      }
+    }
+
+    function frost(first, n) {
+      const r = 47 + 10 * n;
+      fx('snow', first, 0.52, { r });
+      area(first, r, first, 'frost', 2.4 + 0.55 * n, 0.48, chill(n));
+    }
+    function arc(first, n) {
+      let next = first,
+        from = { x: p.x, y: p.y - 23 },
+        power = 1.5 + 0.46 * n;
+      const seen = [];
+      for (let i = 0; next && i <= n && !cleared; i++) {
+        const ice = m.frost && next.chill > 0;
+        fx('bolt', from, 0.245, { tx: next.x, ty: next.y, ice });
+        if (ice) fx('shatter', next, 0.38, { r: 26 });
+        seen.push(next);
+        hurt(next, power + (ice ? (i ? 0.46 : 1.05) : 0), 'arc');
+        from = next;
+        next = closeTo(from, 114 + 8 * n, seen);
+        power *= i ? 0.76 : 0.6;
+      }
+    }
+
+    // One guarded contact consumes the whole ring's cooldown. A tight group
+    // of red points still requires steering away from the remaining ones.
+    function shield(n) {
+      if (guard > 0) return;
+      for (const b of v.bullets) {
+        if (b.spent || dist2(b, p) > guardRadius(n) ** 2 || (b.x - p.x) * b.vx + (b.y - p.y) * b.vy > 0)
+          continue;
+        b.spent = true;
+        guard = 3.25 - 0.35 * n;
+        fx('ward', b, 0.32, { r: 25 });
+        break;
+      }
+    }
+    function satellite(index, n) {
+      const a = spin + (index * tau) / (n + 1),
+        r = guardRadius(n);
+      return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
+    }
+    function orbit(first, n) {
+      const star = satellite(nextStar++ % (n + 1), n);
+      fx('vine', star, 0.26, { tx: first.x, ty: first.y });
+      hurt(first, 1.15 + 0.18 * n, 'orbit');
+    }
+    function solar(target, n) {
+      if (falling.length > 2) return;
+      for (const e of v.foes) if (alive(e) && e.hp > target.hp) target = e;
+      const fall = (echo, delay) =>
+        falling.push({
+          x: target.x,
+          y: target.y,
+          target,
+          echo,
+          delay,
+          u: 0,
+          n,
+          r: sunRadius(n) * (echo ? 0.78 : 1),
+        });
+      fall(false, 0);
+      if (m.orbit) fall(true, 0.21);
+    }
+    function fallStep(dt) {
+      for (let i = falling.length - 1; i >= 0 && !cleared; i--) {
+        const a = falling[i];
+        if (a.delay > 0) {
+          a.delay -= dt;
+          continue;
+        }
+        if (alive(a.target) && v.foes.includes(a.target)) {
+          a.x = a.target.x;
+          a.y = a.target.y;
+        }
+        a.u += dt / 0.36;
+        if (a.u < 1) continue;
+        falling.splice(i, 1);
+        const first = alive(a.target) && v.foes.includes(a.target) ? a.target : closeTo(a, a.r);
+        fx('sun', a, 0.44, { r: a.r, echo: a.echo });
+        if (first) area(a, a.r, first, 'solar', (3.15 + 0.94 * a.n) * (a.echo ? 0.39 : 1), 0.44);
+      }
+    }
+
+    function vortex(first, n) {
+      well = { x: first.x, y: first.y, anchor: first, n, r: wellRadius(n), age: 0, ticks: 0 };
+    }
+    function wellStep(dt) {
+      const a = well;
+      a.age += dt;
+      // Follow the marked foe. A defeated anchor leaves its swirl in place.
+      if (alive(a.anchor) && v.foes.includes(a.anchor)) {
+        a.x = a.anchor.x;
+        a.y = a.anchor.y;
+      }
+      for (const e of v.foes) {
+        if (!alive(e) || e.kind === 'boss' || e.kind === 'turret' || dist2(e, a) > a.r * a.r) continue;
+        const dx = clamp((a.x - e.x) * 1.45, -45, 45) * dt;
+        e.x += dx;
+        if (Number.isFinite(e.home)) e.home = clamp(e.home + dx, 20, 370);
+      }
+      if (a.ticks < 5 && a.age >= a.ticks * 0.26) {
+        const first = closeTo(a, a.r);
+        a.ticks++;
+        if (first) area(a, a.r, first, 'vortex', 0.66 + 0.19 * a.n, 0.48);
+      }
+      if (a.age >= 1.23) well = null;
+    }
+    function prism(first, n) {
+      const center = well && closeTo(well, well.r);
+      const origin = { x: p.x, y: p.y - 43 };
+      const seen = [];
+      let next = center || first;
+      for (let i = 0; next && i <= n && !cleared; i++) {
+        seen.push(next);
+        fx('ray', origin, 0.24, { tx: next.x, ty: next.y, hue: i });
+        hurt(next, (1.4 + 0.52 * n) * (i ? 0.42 : 1), 'prism');
+        next = closeTo(origin, 780, seen);
+      }
+      if (center && well && !cleared) {
+        fx('tide', well, 0.45, { r: well.r });
+        const target = closeTo(well, well.r);
+        if (target) area(well, well.r, target, 'prism', 1.1, 0.65);
+      }
+    }
+
+    function cast(key, period, fn, dt) {
+      if (cleared || !m[key]) return;
+      cooldown[key] -= dt;
+      if (cooldown[key] > 0) return;
+      const target = focus();
+      if (!target) {
+        cooldown[key] = 0;
+        return;
+      }
+      cooldown[key] += period;
+      fn(target, m[key]);
+    }
+    function step(dt) {
+      if (!(dt > 0)) return;
+      cleared = false;
+      for (let i = effects.length - 1; i >= 0; i--) {
+        const a = effects[i];
+        if ((a.age += dt) >= a.life) effects.splice(i, 1);
+      }
+      const clock = dt * (v.surge > 0 ? 1.36 : 1);
+      if (m.orbit) {
+        spin = v.calm ? 0 : (spin + clock * 2.3) % tau;
+        guard = Math.max(0, guard - clock);
+        shield(m.orbit);
+      }
+      if (falling.length) fallStep(clock);
+      cast('frost', 1.5 - 0.08 * m.frost, frost, clock);
+      cast('arc', 0.96 - 0.06 * m.arc, arc, clock);
+      cast('orbit', 0.66 - 0.06 * m.orbit, orbit, clock);
+      cast('solar', 1.88 - 0.12 * m.solar, solar, clock);
+      cast('vortex', 2.1 - 0.15 * m.vortex, vortex, clock);
+      if (well) wellStep(clock);
+      cast('prism', 0.98 - 0.06 * m.prism, prism, clock);
+    }
+
+    // Small translucent shapes keep the pilot, red points and their paths legible.
+    function draw(ctx) {
+      if (cleared || (!effects.length && !falling.length && !well && !m.frost && !m.orbit && !m.prism))
+        return;
+      const calm = v.calm;
+      const time = calm ? 0 : v.t;
+      const ring = (x, y, r, color, width, from = 0, to = tau) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, from, to);
+        stroke(color, width);
+      };
+      function stroke(color, width) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      function shine(x, y, r, color) {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (tau * i) / 8,
+            q = i % 2 ? r * 0.32 : r;
+          ctx.lineTo(x + q * Math.cos(a), y + q * Math.sin(a) * 1.22);
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      function halo(x, y, r, color) {
+        if (calm) return;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color + '9a');
+        g.addColorStop(0.45, color + '46');
+        g.addColorStop(1, color + '00');
+        ctx.fillStyle = g;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      function sparks(x, y, r, n, color, angle) {
+        if (calm) return;
+        for (let i = 0; i < n; i++) {
+          const a = angle + (tau * i) / n;
+          shine(x + Math.cos(a) * r, y + Math.sin(a) * r, 2 + (i % 3), color);
+        }
+      }
+      function snowflake(x, y, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * tau) / 6,
+            dx = r * Math.cos(a),
+            dy = r * Math.sin(a);
+          ctx.moveTo(x + 0.28 * dx, y + 0.28 * dy);
+          ctx.lineTo(x + dx, y + dy);
+          for (const j of [-1, 1]) {
+            ctx.moveTo(x + 0.58 * dx, y + 0.58 * dy);
+            ctx.lineTo(x + 0.79 * dx + j * 0.19 * dy, y + 0.79 * dy - j * 0.19 * dx);
+          }
+        }
+        stroke('#499eff86', 5);
+        stroke('#cdffff', 1.5);
+      }
+      function spiral(a) {
+        const fade = Math.min(1, a.age * 8, (1.23 - a.age) * 6);
+        ctx.globalAlpha = fade * (calm ? 0.48 : 0.76);
+        const r = a.r;
+        halo(a.x, a.y, r * 0.82, '#8d44ff');
+        ring(a.x, a.y, r, '#cca4ff9e', 1.2);
+        for (let i = 0; i < 3; i++) {
+          const angle = (tau * i) / 3 + time * 2.7;
+          ctx.beginPath();
+          for (let j = 0; j < 16; j++) {
+            const u = j / 15,
+              d = (0.12 + 0.85 * u) * r,
+              b = angle - u * 3.1;
+            ctx.lineTo(a.x + d * Math.cos(b), a.y + d * Math.sin(b));
+          }
+          if (!calm) stroke('#6e38f35c', 8);
+          stroke(i === 1 ? '#eedaff' : '#bf91ff', 1.8);
+          shine(a.x + r * 0.97 * Math.cos(angle - 3.1), a.y + r * 0.97 * Math.sin(angle - 3.1), 4, '#ffdfff');
+        }
+      }
+      function gemstone() {
+        const x = p.x,
+          y = p.y - 43;
+        ctx.globalAlpha = 0.92;
+        halo(x, y, 19, '#b875ff');
+        ctx.beginPath();
+        ctx.moveTo(x - 9, y + 6);
+        ctx.lineTo(x, y - 10);
+        ctx.lineTo(x + 9, y + 6);
+        ctx.closePath();
+        ctx.fillStyle = '#7defffad';
+        ctx.fill();
+        stroke('#f5ffff', 1.4);
+        ctx.beginPath();
+        ctx.moveTo(x, y - 10);
+        ctx.lineTo(x, y + 6);
+        ctx.lineTo(x + 9, y + 6);
+        ctx.fillStyle = '#e3acff';
+        ctx.fill();
+        if (!calm) shine(x - 5, y + 1, 2 + Math.sin(time * 5), '#fff');
+      }
+      function starlight(a) {
+        if (a.delay > 0) return;
+        const u = calm ? 0 : 1 - a.u;
+        const x = a.x + u * (a.echo ? -62 : 62),
+          y = a.y - u * 126,
+          r = a.echo ? 8 : 12;
+        const color = a.echo ? '#58ffbc' : '#ffab42';
+        ctx.globalAlpha = calm ? 0.55 : 0.88;
+        ring(a.x, a.y, 15 + 8 * u, color, 1.3);
+        if (!calm) {
+          const side = a.echo ? -1 : 1;
+          ctx.beginPath();
+          ctx.moveTo(x - r, y);
+          ctx.quadraticCurveTo(x - r + side * 12, y - 38, x + side * 40, y - 82);
+          ctx.quadraticCurveTo(x + r + side * 15, y - 38, x + r, y);
+          const trail = ctx.createLinearGradient(x, y, x, y - 82);
+          trail.addColorStop(0, '#ffffef');
+          trail.addColorStop(0.21, color);
+          trail.addColorStop(1, '#ffffee00');
+          ctx.fillStyle = trail;
+          ctx.fill();
+          for (let i = 0; i < 4; i++) {
+            const h = 12 + ((time * 80 + i * 15) % 64);
+            shine(x + side * h * 0.48 + (i % 2 ? 10 : -12), y - h, 2.8 - h * 0.021, color);
+          }
+        }
+        halo(x, y, r * 2.8, color);
+        shine(x, y, r + 3, color);
+        shine(x, y, r * 0.63, '#fffde3');
+      }
+      function strand(a, u) {
+        const { x, y, tx, ty } = a;
+        const dx = tx - x,
+          dy = ty - y;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        if (a.type === 'bolt') {
+          const steps = calm ? 2 : clamp(Math.ceil(Math.hypot(dx, dy) / 25), 4, 19);
+          const scale = calm ? 0 : Math.min(0.16, 11 / (Math.hypot(dx, dy) || 1));
+          for (let j = 1; j < steps; j++) {
+            const k = Math.sin(j * 2.76 + x) * scale;
+            ctx.lineTo(x + (dx * j) / steps - dy * k, y + (dy * j) / steps + dx * k);
+          }
+          ctx.lineTo(tx, ty);
+          if (!calm) stroke(a.ice ? '#72f8ff65' : '#ffa4216b', 8);
+          stroke('#ffca42', 3.1);
+          stroke('#ffffdb', 1.35);
+          halo(tx, ty, 17, '#ffd047');
+          shine(tx, ty, 10 - 6 * u, '#ffec84');
+        } else if (a.type === 'vine') {
+          const cx = (tx + x) / 2 + (x < p.x ? -36 : 36),
+            cy = (ty + y) / 2;
+          ctx.quadraticCurveTo(cx, cy, tx, ty);
+          stroke('#68ffb95c', 5);
+          stroke('#acffe0', 1.4);
+          if (!calm) shine(x * (1 - u) ** 2 + 2 * cx * u * (1 - u) + tx * u * u, y + dy * u, 5, '#d6ffdf');
+        } else {
+          ctx.lineTo(tx, ty);
+          if (calm) return stroke(rainbow[a.hue], 2);
+          const spectrum = ctx.createLinearGradient(x, y, tx, ty);
+          for (let i = 0; i < 6; i++) spectrum.addColorStop(i / 5, rainbow[(i + a.hue) % 6]);
+          stroke(spectrum, a.hue ? 2 : 4.5);
+          stroke('#fffaffc4', 0.85);
+          shine(tx, ty, 6, '#fff');
+        }
+      }
+      ctx.save();
+      ctx.lineCap = ctx.lineJoin = 'round';
+      if (well) spiral(well);
+      if (m.frost) {
+        let count = 0;
+        for (const e of v.foes)
+          if (alive(e) && e.chill > 0 && count++ < 6) {
+            ctx.globalAlpha = Math.min(0.78, e.chill * 4);
+            const r = e.r + 3;
+            for (let i = 0; i < 3; i++)
+              ring(e.x, e.y, r, '#9aecff', 1.75, (i * tau) / 3, (i * tau) / 3 + 1.05);
+          }
+      }
+      if (m.orbit) {
+        const r = guardRadius(m.orbit);
+        ctx.globalAlpha = guard > 0 ? 0.42 : 0.94;
+        ring(p.x, p.y, r, '#6affbe6b', 1.25);
+        for (let i = 0; i < m.orbit + 1; i++) {
+          const s = satellite(i, m.orbit),
+            a = spin + (i * tau) / (m.orbit + 1);
+          if (!calm) ring(p.x, p.y, r, '#68ffbead', 2.5, a - 0.48, a);
+          halo(s.x, s.y, 13, '#40ffad');
+          shine(s.x, s.y, 7, '#46efaf');
+          shine(s.x, s.y, 4, '#e4ffec');
+        }
+      }
+      for (const a of falling) starlight(a);
+      for (const a of effects) {
+        const life = a.age / a.life,
+          u = calm ? 0.65 : 1 - (1 - life) ** 2;
+        ctx.globalAlpha = (1 - life * life) * (calm ? 0.46 : 0.9);
+        if (a.tx !== undefined) {
+          strand(a, u);
+          continue;
+        }
+        const { x, y } = a,
+          r = a.r * (0.25 + 0.75 * u);
+        if (a.type === 'snow') {
+          snowflake(x, y, r * 0.85);
+          ring(x, y, r, '#94e7ffaf', 1.6);
+        } else if (a.type === 'tide') {
+          for (let i = 0; i < 6; i++) ring(x, y, r, rainbow[i], 3, (i * tau) / 6, (i * tau) / 6 + 0.98);
+          sparks(x, y, r, 6, '#fffafc', time);
+        } else {
+          const ice = a.type === 'shatter',
+            green = a.type === 'ward' || a.echo;
+          const color = ice ? '#a3faff' : green ? '#60fdba' : '#ffc45d';
+          ring(x, y, r, color, 2.5);
+          if (a.type === 'sun') ring(x, y, r * 0.74, green ? '#d9fff9' : '#fffadd', 1.5);
+          sparks(x, y, r * 0.92, ice ? 6 : 9, color, u * 0.5);
+        }
+      }
+      if (m.prism) gemstone();
+      ctx.restore();
+    }
+    return { step, draw, clear };
+  }
+  return { perks, create };
+})();
+
+
 // ===== flight-render.js =====
 // 海空纵向射击场景渲染器。逻辑画布固定为 390 × 620。
 window.drawFlight = function drawFlight(ctx, v, drawSprite) {
@@ -15216,16 +16017,20 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.arc(x, y, 4 + pulse * 3, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const width = boss ? 190 : r * (elite ? 3.2 : 2.6);
-      const height = boss ? 94 : width * 0.91;
+      const width = boss ? (e.type.id==='manta'?190:e.type.id==='ray'?163:144) : r * (elite ? 3.2 : e.sprite ? 2.9 : 2.6);
+      const height = width * (e.ratio || .91);
       drawSprite(
         ctx,
-        boss ? 'falcon_manta' : 'enemy',
+        e.sprite || 'enemy',
         x - width / 2,
         y - height / 2,
         width,
         height,
       );
+      if(e.shielded && !boss){
+        ctx.strokeStyle='#7deeff';ctx.lineWidth=1.65;
+        ctx.beginPath();ctx.arc(x,y,r+4,0,Math.PI*2);ctx.stroke();
+      }
       if (boss && e.shielded) {
         ctx.fillStyle = '#64caff33';
         ctx.strokeStyle = '#92dfffcd';
@@ -15236,10 +16041,28 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
         ctx.stroke();
       }
     }
-    if(e.warning){
-      const dx=Math.cos(e.warning.angle),dy=Math.sin(e.warning.angle);
-      ctx.save();ctx.strokeStyle='#ffd9aa';ctx.globalAlpha=.7;ctx.setLineDash([3,4]);ctx.beginPath();
-      ctx.moveTo(x+dx*r,y+dy*r);ctx.lineTo(x+dx*(r+32),y+dy*(r+32));ctx.stroke();ctx.restore();
+    if (e.warning) {
+      const lead=boss?.42:.24;
+      const pulse=clamp(1-(e.warning.at-t)/.5,0,1);
+      ctx.save();
+      ctx.lineWidth=1.65;
+      ctx.strokeStyle='#ffccb3';
+      ctx.setLineDash([4,5]);
+      ctx.globalAlpha=v.calm?.83:.58+.4*pulse;
+      ctx.beginPath();
+      for (const m of e.warning.marks) {
+        ctx.moveTo(m.x,m.y);
+        ctx.lineTo(m.x+m.vx*lead,m.y+m.vy*lead);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for(const m of e.warning.marks){
+        ctx.fillStyle='#b92956';
+        ctx.beginPath();
+        ctx.arc(m.x,m.y,v.calm?5:4+(1-pulse)*5,0,Math.PI*2);
+        ctx.fill();ctx.stroke();
+      }
+      ctx.restore();
     }
     if (e.flash > 0) {
       ctx.globalAlpha = clamp(e.flash * 10, 0, 1) * 0.4;
@@ -15250,13 +16073,13 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.globalAlpha = 1;
     }
     if ((boss || elite) && e.maxHp > 0) {
-      const bw = boss ? 74 : 42,
-        by = y - r - 10;
-      rr(x - bw / 2, by, bw, 4, 2);
+      const bw = boss ? 182 : 42,bh=boss?7:4,
+        by = boss ? 12 : y - r - 10, bx=(boss?W-102:x)-bw/2;
+      rr(bx, by, bw, bh, 2);
       ctx.fillStyle = 'rgba(8,14,35,.72)';
       ctx.fill();
-      rr(x - bw / 2, by, bw * clamp(e.hp / e.maxHp, 0, 1), 4, 2);
-      ctx.fillStyle = e.shielded ? '#81dfff' : boss ? '#ff5b9b' : '#ffc266';
+      rr(bx, by, bw * clamp(e.hp / e.maxHp, 0, 1), bh, 2);
+      ctx.fillStyle = e.shielded ? '#81dfff' : e.rage ? '#ff694c' : boss ? '#ff80bf' : '#ffc266';
       ctx.fill();
     }
   }
@@ -15337,6 +16160,7 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.stroke();
     }
   }
+  v.magic.draw(ctx);
   // Expanding shock rings, ember sparks, and chained explosion labels.
   for (const b of v.bursts || []) {
     const x = Number(b.x) || 0,
@@ -15375,7 +16199,7 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.font = '800 14px system-ui, sans-serif';
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(28,25,57,.8)';
-      const combo = b === v.bursts.at(-1) && b.chain >= 3;
+      const combo = b === v.bursts[v.bursts.length - 1] && b.chain >= 3;
       const label = combo ? `${b.chain} 连击  +${b.xp}` : '+' + b.xp;
       const tx = clamp(x, combo ? 48 : 18, W - (combo ? 48 : 18));
       const ty = Math.max(18, y - 13 - age * 40);
@@ -15386,6 +16210,29 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     }
   }
 
+  // 道具始终在危险红点下方。小钟和护盾用不同的边框提示。
+  const sea=window.FLIGHT_SEA;
+  for (const d of v.loot) {
+    const {x,y,kind}=d;
+    const color=sea.colors[kind];
+    const size=19+(v.calm?0:1.6*Math.sin(t*7));
+    glow(x,y,size*1.8,color,.67);
+    ctx.fillStyle='#092d4bcc';
+    ctx.strokeStyle=color;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(x,y,size,0,Math.PI*2);
+    ctx.fill();ctx.stroke();
+    drawSprite(ctx,'sky-loot-'+kind,x-15,y-15,30,30);
+  }
+  if(v.picked?.until>t){
+    const {kind,until}=v.picked;
+    const text=kind==='chest'?'+'+GAME_DATA.flightChest+' 金币':sea.names[kind];
+    const x=clamp(v.picked.x,43,W-43),y=Math.max(35,v.picked.y-69+(until-t)*20);
+    ctx.save();ctx.textAlign='center';ctx.font='800 15px system-ui';
+    ctx.lineWidth=4;ctx.strokeStyle='#14304a';ctx.fillStyle=sea.colors[kind];
+    ctx.strokeText(text,x,y);ctx.fillText(text,x,y);ctx.restore();
+  }
   // Hostile rounds are sharp hot-red diamonds with a visible trail.
   for (const b of v.bullets || []) {
     const x = Number(b.x) || 0,
@@ -15479,6 +16326,22 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     ctx.stroke();
   }
 
+  let left=8;
+  for (const [kind,seconds] of Object.entries(v.buffs)) {
+    if (!seconds) continue;
+    const color=sea.colors[kind];
+    if (kind==='ward') {
+      ctx.strokeStyle=color;ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(px,py,34,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#a4f8ff20';ctx.fill();
+      continue;
+    }
+    rr(left,8,53,25,9);ctx.fillStyle='#092d4bd9';ctx.fill();
+    drawSprite(ctx,'sky-loot-'+kind,left+3,10,20,20);
+    ctx.save();ctx.fillStyle=color;ctx.font='800 13px system-ui';
+    ctx.textAlign='right';ctx.fillText(Math.ceil(seconds)+'s',left+48,25);ctx.restore();
+    left+=56;
+  }
   if (v.hurt > 0) {
     ctx.strokeStyle = 'rgba(255,92,77,' + v.hurt * 2 + ')';
     ctx.lineWidth = 8;
@@ -15498,23 +16361,25 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 3) {
   const cashout = document.getElementById('flight-cashout');
   const hud = document.createElement('header');
   const show = (el, text) => { if (el.textContent !== String(text)) el.textContent = text; };
-  const keys = ['spread', 'pierce', 'missile', 'wing'];
-  const names = ['扇形光阵', '极光穿透', '寻星蜂群', '护航僚机'];
+  const names = { spread:'扇形光阵', pierce:'极光穿透', missile:'寻星蜂群', wing:'护航僚机' };
+  for (const [k, perk] of Object.entries(window.FLIGHT_MAGIC.perks)) names[k]=perk[0];
+  const keys = Object.keys(names);
   modal.classList.add('modal-arcade');
   title.classList.add('flight-title');
-  title.innerHTML = `<img src="${ART.getSrc('falcon_hero')}" alt="">海隼突击<small>第 ${level} 关</small>
+  title.innerHTML = `<img src="${ART.getSrc('falcon_hero')}" alt="">海隼突击<small data-level>第 ${level} 关</small>
     <span class="flight-loadout"></span><time>0:00</time>`;
   const clock = title.querySelector('time');
   const kit = title.querySelector('.flight-loadout');
+  const stage = title.querySelector('[data-level]');
   hud.className = 'flight-instruments';
   hud.innerHTML = `
     <div class="flight-readout flight-health"><span>装甲 <b data-hp></b></span>
-      <div class="flight-armor">${'<i></i>'.repeat(maxHp)}</div></div>
+      <div class="flight-armor">${'<i></i>'.repeat(maxHp)}</div><small data-kills></small></div>
     <div class="flight-readout flight-range">
       <span class="flight-xp"><b data-rank></b><em data-xp></em></span>
       <b><i data-progress></i></b><small data-phase></small></div>
     <div class="flight-readout flight-score"><b><img src="${ART.getSrc('ui_bolt')}" alt="体力"><i data-reward></i></b>
-      <small data-kills></small></div>
+      <b><img src="${ART.getSrc('ui_coin')}" alt="金币"><i data-coins></i></b></div>
     <button id="flight-surge" type="button" title="连击加快充能。蓄满后点按或按空格，清除红点并加速 3 秒">
       <b>潮汐</b><small></small></button>`;
   wrap.before(hud);
@@ -15528,6 +16393,7 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 3) {
   const hpLabel = get('[data-hp]'), armor = hud.querySelectorAll('.flight-armor i');
   const rank = get('[data-rank]'), progress = get('[data-progress]'), xp = get('[data-xp]');
   const phaseText = get('[data-phase]'), killsText = get('[data-kills]'), payout = get('[data-reward]');
+  const gold=get('[data-coins]');
   const surge = get('#flight-surge'), meter = get('#flight-surge small');
   let panel = null, lastUpgrade = -1, closed = false, picked = false;
   function update(hp, kills, phase, ratio, liveReward, seconds, boss, state) {
@@ -15535,6 +16401,8 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 3) {
     show(hpLabel, hp + '/' + maxHp);
     armor.forEach((seg, i) => seg.classList.toggle('spent', i >= hp));
     show(killsText, '击落 ' + kills);
+    show(gold,'+'+state.coins);
+    show(stage,'第 '+state.level+' 关');
     show(payout, '+' + liveReward);
     show(phaseText, phase);
     hud.classList.toggle('boss-now', boss);
@@ -15548,8 +16416,8 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 3) {
     if (lastUpgrade !== upgrades) {
       lastUpgrade = upgrades;
       show(rank, 'Lv.' + (upgrades + 1));
-      kit.innerHTML = keys.map((k, i) => mods[k]
-        ? `<span title="${names[i]} ${mods[k]} 级"><img src="${ART.getSrc('perk_' + k)}" alt="${names[i]}"><b>${mods[k]}</b></span>`
+      kit.innerHTML = keys.map((k) => mods[k]
+        ? `<span title="${names[k]} ${mods[k]} 级"><img src="${ART.getSrc('perk_' + k)}" alt="${names[k]}"><b>${mods[k]}</b></span>`
         : '').join('');
     }
     show(xp, !goal ? '改装已满' : state.xp >= goal ? '升级就绪' : '经验 ' + state.xp + '/' + goal);
@@ -15584,7 +16452,7 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 3) {
     panel.setAttribute('role', 'group');
     panel.setAttribute('aria-label', '选择本局飞行改装');
     panel.pick = onPick;
-    panel.innerHTML = `<div class="flight-draft-head"><h3>Lv.${nextLevel}　选一项改装</h3></div>` +
+    panel.innerHTML = `<div class="flight-draft-head"><h3>Lv.${nextLevel}　改装 ${Object.values(mods).filter(Boolean).length}/6</h3></div>` +
       choices.map((key, i) => {
         const [name, describe, partner, pair] = perks[key];
         const n = mods[key];
@@ -15632,6 +16500,8 @@ window.flightUI = function flightUI(arena, level, reward, maxHp = 3) {
 window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const { canvas, ctx } = arena;
   const pad = arena.wrap || canvas;
+  const sea = window.FLIGHT_SEA;
+  const spells = window.FLIGHT_MAGIC;
   const maxHp = 3;
   const hud = window.flightUI(arena, level, reward, maxHp);
   const bossTime = 36;
@@ -15640,10 +16510,12 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const survivalTier = () => Math.min(8, Math.floor(v.t / 60));
   const player = { x: 195, y: 510, hp: maxHp, inv: 0 };
   const mods = { spread: 0, pierce: 0, missile: 0, wing: 0 };
-  const thresholds = [7, 12, 18, 28, 39, 50, 62, 75, 89, 104, 120, 137, 155, 174, 194, 215];
-  const xpFor = { scout: 1, elite: 3, turret: 4, boss: 10 };
+  for (const k of Object.keys(spells.perks)) mods[k] = 0;
+  const thresholds = [7, 12, 18, 28, 39, 50, 62, 75, 89, 104, 120, 137, 155, 174, 194, 215, 236, 257, 278, 299, 320, 341, 362, 383];
+  const xpFor = { scout: 1, elite: 3, puffer: 2, skate: 2, imp: 2, wisp: 2, turret: 4, boss: 10 };
   const v = {
     t: 0,
+    level, leader: sea.bossAt(level), coins: 0,
     player,
     mods,
     foes: [],
@@ -15662,17 +16534,20 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     powered: 0,
     hurt: 0,
     charge: 0,
-    chargeGoal: 24,
+    chargeGoal: 31,
     surge: 0,
     surges: 0,
     shake: 0,
     calm: document.body.classList.contains('eco') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   };
+  const loot = sea.supplies(v,maxHp);
+  v.magic = spells.create(v,{damage, nearest});
   const wingCount = n => n >= 3 ? 4 : n ? 2 : 0;
   const wingDelay = n => [0, 0.52, 0.36, 0.36, 0.26][n];
   const formation = '雁阵 · 三连击后僚机追加扇形光束';
   const echo = '星环 · 星蜂击落时引发大范围连爆';
   const perks = {
+    ...spells.perks,
     spread: ['扇形光阵', n => `光束 ${1 + n * 2} → ${3 + n * 2} 道，扩大覆盖`, 'wing', formation],
     pierce: ['极光穿透', n => `命中 ${n + 1} → ${n + 2} 架，主光束更强`, 'missile', echo],
     missile: ['寻星蜂群', n => `追踪星蜂 ${n} → ${n + 1} 只，连击追加`, 'pierce', echo],
@@ -15686,8 +16561,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     nextShot = 0,
     nextMissile = 0,
     nextEnemyShot = 3.4,
-    nextBossEscort = 64,
-    bossPattern = 0;
+    nextBossEscort = 64;
   let lastSalvo = -2,
     nextWing = 0,
     nextDraft = 3.5,
@@ -15803,7 +16677,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     v.charge = 0;
     v.surges++;
     v.bullets.length = 0;
-    player.inv = Math.max(player.inv, 1.4);
+    player.inv = Math.max(player.inv, .92);
     nextShot = nextMissile = nextWing = v.t;
     lastHud = -1;
     SFX.cue('full');
@@ -15811,7 +16685,8 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   hud.bindSurge?.(surge);
 
   function draft() {
-    const choices = Object.keys(perks).filter((k) => mods[k] < 4);
+    const slots = Object.keys(mods).filter(k => mods[k]).length;
+    const choices = Object.keys(perks).filter(k => mods[k] < 4 && (slots < 6 || mods[k]));
     if (!choices.length) return;
     choosing = true;
     blur();
@@ -15820,7 +16695,17 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       const j = Math.floor(Math.random() * (i + 1));
       [choices[i], choices[j]] = [choices[j], choices[i]];
     }
-    const offers = choices.slice(0, 3);
+    // 给玩家同时保留升阶和凑组合的机会。第一轮至少有一项基础改装。
+    const offers = [];
+    const offer = condition => {
+      const k = choices.find(k => condition(k) && !offers.includes(k));
+      if (k && offers.length < 3) offers.push(k);
+    };
+    if (!slots) offer(k => !spells.perks[k]);
+    offer(k => mods[k]);
+    offer(k => !mods[k] && mods[perks[k][2]]);
+    offer(k => !mods[k] && spells.perks[k]);
+    for (const k of choices) if (offers.length < 3 && !offers.includes(k)) offers.push(k);
     const round = v.upgrades;
     hud.draft(offers, mods, perks, (k) => {
       if (inactive() || !choosing || round !== v.upgrades || !offers.includes(k)) return;
@@ -15835,7 +16720,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       nextDraft = v.t + 6;
       choosing = false;
       previous = arena.now();
-      player.inv = Math.max(player.inv, 1.1);
+      player.inv = Math.max(player.inv, .64);
       arena.frame(loop);
     }, v.upgrades + 2);
   }
@@ -15888,13 +16773,15 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   let lastImpactSound = -1;
 
   function damage(e, n, source) {
-    if (e.hp <= 0) return;
+    if (e.hp <= 0 || (e.shielded && sea.isMob(e))) return;
     if (e.kind === 'boss' && v.foes.some((f) => f.kind === 'turret' && f.hp > 0)) return;
-    e.hp -= n;
+    if (e.kind==='boss' && e.age<1.7) return;
+    e.hp -= n * (v.buffs.power ? 1.42 : 1);
     e.flash = 0.1;
     if (e.hp > 0) return;
     kills++;
     const xp = xpFor[e.kind];
+    loot.drop(e,xp);
     v.totalXP += xp;
     if (v.goal) v.xp += xp;
     v.combo = v.t - lastBlast < 1.1 ? v.combo + 1 : 1;
@@ -15905,19 +16792,25 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       window.SFX?.cue('impact',v.combo);
       lastImpactSound = v.t;
     }
-    const resonant = source === 'missile' && mods.pierce > 0 && (e.kind === 'scout' || e.kind === 'elite');
+    const resonant = source === 'missile' && mods.pierce > 0 && sea.isMob(e);
     burst(e.x, e.y, e.kind === 'boss' ? 98 : resonant ? 65 : e.r * 2, v.combo, xp);
-    if (resonant) v.bursts.at(-1).echo = true;
+    if (resonant) v.bursts[v.bursts.length - 1].echo = true;
     if (e.kind === 'boss') {
       bossStarted = false;
       v.bossRound++;
+      v.level = level + v.bossRound;
+      v.lastBoss = v.leader.name;
+      v.leader = sea.bossAt(v.level);
+      v.magic.clear();
+      for (const other of v.foes) other.hp = 0;
+      chains = [];
       SFX.cue('full');
       nextBossTime = v.t + Math.max(24, 45 - v.bossRound * 2.5);
       nextWave = v.t + 1.1;
       nextEnemyShot = v.t + 2.8;
       v.bullets = [];
       player.inv = Math.max(player.inv, 1.8);
-      player.hp = Math.min(maxHp, player.hp + 1);
+      if (player.hp===1) player.hp++;
       nextDraft = Math.max(nextDraft, v.t + 1.1);
       v.victoryUntil = v.t + 2.4;
       return;
@@ -15932,6 +16825,12 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
 
   function hitPlayer() {
     if (player.inv > 0 || player.hp <= 0) return;
+    if (v.buffs.ward) {
+      v.buffs.ward = 0;
+      player.inv = 1.2;
+      burst(player.x, player.y, 29, 0);
+      return;
+    }
     player.hp--;
     player.inv = player.hp === 1 ? 1.8 : 1.45;
     v.hurt = 0.34;
@@ -15940,7 +16839,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     burst(player.x, player.y, 34, 0);
   }
 
-  // 坚持越久奖励越高：按全程存活秒数 + 击坠战果实时递增体力。
+  // 奖励预览和返航结算使用同一份战果。
   function calcLiveReward() {
     return GAME_DATA.flightReward(v.t, kills, v.bossRound);
   }
@@ -15958,15 +16857,15 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     ended = true;
     const win = v.bossRound > 0;
     const survivedSec = Math.floor(v.t);
-    const title = `飞行 ${survivedSec} 秒 · 击落 ${kills} 架 · 击破旗舰 ${v.bossRound} 次`;
+    const title = `飞行 ${survivedSec} 秒 · 击落 ${kills} · 首领 ${v.bossRound}`;
     arena.finish(
       win,
       title,
       calcLiveReward(),
       'flight',
-      level + Number(win),
+      v.level,
       survivedSec,
-      { kills, bossRound: v.bossRound, manualExit, flightLevel: v.upgrades + 1, surges: v.surges,
+      { kills, bossRound: v.bossRound, chests:v.chests, pickups:v.pickups, manualExit, flightLevel: v.upgrades + 1, surges: v.surges,
         upgrades: v.upgrades, bestCombo: v.bestCombo, xp: v.totalXP },
     );
   }
@@ -15988,26 +16887,32 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     const lean=limit((player.x-lastX)/Math.max(.01,dt)/360,-1,1);
     player.bank=(player.bank||0)+(lean-(player.bank||0))*(1-Math.exp(-dt*12));
     lastX=player.x;
+    loot.step(dt);
+    const enemyDt=dt*(v.buffs.hour ? .54 : 1);
+
     if (!bossStarted && v.t >= nextBossTime) {
       bossStarted = true;
       SFX.cue('boss');
       v.foes = [];
       v.bullets = [];
+      v.shots = [];
       chains = [];
-      nextBossEscort = v.t + 5.5;
-      nextEnemyShot = v.t + 2.2;
-      const leader = foe('boss', 195, -70, 92 + difficulty * 50 + v.bossRound * 46, 35);
-      leader.orbit = 0;
-      leader.sweep = 74;
-      for (const side of [-1, 1])
-        foe('turret', 195 + side * 56, -45, 17 + difficulty * 10 + v.bossRound * 8, 20, side);
+      v.magic.clear();
+      nextBossEscort = v.t + 3.65;
+      nextEnemyShot = v.t + 1.95;
+      const type=v.leader;
+      const hp=(178 + difficulty * 107 + v.bossRound * 91)*type.hp;
+      const leader = foe('boss', 195, -70, hp, 39);
+      Object.assign(leader,{type, sprite:type.sprite, ratio:type.ratio, orbit:0, age:0, shielded:type.id==='manta'});
+      if (leader.shielded) for (const side of [-1, 1])
+        foe('turret', 195 + side * 56, -45, 16 + difficulty * 8 + v.bossRound * 6, 20, side);
     }
 
-    // 旗舰战期间侧翼持续刷新护卫突袭机施压
     if (bossStarted && v.t >= nextBossEscort) {
-      nextBossEscort = v.t + Math.max(3.5, 5.8 - v.bossRound * 0.6);
+      nextBossEscort = v.t + Math.max(2.85, 4.75 - v.bossRound * 0.6 - difficulty);
       const fromLeft = Math.random() < 0.5;
-      foe('scout', fromLeft ? 34 : 356, -18, 2.2 + difficulty, 15, 0, fromLeft ? 48 : -48);
+      const escort=sea.mobKinds[(v.level+wave++)%sea.mobKinds.length];
+      sea.school(foe,escort,fromLeft?34:356,-18,2.2+difficulty,fromLeft?1:-1);
     }
 
     if (!bossStarted && v.t >= nextWave) {
@@ -16021,15 +16926,17 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
           : wave % 4 === 3
             ? [[-72, 0], [0, -18], [72, 0]]
             : [[0, 0], [-42, -20], [42, -20]];
-      const scoutHp = v.t < 7 ? 1 : 1.7 + 0.38 * difficulty + 0.45 * survivalTier();
+      const scoutHp = v.t < 7 ? 1 : 1.82 + 0.98 * difficulty + 0.68 * survivalTier();
       for (const [dx, dy] of lanes) {
         const armored = v.t > 9 && dx === 0 && dy === 0 && wave % 3 === 0;
         const hp = armored ? 5 + heat * 2.2 + difficulty * 2 : scoutHp;
-        foe(armored ? 'elite' : 'scout', limit(x + dx, 28, 362), -24 + dy, hp, armored ? 21 : 15);
+        const special = v.t > 7 && dx === 0 && !armored && (dy===0 || dy===-18);
+        const kind=armored?'elite':special?sea.mobKinds[(wave+v.level)%4]:'scout';
+        sea.school(foe,kind,limit(x+dx,28,362),-24+dy,hp);
       }
       if (v.t > 19 && wave % 2 === 1) {
         const leftSide = wave % 4 === 1;
-        foe('scout', leftSide ? 26 : 364, -16, scoutHp + 1.2, 16, 0, leftSide ? 64 : -64);
+        sea.school(foe, wave%3 ? 'scout' : 'imp', leftSide?26:364, -16, scoutHp+1.2,leftSide?1:-1);
       }
     }
 
@@ -16039,108 +16946,49 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     for (const e of v.foes) {
       e.flash = Math.max(0, e.flash - dt);
       if (e.kind === 'boss') {
-        e.y = Math.min(108, e.y + dt * 72);
-        e.orbit += dt * ((turretsAlive ? 0.81 : 1.06) + 0.14 * difficulty + 0.05 * survivalTier());
-        e.sweep += ((turretsAlive ? 74 : 100) - e.sweep) * dt * 3;
-        e.x = 195 + Math.sin(e.orbit) * e.sweep;
-        e.shielded = turretsAlive;
+        sea.moveBoss(e,enemyDt,turretsAlive,difficulty);
       } else if (e.kind === 'turret' && core) {
         e.x = core.x + 56 * e.slot;
         e.y = core.y + 16;
       } else {
         const fallSpeed = 82 + Math.min(87, v.t * 0.88) + difficulty * 18 + survivalTier() * 6 - (e.kind === 'elite' ? 18 : 0);
-        e.y += dt * fallSpeed;
-        if (e.driftVx) {
-          e.home += e.driftVx * dt;
-          if (e.home < 26 || e.home > 364) e.driftVx = -e.driftVx;
-        }
-        e.x = limit(e.home + Math.sin(e.y * 0.018 + e.phase) * 16, 20, 370);
+        sea.swim(e,enemyDt*(e.chill>0?.48:1),fallSpeed,player);
       }
+      if (e.chill>0) e.chill=Math.max(0,e.chill-dt);
       if (e.hp > 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 8)
         hitPlayer();
     }
     if (player.hp <= 0) return finish();
 
-    // 先排队提示，再出现红色菱形。每架飞机同时只提示一次。
     if (v.t >= nextEnemyShot) {
       const heat = Math.min(2.3, v.t / bossTime);
-      nextEnemyShot = v.t + (bossStarted
-        ? Math.max(0.42, (turretsAlive ? 0.9 : 0.76) - difficulty * 0.15 - survivalTier() * 0.06)
-        : Math.max(0.47, 1.52 - heat * 0.63 - difficulty * 0.22 - survivalTier() * 0.04));
-      const shooters = v.foes.filter((e) => e.hp > 0 && e.y > 22 && e.y < 430);
+      const cadence=bossStarted
+        ? Math.max(.48, (core.rage ? .71 : .84) - difficulty*.16 - survivalTier()*.05)
+        : Math.max(.5, 1.36 - heat*.67 - difficulty*.35 - survivalTier()*.04);
+      nextEnemyShot=v.t+cadence*(v.buffs.hour?1.38:1);
+      if (core && core.y>26 && !core.warning) sea.warn(core,v,.44);
+      const shooters=v.foes.filter(e=>e!==core && !e.shielded && !e.warning && e.y>22 && e.y<427 && e.hp>0);
       if (shooters.length) {
-        const fireCount = (!bossStarted && v.t > 58 && shooters.length > 1) ? 2 : 1;
-        const shuffled = shooters.filter(e => !e.warning);
-        for (let i = shuffled.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        shuffled.sort((a,b) => Number(a.kind==='scout') - Number(b.kind==='scout'));
-        for (let sIdx = 0; sIdx < Math.min(fireCount, shuffled.length); sIdx++) {
-          const gun = shuffled[sIdx];
-          gun.warning = {
-            at: v.t + 0.43,
-            angle: Math.atan2(player.y - gun.y, player.x - gun.x),
-          };
+        const count=bossStarted ? ((turretsAlive && (core.pattern||0)%2) || core.rage ? 1:0) : (v.t>30-13*difficulty?2:1);
+        for (let i=0;i<count && shooters.length;i++) {
+          const special=shooters.filter(e=>e.kind!=='scout');
+          const pool=special.length?special:shooters;
+          const gun=pool[Math.floor(Math.random()*pool.length)];
+          sea.warn(gun,v,.43);
+          shooters.splice(shooters.indexOf(gun),1);
         }
       }
     }
 
-    for (const gun of v.foes) {
-      if (gun.warning && v.t >= gun.warning.at && gun.hp > 0) {
-        const aim = gun.warning.angle;
-        delete gun.warning;
-        if (gun.kind === 'boss') {
-          bossPattern++;
-          if (bossPattern % 2 === 1) {
-            // 旗舰的扇形和星环交替出现。
-            for (const off of [-0.46, -0.23, 0, 0.23, 0.46]) {
-              v.bullets.push({
-                x: gun.x,
-                y: gun.y + 14,
-                vx: 232 * Math.cos(aim + off),
-                vy: 232 * Math.sin(aim + off),
-              });
-            }
-          } else {
-            // 10向旋转环形弹幕
-            const spin = v.t * 0.9;
-            for (let k = 0; k < 10; k++) {
-              const a = spin + (k * Math.PI * 2) / 10;
-              v.bullets.push({
-                x: gun.x,
-                y: gun.y + 10,
-                vx: 185 * Math.cos(a),
-                vy: 185 * Math.sin(a),
-              });
-            }
-          }
-        } else if (gun.kind === 'turret') {
-          for (const off of [-0.28, 0, 0.28]) {
-            v.bullets.push({
-              x: gun.x,
-              y: gun.y + 8,
-              vx: 218 * Math.cos(aim + off),
-              vy: 218 * Math.sin(aim + off),
-            });
-          }
-        } else if (gun.kind === 'elite') {
-          for (const off of [-0.22, 0, 0.22]) {
-            v.bullets.push({
-              x: gun.x,
-              y: gun.y + 8,
-              vx: 205 * Math.cos(aim + off),
-              vy: 205 * Math.sin(aim + off),
-            });
-          }
-        } else {
-          const spd = 195 + Math.min(35, v.t * 0.5);
-          v.bullets.push({
-            x: gun.x,
-            y: gun.y + 6,
-            vx: spd * Math.cos(aim),
-            vy: spd * Math.sin(aim),
-          });
+    for (const e of v.foes) {
+      if (!e.warning || e.hp<=0) continue;
+      if (v.t+1e-9 >= e.warning.at) {
+        v.bullets.push(...e.warning.marks);
+        delete e.warning;
+      } else if (sea.isMob(e)) {
+        // 小怪移动时提示跟着走，方向保持不变。
+        for (const mark of e.warning.marks) {
+          mark.x=e.x; mark.y=e.y+7;
         }
       }
     }
@@ -16193,7 +17041,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       for (const e of v.foes) {
-        if (e.hp <= 0 || e.y < 15 || b.hit.has(e.id) || (e.x - b.x) ** 2 + (e.y - b.y) ** 2 > (e.r + 4) ** 2)
+        if (e.hp <= 0 || (e.shielded && sea.isMob(e)) || e.y < 15 || b.hit.has(e.id) || (e.x - b.x) ** 2 + (e.y - b.y) ** 2 > (e.r + 4) ** 2)
           continue;
         b.hit.add(e.id);
         damage(e, b.damage, b.kind);
@@ -16205,13 +17053,14 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     chains = chains.filter((c) => c.at > v.t);
     for (const c of due)
       for (const e of v.foes)
-        if (e.y >= 10 && (e.kind === 'scout' || e.kind === 'elite')) {
+        if (e.y >= 10 && sea.isMob(e)) {
           if (Math.hypot(e.x - c.x, e.y - c.y) < (c.resonant ? 76 : 46)) damage(e, c.resonant ? 2.6 : 1.3);
         }
 
+    v.magic.step(dt);
     for (const b of v.bullets) {
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
+      if (b.spent) continue;
+      sea.drift(b,enemyDt);
       if (Math.hypot(b.x - player.x, b.y - player.y) < 10.5) {
         b.spent = true;
         hitPlayer();
@@ -16243,10 +17092,13 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     lastKills = kills;
     lastReward = rewardNow;
     const wings = v.foes.filter(e => e.kind === 'turret').length;
+    const boss=v.foes.find(e=>e.kind==='boss');
+    const move=boss?.warning?.echo?v.leader.echoMove:v.leader.move;
     const phase = bossStarted
-      ? (wings ? `击破双翼 · 剩 ${wings}` : '旗舰核心已开放')
-      : v.victoryUntil > v.t ? '旗舰击破 · 补给'
-      : `旗舰 ${v.bossRound + 1} · ${Math.ceil(nextBossTime - v.t)} 秒`;
+      ? (wings ? '护翼 ×' + wings : boss?.rage ? '狂暴 · '+move : v.leader.name+' · '+move)
+      : v.victoryUntil > v.t ? v.lastBoss+' · 击破'
+      : v.leader.name+' · '+Math.ceil(nextBossTime-v.t)+' 秒';
+    v.coins=v.hasMoved ? GAME.flightCoins({kills,bossRound:v.bossRound,chests:v.chests},Math.floor(v.t)) : 0;
     hud.update(player.hp, kills, phase, v.goal ? Math.min(1, v.xp / v.goal) : 1,
       GAME.arcadePayout('flight', rewardNow), Math.floor(v.t), bossStarted, v);
   }
@@ -16465,7 +17317,7 @@ window.MINIGAMES = (() => {
         '<div class="round-card"><b>' +
         (exit ? '离开本局？' : '已暂停') +
         '</b>' +
-        (exit ? '<p>未结算的体力不会保留</p>' : rules) +
+        (exit ? '<p>未结算的奖励不会保留</p>' : rules) +
         '<button id="mg-resume">继续</button><button id="mg-drop">' +
         (exit ? '确认离开' : '放弃本局') +
         '</button></div>';
@@ -16543,7 +17395,7 @@ window.MINIGAMES = (() => {
       cover.style.setProperty('--arc-bg', 'url("' + ART.getSrc(game.scene) + '")');
       cover.innerHTML =
         '<div class="round-card"><img src="' +
-        ART.getSrc(game.art) +
+        ART.getSrc(game.key==='flight'?window.FLIGHT_SEA.bossAt(level).sprite:game.art) +
         '" alt=""><b>' +
         game.goal(level) +
         '</b>' +
@@ -16611,6 +17463,7 @@ window.MINIGAMES = (() => {
       finish: (win, text, earned, key, next, record = 0, stats = {}) => {
         if (finished || session !== playing || game.key !== key || session.paused()) return;
         const previousBest = GAME.bestScore(key);
+        const coinReward = key==='flight' ? GAME.flightCoins(stats,record) : record>previousBest ? 3 : 0;
         const mastered = GAME.bestScore('master_' + key);
         finished = true;
         let finalEarned = earned;
@@ -16635,8 +17488,7 @@ window.MINIGAMES = (() => {
               record +
               ' 秒 · 击落 ' +
               stats.kills +
-              ' 架' +
-              (stats.flightLevel ? ' · Lv.' + stats.flightLevel : '')
+              (stats.bossRound ? ' · 首领 ' + stats.bossRound : '')
             : text;
         const progress = win ? '解锁第 ' + next + ' 关' : '';
         const replay =
@@ -16659,7 +17511,7 @@ window.MINIGAMES = (() => {
           '<div class="payout"><img src="' +
           ART.getSrc('ui_bolt') +
           '"><b>+0</b> 体力' +
-          (best ? '<img src="' + ART.getSrc('ui_coin') + '"><strong>+3</strong>' : '') +
+          (coinReward ? '<img alt="金币" src="' + ART.getSrc('ui_coin') + '"><strong>+' + coinReward + '</strong>' : '') +
           '</div>' +
           (best ? '<small>新纪录</small>' : '') +
           (newFeat ? '<button class="arcade-feat">成就奖励 · 3 红钻 ›</button>' : '') +
@@ -16723,8 +17575,8 @@ window.MINIGAMES = (() => {
       scene: 'falcon_sea',
       art: 'falcon_hero',
       unit: '秒',
-      guide: '拖动飞机躲开红点。击落升级，连击蓄潮。潮汐可清掉红点并加速 3 秒。',
-      goal: () => '击退首艘旗舰',
+      guide: '拖动躲红点，接住发光道具。六个技能位，同组搭配能出合招。潮汐清屏并加速 3 秒。',
+      goal: (level) => '击退' + window.FLIGHT_SEA.bossAt(level).name,
       duration: () => '生存',
       begin: '起飞',
     },
@@ -16794,7 +17646,7 @@ window.MINIGAMES = (() => {
         return `<button class="stall" data-game="${g.key}" style="background-image:url('${ART.getSrc(g.scene)}')">
         <small>${locked ? 'Lv.' + g.gate[0] + ' 开放' : '第 ' + level + ' 关'}</small><i>${g.duration(level)}</i>
         <img src="${ART.getSrc(g.art)}" alt=""><span><b>${g.name}</b>${locked || score ? '<em>' + (locked ? g.gate[1] + ' 金币解锁' : score) + '</em>' : ''}
-        <strong>${locked ? '' : g.key === 'flight' ? '45秒约' : g.key === 'water' ? '全上桌' : '达标'}${locked ? '' : '<img src="' + ART.getSrc('ui_bolt') + '" alt="体力">+' + standardReward(g, level)}</strong></span></button>`;
+        <strong>${locked ? '' : g.key === 'flight' ? '45秒约' : g.key === 'water' ? '全上桌' : '达标'}${locked ? '' : '<img src="' + ART.getSrc('ui_bolt') + '" alt="体力">+' + standardReward(g, level)}${g.key==='flight'?'<img alt="金币" src="'+ART.getSrc('ui_coin')+'">+'+GAME.flightCoins({kills:32,bossRound:1}):''}</strong></span></button>`;
       }).join('')}
       <button id="btn-lottery"><img src="${ART.getSrc('slot_cabinet')}" alt=""><span><b>幸运票亭</b></span><em>${GAME.ticketLabel()} ›</em></button>
       </div></section>`;
@@ -17480,6 +18332,9 @@ function catchGame(level, game) {
         '准备起飞',
         `<button class="arcade-action" id="flight-cashout">返航结算</button>`,
       );
+      const sea=window.FLIGHT_SEA;
+      for(const key of [sea.bossAt(level).sprite, ...sea.mobKinds.map(k=>'sky-mob-'+k), ...Object.keys(sea.names).map(k=>'sky-loot-'+k)])
+        drawSprite(arena.ctx,key,-999,-999,1,1);
       cleanupFn = window.startFlight(arena, level, 0, drawSprite);
     }
     mountRound(game, level);
@@ -27984,15 +28839,22 @@ function albumPage() {
     const merit=D.arcadeMerit(key,base,state.miniLevels?.[key]||1);
     return merit>0 ? Math.max(1,Math.round(merit*mult*D.arcadeScale(key,Math.max(state.playerLv,pace)))) : 0;
   }
+  function flightCoins(stats,seconds=0){
+    const coins=D.flightCoins(stats,state.miniLevels?.flight||1,state.playerLv);
+    return coins+(seconds>(state.records.flight||0)?3:0);
+  }
   function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0,stats={}) {
     const full=arcadePayout(gameKey,earnedStamina);
     const reward=gameKey==='bubble' && stats.washed && full>0 ? Math.max(1,Math.round(full*.35)) : full;
     state.stamina+=reward;
-    if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=3}
+    const best=record>(state.records[gameKey]||0);
+    state.coins+=gameKey==='flight' ? flightCoins(stats,record) : best?3:0;
+    if(best) state.records[gameKey]=record;
 
     if (clearedLevel) {
       D.recordArcadeFeat(state.records,gameKey,stats);
-      state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + 1;
+      const advance=gameKey==='flight' ? Math.max(1,stats.bossRound||0) : 1;
+      state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + advance;
     }
     if(reward>0)SFX.playWinStage();
     pulsePill('pill-stamina');
@@ -29065,7 +29927,7 @@ function albumPage() {
     sceneLife,
     init,
     recordStat:(key,value)=>{if(value>(state.records[key]||0)){state.records[key]=value;saveState()}},
-    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout,
+    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout, flightCoins,
     energy:()=>state.stamina,readySupplies,openSupply,
     restSeconds:()=>120-talent('shortbreak'),openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
     bestScore:key=>state.records[key]||0,

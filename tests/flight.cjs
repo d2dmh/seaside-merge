@@ -7,7 +7,7 @@ const read = file => fs.readFileSync('src/' + file, 'utf8');
 const data = {};
 data.window = data;
 vm.runInNewContext(read('data.js'), data);
-const source = read('flight.js');
+const source = ['flight-sea.js','flight-magic.js','flight.js'].map(read).join('\n');
 
 function start(level, seed = 1) {
   let random = seed * 16807;
@@ -25,7 +25,7 @@ function start(level, seed = 1) {
   const w = {
     Math: Object.create(Math),
     GAME_DATA: data.GAME_DATA,
-    GAME: { arcadePayout: (key, amount) => amount * 2 },
+    GAME: { flightCoins: stats => data.GAME_DATA.flightCoins(stats,level,1), arcadePayout: (key, amount) => amount * 2 },
     SFX: { cue() {}, playError() {} },
     addEventListener(type, cb) { held.set(type, cb); },
     removeEventListener(type) { held.delete(type); },
@@ -82,7 +82,7 @@ function start(level, seed = 1) {
   s.key = code => held.get('keydown')({ key: code, code, preventDefault() {} });
   s.select = () => {
     const { options, mods, pick } = s.pending;
-    const order = ['spread', 'pierce', 'missile', 'wing'];
+    const order = ['spread','arc','missile','frost','pierce','wing','orbit','solar','prism','vortex'];
     const k = options.slice().sort((a,b) => mods[a] - mods[b] || order.indexOf(a) - order.indexOf(b))[0];
     const rank = mods[k] + 1;
     s.pending = null;
@@ -181,10 +181,19 @@ assert.equal(abandoned.payouts.length,0);
 function simulate(level,seed,mode,activate=true,seconds=120) {
   const s=start(level,seed);
   let x=195,y=510,dx=195,dy=510,press=true;
+  const bosses=[],kinds=new Set(),allDrops=new Set();
+  let damage=0,hp=s.state.player.hp;
   const clamp=n=>Math.min(6,Math.max(-6,n));
   for(let i=1;i<=60*seconds&&!s.payouts.length;i++) {
     if (s.pending) { s.select(); press=true; }
     const v=s.state,p=v.player,t=s.time/1000;
+    if (p.hp<hp) damage+=hp-p.hp;
+    hp=p.hp;
+    for(const e of v.foes) {
+      kinds.add(e.kind);
+      if(e.kind==='boss'&&bosses.at(-1)!==e.type.id)bosses.push(e.type.id);
+    }
+    for(const d of v.loot)allDrops.add(d.kind);
     if (activate && v.charge>=v.chargeGoal) {
       s.surge();
       assert.equal(v.surge,3);
@@ -210,19 +219,34 @@ function simulate(level,seed,mode,activate=true,seconds=120) {
   if (!s.payouts.length) s.cash.onclick();
   assert.equal(s.payouts.length,1);
   const [win,,gain,,next,t,stats]=s.payouts[0];
-  assert.equal(next,level+Number(win));
+  assert.equal(next,level+stats.bossRound);
   assert.equal(win,stats.bossRound>0);
   assert.equal(gain,data.GAME_DATA.flightReward(s.state.t,stats.kills,stats.bossRound));
   assert.equal(stats.upgrades,Object.values(s.state.mods).reduce((a,b)=>a+b,0));
   assert(stats.xp>=stats.kills && stats.bestCombo>0);
+  assert(Object.values(s.state.mods).filter(Boolean).length<=6);
+  assert(Object.values(s.state.mods).every(rank=>Number.isInteger(rank)&&rank>=0&&rank<=4));
   s.close();
-  return {win,t,gain,first:s.drafts[0],before:s.drafts.filter(n=>n<=36).length,...stats};
+  return {win,t,gain,damage,bosses,kinds,allDrops,first:s.drafts[0],before:s.drafts.filter(n=>n<=36).length,...stats};
 }
 
 // Keep the existing 180-second achievement reachable with real progression and no state edits.
 const marathon = simulate(1,3,'dodge',true,190);
 assert(marathon.t>=180 && marathon.bossRound>=2 && marathon.upgrades>4);
+assert.deepEqual(marathon.bosses.slice(0,3),['crab','ray','jelly']);
+assert.equal(marathon.allDrops.size,6);
+assert.equal(marathon.kinds.size,7);
+assert(marathon.chests>=1 && marathon.pickups>marathon.chests);
 const bench=process.argv.includes('--bench');
+if(bench){
+  for (let stage=1;stage<=7;stage++){
+    const flights=Array.from({length:6},(_,i)=>simulate(stage,i+1,'dodge',true,95));
+    assert(flights.every(f=>f.bosses[0]===['crab','ray','jelly','kraken','manta','sun','dragon'][stage-1]));
+    assert(flights.some(f=>f.win));
+    console.log('海域',stage,'主动避让 95 秒',flights.filter(f=>f.win).length,'/ 6');
+  }
+}
+
 const count=bench?12:3;
 for(const level of [1,5,15]) {
   for(const mode of bench?['arc','dodge']:['dodge']) {
@@ -235,7 +259,8 @@ for(const level of [1,5,15]) {
       }
       assert(runs.every(r=>r.first<=12),'first draft too late');
       console.log({level,mode,boost,wins:runs.filter(r=>r.win).length,count,
-        meanSeconds:mean('t'),firstDraft:mean('first'),preBoss:mean('before'),baseEnergy:mean('gain')});
+        meanSeconds:mean('t'),bosses:mean('bossRound'),chests:mean('chests'),hits:mean('damage'),
+        firstDraft:mean('first'),preBoss:mean('before'),baseScore:mean('gain')});
     }
   }
 }

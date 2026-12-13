@@ -19,7 +19,7 @@ for name in ("wheel-cabinet", "shell-ticket", "lighthouse-sea", "sailboat", "tic
     encoded = base64.b64encode((ROOT / asset).read_bytes()).decode("ascii")
     offline_css = offline_css.replace(asset, "data:image/webp;base64," + encoded)
 
-core_js_files = ["data.js", "shift-rules.js", "audio.js", "art.js", "flight-render.js", "flight-ui.js", "flight.js", "minigames.js", "poker.js", "tickets.js", "lottery.js", "game.js"]
+core_js_files = ["data.js", "shift-rules.js", "audio.js", "art.js", "flight-sea.js", "flight-magic.js", "flight-render.js", "flight-ui.js", "flight.js", "minigames.js", "poker.js", "tickets.js", "lottery.js", "game.js"]
 core_js = "\n\n".join(f"// ===== {name} =====\n" + (SRC / name).read_text(encoding="utf-8") for name in core_js_files if (SRC / name).exists())
 
 core_js = core_js.replace('/* ISLAND */', '\n'.join((SRC/name).read_text() for name in ('garden.js','island.js','story.js','motion.js','table.js','guests.js','shift-ui.js','harbor.js','manifest.js','route-map.js','album.js')))

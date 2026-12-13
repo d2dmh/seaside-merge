@@ -2,6 +2,8 @@
 window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const { canvas, ctx } = arena;
   const pad = arena.wrap || canvas;
+  const sea = window.FLIGHT_SEA;
+  const spells = window.FLIGHT_MAGIC;
   const maxHp = 3;
   const hud = window.flightUI(arena, level, reward, maxHp);
   const bossTime = 36;
@@ -10,10 +12,12 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const survivalTier = () => Math.min(8, Math.floor(v.t / 60));
   const player = { x: 195, y: 510, hp: maxHp, inv: 0 };
   const mods = { spread: 0, pierce: 0, missile: 0, wing: 0 };
-  const thresholds = [7, 12, 18, 28, 39, 50, 62, 75, 89, 104, 120, 137, 155, 174, 194, 215];
-  const xpFor = { scout: 1, elite: 3, turret: 4, boss: 10 };
+  for (const k of Object.keys(spells.perks)) mods[k] = 0;
+  const thresholds = [7, 12, 18, 28, 39, 50, 62, 75, 89, 104, 120, 137, 155, 174, 194, 215, 236, 257, 278, 299, 320, 341, 362, 383];
+  const xpFor = { scout: 1, elite: 3, puffer: 2, skate: 2, imp: 2, wisp: 2, turret: 4, boss: 10 };
   const v = {
     t: 0,
+    level, leader: sea.bossAt(level), coins: 0,
     player,
     mods,
     foes: [],
@@ -32,17 +36,20 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     powered: 0,
     hurt: 0,
     charge: 0,
-    chargeGoal: 24,
+    chargeGoal: 31,
     surge: 0,
     surges: 0,
     shake: 0,
     calm: document.body.classList.contains('eco') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   };
+  const loot = sea.supplies(v,maxHp);
+  v.magic = spells.create(v,{damage, nearest});
   const wingCount = n => n >= 3 ? 4 : n ? 2 : 0;
   const wingDelay = n => [0, 0.52, 0.36, 0.36, 0.26][n];
   const formation = '雁阵 · 三连击后僚机追加扇形光束';
   const echo = '星环 · 星蜂击落时引发大范围连爆';
   const perks = {
+    ...spells.perks,
     spread: ['扇形光阵', n => `光束 ${1 + n * 2} → ${3 + n * 2} 道，扩大覆盖`, 'wing', formation],
     pierce: ['极光穿透', n => `命中 ${n + 1} → ${n + 2} 架，主光束更强`, 'missile', echo],
     missile: ['寻星蜂群', n => `追踪星蜂 ${n} → ${n + 1} 只，连击追加`, 'pierce', echo],
@@ -56,8 +63,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     nextShot = 0,
     nextMissile = 0,
     nextEnemyShot = 3.4,
-    nextBossEscort = 64,
-    bossPattern = 0;
+    nextBossEscort = 64;
   let lastSalvo = -2,
     nextWing = 0,
     nextDraft = 3.5,
@@ -173,7 +179,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     v.charge = 0;
     v.surges++;
     v.bullets.length = 0;
-    player.inv = Math.max(player.inv, 1.4);
+    player.inv = Math.max(player.inv, .92);
     nextShot = nextMissile = nextWing = v.t;
     lastHud = -1;
     SFX.cue('full');
@@ -181,7 +187,8 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   hud.bindSurge?.(surge);
 
   function draft() {
-    const choices = Object.keys(perks).filter((k) => mods[k] < 4);
+    const slots = Object.keys(mods).filter(k => mods[k]).length;
+    const choices = Object.keys(perks).filter(k => mods[k] < 4 && (slots < 6 || mods[k]));
     if (!choices.length) return;
     choosing = true;
     blur();
@@ -190,7 +197,17 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       const j = Math.floor(Math.random() * (i + 1));
       [choices[i], choices[j]] = [choices[j], choices[i]];
     }
-    const offers = choices.slice(0, 3);
+    // 给玩家同时保留升阶和凑组合的机会。第一轮至少有一项基础改装。
+    const offers = [];
+    const offer = condition => {
+      const k = choices.find(k => condition(k) && !offers.includes(k));
+      if (k && offers.length < 3) offers.push(k);
+    };
+    if (!slots) offer(k => !spells.perks[k]);
+    offer(k => mods[k]);
+    offer(k => !mods[k] && mods[perks[k][2]]);
+    offer(k => !mods[k] && spells.perks[k]);
+    for (const k of choices) if (offers.length < 3 && !offers.includes(k)) offers.push(k);
     const round = v.upgrades;
     hud.draft(offers, mods, perks, (k) => {
       if (inactive() || !choosing || round !== v.upgrades || !offers.includes(k)) return;
@@ -205,7 +222,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       nextDraft = v.t + 6;
       choosing = false;
       previous = arena.now();
-      player.inv = Math.max(player.inv, 1.1);
+      player.inv = Math.max(player.inv, .64);
       arena.frame(loop);
     }, v.upgrades + 2);
   }
@@ -258,13 +275,15 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   let lastImpactSound = -1;
 
   function damage(e, n, source) {
-    if (e.hp <= 0) return;
+    if (e.hp <= 0 || (e.shielded && sea.isMob(e))) return;
     if (e.kind === 'boss' && v.foes.some((f) => f.kind === 'turret' && f.hp > 0)) return;
-    e.hp -= n;
+    if (e.kind==='boss' && e.age<1.7) return;
+    e.hp -= n * (v.buffs.power ? 1.42 : 1);
     e.flash = 0.1;
     if (e.hp > 0) return;
     kills++;
     const xp = xpFor[e.kind];
+    loot.drop(e,xp);
     v.totalXP += xp;
     if (v.goal) v.xp += xp;
     v.combo = v.t - lastBlast < 1.1 ? v.combo + 1 : 1;
@@ -275,19 +294,25 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       window.SFX?.cue('impact',v.combo);
       lastImpactSound = v.t;
     }
-    const resonant = source === 'missile' && mods.pierce > 0 && (e.kind === 'scout' || e.kind === 'elite');
+    const resonant = source === 'missile' && mods.pierce > 0 && sea.isMob(e);
     burst(e.x, e.y, e.kind === 'boss' ? 98 : resonant ? 65 : e.r * 2, v.combo, xp);
-    if (resonant) v.bursts.at(-1).echo = true;
+    if (resonant) v.bursts[v.bursts.length - 1].echo = true;
     if (e.kind === 'boss') {
       bossStarted = false;
       v.bossRound++;
+      v.level = level + v.bossRound;
+      v.lastBoss = v.leader.name;
+      v.leader = sea.bossAt(v.level);
+      v.magic.clear();
+      for (const other of v.foes) other.hp = 0;
+      chains = [];
       SFX.cue('full');
       nextBossTime = v.t + Math.max(24, 45 - v.bossRound * 2.5);
       nextWave = v.t + 1.1;
       nextEnemyShot = v.t + 2.8;
       v.bullets = [];
       player.inv = Math.max(player.inv, 1.8);
-      player.hp = Math.min(maxHp, player.hp + 1);
+      if (player.hp===1) player.hp++;
       nextDraft = Math.max(nextDraft, v.t + 1.1);
       v.victoryUntil = v.t + 2.4;
       return;
@@ -302,6 +327,12 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
 
   function hitPlayer() {
     if (player.inv > 0 || player.hp <= 0) return;
+    if (v.buffs.ward) {
+      v.buffs.ward = 0;
+      player.inv = 1.2;
+      burst(player.x, player.y, 29, 0);
+      return;
+    }
     player.hp--;
     player.inv = player.hp === 1 ? 1.8 : 1.45;
     v.hurt = 0.34;
@@ -310,7 +341,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     burst(player.x, player.y, 34, 0);
   }
 
-  // 坚持越久奖励越高：按全程存活秒数 + 击坠战果实时递增体力。
+  // 奖励预览和返航结算使用同一份战果。
   function calcLiveReward() {
     return GAME_DATA.flightReward(v.t, kills, v.bossRound);
   }
@@ -328,15 +359,15 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     ended = true;
     const win = v.bossRound > 0;
     const survivedSec = Math.floor(v.t);
-    const title = `飞行 ${survivedSec} 秒 · 击落 ${kills} 架 · 击破旗舰 ${v.bossRound} 次`;
+    const title = `飞行 ${survivedSec} 秒 · 击落 ${kills} · 首领 ${v.bossRound}`;
     arena.finish(
       win,
       title,
       calcLiveReward(),
       'flight',
-      level + Number(win),
+      v.level,
       survivedSec,
-      { kills, bossRound: v.bossRound, manualExit, flightLevel: v.upgrades + 1, surges: v.surges,
+      { kills, bossRound: v.bossRound, chests:v.chests, pickups:v.pickups, manualExit, flightLevel: v.upgrades + 1, surges: v.surges,
         upgrades: v.upgrades, bestCombo: v.bestCombo, xp: v.totalXP },
     );
   }
@@ -358,26 +389,32 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     const lean=limit((player.x-lastX)/Math.max(.01,dt)/360,-1,1);
     player.bank=(player.bank||0)+(lean-(player.bank||0))*(1-Math.exp(-dt*12));
     lastX=player.x;
+    loot.step(dt);
+    const enemyDt=dt*(v.buffs.hour ? .54 : 1);
+
     if (!bossStarted && v.t >= nextBossTime) {
       bossStarted = true;
       SFX.cue('boss');
       v.foes = [];
       v.bullets = [];
+      v.shots = [];
       chains = [];
-      nextBossEscort = v.t + 5.5;
-      nextEnemyShot = v.t + 2.2;
-      const leader = foe('boss', 195, -70, 92 + difficulty * 50 + v.bossRound * 46, 35);
-      leader.orbit = 0;
-      leader.sweep = 74;
-      for (const side of [-1, 1])
-        foe('turret', 195 + side * 56, -45, 17 + difficulty * 10 + v.bossRound * 8, 20, side);
+      v.magic.clear();
+      nextBossEscort = v.t + 3.65;
+      nextEnemyShot = v.t + 1.95;
+      const type=v.leader;
+      const hp=(178 + difficulty * 107 + v.bossRound * 91)*type.hp;
+      const leader = foe('boss', 195, -70, hp, 39);
+      Object.assign(leader,{type, sprite:type.sprite, ratio:type.ratio, orbit:0, age:0, shielded:type.id==='manta'});
+      if (leader.shielded) for (const side of [-1, 1])
+        foe('turret', 195 + side * 56, -45, 16 + difficulty * 8 + v.bossRound * 6, 20, side);
     }
 
-    // 旗舰战期间侧翼持续刷新护卫突袭机施压
     if (bossStarted && v.t >= nextBossEscort) {
-      nextBossEscort = v.t + Math.max(3.5, 5.8 - v.bossRound * 0.6);
+      nextBossEscort = v.t + Math.max(2.85, 4.75 - v.bossRound * 0.6 - difficulty);
       const fromLeft = Math.random() < 0.5;
-      foe('scout', fromLeft ? 34 : 356, -18, 2.2 + difficulty, 15, 0, fromLeft ? 48 : -48);
+      const escort=sea.mobKinds[(v.level+wave++)%sea.mobKinds.length];
+      sea.school(foe,escort,fromLeft?34:356,-18,2.2+difficulty,fromLeft?1:-1);
     }
 
     if (!bossStarted && v.t >= nextWave) {
@@ -391,15 +428,17 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
           : wave % 4 === 3
             ? [[-72, 0], [0, -18], [72, 0]]
             : [[0, 0], [-42, -20], [42, -20]];
-      const scoutHp = v.t < 7 ? 1 : 1.7 + 0.38 * difficulty + 0.45 * survivalTier();
+      const scoutHp = v.t < 7 ? 1 : 1.82 + 0.98 * difficulty + 0.68 * survivalTier();
       for (const [dx, dy] of lanes) {
         const armored = v.t > 9 && dx === 0 && dy === 0 && wave % 3 === 0;
         const hp = armored ? 5 + heat * 2.2 + difficulty * 2 : scoutHp;
-        foe(armored ? 'elite' : 'scout', limit(x + dx, 28, 362), -24 + dy, hp, armored ? 21 : 15);
+        const special = v.t > 7 && dx === 0 && !armored && (dy===0 || dy===-18);
+        const kind=armored?'elite':special?sea.mobKinds[(wave+v.level)%4]:'scout';
+        sea.school(foe,kind,limit(x+dx,28,362),-24+dy,hp);
       }
       if (v.t > 19 && wave % 2 === 1) {
         const leftSide = wave % 4 === 1;
-        foe('scout', leftSide ? 26 : 364, -16, scoutHp + 1.2, 16, 0, leftSide ? 64 : -64);
+        sea.school(foe, wave%3 ? 'scout' : 'imp', leftSide?26:364, -16, scoutHp+1.2,leftSide?1:-1);
       }
     }
 
@@ -409,108 +448,49 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     for (const e of v.foes) {
       e.flash = Math.max(0, e.flash - dt);
       if (e.kind === 'boss') {
-        e.y = Math.min(108, e.y + dt * 72);
-        e.orbit += dt * ((turretsAlive ? 0.81 : 1.06) + 0.14 * difficulty + 0.05 * survivalTier());
-        e.sweep += ((turretsAlive ? 74 : 100) - e.sweep) * dt * 3;
-        e.x = 195 + Math.sin(e.orbit) * e.sweep;
-        e.shielded = turretsAlive;
+        sea.moveBoss(e,enemyDt,turretsAlive,difficulty);
       } else if (e.kind === 'turret' && core) {
         e.x = core.x + 56 * e.slot;
         e.y = core.y + 16;
       } else {
         const fallSpeed = 82 + Math.min(87, v.t * 0.88) + difficulty * 18 + survivalTier() * 6 - (e.kind === 'elite' ? 18 : 0);
-        e.y += dt * fallSpeed;
-        if (e.driftVx) {
-          e.home += e.driftVx * dt;
-          if (e.home < 26 || e.home > 364) e.driftVx = -e.driftVx;
-        }
-        e.x = limit(e.home + Math.sin(e.y * 0.018 + e.phase) * 16, 20, 370);
+        sea.swim(e,enemyDt*(e.chill>0?.48:1),fallSpeed,player);
       }
+      if (e.chill>0) e.chill=Math.max(0,e.chill-dt);
       if (e.hp > 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 8)
         hitPlayer();
     }
     if (player.hp <= 0) return finish();
 
-    // 先排队提示，再出现红色菱形。每架飞机同时只提示一次。
     if (v.t >= nextEnemyShot) {
       const heat = Math.min(2.3, v.t / bossTime);
-      nextEnemyShot = v.t + (bossStarted
-        ? Math.max(0.42, (turretsAlive ? 0.9 : 0.76) - difficulty * 0.15 - survivalTier() * 0.06)
-        : Math.max(0.47, 1.52 - heat * 0.63 - difficulty * 0.22 - survivalTier() * 0.04));
-      const shooters = v.foes.filter((e) => e.hp > 0 && e.y > 22 && e.y < 430);
+      const cadence=bossStarted
+        ? Math.max(.48, (core.rage ? .71 : .84) - difficulty*.16 - survivalTier()*.05)
+        : Math.max(.5, 1.36 - heat*.67 - difficulty*.35 - survivalTier()*.04);
+      nextEnemyShot=v.t+cadence*(v.buffs.hour?1.38:1);
+      if (core && core.y>26 && !core.warning) sea.warn(core,v,.44);
+      const shooters=v.foes.filter(e=>e!==core && !e.shielded && !e.warning && e.y>22 && e.y<427 && e.hp>0);
       if (shooters.length) {
-        const fireCount = (!bossStarted && v.t > 58 && shooters.length > 1) ? 2 : 1;
-        const shuffled = shooters.filter(e => !e.warning);
-        for (let i = shuffled.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        shuffled.sort((a,b) => Number(a.kind==='scout') - Number(b.kind==='scout'));
-        for (let sIdx = 0; sIdx < Math.min(fireCount, shuffled.length); sIdx++) {
-          const gun = shuffled[sIdx];
-          gun.warning = {
-            at: v.t + 0.43,
-            angle: Math.atan2(player.y - gun.y, player.x - gun.x),
-          };
+        const count=bossStarted ? ((turretsAlive && (core.pattern||0)%2) || core.rage ? 1:0) : (v.t>30-13*difficulty?2:1);
+        for (let i=0;i<count && shooters.length;i++) {
+          const special=shooters.filter(e=>e.kind!=='scout');
+          const pool=special.length?special:shooters;
+          const gun=pool[Math.floor(Math.random()*pool.length)];
+          sea.warn(gun,v,.43);
+          shooters.splice(shooters.indexOf(gun),1);
         }
       }
     }
 
-    for (const gun of v.foes) {
-      if (gun.warning && v.t >= gun.warning.at && gun.hp > 0) {
-        const aim = gun.warning.angle;
-        delete gun.warning;
-        if (gun.kind === 'boss') {
-          bossPattern++;
-          if (bossPattern % 2 === 1) {
-            // 旗舰的扇形和星环交替出现。
-            for (const off of [-0.46, -0.23, 0, 0.23, 0.46]) {
-              v.bullets.push({
-                x: gun.x,
-                y: gun.y + 14,
-                vx: 232 * Math.cos(aim + off),
-                vy: 232 * Math.sin(aim + off),
-              });
-            }
-          } else {
-            // 10向旋转环形弹幕
-            const spin = v.t * 0.9;
-            for (let k = 0; k < 10; k++) {
-              const a = spin + (k * Math.PI * 2) / 10;
-              v.bullets.push({
-                x: gun.x,
-                y: gun.y + 10,
-                vx: 185 * Math.cos(a),
-                vy: 185 * Math.sin(a),
-              });
-            }
-          }
-        } else if (gun.kind === 'turret') {
-          for (const off of [-0.28, 0, 0.28]) {
-            v.bullets.push({
-              x: gun.x,
-              y: gun.y + 8,
-              vx: 218 * Math.cos(aim + off),
-              vy: 218 * Math.sin(aim + off),
-            });
-          }
-        } else if (gun.kind === 'elite') {
-          for (const off of [-0.22, 0, 0.22]) {
-            v.bullets.push({
-              x: gun.x,
-              y: gun.y + 8,
-              vx: 205 * Math.cos(aim + off),
-              vy: 205 * Math.sin(aim + off),
-            });
-          }
-        } else {
-          const spd = 195 + Math.min(35, v.t * 0.5);
-          v.bullets.push({
-            x: gun.x,
-            y: gun.y + 6,
-            vx: spd * Math.cos(aim),
-            vy: spd * Math.sin(aim),
-          });
+    for (const e of v.foes) {
+      if (!e.warning || e.hp<=0) continue;
+      if (v.t+1e-9 >= e.warning.at) {
+        v.bullets.push(...e.warning.marks);
+        delete e.warning;
+      } else if (sea.isMob(e)) {
+        // 小怪移动时提示跟着走，方向保持不变。
+        for (const mark of e.warning.marks) {
+          mark.x=e.x; mark.y=e.y+7;
         }
       }
     }
@@ -563,7 +543,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       for (const e of v.foes) {
-        if (e.hp <= 0 || e.y < 15 || b.hit.has(e.id) || (e.x - b.x) ** 2 + (e.y - b.y) ** 2 > (e.r + 4) ** 2)
+        if (e.hp <= 0 || (e.shielded && sea.isMob(e)) || e.y < 15 || b.hit.has(e.id) || (e.x - b.x) ** 2 + (e.y - b.y) ** 2 > (e.r + 4) ** 2)
           continue;
         b.hit.add(e.id);
         damage(e, b.damage, b.kind);
@@ -575,13 +555,14 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     chains = chains.filter((c) => c.at > v.t);
     for (const c of due)
       for (const e of v.foes)
-        if (e.y >= 10 && (e.kind === 'scout' || e.kind === 'elite')) {
+        if (e.y >= 10 && sea.isMob(e)) {
           if (Math.hypot(e.x - c.x, e.y - c.y) < (c.resonant ? 76 : 46)) damage(e, c.resonant ? 2.6 : 1.3);
         }
 
+    v.magic.step(dt);
     for (const b of v.bullets) {
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
+      if (b.spent) continue;
+      sea.drift(b,enemyDt);
       if (Math.hypot(b.x - player.x, b.y - player.y) < 10.5) {
         b.spent = true;
         hitPlayer();
@@ -613,10 +594,13 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     lastKills = kills;
     lastReward = rewardNow;
     const wings = v.foes.filter(e => e.kind === 'turret').length;
+    const boss=v.foes.find(e=>e.kind==='boss');
+    const move=boss?.warning?.echo?v.leader.echoMove:v.leader.move;
     const phase = bossStarted
-      ? (wings ? `击破双翼 · 剩 ${wings}` : '旗舰核心已开放')
-      : v.victoryUntil > v.t ? '旗舰击破 · 补给'
-      : `旗舰 ${v.bossRound + 1} · ${Math.ceil(nextBossTime - v.t)} 秒`;
+      ? (wings ? '护翼 ×' + wings : boss?.rage ? '狂暴 · '+move : v.leader.name+' · '+move)
+      : v.victoryUntil > v.t ? v.lastBoss+' · 击破'
+      : v.leader.name+' · '+Math.ceil(nextBossTime-v.t)+' 秒';
+    v.coins=v.hasMoved ? GAME.flightCoins({kills,bossRound:v.bossRound,chests:v.chests},Math.floor(v.t)) : 0;
     hud.update(player.hp, kills, phase, v.goal ? Math.min(1, v.xp / v.goal) : 1,
       GAME.arcadePayout('flight', rewardNow), Math.floor(v.t), bossStarted, v);
   }

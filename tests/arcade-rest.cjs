@@ -28,6 +28,7 @@ function boot() {
       energy: () => energy,
       gameUnlocked: () => unlocked,
       bestScore: () => 0,
+      flightCoins: stats => d.flightCoins(stats),
       grantStaminaFromMinigame(key, value) {
         awarded++;
         energy += value;

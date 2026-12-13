@@ -300,6 +300,7 @@ function snapshot(seed, lv, fast, priority, trained, run = null) {
       landing.clear();
       const stage = s.miniLevels[key] || 1;
       s.stamina += g.arcadePayout(key, typeof base === 'function' ? base(stage) : base);
+      if (key==='flight') s.coins += d.flightCoins(partial ? {kills:8} : {kills:32,bossRound:1},stage,s.playerLv);
       if (!partial) s.miniLevels[key] = stage + 1;
       cooling[global ? 'all' : key] = wall + g.restSeconds() * 1000;
       refills++;

@@ -13,23 +13,22 @@ window.GAME_DATA = {
   },
   arcadeScale(key, lv) {
     // Short games pay less per run. Marginal gains stay positive beyond the goal.
-    const durationWeight = {bubble:0.86, pets:1.55, flight:1.55, water:0.56, memory:1.65, catch:1.65};
+    const durationWeight = {bubble:0.86, pets:1.55, flight:.76, water:0.56, memory:1.65, catch:1.65};
     return (durationWeight[key] || 1) * (1 + Math.min(9, Math.max(0, lv - 2) * 0.6));
   },
   arcadeMerit(key, base, stage = 1) {
     if (!Number.isFinite(base) || base <= 0) return 0;
-    // Long survival runs and additional grill orders already cost real play time.
-    // A single cascade can produce many groups, so pay diminishing, uncapped
-    // returns beyond the target in the four score-based rounds.
+    // 飞过第一轮后，额外体力平缓增长，击破首领和宝箱的金币另算。
     const slope = { pets: .5, bubble: .78, memory: .85, catch: .85 }[key];
-    const earned = slope && base > 55 ? 55 * (1 + slope * Math.log(base / 55)) : base;
+    const earned = key==='flight' && base>75 ? 75*(1+Math.log(base/75))
+      : slope && base > 55 ? 55 * (1 + slope * Math.log(base / 55)) : base;
     const mastery = Math.min(10, Math.max(0, stage - 1)) * .02;
     return earned * (1 + mastery);
   },
   arcadeFeats: {
     bubble: '赶海分别完成深海和浅滩委托并过关',
     pets: '过关时一局用两次彩虹爪',
-    flight: '同一局发动潮汐并击退旗舰',
+    flight: '同一局发动潮汐并击退首领',
     water: '烤串过关并完成三次完美连击',
     memory: '记忆过关且两次倒序全对',
     catch: '接果过关、开磁吸并达到十连击',
@@ -53,6 +52,13 @@ window.GAME_DATA = {
   },
   flightReward(seconds,kills,waves){
     return Math.max(waves?55:0,Math.floor(seconds*1.3)+Math.floor(kills/4)+waves*8);
+  },
+  flightChest: 6,
+  flightCoins({kills=0,bossRound=0,chests=0},stage=1,shop=1){
+    // 金币看战果，体力天赋不再放大金币。宝箱单独按件计。
+    const rate=1+Math.min(14,Math.max(0,stage-1))*.025+Math.min(16,Math.max(0,shop-1))*.025;
+    const bounty=Math.floor(Math.min(40,kills)*.45+Math.max(0,kills-40)*.14);
+    return Math.floor((bounty+bossRound*15)*rate)+chests*this.flightChest;
   },
   grillReward(level,rescues,streak){
     return 50+Math.min(12, Math.max(0,level-1))+Math.max(0,15-rescues*5)+streak*5;

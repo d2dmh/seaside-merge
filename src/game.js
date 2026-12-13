@@ -749,15 +749,22 @@ window.GAME = (function () {
     const merit=D.arcadeMerit(key,base,state.miniLevels?.[key]||1);
     return merit>0 ? Math.max(1,Math.round(merit*mult*D.arcadeScale(key,Math.max(state.playerLv,pace)))) : 0;
   }
+  function flightCoins(stats,seconds=0){
+    const coins=D.flightCoins(stats,state.miniLevels?.flight||1,state.playerLv);
+    return coins+(seconds>(state.records.flight||0)?3:0);
+  }
   function grantStaminaFromMinigame(gameKey, earnedStamina, clearedLevel = false,record=0,stats={}) {
     const full=arcadePayout(gameKey,earnedStamina);
     const reward=gameKey==='bubble' && stats.washed && full>0 ? Math.max(1,Math.round(full*.35)) : full;
     state.stamina+=reward;
-    if(record>(state.records[gameKey]||0)){state.records[gameKey]=record;state.coins+=3}
+    const best=record>(state.records[gameKey]||0);
+    state.coins+=gameKey==='flight' ? flightCoins(stats,record) : best?3:0;
+    if(best) state.records[gameKey]=record;
 
     if (clearedLevel) {
       D.recordArcadeFeat(state.records,gameKey,stats);
-      state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + 1;
+      const advance=gameKey==='flight' ? Math.max(1,stats.bossRound||0) : 1;
+      state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + advance;
     }
     if(reward>0)SFX.playWinStage();
     pulsePill('pill-stamina');
@@ -1830,7 +1837,7 @@ window.GAME = (function () {
     sceneLife,
     init,
     recordStat:(key,value)=>{if(value>(state.records[key]||0)){state.records[key]=value;saveState()}},
-    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout,
+    celebrateJackpot:()=>celebrate(),grantStaminaFromMinigame, arcadePayout, flightCoins,
     energy:()=>state.stamina,readySupplies,openSupply,
     restSeconds:()=>120-talent('shortbreak'),openPoker, pokerLabel:()=>state.table?'继续牌局':'德州扑克',openTickets, ticketLabel:()=>state.ticketRound?'继续开奖':state.tickets+' 张可用',
     bestScore:key=>state.records[key]||0,

@@ -224,3 +224,23 @@
   #app-shell .flight-draft-tactical button { animation: none }
   #app-shell .flight-instruments [data-progress] { transition: none }
 }
+
+#app-shell .flight-health [data-kills] { font-size:10px; letter-spacing:0 }
+#app-shell .flight-score b { gap:2px }
+#app-shell .flight-score b img { width:14px; height:14px }
+#app-shell .flight-score b i { font-size:13px }
+#app-shell .flight-score b:first-child { color:#a9fff2 }
+#app-shell .flight-range [data-phase] { overflow:hidden; text-overflow:ellipsis }
+#app-shell .flight-loadout { gap:3px }
+#app-shell .flight-loadout img { width:clamp(16px,5.25vw,22px); height:clamp(16px,5.25vw,22px) }
+@media(max-width:440px) {
+  #app-shell .flight-title > img {display:none}
+  #app-shell .flight-title time {font-size:13px; margin-right:0}
+}
+@media(max-width:359px) {
+  #app-shell .flight-loadout {gap:2px}
+  #app-shell .flight-loadout img {width:15px;height:15px}
+  #app-shell .flight-loadout b {font-size:9px}
+  #app-shell .flight-range [data-phase] {font-size:10px}
+  #app-shell #arcade-modal-title.flight-title {gap:3px;font-size:13px}
+}

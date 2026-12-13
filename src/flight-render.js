@@ -106,16 +106,20 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.arc(x, y, 4 + pulse * 3, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const width = boss ? 190 : r * (elite ? 3.2 : 2.6);
-      const height = boss ? 94 : width * 0.91;
+      const width = boss ? (e.type.id==='manta'?190:e.type.id==='ray'?163:144) : r * (elite ? 3.2 : e.sprite ? 2.9 : 2.6);
+      const height = width * (e.ratio || .91);
       drawSprite(
         ctx,
-        boss ? 'falcon_manta' : 'enemy',
+        e.sprite || 'enemy',
         x - width / 2,
         y - height / 2,
         width,
         height,
       );
+      if(e.shielded && !boss){
+        ctx.strokeStyle='#7deeff';ctx.lineWidth=1.65;
+        ctx.beginPath();ctx.arc(x,y,r+4,0,Math.PI*2);ctx.stroke();
+      }
       if (boss && e.shielded) {
         ctx.fillStyle = '#64caff33';
         ctx.strokeStyle = '#92dfffcd';
@@ -126,10 +130,28 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
         ctx.stroke();
       }
     }
-    if(e.warning){
-      const dx=Math.cos(e.warning.angle),dy=Math.sin(e.warning.angle);
-      ctx.save();ctx.strokeStyle='#ffd9aa';ctx.globalAlpha=.7;ctx.setLineDash([3,4]);ctx.beginPath();
-      ctx.moveTo(x+dx*r,y+dy*r);ctx.lineTo(x+dx*(r+32),y+dy*(r+32));ctx.stroke();ctx.restore();
+    if (e.warning) {
+      const lead=boss?.42:.24;
+      const pulse=clamp(1-(e.warning.at-t)/.5,0,1);
+      ctx.save();
+      ctx.lineWidth=1.65;
+      ctx.strokeStyle='#ffccb3';
+      ctx.setLineDash([4,5]);
+      ctx.globalAlpha=v.calm?.83:.58+.4*pulse;
+      ctx.beginPath();
+      for (const m of e.warning.marks) {
+        ctx.moveTo(m.x,m.y);
+        ctx.lineTo(m.x+m.vx*lead,m.y+m.vy*lead);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for(const m of e.warning.marks){
+        ctx.fillStyle='#b92956';
+        ctx.beginPath();
+        ctx.arc(m.x,m.y,v.calm?5:4+(1-pulse)*5,0,Math.PI*2);
+        ctx.fill();ctx.stroke();
+      }
+      ctx.restore();
     }
     if (e.flash > 0) {
       ctx.globalAlpha = clamp(e.flash * 10, 0, 1) * 0.4;
@@ -140,13 +162,13 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.globalAlpha = 1;
     }
     if ((boss || elite) && e.maxHp > 0) {
-      const bw = boss ? 74 : 42,
-        by = y - r - 10;
-      rr(x - bw / 2, by, bw, 4, 2);
+      const bw = boss ? 182 : 42,bh=boss?7:4,
+        by = boss ? 12 : y - r - 10, bx=(boss?W-102:x)-bw/2;
+      rr(bx, by, bw, bh, 2);
       ctx.fillStyle = 'rgba(8,14,35,.72)';
       ctx.fill();
-      rr(x - bw / 2, by, bw * clamp(e.hp / e.maxHp, 0, 1), 4, 2);
-      ctx.fillStyle = e.shielded ? '#81dfff' : boss ? '#ff5b9b' : '#ffc266';
+      rr(bx, by, bw * clamp(e.hp / e.maxHp, 0, 1), bh, 2);
+      ctx.fillStyle = e.shielded ? '#81dfff' : e.rage ? '#ff694c' : boss ? '#ff80bf' : '#ffc266';
       ctx.fill();
     }
   }
@@ -227,6 +249,7 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.stroke();
     }
   }
+  v.magic.draw(ctx);
   // Expanding shock rings, ember sparks, and chained explosion labels.
   for (const b of v.bursts || []) {
     const x = Number(b.x) || 0,
@@ -265,7 +288,7 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.font = '800 14px system-ui, sans-serif';
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(28,25,57,.8)';
-      const combo = b === v.bursts.at(-1) && b.chain >= 3;
+      const combo = b === v.bursts[v.bursts.length - 1] && b.chain >= 3;
       const label = combo ? `${b.chain} 连击  +${b.xp}` : '+' + b.xp;
       const tx = clamp(x, combo ? 48 : 18, W - (combo ? 48 : 18));
       const ty = Math.max(18, y - 13 - age * 40);
@@ -276,6 +299,29 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     }
   }
 
+  // 道具始终在危险红点下方。小钟和护盾用不同的边框提示。
+  const sea=window.FLIGHT_SEA;
+  for (const d of v.loot) {
+    const {x,y,kind}=d;
+    const color=sea.colors[kind];
+    const size=19+(v.calm?0:1.6*Math.sin(t*7));
+    glow(x,y,size*1.8,color,.67);
+    ctx.fillStyle='#092d4bcc';
+    ctx.strokeStyle=color;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(x,y,size,0,Math.PI*2);
+    ctx.fill();ctx.stroke();
+    drawSprite(ctx,'sky-loot-'+kind,x-15,y-15,30,30);
+  }
+  if(v.picked?.until>t){
+    const {kind,until}=v.picked;
+    const text=kind==='chest'?'+'+GAME_DATA.flightChest+' 金币':sea.names[kind];
+    const x=clamp(v.picked.x,43,W-43),y=Math.max(35,v.picked.y-69+(until-t)*20);
+    ctx.save();ctx.textAlign='center';ctx.font='800 15px system-ui';
+    ctx.lineWidth=4;ctx.strokeStyle='#14304a';ctx.fillStyle=sea.colors[kind];
+    ctx.strokeText(text,x,y);ctx.fillText(text,x,y);ctx.restore();
+  }
   // Hostile rounds are sharp hot-red diamonds with a visible trail.
   for (const b of v.bullets || []) {
     const x = Number(b.x) || 0,
@@ -369,6 +415,22 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     ctx.stroke();
   }
 
+  let left=8;
+  for (const [kind,seconds] of Object.entries(v.buffs)) {
+    if (!seconds) continue;
+    const color=sea.colors[kind];
+    if (kind==='ward') {
+      ctx.strokeStyle=color;ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(px,py,34,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#a4f8ff20';ctx.fill();
+      continue;
+    }
+    rr(left,8,53,25,9);ctx.fillStyle='#092d4bd9';ctx.fill();
+    drawSprite(ctx,'sky-loot-'+kind,left+3,10,20,20);
+    ctx.save();ctx.fillStyle=color;ctx.font='800 13px system-ui';
+    ctx.textAlign='right';ctx.fillText(Math.ceil(seconds)+'s',left+48,25);ctx.restore();
+    left+=56;
+  }
   if (v.hurt > 0) {
     ctx.strokeStyle = 'rgba(255,92,77,' + v.hurt * 2 + ')';
     ctx.lineWidth = 8;

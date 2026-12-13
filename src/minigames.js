@@ -166,7 +166,7 @@ window.MINIGAMES = (() => {
         '<div class="round-card"><b>' +
         (exit ? '离开本局？' : '已暂停') +
         '</b>' +
-        (exit ? '<p>未结算的体力不会保留</p>' : rules) +
+        (exit ? '<p>未结算的奖励不会保留</p>' : rules) +
         '<button id="mg-resume">继续</button><button id="mg-drop">' +
         (exit ? '确认离开' : '放弃本局') +
         '</button></div>';
@@ -244,7 +244,7 @@ window.MINIGAMES = (() => {
       cover.style.setProperty('--arc-bg', 'url("' + ART.getSrc(game.scene) + '")');
       cover.innerHTML =
         '<div class="round-card"><img src="' +
-        ART.getSrc(game.art) +
+        ART.getSrc(game.key==='flight'?window.FLIGHT_SEA.bossAt(level).sprite:game.art) +
         '" alt=""><b>' +
         game.goal(level) +
         '</b>' +
@@ -312,6 +312,7 @@ window.MINIGAMES = (() => {
       finish: (win, text, earned, key, next, record = 0, stats = {}) => {
         if (finished || session !== playing || game.key !== key || session.paused()) return;
         const previousBest = GAME.bestScore(key);
+        const coinReward = key==='flight' ? GAME.flightCoins(stats,record) : record>previousBest ? 3 : 0;
         const mastered = GAME.bestScore('master_' + key);
         finished = true;
         let finalEarned = earned;
@@ -336,8 +337,7 @@ window.MINIGAMES = (() => {
               record +
               ' 秒 · 击落 ' +
               stats.kills +
-              ' 架' +
-              (stats.flightLevel ? ' · Lv.' + stats.flightLevel : '')
+              (stats.bossRound ? ' · 首领 ' + stats.bossRound : '')
             : text;
         const progress = win ? '解锁第 ' + next + ' 关' : '';
         const replay =
@@ -360,7 +360,7 @@ window.MINIGAMES = (() => {
           '<div class="payout"><img src="' +
           ART.getSrc('ui_bolt') +
           '"><b>+0</b> 体力' +
-          (best ? '<img src="' + ART.getSrc('ui_coin') + '"><strong>+3</strong>' : '') +
+          (coinReward ? '<img alt="金币" src="' + ART.getSrc('ui_coin') + '"><strong>+' + coinReward + '</strong>' : '') +
           '</div>' +
           (best ? '<small>新纪录</small>' : '') +
           (newFeat ? '<button class="arcade-feat">成就奖励 · 3 红钻 ›</button>' : '') +
@@ -424,8 +424,8 @@ window.MINIGAMES = (() => {
       scene: 'falcon_sea',
       art: 'falcon_hero',
       unit: '秒',
-      guide: '拖动飞机躲开红点。击落升级，连击蓄潮。潮汐可清掉红点并加速 3 秒。',
-      goal: () => '击退首艘旗舰',
+      guide: '拖动躲红点，接住发光道具。六个技能位，同组搭配能出合招。潮汐清屏并加速 3 秒。',
+      goal: (level) => '击退' + window.FLIGHT_SEA.bossAt(level).name,
       duration: () => '生存',
       begin: '起飞',
     },
@@ -495,7 +495,7 @@ window.MINIGAMES = (() => {
         return `<button class="stall" data-game="${g.key}" style="background-image:url('${ART.getSrc(g.scene)}')">
         <small>${locked ? 'Lv.' + g.gate[0] + ' 开放' : '第 ' + level + ' 关'}</small><i>${g.duration(level)}</i>
         <img src="${ART.getSrc(g.art)}" alt=""><span><b>${g.name}</b>${locked || score ? '<em>' + (locked ? g.gate[1] + ' 金币解锁' : score) + '</em>' : ''}
-        <strong>${locked ? '' : g.key === 'flight' ? '45秒约' : g.key === 'water' ? '全上桌' : '达标'}${locked ? '' : '<img src="' + ART.getSrc('ui_bolt') + '" alt="体力">+' + standardReward(g, level)}</strong></span></button>`;
+        <strong>${locked ? '' : g.key === 'flight' ? '45秒约' : g.key === 'water' ? '全上桌' : '达标'}${locked ? '' : '<img src="' + ART.getSrc('ui_bolt') + '" alt="体力">+' + standardReward(g, level)}${g.key==='flight'?'<img alt="金币" src="'+ART.getSrc('ui_coin')+'">+'+GAME.flightCoins({kills:32,bossRound:1}):''}</strong></span></button>`;
       }).join('')}
       <button id="btn-lottery"><img src="${ART.getSrc('slot_cabinet')}" alt=""><span><b>幸运票亭</b></span><em>${GAME.ticketLabel()} ›</em></button>
       </div></section>`;
@@ -610,6 +610,9 @@ window.MINIGAMES = (() => {
         '准备起飞',
         `<button class="arcade-action" id="flight-cashout">返航结算</button>`,
       );
+      const sea=window.FLIGHT_SEA;
+      for(const key of [sea.bossAt(level).sprite, ...sea.mobKinds.map(k=>'sky-mob-'+k), ...Object.keys(sea.names).map(k=>'sky-loot-'+k)])
+        drawSprite(arena.ctx,key,-999,-999,1,1);
       cleanupFn = window.startFlight(arena, level, 0, drawSprite);
     }
     mountRound(game, level);
