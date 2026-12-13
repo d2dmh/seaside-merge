@@ -15,7 +15,7 @@ window.SFX = (function () {
     harbor,
     effects = 0.78,
     air = 0.25;
-  let texture, harborMode;
+  let texture, harborMode, flightMix;
   const lastCue = {};
   function seaside() {
     const c = ctx;
@@ -254,7 +254,12 @@ window.SFX = (function () {
         swing = voice === 'swing' || funk;
       const fast = pulse || pop,
         bright = fast || voice === 'island' || funk;
-      const unit = 30 / bpm,
+      const boss=pulse && !!document.querySelector('.flight-instruments.boss-now');
+      if (boss && (step===1 || step===5 || step===7)) {
+        note(root - 12, t, .16, .27, 'triangle');
+        texture(t,.113,810,.19,band);
+      }
+      const unit = 30 / (boss?bpm+14:bpm),
         lead = mel[k % mel.length];
       const third = pulse || funk ? [3, 4, 3, 4][bar % 4] : [2, 9].includes(chords[bar % 4]) ? 3 : 4;
       if (lead != null) {
@@ -315,7 +320,9 @@ window.SFX = (function () {
       if (next < c.currentTime) next = c.currentTime + 0.008;
       while (next < c.currentTime + 0.105) next += beat(scene, next, index++);
     }, 32);
-    document.addEventListener('visibilitychange', () => (document.hidden ? c.suspend() : c.resume()));
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden){flightMix?.stop();c.suspend()}else c.resume();
+    });
   }
 
   let mergeCombo = 0;
@@ -534,6 +541,13 @@ window.SFX = (function () {
   }
 
   return {
+    flight(kind,x,detail){
+      if(kind==='stop'){flightMix?.stop();return}
+      if(sfxMuted||document.hidden||!ensureCtx()||ctx.state!=='running')return;
+      if(!flightMix) flightMix=window.flightFoley(ctx,sfxBus);
+      if(kind==='boss'||kind==='victory'||kind==='surge')softenMusic();
+      flightMix.play(kind,x,detail);
+    },
     cue(kind, combo = 1) {
       if (sfxMuted || !ensureCtx()) return;
       const t = ctx.currentTime,
@@ -672,6 +686,7 @@ window.SFX = (function () {
       ensureCtx();
       const nextMute = !sfxMuted;
       sfxMuted = nextMute;
+      if(sfxMuted)flightMix?.stop();
 
       if (ctx) {
         sfxBus.gain.setTargetAtTime(sfxMuted ? 0 : effects, ctx.currentTime, 0.03);

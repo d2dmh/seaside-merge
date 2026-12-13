@@ -222,6 +222,7 @@ window.FLIGHT_MAGIC = (() => {
       }
       cooldown[key] += period;
       fn(target, m[key]);
+      v.sound?.('magic',target.x,key);
     }
     function step(dt) {
       if (!(dt > 0)) return;

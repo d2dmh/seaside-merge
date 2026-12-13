@@ -5,7 +5,7 @@
   <!--WX_START--><script>
 if ((/MicroMessenger/i.test(navigator.userAgent) && !/[?&]standard=1(?:&|$)/.test(location.search)) ||
     /[?&]wx=1(?:&|$)/.test(location.search)) {
-  location.replace('wechat.html?v=a0f8a69786fc'+location.hash);
+  location.replace('wechat.html?v=842c16f22c52'+location.hash);
 }
 </script><!--WX_END-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -14137,7 +14137,7 @@ window.SFX = (function () {
     harbor,
     effects = 0.78,
     air = 0.25;
-  let texture, harborMode;
+  let texture, harborMode, flightMix;
   const lastCue = {};
   function seaside() {
     const c = ctx;
@@ -14376,7 +14376,12 @@ window.SFX = (function () {
         swing = voice === 'swing' || funk;
       const fast = pulse || pop,
         bright = fast || voice === 'island' || funk;
-      const unit = 30 / bpm,
+      const boss=pulse && !!document.querySelector('.flight-instruments.boss-now');
+      if (boss && (step===1 || step===5 || step===7)) {
+        note(root - 12, t, .16, .27, 'triangle');
+        texture(t,.113,810,.19,band);
+      }
+      const unit = 30 / (boss?bpm+14:bpm),
         lead = mel[k % mel.length];
       const third = pulse || funk ? [3, 4, 3, 4][bar % 4] : [2, 9].includes(chords[bar % 4]) ? 3 : 4;
       if (lead != null) {
@@ -14437,7 +14442,9 @@ window.SFX = (function () {
       if (next < c.currentTime) next = c.currentTime + 0.008;
       while (next < c.currentTime + 0.105) next += beat(scene, next, index++);
     }, 32);
-    document.addEventListener('visibilitychange', () => (document.hidden ? c.suspend() : c.resume()));
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden){flightMix?.stop();c.suspend()}else c.resume();
+    });
   }
 
   let mergeCombo = 0;
@@ -14656,6 +14663,13 @@ window.SFX = (function () {
   }
 
   return {
+    flight(kind,x,detail){
+      if(kind==='stop'){flightMix?.stop();return}
+      if(sfxMuted||document.hidden||!ensureCtx()||ctx.state!=='running')return;
+      if(!flightMix) flightMix=window.flightFoley(ctx,sfxBus);
+      if(kind==='boss'||kind==='victory'||kind==='surge')softenMusic();
+      flightMix.play(kind,x,detail);
+    },
     cue(kind, combo = 1) {
       if (sfxMuted || !ensureCtx()) return;
       const t = ctx.currentTime,
@@ -14794,6 +14808,7 @@ window.SFX = (function () {
       ensureCtx();
       const nextMute = !sfxMuted;
       sfxMuted = nextMute;
+      if(sfxMuted)flightMix?.stop();
 
       if (ctx) {
         sfxBus.gain.setTargetAtTime(sfxMuted ? 0 : effects, ctx.currentTime, 0.03);
@@ -15084,6 +15099,272 @@ window.SFX = (function () {
 })();
 
 
+// ===== flight-audio.js =====
+// Short original game cues. Render the layers once, then reuse the sample on
+// each hit. This also works offline and never opens a second AudioContext.
+window.flightFoley = function flightFoley(c, bus) {
+  const cache = new Map(),
+    voices = new Set(),
+    last = new Map();
+  const caps = {
+    pulse: 0.133,
+    strike: 0.105,
+    pop: 0.11,
+    burst: 0.13,
+    critical: 0.095,
+    graze: 0.24,
+    magic: 0.34,
+    warning: 0.33,
+  };
+  const tones = {
+    crab: 98,
+    ray: 165,
+    jelly: 329.63,
+    kraken: 82.4,
+    manta: 130.8,
+    sun: 220,
+    dragon: 110,
+    puffer: 310,
+    wisp: 486,
+    skate: 210,
+    imp: 266,
+    arc: 660,
+    frost: 988,
+    orbit: 554,
+    solar: 165,
+    vortex: 220,
+    prism: 830,
+  };
+  const rate = 24000,
+    TAU = Math.PI * 2;
+  let serial = 0,
+    quietUntil = 0;
+  function bake(key, id) {
+    let seed = 47231,
+      size = 0;
+    const samples = new Float32Array(rate * 1.45);
+    // Phase continuous sweeps, soft attack/release and short inharmonic overtones.
+    function body(at, span, hz, to, volume, bite = 0, attack = 0.003, tail = 5) {
+      let phase = 0;
+      const offset = Math.round(at * rate),
+        len = Math.floor(span * rate);
+      for (let j = 0; j < len; j++) {
+        const u = j / len,
+          t = j / rate;
+        phase += (TAU * (to + (hz - to) * (1 - u) ** 3)) / rate;
+        const env = Math.min(1, t / attack, (1 - u) * 28) * Math.exp(-u * tail);
+        samples[offset + j] +=
+          env *
+          volume *
+          (Math.sin(phase + bite * (1 - u) * Math.sin(phase * 1.47)) + 0.14 * Math.sin(2.002 * phase));
+      }
+      size = Math.max(size, offset + len);
+    }
+    // A moving two pole noise band gives wind, foam, tearing and impact grit.
+    function air(at, span, from, to, vol, rise = 0.004, tail = 4) {
+      let lp = 0,
+        hp = 0;
+      const offset = Math.round(at * rate),
+        len = Math.floor(span * rate);
+      for (let j = 0; j < len; j++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const u = j / len,
+          noise = seed / 2147483648 - 1;
+        const alpha = from + (to - from) * u;
+        lp += alpha * (noise - lp);
+        hp += alpha * 0.19 * (lp - hp);
+        samples[offset + j] +=
+          (lp - hp) * vol * Math.min(1, j / (rate * rise), (1 - u) * 18) * Math.exp(-tail * u);
+      }
+      size = Math.max(size, offset + len);
+    }
+    function crash(at, gain) {
+      air(at, 0.072, 0.91, 0.28, 0.52 * gain);
+      air(at, 0.52, 0.33, 0.044, 0.7 * gain, 0.011, 4);
+      body(at, 0.42, 198, 48, 0.49 * gain, 0.84);
+      body(at + 0.024, 0.31, 107, 61, 0.33 * gain, 0.18);
+      for (let i = 0; i < 4; i++) air(at + 0.057 + i * 0.037, 0.064, 0.52, 0.1, 0.11 * gain);
+    }
+    const hz = tones[id] || 196;
+    switch (key) {
+      case 'pulse':
+        body(0, 0.083, 1100, 275, 0.076, 0.34, 0.001, 6);
+        air(0, 0.061, 0.42, 0.17, 0.052);
+        body(0.002, 0.108, 249, 119, 0.045);
+        break;
+      case 'strike':
+        air(0, 0.063, 0.68, 0.13, 0.21);
+        body(0, 0.088, 470, 133, 0.103, 1.1);
+        break;
+      case 'critical':
+        body(0, 0.14, 1450, 480, 0.13, 1.23);
+        body(0.013, 0.16, 560, 150, 0.15);
+        air(0, 0.125, 0.88, 0.32, 0.19);
+        break;
+      case 'pop':
+        air(0, 0.16, 0.89, 0.19, 0.23);
+        air(0.02, 0.27, 0.29, 0.058, 0.25, 0.008);
+        body(0.003, 0.18, 255, 77, 0.15, 0.8);
+        body(0.023, 0.16, 626, 152, 0.041, 1.6);
+        break;
+      case 'burst':
+        crash(0, 0.73);
+        air(0.066, 0.34, 0.47, 0.1, 0.36);
+        air(0.11, 0.39, 0.13, 0.44, 0.18, 0.064, 3.9);
+        body(0.044, 0.2, 541, 184, 0.047, 2.2);
+        break;
+      case 'land':
+        air(0, 0.56, 0.34, 0.055, 0.18, 0.026);
+        body(0.006, 0.49, 354, 110, 0.112, 0.72);
+        [294, 370, 440, 588].forEach((f, i) => body(0.11 + i * 0.074, 0.46, f, f, 0.136, 0.17));
+        break;
+      case 'end':
+        crash(0, 0.63);
+        air(0.14, 0.56, 0.33, 0.034, 0.29);
+        [392, 330, 220].forEach((f, i) => body(0.12 + i * 0.12, 0.47, f, f * 0.97, 0.145, 0.3));
+        break;
+      case 'ready':
+        body(0, 0.28, 739, 740, 0.078);
+        body(0.095, 0.32, 1109, 1110, 0.081);
+        break;
+      case 'hurt':
+        crash(0, 0.85);
+        body(0.015, 0.32, 337, 109, 0.24, 1.67);
+        body(0.115, 0.28, 246, 82, 0.21, 1.1);
+        break;
+      case 'ward':
+        [637, 962, 1447, 1912].forEach((h, i) => body(0.018 * i, 0.33, h, h * 0.76, 0.11, 0.16));
+        air(0, 0.29, 0.97, 0.25, 0.27);
+        break;
+      case 'graze':
+        air(0, 0.195, 0.24, 0.99, 0.19, 0.032);
+        body(0, 0.19, 900, 1700, 0.076, 0.11, 0.02);
+        break;
+      case 'warning':
+        body(0, 0.29, hz * 1.12, hz, 0.13, 0.68, 0.01);
+        body(0.115, 0.2, hz * 2, hz * 2.02, 0.073, 0.22);
+        air(0.01, 0.28, 0.14, 0.74, 0.113, 0.12, 1.2);
+        break;
+      case 'dive':
+        air(0, 0.43, 0.81, 0.09, 0.45, 0.059);
+        body(0, 0.34, 611, 118, 0.16, 1.19, 0.026);
+        break;
+      case 'magic':
+        air(0.006, 0.24, 0.39, 0.75, 0.11, 0.024);
+        body(0, 0.28, hz * 0.77, hz, 0.078, id === 'arc' ? 2.7 : 0.32);
+        body(0.047, 0.19, hz * 1.5, hz * 1.55, 0.054, 0.34);
+        break;
+      case 'boss':
+      case 'rage':
+        air(0, 0.96, 0.064, 0.62, 0.36, 0.41, 1.7);
+        crash(0.12, 0.64);
+        for (const x of [1, 1.011, 1.5]) {
+          body(0.09, 0.94, hz * x * 0.63, hz * x * 0.51, 0.21, 1.23, 0.073, 2.55);
+          body(0.35, 0.53, hz * x * 1.31, hz * x * 0.75, 0.084, 2.13, 0.092);
+        }
+        if (key === 'rage') crash(0.3, 0.67);
+        break;
+      case 'prepare':
+        air(0, 0.84, 0.024, 0.48, 0.295, 0.74, 0.51);
+        body(0.006, 0.83, hz, hz * 2.06, 0.148, 0.38, 0.53, 0.84);
+        body(0.081, 0.74, hz * 1.51, hz * 3, 0.088, 0.53, 0.55, 0.9);
+        for (let i = 0; i < 3; i++) body(0.13 + i * 0.225, 0.12, 566, 456, 0.082, 0.23);
+        break;
+      case 'unleash':
+        crash(0, 0.74);
+        if (id === 'crab' || id === 'kraken') {
+          [0, 0.16, 0.25].forEach((t, i) => {
+            air(t, 0.18, 0.78, 0.12, 0.45);
+            body(t, 0.29, 330 - i * 40, 72, 0.19, 2);
+          });
+        } else if (id === 'ray' || id === 'dragon') {
+          air(0, 0.79, 0.58, 0.06, 0.64, 0.22, 1.42);
+          body(0.06, 0.74, hz * 3.8, 69, 0.21, 1.67, 0.087, 3);
+        } else {
+          body(0.02, 0.82, hz * 2.55, hz * 0.49, 0.21, 1.9, 0.02, 3);
+          air(0.035, 0.92, 0.26, 0.77, 0.22, 0.07, 2.5);
+        }
+        break;
+      case 'expose':
+        [660, 988, 1320].forEach((h, i) => body(0.038 * i, 0.3, h, h, 0.078, 0.26));
+        air(0, 0.17, 0.58, 0.2, 0.13);
+        break;
+      case 'surge':
+        air(0, 0.8, 0.11, 0.66, 0.38, 0.18, 2.7);
+        body(0, 0.5, 75, 240, 0.26, 0.82, 0.06, 2.1);
+        [293.66, 440, 587.33, 880].forEach((f, i) => body(i * 0.07, 0.43, f * 0.76, f, 0.11, 0.48));
+        crash(0.22, 0.66);
+        break;
+      case 'victory':
+        crash(0, 0.72);
+        crash(0.17, 0.67);
+        crash(0.41, 0.97);
+        air(0.27, 1, 0.1, 0.036, 0.41, 0.08);
+        [220, 330, 440, 554, 660].forEach((f, i) => body(0.38 + i * 0.062, 0.61, f * 0.987, f, 0.145, 0.22));
+        break;
+      case 'pickup':
+      case 'draft':
+      case 'upgrade': {
+        const chord =
+          key === 'pickup' ? [880, 1320] : key === 'draft' ? [330, 494, 660] : [440, 554, 660, 880];
+        chord.forEach((f, i) => body(i * 0.047, 0.32, f * 1.053, f, 0.132, 0.36));
+        if (key === 'upgrade') air(0, 0.36, 0.05, 0.51, 0.22, 0.069);
+        break;
+      }
+      default:
+        return;
+    }
+    const data = c.createBuffer(1, size, rate),
+      out = data.getChannelData(0);
+    for (let i = 0; i < size; i++) out[i] = Math.tanh(samples[i] * 1.15) * 0.8;
+    return data;
+  }
+  function stop() {
+    for (const node of voices) {
+      node.onended = null;
+      node.stop();
+      node.disconnect();
+    }
+    voices.clear();
+    last.clear();
+    quietUntil = 0;
+  }
+  function play(kind, x = 195, detail = '') {
+    const now = c.currentTime;
+    if (now - (last.get(kind) ?? -10) < (caps[kind] || 0.052)) return;
+    if (voices.size >= 16 || (voices.size >= 10 && caps[kind])) return;
+    last.set(kind, now);
+    const id = tones[detail] ? detail : '';
+    const key = kind + id;
+    if (!cache.has(key)) cache.set(key, bake(kind, id));
+    const buffer = cache.get(key);
+    if (!buffer) return;
+    const node = c.createBufferSource();
+    const amp = c.createGain();
+    node.buffer = buffer;
+    const accent = ['boss', 'rage', 'surge', 'victory', 'unleash', 'prepare', 'hurt'].includes(kind);
+    if (accent) quietUntil = now + 0.42;
+    const amount = kind === 'pulse' && detail ? 1.19 : 1;
+    amp.gain.value = amount * (now < quietUntil && !accent ? 0.45 : 0.88);
+    const variance = caps[kind] ? (((++serial * 7) % 11) - 5) * 0.013 : 0;
+    node.playbackRate.value = 1 + variance + (kind === 'pulse' && detail ? 0.23 : 0);
+    node.connect(amp);
+    if (c.createStereoPanner) {
+      const pan = c.createStereoPanner();
+      pan.pan.value = Math.max(-0.62, Math.min(0.62, (x - 195) / 317));
+      amp.connect(pan).connect(bus);
+    } else amp.connect(bus);
+    voices.add(node);
+    node.onended = () => {
+      voices.delete(node);
+      node.disconnect();
+    };
+    node.start(now);
+  }
+  return { play, stop };
+};
+
+
 // ===== art.js =====
 // 海滨假日集市 - 高清3D厚涂手绘精灵渲染器 (直接驱动81款欧美休闲手游级透明立绘)
 window.ART = (function () {
@@ -15138,11 +15419,11 @@ window.ART = (function () {
 window.FLIGHT_SEA = (() => {
   const bosses = [
     ['crab', '赤潮巨蟹', 0.875, 1, '双钳夹击'],
-    ['ray', '逐浪飞鳐', 0.777, 0.91, '掠海飞浪'],
+    ['ray', '逐浪飞鳐', 0.777, 1.05, '掠海飞浪'],
     ['jelly', '霓光水母', 0.946, 1.06, '旋转星环'],
     ['kraken', '深渊巨章', 0.882, 0.96, '深海裂隙'],
     ['manta', '铁翼旗舰', 0.495, 0.75, '铁翼星环'],
-    ['sun', '日冕金乌', 0.917, 1.05, '日轮绽放'],
+    ['sun', '日冕金乌', 0.917, .97, '日轮绽放'],
     ['dragon', '苍澜海龙', 0.866, 1.1, '双龙摆尾'],
   ];
   const mobs = {
@@ -15211,14 +15492,6 @@ window.FLIGHT_SEA = (() => {
       phase = a * 4;
       e.home += clamp((p.x - e.home) * 0.78, -69, 69) * dt;
     }
-    if (e.kind === 'imp') {
-      if (e.y >= 90 && e.dive == null) e.dive = clamp((p.x - e.x) / Math.max(150, p.y - e.y), -0.63, 0.63);
-      if (e.dive != null) {
-        wobble = 0;
-        stride = 1.38;
-        e.home += speed * stride * e.dive * dt;
-      }
-    }
     e.y += dt * speed * stride;
     if (e.sprite) e.shielded = e.y < 52;
     if (e.driftVx) {
@@ -15233,6 +15506,7 @@ window.FLIGHT_SEA = (() => {
     e.rage = e.hp <= e.maxHp * 0.5;
     const entered = e.age > 1.85;
     e.age += dt;
+    if(e.casting || e.open>0)return;
     const rate = 1 + difficulty * 0.17 + (e.rage ? 0.19 : 0);
     const t = (e.orbit += dt * rate);
     const id = e.type.id;
@@ -15335,18 +15609,6 @@ window.FLIGHT_SEA = (() => {
       case 'elite':
         fan(3, 0.24, 205);
         break;
-      case 'puffer':
-        fan(7, (Math.PI * 2) / 7, 157);
-        break;
-      case 'wisp':
-        fan(2, 0.55, 183, aim - 0.34, 0, 0.32);
-        break;
-      case 'skate':
-        fan(2, 0.4, 213);
-        break;
-      case 'imp':
-        dot(aim, 241);
-        break;
       default:
         dot(aim, 195 + Math.min(35, v.t * 0.5));
     }
@@ -15392,7 +15654,7 @@ window.FLIGHT_SEA = (() => {
         kind = 'ward';
       } else buffs[kind] = { power: 5, hour: 4, magnet: 12 }[kind];
       v.picked = { kind, until: v.t + 0.82, x: p.x, y: p.y };
-      window.SFX?.cue('upgrade');
+      v.sound?.('pickup',p.x,kind);
     }
     function step(dt) {
       for (const k of ['hour', 'power', 'magnet']) v.buffs[k] = Math.max(0, v.buffs[k] - dt);
@@ -15429,6 +15691,284 @@ window.FLIGHT_SEA = (() => {
     colors,
     mobKinds: Object.keys(mobs),
   };
+})();
+
+
+// ===== flight-tactics.js =====
+// One clock for wind-up, contact, and recovery. Drawing, collision, and the test
+// pilot all use these same shapes in logical canvas coordinates.
+window.FLIGHT_TACTICS = (() => {
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const turn = Math.PI * 2;
+  const mix = (a, b, u) => a + (b - a) * u;
+  const ease = (u) => u * u * (3 - 2 * u);
+  const lane = (x, y, X, Y, r) => ({ x, y, X, Y, r });
+  const circle = (x, y, r) => lane(x, y, x, y, r);
+  const specs = {
+    puffer: ['爆泡', 1.42, 0.35],
+    wisp: ['雷池', 1.05, 1.74],
+    skate: ['侧切', 0.94, 0.78],
+    imp: ['扑袭', 0.86, 0.69],
+    crab: ['合钳', 1.08, 0.91],
+    ray: ['俯冲', 1.08, 1.13],
+    jelly: ['电环', 0.93, 1.84],
+    kraken: ['触手', 1.09, 1.2],
+    manta: ['扫海', 1.04, 1.36],
+    sun: ['日轮', 1.17, 1.35],
+    dragon: ['龙息', 1.13, 1.57],
+  };
+  const length = (x, y) => Math.hypot(x, y);
+  function distance(s, x, y) {
+    if (s.ring != null) {
+      const theta = Math.atan2(y - s.y, x - s.x) - s.angle;
+      if (Math.cos(theta) > Math.cos(s.gap)) return Infinity;
+      return Math.abs(length(x - s.x, y - s.y) - s.ring) - s.r;
+    }
+    const dx = s.X - s.x,
+      dy = s.Y - s.y;
+    const u = clamp(((x - s.x) * dx + (y - s.y) * dy) / (dx * dx + dy * dy || 1));
+    return length(x - s.x - u * dx, y - s.y - u * dy) - s.r;
+  }
+  function shapes(z, u) {
+    const { x, y, tx, ty, side, rage } = z;
+    const a = clamp(u),
+      k = ease(a);
+    switch (z.kind) {
+      case 'puffer':
+        return [circle(tx, ty, 65)];
+      case 'wisp':
+        return [lane(tx - 39, ty + 21, tx + 39, ty - 21, 18)];
+      case 'imp':
+        return [circle(mix(x, tx, a * a), mix(y, ty, a * a), 23)];
+      case 'skate':
+        return [circle(mix(x, tx, a), mix(y, ty, a) + side * 33 * Math.sin(Math.PI * a), 22)];
+      case 'crab': {
+        const snap = clamp(Math.min(a / 0.31, (1 - a) / 0.24));
+        const gap = rage ? 62 : 71;
+        return [
+          lane(-20, ty, mix(-20, tx - gap, snap), ty, 36),
+          lane(410, ty, mix(410, tx + gap, snap), ty, 36),
+        ];
+      }
+      case 'ray': {
+        const d = Math.sin(Math.PI * a);
+        return [circle(mix(x, tx, d), mix(y, ty, d), 48)];
+      }
+      case 'jelly':
+        return [
+          { x, y, ring: 28 + 555 * a, r: 13, angle: z.angle + side * 0.47 * a, gap: rage ? 0.31 : 0.4 },
+        ];
+      case 'kraken':
+        return z.pools.map((p, i) => {
+          const f = (a - i * 0.24) / 0.52;
+          return circle(p.x, p.y, f < 0 || f > 1 ? 0 : 49 * clamp(Math.min(f, 1 - f) * 7));
+        });
+      case 'manta':
+        return [-1, 1].map((sign) => {
+          const xx = tx + sign * (111 - 55 * k) + side * 133 * (k - 0.5);
+          return lane(x + sign * 62, y + 7, xx, 648, 14);
+        });
+      case 'sun': {
+        const spokes = [];
+        for (let i = -1; i <= 1; i++) {
+          const theta = z.angle + side * (k - 0.5) * 0.47 + i * 1.29;
+          spokes.push(lane(x, y, x + Math.cos(theta) * 720, y + Math.sin(theta) * 720, 10));
+        }
+        return spokes;
+      }
+      case 'dragon': {
+        const list = [];
+        let px = x,
+          py = y;
+        for (let i = 1; i <= 16; i++) {
+          const s = i / 16;
+          const col = mix(x, tx, s) + side * Math.sin(s * 7 - k * 3.4) * s * 81;
+          const row = mix(y, 650, s);
+          list.push(lane(px, py, col, row, 12 + 9 * s));
+          px = col;
+          py = row;
+        }
+        return list;
+      }
+    }
+    return [];
+  }
+  function create(v, { hit, burst, sound }) {
+    v.zones = [];
+    let next = 0;
+    const p = v.player;
+    function cast(e, kind) {
+      const boss = e.kind === 'boss',
+        rage = !!e.rage;
+      const [name, delay, duration] = specs[kind];
+      const side = p.x < 195 ? 1 : -1;
+      const z = {
+        id: ++next,
+        owner: e,
+        kind,
+        boss,
+        name,
+        rage,
+        side,
+        age: 0,
+        x: e.x,
+        y: e.y,
+        tx: p.x,
+        ty: p.y,
+        wind: delay * (rage ? 0.91 : 1),
+        duration,
+        body: ['ray', 'imp', 'skate'].includes(kind),
+      };
+      if (kind === 'skate') {
+        z.x = e.x < 195 ? 13 : 377;
+        z.y = clamp(p.y - side * 68, 85, 533);
+        z.tx = 390 - z.x;
+        z.ty = clamp(p.y + side * 68, 105, 594);
+      } else if (kind === 'imp') {
+        const dx = p.x - e.x,
+          dy = Math.max(84, p.y - e.y);
+        const extend = 128 / length(dx, dy);
+        z.tx = p.x + dx * extend;
+        z.ty = e.y + dy * (1 + extend);
+      } else if (kind === 'ray') {
+        z.tx = clamp(p.x, 52, 338);
+        z.ty = clamp(p.y + 32, 375, 558);
+      } else if (kind === 'kraken') {
+        z.pools = [
+          { x: p.x, y: p.y },
+          { x: clamp(p.x + side * 104, 38, 352), y: clamp(p.y - 26, 80, 580) },
+          { x: clamp(p.x - side * 104, 38, 352), y: clamp(p.y + 16, 80, 580) },
+        ];
+      } else if (kind === 'crab') {
+        z.tx = clamp(p.x + side * 99, 87, 303);
+        z.ty = clamp(p.y, 71, 559);
+      } else if (kind === 'manta' || kind === 'dragon') {
+        z.tx = clamp(p.x, 89, 301);
+      } else if (kind === 'jelly' || kind === 'sun') {
+        z.angle = Math.atan2(Math.max(75, p.y - z.y), p.x - z.x);
+      }
+      if (kind === 'puffer' || kind === 'wisp') {
+        z.tx = clamp(p.x, 48, 342);
+        z.ty = clamp(p.y, 85, 546);
+      }
+      z.forecast = shapes(z, 0);
+      if (kind === 'crab') z.forecast = shapes(z, 0.52);
+      if (kind === 'kraken') z.forecast = z.pools.map(({ x, y }) => circle(x, y, 49));
+      z.preview = z.body
+        ? Array.from({ length: 13 }, (_, i) => shapes(z, i / (kind === 'ray' ? 24 : 12))[0])
+        : [];
+      z.progress = 0;
+      z.hot = false;
+      z.current = [];
+      e.casting = true;
+      e.lastX = e.lastY = undefined;
+      e.skill = kind;
+      e.wind = 0;
+      e.issued = true;
+      v.zones.push(z);
+      if (boss) v.move = name;
+      sound(boss ? 'prepare' : 'warning', z.tx, kind);
+      return z;
+    }
+    function move(e, dt, difficulty) {
+      if (e.hp <= 0) return;
+      const boss = e.kind === 'boss';
+      e.open = Math.max(0, (e.open || 0) - dt);
+      e.kick = Math.max(0, (e.kick || 0) - dt * 5);
+      if (e.casting || e.open > 0) return;
+      if (boss) {
+        if (e.age < 1.85 || e.age < (e.nextSkill || 0)) return;
+        e.cycles = (e.cycles || 0) + 1;
+        const borrow = e.type.echo && e.cycles % 2 === 0;
+        const z = cast(e, borrow ? e.type.echo : e.type.id);
+        e.nextSkill = e.age + z.wind + z.duration + (e.rage ? 2.12 : 2.75) - difficulty * 0.35;
+      } else if (e.sprite && !e.issued && e.y >= 46) {
+        cast(e, e.kind);
+      }
+    }
+    function step(dt) {
+      for (const z of v.zones) {
+        const e = z.owner;
+        // A launched bubble or storm stays dangerous. A diving creature can be stopped.
+        if (e.hp <= 0 && (z.body || z.boss)) {
+          z.done = true;
+          continue;
+        }
+        z.age += dt;
+        if (z.age < z.wind) {
+          e.wind = z.age / z.wind;
+          if (z.body) {
+            e.x = z.x;
+            e.y = z.y;
+            if (!z.boss) e.shielded = false;
+          }
+          if (z.boss) {
+            e.x = z.x;
+            e.y = z.y;
+          }
+          continue;
+        }
+        if (!z.hot) {
+          z.hot = true;
+          e.wind = 0;
+          e.kick = 1;
+          sound(z.boss ? 'unleash' : z.body ? 'dive' : 'pop', z.tx, z.kind);
+          if (z.kind === 'puffer') {
+            burst(z.tx, z.ty, 60, 0, 0, 'bubble');
+            for (let i = 0; i < 5; i++) {
+              const a = (i * turn) / 5;
+              v.bullets.push({ x: z.tx, y: z.ty, vx: Math.cos(a) * 169, vy: Math.sin(a) * 169 });
+            }
+          }
+          if (z.kind === 'crab' || z.kind === 'kraken') v.shake = Math.max(v.shake, 3.2);
+        }
+        z.progress = clamp((z.age - z.wind) / z.duration);
+        z.current = shapes(z, z.progress);
+        if (z.body) {
+          const pos = z.current[0];
+          e.lastX = e.x;
+          e.lastY = e.y;
+          e.x = pos.x;
+          e.y = pos.y;
+        } else if (z.boss) {
+          e.x = z.x;
+          e.y = z.y;
+        }
+        if (z.kind === 'ray' && z.progress >= 0.49 && !z.splashed) {
+          z.splashed = true;
+          burst(e.x, e.y, 58, 0, 0, 'wake');
+          sound('dive', e.x);
+          for (const side of [-1, 1])
+            for (const angle of z.rage ? [-0.59, -0.22, 0.15, 0.54] : [-0.43, 0, 0.43]) {
+              v.bullets.push({ x: e.x, y: e.y, vx: side * 202 * Math.cos(angle), vy: 202 * Math.sin(angle) });
+            }
+        }
+        if (!z.struck && z.current.some((s) => s.r > 0 && distance(s, p.x, p.y) <= 4)) {
+          z.struck = hit();
+        }
+        if (z.progress >= 1) {
+          z.done = true;
+          e.casting = false;
+          e.wind = 0;
+          if (z.boss) {
+            v.move = '';
+            e.kick = 1;
+            if (!e.shielded) {
+              e.open = 1.33;
+              sound('expose', e.x);
+            }
+          } else if (z.body) e.escaped = true;
+        }
+      }
+      if (v.zones.length) v.zones = v.zones.filter((z) => !z.done);
+    }
+    function clear() {
+      v.zones.length = 0;
+      v.move = '';
+    }
+    return { move, step, clear, cast };
+  }
+  return { create, shapes, distance, specs };
 })();
 
 
@@ -15657,6 +16197,7 @@ window.FLIGHT_MAGIC = (() => {
       }
       cooldown[key] += period;
       fn(target, m[key]);
+      v.sound?.('magic',target.x,key);
     }
     function step(dt) {
       if (!(dt > 0)) return;
@@ -15908,6 +16449,745 @@ window.FLIGHT_MAGIC = (() => {
 })();
 
 
+// ===== flight-effects.js =====
+// Animated sea creatures, wake, and environmental attacks. Rendering never
+// consumes a gameplay random number. Coordinates are in the 390 x 620 world.
+window.FLIGHT_FX = (() => {
+  const tau = 2 * Math.PI,
+    mix = (a, b, t) => a + (b - a) * t;
+  const sat = (x) => Math.min(1, Math.max(0, x));
+  const hues = {
+    crab: '#ff663b',
+    ray: '#48baff',
+    jelly: '#fb5acf',
+    kraken: '#12e4ca',
+    manta: '#ff3469',
+    sun: '#ffab23',
+    dragon: '#42bffc',
+  };
+  function path(c, points) {
+    c.beginPath();
+    c.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) c.lineTo(points[i][0], points[i][1]);
+  }
+  function stroke(c, color, w) {
+    c.strokeStyle = color;
+    c.lineWidth = w;
+    c.stroke();
+  }
+  function fill(c, color) {
+    c.fillStyle = color;
+    c.fill();
+  }
+  function arc(c, x, y, r, start = 0, end = tau) {
+    c.beginPath();
+    c.arc(x, y, Math.max(0.01, r), start, end);
+  }
+  function line(c, x, y, X, Y, h, w) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(X, Y);
+    stroke(c, h, w);
+  }
+  function halo(c, x, y, r, h, alpha = 1) {
+    const gradient = c.createRadialGradient(x, y, 0, x, y, r);
+    gradient.addColorStop(0, h);
+    gradient.addColorStop(0.36, h + 'a8');
+    gradient.addColorStop(1, h + '00');
+    const a = c.globalAlpha;
+    c.globalAlpha = a * alpha;
+    c.fillStyle = gradient;
+    c.fillRect(x - r, y - r, 2 * r, 2 * r);
+    c.globalAlpha = a;
+  }
+  function star(c, x, y, r, color, angle = 0) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    path(c, [
+      [-r, 0],
+      [-r * 0.16, -r * 0.12],
+      [0, -r * 0.73],
+      [r * 0.16, -r * 0.12],
+      [r, 0],
+      [r * 0.16, r * 0.12],
+      [0, r * 0.73],
+      [-r * 0.16, r * 0.12],
+    ]);
+    fill(c, color);
+    c.restore();
+  }
+  function field(c, v) {
+    const t = v.t,
+      b = v.foes.find((e) => e.kind === 'boss');
+    if (b) {
+      const h = hues[b.type.id];
+      c.save();
+      const g = c.createLinearGradient(0, 0, 0, 570);
+      g.addColorStop(0, h + '83');
+      g.addColorStop(0.47, h + '22');
+      g.addColorStop(1, '#02082000');
+      c.globalAlpha = sat(b.age);
+      c.fillStyle = g;
+      c.fillRect(-8, -8, 406, 590);
+      if (!v.calm) {
+        for (let i = 0; i < 13; i++) {
+          const y = ((t * 48 + i * 79) % 680) - 60,
+            x = i % 2 ? 17 : 373;
+          c.beginPath();
+          c.ellipse(x, y, 31 + 15 * Math.sin(i + t), 75, 0.3, 0, tau);
+          stroke(c, h + '20', 1.4);
+        }
+      }
+      // A reflected caustic and an offset shadow hold the boss above the water.
+      c.save();
+      c.translate(b.x + 9, b.y + 41);
+      c.scale(1, 0.61);
+      halo(c, 0, 0, 111, '#000913', 0.73);
+      c.restore();
+      halo(c, b.x, b.y + 36, 116, h, 0.4);
+      if (b.age < 1.8 && !v.calm) {
+        const q = b.age / 1.8;
+        for (let i = 0; i < 3; i++) {
+          const d = (q + i / 3) % 1;
+          c.globalAlpha = (1 - d) * 0.65;
+          c.beginPath();
+          c.ellipse(b.x, b.y + 36, 40 + 160 * d, 24 + 59 * d, 0, 0, tau);
+          stroke(c, '#b6fbff', 2);
+        }
+      }
+      c.restore();
+    }
+    if (v.surge > 0 && !v.calm) {
+      c.save();
+      for (let i = 0; i < 25; i++) {
+        const x = i % 2 ? i * 3 : 390 - i * 3,
+          y = ((i * 157 + t * 877) % 780) - 100;
+        line(c, x, y, x + (x - 195) * 0.026, y + 25 + i * 2, '#8affff59', 1 + (i % 2));
+      }
+      c.restore();
+    }
+  }
+  function wake(c, v) {
+    const p = v.player,
+      t = v.t;
+    c.save();
+    c.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      if (!v.calm) {
+        const n = v.wake.length;
+        for (let i = 1; i < n; i++) {
+          const a = v.wake[i - 1],
+            b = v.wake[i],
+            u = i / n;
+          const dx = side * (7 + 5 * (1 - u)),
+            offset = (n - i) * (v.surge ? 9 : 5);
+          c.globalAlpha = u * u * 0.5;
+          line(
+            c,
+            a.x + dx,
+            a.y + offset + 26,
+            b.x + dx,
+            b.y + offset + 19,
+            v.surge ? '#79fff6' : '#4ca2ff',
+            u * 6,
+          );
+          if (u > 0.2) line(c, a.x + dx, a.y + offset + 26, b.x + dx, b.y + offset + 19, '#a6f7ff', u * 2);
+        }
+      }
+    }
+    c.globalAlpha = 1;
+    if (v.graze && t - v.graze.at < 0.28) {
+      const r = (t - v.graze.at) / 0.28,
+        x = v.graze.x,
+        y = v.graze.y;
+      c.globalAlpha = 1 - r;
+      halo(c, x, y, 19, '#47ffe2');
+      star(c, x, y, 17, '#fffcb1', r);
+      arc(c, p.x, p.y, 30 + r * 13, -Math.PI * 0.91, -Math.PI * 0.09);
+      stroke(c, '#88ffff', 2);
+    }
+    if (v.lastFire && t - v.lastFire < 0.1 && !v.calm) {
+      const f = 1 - (t - v.lastFire) * 10;
+      halo(c, p.x, p.y - 26, f * 15, '#ffcf66', 0.52);
+      star(c, p.x, p.y - 26, f * 10, '#fff9be', 1.57);
+    }
+    c.restore();
+  }
+  // Rigid pieces clipped from the same artwork share shoulder pivots. The
+  // shells, jaws and fins have their own timings, distinct from body motion.
+  function puppet(c, e, key, w, h, t, draw, still) {
+    const id = e.type?.id || e.kind;
+    const wind = e.wind || 0,
+      kick = e.kick || 0;
+    const picture = () => draw(c, key, -w / 2, -h / 2, w, h);
+    if (still || !['crab', 'ray', 'imp', 'skate', 'manta', 'sun', 'dragon'].includes(id)) {
+      picture();
+      return;
+    }
+    const crab = id === 'crab',
+      imp = id === 'imp';
+    const shoulder = crab ? 0.195 : imp ? 0.225 : id === 'dragon' ? 0.29 : 0.185;
+    const pivotY = crab ? 0.04 : imp ? -0.12 : id === 'ray' ? 0.03 : -0.05;
+    const swing = crab
+      ? 0.042 * Math.sin(t * 4) + wind * 0.24 - kick * 0.17
+      : (imp ? 0.178 : 0.078) * Math.sin(t * (imp ? 16 : id === 'ray' ? 5 : 3.9)) + 0.15 * wind - 0.13 * kick;
+    const outline = (side) => {
+      const sx = side * w;
+      const a = [sx * (shoulder - 0.045), pivotY * h],
+        b = [sx * (shoulder + 0.01), h * 0.55];
+      return crab
+        ? [
+            a,
+            [sx * 0.32, -h * 0.03],
+            [sx * 0.54, -h * 0.035],
+            [sx * 0.54, h * 0.54],
+            [sx * 0.016, h * 0.54],
+            [sx * 0.03, h * 0.24],
+            [sx * 0.138, h * 0.14],
+          ]
+        : [[sx * (shoulder + 0.026), -h * 0.6], a, b, [sx * 0.61, h * 0.55], [sx * 0.61, -h * 0.62]];
+    };
+    for (const side of [-1, 1]) {
+      c.save();
+      const px = shoulder * w * side,
+        py = pivotY * h;
+      c.translate(px, py);
+      c.rotate(side * swing);
+      c.translate(-px, -py);
+      path(c, outline(side));
+      c.closePath();
+      c.clip();
+      picture();
+      c.restore();
+    }
+    c.save();
+    c.beginPath();
+    c.rect(-w * 0.6, -h * 0.6, w * 1.2, h * 1.2);
+    for (const side of [-1, 1]) {
+      const pts = outline(side);
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y] = pts[i];
+        if (!i) c.moveTo(x + side * 1.8, y);
+        else c.lineTo(x + side * 1.8, y);
+      }
+      c.closePath();
+    }
+    c.clip('evenodd');
+    picture();
+    c.restore();
+  }
+  function creature(c, v, e, draw) {
+    const boss = e.kind === 'boss',
+      id = e.type?.id || e.kind;
+    const t = v.calm ? 0 : v.t,
+      wind = e.wind || 0;
+    const key = e.sprite || 'enemy';
+    const size = boss
+      ? id === 'manta'
+        ? 206
+        : id === 'ray'
+          ? 182
+          : 162
+      : e.r * (e.kind === 'elite' ? 3.1 : e.sprite ? 3.07 : 2.57);
+    const w = size * (id === 'puffer' ? 1 + 0.29 * wind : 1),
+      h = w * (e.ratio || 0.91);
+    let angle = (e.bank || 0) * (boss ? 0.115 : 0.26);
+    if (e.casting && e.lastY != null && (id === 'imp' || id === 'skate' || e.skill === 'ray')) {
+      const dx = e.x - e.lastX,
+        dy = e.y - e.lastY;
+      if (dx * dx + dy * dy > 0.1) angle = -Math.atan2(dx, Math.max(1, Math.abs(dy))) * 0.71;
+    }
+    c.save();
+    c.translate(e.x, e.y);
+    const color = hues[id] || '#ffaa46';
+    if (e.open > 0) {
+      halo(c, 0, 6, w * 0.71, '#30f4cd', 0.69);
+      for (let i = 0; i < 4; i++) {
+        const a = (i * tau) / 4 + t * 1.4;
+        arc(c, 0, 0, e.r + 20, a, a + 0.61);
+        stroke(c, '#92fff1', 2.2);
+      }
+    }
+    if (wind && !v.calm) halo(c, 0, 6, w * 0.68, color, 0.23 + 0.59 * wind);
+    if (!v.calm) {
+      c.rotate(angle);
+      if (boss && !e.casting) c.translate(0, 3 * Math.sin(t * 3.3));
+      if (e.kick && !e.casting) c.translate(0, -4 * e.kick);
+      if (!boss) {
+        halo(c, 4, 10, w * 0.6, '#031024', 0.34);
+      }
+    }
+    if (boss || (e.sprite && !v.calm)) {
+      c.shadowColor = '#03091ba3';
+      c.shadowBlur = boss ? 7 : 4;
+      c.shadowOffsetY = boss ? 8 : 4;
+    }
+    puppet(c, e, key, w, h, t, draw, v.calm);
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
+    c.shadowColor = 'transparent';
+    if (e.shielded) {
+      for (let i = 0; i < 3; i++) {
+        const a = t * 1.87 + (i * tau) / 3;
+        arc(c, 0, 0, e.r + 6, a, a + 1.71);
+        stroke(c, '#9aeaff', 2);
+      }
+    }
+    if (boss) {
+      const y =
+        { crab: -0.22, ray: 0.13, kraken: -0.19, jelly: -0.29, dragon: -0.11, manta: -0.06, sun: 0.045 }[id] *
+        h;
+      const light = e.open > 0 ? '#72fff3' : e.rage ? '#ff5953' : color;
+      c.globalCompositeOperation = 'lighter';
+      halo(c, 0, y, 11 + wind * 18, light, 0.69);
+      star(c, 0, y, 5 + wind * 12, '#fffbe0', t * 0.68);
+      if (e.flare && v.t - e.flare < 0.63 && !v.calm) {
+        const f = (v.t - e.flare) / 0.63;
+        c.globalAlpha = 1 - f;
+        arc(c, 0, 0, 34 + f * 95);
+        stroke(c, '#ff845f', 3);
+        star(c, 0, y, 80 * (1 - f), '#fbad50');
+      }
+    }
+    c.restore();
+  }
+  function trace(c, segments) {
+    c.beginPath();
+    let prev;
+    for (const s of segments) {
+      if (!prev || s.x !== prev.X || s.y !== prev.Y) c.moveTo(s.x, s.y);
+      c.lineTo(s.X, s.Y);
+      prev = s;
+    }
+  }
+  function teeth(c, s, left, t, draw) {
+    c.save();
+    c.translate(s.X, s.Y);
+    c.scale(left ? 1 : -1, 1);
+    const g = c.createLinearGradient(0, -33, 0, 33);
+    ['#ffbf69', '#da4840', '#751520', '#391126', '#a31e2c', '#ff622b'].forEach((h, i) =>
+      g.addColorStop(i / 5, h),
+    );
+    c.lineJoin = 'round';
+    // Each overlapping plate hinges behind the moving claw tip.
+    for (let i = 10; i >= 0; i--) {
+      const x = -61 - i * 34,
+        y = 3 * Math.sin(t * 6 + i * 0.87);
+      path(c, [
+        [x - 34, y - 29],
+        [x + 4, y - 32],
+        [x + 22, y],
+        [x + 5, y + 31],
+        [x - 36, y + 27],
+        [x - 18, y],
+      ]);
+      fill(c, g);
+      stroke(c, '#601522', 2);
+      path(c, [
+        [x - 26, y - 29],
+        [x - 2, y - 32],
+        [x + 15, y - 3],
+        [x + 8, y + 7],
+      ]);
+      fill(c, '#280a2c86');
+      stroke(c, '#ff9945', 1.2);
+      path(c, [
+        [x + 6, y - 27],
+        [x + 18, y],
+        [x + 1, y + 30],
+      ]);
+      stroke(c, '#ff512d', 4);
+      stroke(c, '#ffd684', 1.35);
+      path(c, [
+        [x - 24, y + 12],
+        [x - 15, y + 25],
+        [x - 4, y + 24],
+      ]);
+      stroke(c, '#ff5342', 2);
+    }
+    c.save();
+    c.translate(-40, -4);
+    c.rotate(-0.86 + 0.045 * Math.sin(t * 8));
+    c.scale(0.47, 0.47);
+    c.translate(-92, -243);
+    path(c, [
+      [31, 246],
+      [80, 222],
+      [139, 232],
+      [200, 291],
+      [204, 392],
+      [5, 392],
+      [5, 295],
+    ]);
+    c.closePath();
+    c.clip();
+    draw(c, 'sky-boss-crab', 0, 0, 448, 392);
+    c.restore();
+    halo(c, -25, -17, 17, '#ff5611', 0.64);
+    star(c, -25, -17, 7, '#ffedaf', t);
+    c.restore();
+  }
+  function chargeDisk(c, x, y, r, u, cool, t) {
+    const h = cool ? '#ef74ff' : '#ff9c52';
+    arc(c, x, y, r);
+    fill(c, cool ? '#a3369a45' : '#f12b2b4d');
+    stroke(c, h, 1.8);
+    arc(c, x, y, r * (1 - u) * 0.87 + 3);
+    stroke(c, '#ffedbe', 1.4);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * tau) / 4 + t * 1.83;
+      arc(c, x, y, r + 4, a, a + 0.52);
+      stroke(c, '#fff0c4', 2.6);
+    }
+    star(c, x, y, 9, '#fff3d7', t * 0.9);
+  }
+  function tendril(c, s, t, draw) {
+    if (s.r <= 0.1) return;
+    c.save();
+    c.translate(s.x, s.y);
+    const r = s.r;
+    halo(c, 0, 0, r + 13, '#001027', 0.92);
+    arc(c, 0, 0, r);
+    fill(c, '#102137bb');
+    stroke(c, '#ff9b7c', 1.65);
+    for (let i = 0; i < 8; i++) {
+      const a = t * 5.6 + i * 2.39;
+      arc(c, 0, 0, r * (0.57 + i * 0.071), a, a + 0.73);
+      stroke(c, i % 2 ? '#3bf3eb' : '#4698b8', i % 2 ? 2.2 : 3.6);
+    }
+    for (const side of [1, -1]) {
+      c.save();
+      c.rotate(side * (0.48 + Math.sin(t * 8) * 0.39));
+      c.scale((side * r) / 145, -r / 145);
+      c.translate(-201, -237);
+      path(c, [
+        [186, 230],
+        [219, 215],
+        [225, 394],
+        [118, 394],
+        [127, 347],
+        [163, 320],
+        [182, 290],
+      ]);
+      c.closePath();
+      c.clip();
+      draw(c, 'sky-boss-kraken', 0, 0, 448, 395);
+      c.restore();
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = t * 1.47 + i * 1.95,
+        d = r * (0.72 + 0.32 * Math.sin(t * 8 + i));
+      star(c, Math.sin(a) * d, Math.cos(a) * d, 4, '#92f9e9', a);
+    }
+    c.restore();
+  }
+  function warning(c, z, t) {
+    const u = sat(z.age / z.wind);
+    c.save();
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    if (z.body) {
+      const lineOfTravel = z.preview.map((s) => [s.x, s.y]);
+      path(c, lineOfTravel);
+      stroke(c, '#ff5d5740', z.preview[0].r * 2);
+      c.setLineDash([10, 7]);
+      c.lineDashOffset = -t * 63;
+      stroke(c, '#ffe8ac', 2);
+      c.setLineDash([]);
+      for (let i = 0; i < 3; i++) {
+        const k = 1 + Math.floor(((t * 0.83 + i / 3) % 1) * 10);
+        const a = z.preview[k - 1],
+          b = z.preview[k];
+        c.save();
+        c.translate(b.x, b.y);
+        c.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+        path(c, [
+          [-5, -7],
+          [3, 0],
+          [-5, 7],
+        ]);
+        stroke(c, '#fff6c6', 2.5);
+        c.restore();
+      }
+    } else if (z.kind === 'jelly') {
+      const s = z.forecast[0],
+        a = s.angle + z.side * 0.34;
+      for (const side of [-1, 1]) {
+        const angle = a + s.gap * side;
+        line(c, z.x, z.y, z.x + Math.cos(angle) * 615, z.y + Math.sin(angle) * 615, '#67ffdfa1', 2);
+      }
+      for (let i = 0; i < 3; i++) {
+        const r = 65 + i * 42 + u * 98;
+        arc(c, z.x, z.y, r, a + s.gap, a + tau - s.gap);
+        stroke(c, '#ff8bdcbd', 2.6);
+      }
+    } else if (z.kind === 'puffer' || z.kind === 'kraken') {
+      for (const s of z.forecast) chargeDisk(c, s.x, s.y, s.r, u, false, t);
+      if (z.kind === 'puffer') {
+        const x = mix(z.x, z.tx, u),
+          y = mix(z.y, z.ty, u) - 50 * Math.sin(u * Math.PI);
+        halo(c, x, y, 22, '#ff853a');
+        arc(c, x, y, 6 + u * 10);
+        fill(c, '#ff8649cd');
+        stroke(c, '#ffe091', 2);
+        arc(c, x - 3, y - 3, 3);
+        fill(c, '#fffadd');
+      }
+    } else {
+      const r = z.forecast[0].r;
+      trace(c, z.forecast);
+      stroke(c, '#ff615343', r * 2);
+      stroke(c, '#ff795739', r * (2 - 1.6 * u));
+      c.setLineDash([8, 6]);
+      c.lineDashOffset = -t * 35;
+      stroke(c, '#ffe5b3', 2);
+      c.setLineDash([]);
+      if (z.kind === 'crab') {
+        for (const s of z.forecast) {
+          chargeDisk(c, s.X, s.Y, 28, u, false, t);
+        }
+        for (let i = 0; i < 2; i++) {
+          const x = z.tx + (i ? 1 : -1) * 20;
+          line(c, x, z.ty - 30, x, z.ty + 30, '#86ffe2', 2);
+        }
+      } else if (z.kind === 'wisp') {
+        const s = z.forecast[0];
+        chargeDisk(c, s.x, s.y, 18, u, true, t);
+        chargeDisk(c, s.X, s.Y, 18, u, true, t);
+      } else if (z.kind !== 'dragon') {
+        trace(c, window.FLIGHT_TACTICS.shapes(z, 1));
+        c.setLineDash([3, 10]);
+        stroke(c, '#ffa987be', 1.8);
+      }
+    }
+    c.restore();
+  }
+  function danger(c, v, draw, hot) {
+    const t = v.calm ? 0 : v.t;
+    for (const z of v.zones) {
+      if (z.hot !== hot) continue;
+      if (!hot) {
+        warning(c, z, t);
+        continue;
+      }
+      const list = z.current;
+      if (!list.length) continue;
+      const label = z.kind;
+      c.save();
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      if (z.body) {
+        if (!v.calm) {
+          const tip = list[0],
+            color = z.kind === 'ray' ? '#3bdbff' : '#ff6c55';
+          for (const sign of [-1, 1]) {
+            const length = z.kind === 'ray' ? 52 : 19;
+            const points = [];
+            for (let i = 0; i <= 10; i++) {
+              const phase = z.progress - i * 0.019;
+              if (phase < 0) break;
+              const s = window.FLIGHT_TACTICS.shapes(z, phase)[0];
+              points.push([s.x + sign * (length + i * 2), s.y]);
+            }
+            if (points.length > 1) {
+              path(c, points);
+              stroke(c, color + '50', 9);
+              stroke(c, '#fff8dcaa', 1.7);
+              for (let j = 1; j < points.length; j += 2)
+                star(c, points[j][0] + sign * 7 * Math.sin(t * 11 + j), points[j][1], 4, '#c8fdff', t);
+            }
+          }
+          halo(c, tip.x, tip.y, tip.r * 2, color, 0.52);
+          for (let i = 1; i <= 5; i++) {
+            const progress = z.progress - i * 0.032;
+            if (progress <= 0) continue;
+            const s = window.FLIGHT_TACTICS.shapes(z, progress)[0];
+            halo(c, s.x, s.y, s.r * 1.36, color, 0.58 - 0.092 * i);
+          }
+        }
+      } else if (label === 'crab') {
+        teeth(c, list[0], true, t, draw);
+        teeth(c, list[1], false, t, draw);
+      } else if (label === 'jelly') {
+        const s = list[0],
+          a = s.angle;
+        arc(c, s.x, s.y, s.ring, a + s.gap, a + tau - s.gap);
+        stroke(c, '#f3368b83', 26);
+        stroke(c, '#ff58d4', 8);
+        stroke(c, '#fffce6', 2.7);
+        for (let i = -1; i <= 1; i += 2) {
+          const x = s.x + Math.cos(a + i * s.gap) * s.ring,
+            y = s.y + Math.sin(a + i * s.gap) * s.ring;
+          halo(c, x, y, 26, '#3dffd6');
+          star(c, x, y, 14, '#affff1', t);
+        }
+      } else if (label === 'kraken') {
+        list.forEach((s, i) => {
+          if (s.r > 0) tendril(c, s, t, draw);
+          else if (z.progress < 0.24 * i) chargeDisk(c, s.x, s.y, 47, 0.95, false, t);
+        });
+      } else if (label === 'puffer') {
+        arc(c, z.tx, z.ty, 65);
+        fill(c, '#ff6d464d');
+        stroke(c, '#ffb161', 2);
+      } else {
+        const ice = label === 'dragon',
+          arcade = label === 'wisp',
+          r = ice ? 18 : list[0].r;
+        trace(c, list);
+        const outside = ice ? '#168afe' : arcade ? '#e652ff' : label === 'manta' ? '#ff1868' : '#ff6523';
+        const inside = ice ? '#4ceaff' : arcade ? '#ffb4fd' : label === 'manta' ? '#ff89cc' : '#ffca44';
+        stroke(c, outside + '29', r * 3.6);
+        stroke(c, outside + '59', r * 2.34);
+        stroke(c, outside + 'c1', r * 1.9);
+        stroke(c, inside + 'd0', r * 1.43);
+        stroke(c, inside, r * 0.89);
+        stroke(c, '#fffde3', r * 0.45);
+        if (!v.calm) {
+          c.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < list.length; i++) {
+            const s = list[i],
+              len = Math.max(1, Math.hypot(s.X - s.x, s.Y - s.y));
+            const vx = (s.X - s.x) / len,
+              vy = (s.Y - s.y) / len;
+            const steps = Math.ceil(len / 15);
+            for (const side of [1, -1]) {
+              c.beginPath();
+              for (let j = 0; j <= steps; j++) {
+                const phase = j / steps;
+                const off =
+                  side *
+                  r *
+                  (0.67 + 0.31 * Math.sin(j * 2.5 - t * 21 + i * 3) + 0.16 * Math.cos(t * 15 - j * 3.4));
+                const px = mix(s.x, s.X, phase) - vy * off,
+                  py = mix(s.y, s.Y, phase) + vx * off;
+                if (j) c.lineTo(px, py);
+                else c.moveTo(px, py);
+              }
+              stroke(c, inside + 'c9', 1.7);
+              for (let j = 0; j < Math.ceil(len / 44); j++) {
+                const u = (j * 0.382 + t * 0.86 + i * 0.172) % 1;
+                const off = side * r * (1.17 + 0.55 * Math.sin(j * 52 + i * 15 + 8 * t));
+                const px = mix(s.x, s.X, u) - vy * off,
+                  py = mix(s.y, s.Y, u) + vx * off;
+                line(c, px, py, px + vx * 7, py + vy * 7, inside + 'bb', 1.6);
+              }
+            }
+          }
+        }
+        if (arcade) {
+          const s = list[0];
+          for (const [x, y] of [
+            [s.x, s.y],
+            [s.X, s.Y],
+          ]) {
+            halo(c, x, y, 26, '#f769ff');
+            star(c, x, y, 12, '#fffdef', t);
+          }
+        }
+      }
+      c.restore();
+    }
+  }
+  // Separated flash, fragments and lingering smoke. Draw a deterministic set
+  // of ballistic arcs, so low refresh rate devices don't lose the strong beats.
+  function explosion(c, b, calm) {
+    const boss = b.style === 'boss',
+      cold = b.style === 'shield' || b.style === 'wake' || b.echo;
+    const hue = b.echo ? '#ce7aff' : cold ? '#7acfff' : '#ff832d';
+    const age = b.age / (boss ? 1.15 : 0.62),
+      r = b.r;
+    const theta = b.seed;
+    const x = b.x,
+      y = b.y;
+    c.save();
+    c.translate(x, y);
+    const q = 1 - (1 - age) ** 3;
+    if (!calm) {
+      for (let i = 0; i < (boss ? 10 : 4); i++) {
+        const a = i * 2.4 + theta,
+          dx = Math.cos(a) * q * r * 0.68,
+          dy = Math.sin(a) * q * r * 0.54 - age * 17;
+        c.globalAlpha = Math.sin(age * Math.PI) * 0.35;
+        arc(c, dx, dy, r * (0.17 + age * 0.25));
+        fill(c, i % 2 ? '#372038' : '#75617c');
+      }
+      c.globalAlpha = 1;
+      if (age < 0.48) {
+        c.beginPath();
+        c.ellipse(0, 2, (0.27 + q) * r * 1.35, (0.27 + q) * r * 0.59, 0, 0, tau);
+        c.globalAlpha = (1 - age / 0.48) * 0.85;
+        stroke(c, cold ? '#acf6ff' : '#ffe29c', 2.6);
+      }
+    }
+    c.globalCompositeOperation = 'lighter';
+    if (!calm) {
+      c.globalAlpha = 1 - age;
+      for (let i = 0; i < (boss ? 32 : 11); i++) {
+        const a = theta + i * 2.4,
+          dx = Math.cos(a),
+          dy = Math.sin(a);
+        const d = (0.14 + q * (0.57 + 0.94 * Math.abs(Math.sin(i * 5 + theta)))) * r;
+        const px = d * dx,
+          py = d * dy + age * age * r * 0.46;
+        const len = (1 - age) * r * (i % 2 ? 0.39 : 0.19);
+        line(c, px, py, px - dx * len, py - dy * len, i % 3 === 0 ? '#fff3b0' : hue, 1.1 + 1.9 * (1 - age));
+      }
+    }
+    for (let i = 0; i < (calm ? 1 : boss ? 7 : 3); i++) {
+      const u = (age - i * (boss ? 0.069 : 0.038)) / (boss ? 0.49 : 0.57);
+      if (u < 0 || u >= 1) continue;
+      const a = theta + i * 2.43;
+      const dx = i ? Math.cos(a) * r * (0.26 + 0.06 * i) : 0,
+        dy = i ? Math.sin(a) * r * 0.43 : 0;
+      const scale = r * (boss ? 0.74 : 0.97) * (i ? 0.73 : 1);
+      c.globalAlpha = (1 - u) ** 1.5;
+      halo(c, dx, dy, scale * (0.61 + u), hue, 0.94);
+      halo(c, dx, dy, scale * (0.34 + u * 0.35), cold ? '#d8fdff' : '#ffda5e', 0.93);
+      if (u < 0.45) star(c, dx, dy, scale * (0.94 - u * 1.66), '#fff4d2', a);
+    }
+    c.restore();
+  }
+  function impacts(c, v) {
+    c.save();
+    for (const s of v.sparks) {
+      const f = 1 - s.age / 0.19;
+      c.globalAlpha = f;
+      halo(c, s.x, s.y, 14 * f, s.open ? '#58ffdb' : '#ffa547', 0.92);
+      star(c, s.x, s.y, f * 12, '#fff8df', s.seed);
+      if (!v.calm)
+        for (let i = 0; i < 4; i++) {
+          const a = s.seed + 2.32 * i,
+            dx = Math.cos(a),
+            dy = Math.sin(a),
+            d = 7 + (1 - f) * 22;
+          line(c, s.x + dx * d, s.y + dy * d, s.x + dx * (d + 7 * f), s.y + dy * (d + 7 * f), '#ffe095', 1.6);
+        }
+    }
+    c.restore();
+    for (const b of v.bursts) explosion(c, b, v.calm);
+    const b = v.bursts[v.bursts.length - 1];
+    if (!b || b.age > 0.5 || !b.xp || (b.xp < 2 && b.chain < 3)) return;
+    const x = Math.max(47, Math.min(343, b.x)),
+      y = Math.max(32, b.y - 26 - b.age * 32);
+    if (Math.hypot(v.player.x - x, v.player.y - y) < 55) return;
+    const label = b.chain >= 3 ? b.chain + ' 连击' : '经验 +' + b.xp;
+    c.save();
+    c.globalAlpha = sat(1.5 - 3 * b.age);
+    c.textAlign = 'center';
+    c.font = 'italic 900 15px system-ui';
+    c.strokeStyle = '#102239';
+    c.lineWidth = 3;
+    c.strokeText(label, x, y);
+    c.fillStyle = b.chain >= 3 ? '#ffec8d' : '#b3fff2';
+    c.fillText(label, x, y);
+    c.restore();
+  }
+  return { field, creature, danger, impacts, wake };
+})();
+
+
 // ===== flight-render.js =====
 // 海空纵向射击场景渲染器。逻辑画布固定为 390 × 620。
 window.drawFlight = function drawFlight(ctx, v, drawSprite) {
@@ -15937,54 +17217,50 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
 
   ctx.save();
   const shake = v.calm ? 0 : Math.max(0, Number(v.shake) || 0);
-  if (shake)
-    ctx.translate(
-      Math.sin(time * 73) * shake,
-      Math.cos(time * 61) * shake * 0.65,
-    );
+  if (shake) ctx.translate(Math.sin(time * 73) * shake, Math.cos(time * 61) * shake * 0.65);
 
   // Fade tile edges into open water so the lighthouse always stays upright.
-  ctx.fillStyle='#073354';
-  ctx.fillRect(-12,-12,W+24,H+24);
-  const tileH=660, travel=time*32;
-  const offset=travel%tileH, drift=(195-player.x)*.072;
-  for(let i=-1;i<=1;i++){
-    const y=offset+tileH*i;
-    if(y>H+10 || y+tileH < -10) continue;
+  ctx.fillStyle = '#073354';
+  ctx.fillRect(-12, -12, W + 24, H + 24);
+  const tileH = 660,
+    travel = time * 32;
+  const offset = travel % tileH,
+    drift = (195 - player.x) * 0.072;
+  for (let i = -1; i <= 1; i++) {
+    const y = offset + tileH * i;
+    if (y > H + 10 || y + tileH < -10) continue;
     ctx.save();
-    ctx.translate(W/2+drift,y+tileH/2);
+    ctx.translate(W / 2 + drift, y + tileH / 2);
 
-    drawSprite(ctx,'falcon_sea',-220,-tileH/2-0.5,440,tileH+1);
-    const edge=ctx.createLinearGradient(0,-tileH/2,0,tileH/2);
-    edge.addColorStop(0,'#023453');
-    edge.addColorStop(.095,'rgba(2,52,83,0)');
-    edge.addColorStop(.905,'rgba(2,52,83,0)');
-    edge.addColorStop(1,'#023453');
-    ctx.fillStyle=edge;
-    ctx.fillRect(-220,-tileH/2-1,440,tileH+2);
+    drawSprite(ctx, 'falcon_sea', -220, -tileH / 2 - 0.5, 440, tileH + 1);
+    const edge = ctx.createLinearGradient(0, -tileH / 2, 0, tileH / 2);
+    edge.addColorStop(0, '#023453');
+    edge.addColorStop(0.095, 'rgba(2,52,83,0)');
+    edge.addColorStop(0.905, 'rgba(2,52,83,0)');
+    edge.addColorStop(1, '#023453');
+    ctx.fillStyle = edge;
+    ctx.fillRect(-220, -tileH / 2 - 1, 440, tileH + 2);
     ctx.restore();
   }
-  ctx.fillStyle='rgba(0,19,46,.19)';
-  ctx.fillRect(-12,-12,W+24,H+24);
-  for(let i=0;i<36;i++){
-    const x=(i*139)%W, y=(i*97+time*(75+i%5*19))%(H+35)-24;
-    ctx.fillStyle='rgba(183,246,255,'+(.065+.045*Math.cos(time*3+i))+')';
-    ctx.fillRect(x,y,1,6+i%12);
+  ctx.fillStyle = 'rgba(0,19,46,.19)';
+  ctx.fillRect(-12, -12, W + 24, H + 24);
+  for (let i = 0; i < 36; i++) {
+    const x = (i * 139) % W,
+      y = ((i * 97 + time * (75 + (i % 5) * 19)) % (H + 35)) - 24;
+    ctx.fillStyle = 'rgba(183,246,255,' + (0.065 + 0.045 * Math.cos(time * 3 + i)) + ')';
+    ctx.fillRect(x, y, 1, 6 + (i % 12));
   }
   // Subtle vignette frames the playfield.
-  const vignette = ctx.createRadialGradient(
-    W / 2,
-    H / 2,
-    180,
-    W / 2,
-    H / 2,
-    440,
-  );
+  const vignette = ctx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, 440);
   vignette.addColorStop(0, 'rgba(0,8,31,0)');
   vignette.addColorStop(1, 'rgba(1,9,29,.53)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, W, H);
 
+  const fx = window.FLIGHT_FX;
+  fx.field(ctx, v);
+  fx.danger(ctx, v, drawSprite, false);
+  fx.danger(ctx, v, drawSprite, true);
   // Ships and hostile craft.
   for (const e of v.foes || []) {
     const x = Number(e.x) || 0,
@@ -15994,92 +17270,67 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       elite = e.kind === 'elite',
       turret = e.kind === 'turret';
     const pulse = 0.5 + 0.5 * Math.sin(time * 5 + x * 0.04);
-    glow(
-      x,
-      y + r * 0.3,
-      r * (boss ? 2.8 : 1.8),
-      boss ? '#ff4f9a' : '#ff714d',
-      boss ? 0.22 : 0.14,
-    );
+    glow(x, y + r * 0.3, r * (boss ? 2.8 : 1.8), boss ? '#ff4f9a' : '#ff714d', boss ? 0.22 : 0.14);
     if (turret) {
       glow(x, y, r * 1.4, '#ffbc55', 0.65);
       ctx.fillStyle = '#4e173e';
       ctx.beginPath();
-      ctx.arc(x, y, r * .74, 0, Math.PI * 2);
+      ctx.arc(x, y, r * 0.74, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#efbb56';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(x, y, r * .78, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(e.hp / e.maxHp, 0, 1));
+      ctx.arc(x, y, r * 0.78, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(e.hp / e.maxHp, 0, 1));
       ctx.stroke();
       ctx.fillStyle = '#ffe479';
       ctx.beginPath();
       ctx.arc(x, y, 4 + pulse * 3, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const width = boss ? (e.type.id==='manta'?190:e.type.id==='ray'?163:144) : r * (elite ? 3.2 : e.sprite ? 2.9 : 2.6);
-      const height = width * (e.ratio || .91);
-      drawSprite(
-        ctx,
-        e.sprite || 'enemy',
-        x - width / 2,
-        y - height / 2,
-        width,
-        height,
-      );
-      if(e.shielded && !boss){
-        ctx.strokeStyle='#7deeff';ctx.lineWidth=1.65;
-        ctx.beginPath();ctx.arc(x,y,r+4,0,Math.PI*2);ctx.stroke();
-      }
-      if (boss && e.shielded) {
-        ctx.fillStyle = '#64caff33';
-        ctx.strokeStyle = '#92dfffcd';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(x, y, r + 4, r + 3, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
+      fx.creature(ctx, v, e, drawSprite);
     }
     if (e.warning) {
-      const lead=boss?.42:.24;
-      const pulse=clamp(1-(e.warning.at-t)/.5,0,1);
+      const lead = boss ? 0.42 : 0.24;
+      const pulse = clamp(1 - (e.warning.at - t) / 0.5, 0, 1);
       ctx.save();
-      ctx.lineWidth=1.65;
-      ctx.strokeStyle='#ffccb3';
-      ctx.setLineDash([4,5]);
-      ctx.globalAlpha=v.calm?.83:.58+.4*pulse;
+      ctx.lineWidth = 1.65;
+      ctx.strokeStyle = '#ffccb3';
+      ctx.setLineDash([4, 5]);
+      ctx.globalAlpha = v.calm ? 0.83 : 0.58 + 0.4 * pulse;
       ctx.beginPath();
       for (const m of e.warning.marks) {
-        ctx.moveTo(m.x,m.y);
-        ctx.lineTo(m.x+m.vx*lead,m.y+m.vy*lead);
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x + m.vx * lead, m.y + m.vy * lead);
       }
       ctx.stroke();
       ctx.setLineDash([]);
-      for(const m of e.warning.marks){
-        ctx.fillStyle='#b92956';
+      for (const m of e.warning.marks) {
+        ctx.fillStyle = '#b92956';
         ctx.beginPath();
-        ctx.arc(m.x,m.y,v.calm?5:4+(1-pulse)*5,0,Math.PI*2);
-        ctx.fill();ctx.stroke();
+        ctx.arc(m.x, m.y, v.calm ? 5 : 4 + (1 - pulse) * 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       }
       ctx.restore();
     }
-    if (e.flash > 0) {
-      ctx.globalAlpha = clamp(e.flash * 10, 0, 1) * 0.4;
-      ctx.fillStyle = '#fff4dd';
-      ctx.beginPath();
-      ctx.arc(x, y, r * 1.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
     if ((boss || elite) && e.maxHp > 0) {
-      const bw = boss ? 182 : 42,bh=boss?7:4,
-        by = boss ? 12 : y - r - 10, bx=(boss?W-102:x)-bw/2;
+      const bw = boss ? 182 : 42,
+        bh = boss ? 7 : 4,
+        by = boss ? 12 : y - r - 10,
+        bx = (boss ? W - 102 : x) - bw / 2;
       rr(bx, by, bw, bh, 2);
       ctx.fillStyle = 'rgba(8,14,35,.72)';
       ctx.fill();
       rr(bx, by, bw * clamp(e.hp / e.maxHp, 0, 1), bh, 2);
-      ctx.fillStyle = e.shielded ? '#81dfff' : e.rage ? '#ff694c' : boss ? '#ff80bf' : '#ffc266';
+      ctx.fillStyle = e.shielded
+        ? '#81dfff'
+        : e.open > 0
+          ? '#6effe6'
+          : e.rage
+            ? '#ff694c'
+            : boss
+              ? '#ff80bf'
+              : '#ffc266';
       ctx.fill();
     }
   }
@@ -16124,7 +17375,8 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
       ctx.restore();
     } else if (kind === 'pierce') {
       const norm = Math.max(1, Math.hypot(s.vx, s.vy));
-      const dx = s.vx / norm, dy = s.vy / norm;
+      const dx = s.vx / norm,
+        dy = s.vy / norm;
       if (trails) glow(x, y, 15, '#75ffbc', 0.38);
       ctx.strokeStyle = '#b7ffd7';
       ctx.lineWidth = 3 + 0.4 * mods.pierce;
@@ -16161,78 +17413,40 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     }
   }
   v.magic.draw(ctx);
-  // Expanding shock rings, ember sparks, and chained explosion labels.
-  for (const b of v.bursts || []) {
-    const x = Number(b.x) || 0,
-      y = Number(b.y) || 0,
-      age = Math.max(0, Number(b.age) || 0);
-    const radius = Math.max(2, Number(b.r) || 24),
-      life = clamp(1 - age / .75, 0, 1);
-    const expand = radius * (0.38 + (1 - life) * .86);
-    glow(x, y, expand * 1.6, b.echo ? '#aa83ff' : '#ff8d43', life * 0.75);
-    ctx.lineWidth = 1.5 + life * 2;
-    ctx.strokeStyle = b.echo ? `rgba(214,184,255,${life})` : `rgba(255,232,164,${life * 0.78})`;
-    ctx.beginPath();
-    ctx.arc(x, y, expand, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = `rgba(255,117,76,${life * 0.48})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(x, y, expand * 0.68, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let i = 0; i < (v.calm ? 0 : 8); i++) {
-      const a = (i * Math.PI) / 4 + age * 3.2,
-        dist = expand * (0.42 + (i % 3) * 0.14);
-      const sx = x + Math.cos(a) * dist,
-        sy = y + Math.sin(a) * dist;
-      ctx.globalAlpha = life;
-      ctx.fillStyle = i % 3 === 0 ? '#fff6b0' : i % 2 ? '#ffb14f' : '#ff6655';
-      ctx.beginPath();
-      ctx.arc(sx, sy, 1.5 + (i % 2), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    if (b.xp && age < .65 && Math.hypot(player.x - x, player.y - y) > 55) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, life * 1.5);
-      ctx.textAlign = 'center';
-      ctx.font = '800 14px system-ui, sans-serif';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(28,25,57,.8)';
-      const combo = b === v.bursts[v.bursts.length - 1] && b.chain >= 3;
-      const label = combo ? `${b.chain} 连击  +${b.xp}` : '+' + b.xp;
-      const tx = clamp(x, combo ? 48 : 18, W - (combo ? 48 : 18));
-      const ty = Math.max(18, y - 13 - age * 40);
-      ctx.strokeText(label, tx, ty);
-      ctx.fillStyle = combo ? '#ffe791' : '#bffff0';
-      ctx.fillText(label, tx, ty);
-      ctx.restore();
-    }
-  }
+  fx.impacts(ctx, v);
 
   // 道具始终在危险红点下方。小钟和护盾用不同的边框提示。
-  const sea=window.FLIGHT_SEA;
+  const sea = window.FLIGHT_SEA;
   for (const d of v.loot) {
-    const {x,y,kind}=d;
-    const color=sea.colors[kind];
-    const size=19+(v.calm?0:1.6*Math.sin(t*7));
-    glow(x,y,size*1.8,color,.67);
-    ctx.fillStyle='#092d4bcc';
-    ctx.strokeStyle=color;
-    ctx.lineWidth=2;
+    const { x, y, kind } = d;
+    const color = sea.colors[kind];
+    const size = 19 + (v.calm ? 0 : 1.6 * Math.sin(t * 7));
+    glow(x, y, size * 1.8, color, 0.67);
+    ctx.fillStyle = '#092d4bcc';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(x,y,size,0,Math.PI*2);
-    ctx.fill();ctx.stroke();
-    drawSprite(ctx,'sky-loot-'+kind,x-15,y-15,30,30);
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    drawSprite(ctx, 'sky-loot-' + kind, x - 15, y - 15, 30, 30);
   }
-  if(v.picked?.until>t){
-    const {kind,until}=v.picked;
-    const text=kind==='chest'?'+'+GAME_DATA.flightChest+' 金币':sea.names[kind];
-    const x=clamp(v.picked.x,43,W-43),y=Math.max(35,v.picked.y-69+(until-t)*20);
-    ctx.save();ctx.textAlign='center';ctx.font='800 15px system-ui';
-    ctx.lineWidth=4;ctx.strokeStyle='#14304a';ctx.fillStyle=sea.colors[kind];
-    ctx.strokeText(text,x,y);ctx.fillText(text,x,y);ctx.restore();
+  if (v.picked?.until > t) {
+    const { kind, until } = v.picked;
+    const text = kind === 'chest' ? '+' + GAME_DATA.flightChest + ' 金币' : sea.names[kind];
+    const x = clamp(v.picked.x, 43, W - 43),
+      y = Math.max(35, v.picked.y - 69 + (until - t) * 20);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 15px system-ui';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#14304a';
+    ctx.fillStyle = sea.colors[kind];
+    ctx.strokeText(text, x, y);
+    ctx.fillText(text, x, y);
+    ctx.restore();
   }
+  fx.wake(ctx, v);
   // Hostile rounds are sharp hot-red diamonds with a visible trail.
   for (const b of v.bullets || []) {
     const x = Number(b.x) || 0,
@@ -16265,14 +17479,14 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
   // Player exhaust plumes, thruster cores, then aircraft.
   const px = Number(player.x) || 195,
     py = Number(player.y) || 520;
-  const bank=player.bank||0;
+  const bank = player.bank || 0;
   if (v.surge > 0 || v.powered > 0) {
-    const age = v.surge > 0 ? 3 - v.surge : .8 - v.powered;
+    const age = v.surge > 0 ? 3 - v.surge : 0.8 - v.powered;
     const color = v.surge > 0 ? '#6efffb' : '#ffe997';
-    glow(px, py + 15, 61, color, .42);
-    if (age < .65 && !v.calm) {
+    glow(px, py + 15, 61, color, 0.42);
+    if (age < 0.65 && !v.calm) {
       ctx.save();
-      ctx.globalAlpha = 1 - age / .65;
+      ctx.globalAlpha = 1 - age / 0.65;
       ctx.strokeStyle = color;
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -16282,12 +17496,11 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     }
   }
   ctx.save();
-  ctx.translate(px,py);
-  ctx.rotate(bank*.22);
-  ctx.scale(1-Math.abs(bank)*.13,1);
-  ctx.translate(-px,-py);
-  const flicker =
-    0.82 + Math.sin(time * 31) * 0.12 + Math.sin(time * 19) * 0.06;
+  ctx.translate(px, py);
+  ctx.rotate(bank * 0.22);
+  ctx.scale(1 - Math.abs(bank) * 0.13, 1);
+  ctx.translate(-px, -py);
+  const flicker = 0.82 + Math.sin(time * 31) * 0.12 + Math.sin(time * 19) * 0.06;
   for (const dx of [-6.5, 6.5]) {
     const ex = px + dx,
       ey = py + 21;
@@ -16306,18 +17519,19 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     glow(ex, ey + 4, 10, '#49eaff', 0.45);
   }
   glow(px, py, 30, '#38bfff', 0.22);
-  ctx.shadowColor='rgba(0,10,30,.68)';
-  ctx.shadowOffsetY=6;
-  ctx.shadowBlur=6;
-  drawSprite(ctx,'falcon_hero',px-28,py-28,56,56);
+  ctx.shadowColor = 'rgba(0,10,30,.68)';
+  ctx.shadowOffsetY = 6;
+  ctx.shadowBlur = 6;
+  drawSprite(ctx, 'falcon_hero', px - 28, py - 28, 56, 56);
   ctx.restore();
   // Core marker remains fixed at the actual collision centre while banking.
   ctx.beginPath();
-  ctx.arc(px,py,3.3,0,Math.PI*2);
-  ctx.fillStyle='#ebffff';
-  ctx.strokeStyle='#008ba7';
-  ctx.lineWidth=1.4;
-  ctx.fill();ctx.stroke();
+  ctx.arc(px, py, 3.3, 0, Math.PI * 2);
+  ctx.fillStyle = '#ebffff';
+  ctx.strokeStyle = '#008ba7';
+  ctx.lineWidth = 1.4;
+  ctx.fill();
+  ctx.stroke();
   if (player.inv > 0) {
     ctx.strokeStyle = `rgba(130,239,255,${0.33 + 0.24 * Math.sin(time * 22)})`;
     ctx.lineWidth = 2;
@@ -16326,21 +17540,31 @@ window.drawFlight = function drawFlight(ctx, v, drawSprite) {
     ctx.stroke();
   }
 
-  let left=8;
-  for (const [kind,seconds] of Object.entries(v.buffs)) {
+  let left = 8;
+  for (const [kind, seconds] of Object.entries(v.buffs)) {
     if (!seconds) continue;
-    const color=sea.colors[kind];
-    if (kind==='ward') {
-      ctx.strokeStyle=color;ctx.lineWidth=2;
-      ctx.beginPath();ctx.arc(px,py,34,0,Math.PI*2);ctx.stroke();
-      ctx.fillStyle='#a4f8ff20';ctx.fill();
+    const color = sea.colors[kind];
+    if (kind === 'ward') {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py, 34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#a4f8ff20';
+      ctx.fill();
       continue;
     }
-    rr(left,8,53,25,9);ctx.fillStyle='#092d4bd9';ctx.fill();
-    drawSprite(ctx,'sky-loot-'+kind,left+3,10,20,20);
-    ctx.save();ctx.fillStyle=color;ctx.font='800 13px system-ui';
-    ctx.textAlign='right';ctx.fillText(Math.ceil(seconds)+'s',left+48,25);ctx.restore();
-    left+=56;
+    rr(left, 8, 53, 25, 9);
+    ctx.fillStyle = '#092d4bd9';
+    ctx.fill();
+    drawSprite(ctx, 'sky-loot-' + kind, left + 3, 10, 20, 20);
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = '800 13px system-ui';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.ceil(seconds) + 's', left + 48, 25);
+    ctx.restore();
+    left += 56;
   }
   if (v.hurt > 0) {
     ctx.strokeStyle = 'rgba(255,92,77,' + v.hurt * 2 + ')';
@@ -16504,18 +17728,23 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const spells = window.FLIGHT_MAGIC;
   const maxHp = 3;
   const hud = window.flightUI(arena, level, reward, maxHp);
-  const bossTime = 36;
+  const bossTime = 30;
   // 旧档关卡没有上限。让首批小飞机始终能被一次击落，高关压力留给后续编队。
   const difficulty = 1 - Math.exp(-Math.max(0, level - 1) / 8);
   const survivalTier = () => Math.min(8, Math.floor(v.t / 60));
   const player = { x: 195, y: 510, hp: maxHp, inv: 0 };
   const mods = { spread: 0, pierce: 0, missile: 0, wing: 0 };
   for (const k of Object.keys(spells.perks)) mods[k] = 0;
-  const thresholds = [7, 12, 18, 28, 39, 50, 62, 75, 89, 104, 120, 137, 155, 174, 194, 215, 236, 257, 278, 299, 320, 341, 362, 383];
+  const thresholds = [
+    7, 12, 18, 28, 39, 50, 62, 75, 89, 104, 120, 137, 155, 174, 194, 215, 236, 257, 278, 299, 320, 341, 362,
+    383,
+  ];
   const xpFor = { scout: 1, elite: 3, puffer: 2, skate: 2, imp: 2, wisp: 2, turret: 4, boss: 10 };
   const v = {
     t: 0,
-    level, leader: sea.bossAt(level), coins: 0,
+    level,
+    leader: sea.bossAt(level),
+    coins: 0,
     player,
     mods,
     foes: [],
@@ -16534,26 +17763,40 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     powered: 0,
     hurt: 0,
     charge: 0,
-    chargeGoal: 31,
+    chargeGoal: 38,
     surge: 0,
     surges: 0,
     shake: 0,
-    calm: document.body.classList.contains('eco') || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    calm:
+      document.body.classList.contains('eco') ||
+      !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   };
-  const loot = sea.supplies(v,maxHp);
-  v.magic = spells.create(v,{damage, nearest});
-  const wingCount = n => n >= 3 ? 4 : n ? 2 : 0;
-  const wingDelay = n => [0, 0.52, 0.36, 0.36, 0.26][n];
+  // All sound scheduling belongs to this session. Never queue behind a suspended tab.
+  const sound = (v.sound = (kind, x = 195, detail = '') => window.SFX?.flight?.(kind, x, detail));
+  const tactics = window.FLIGHT_TACTICS.create(v, { hit: hitPlayer, burst, sound });
+  v.wake = [];
+  v.sparks = [];
+  v.grazes = 0;
+  const loot = sea.supplies(v, maxHp);
+  v.magic = spells.create(v, { damage, nearest });
+  const wingCount = (n) => (n >= 3 ? 4 : n ? 2 : 0);
+  const wingDelay = (n) => [0, 0.52, 0.36, 0.36, 0.26][n];
   const formation = '雁阵 · 三连击后僚机追加扇形光束';
   const echo = '星环 · 星蜂击落时引发大范围连爆';
   const perks = {
     ...spells.perks,
-    spread: ['扇形光阵', n => `光束 ${1 + n * 2} → ${3 + n * 2} 道，扩大覆盖`, 'wing', formation],
-    pierce: ['极光穿透', n => `命中 ${n + 1} → ${n + 2} 架，主光束更强`, 'missile', echo],
-    missile: ['寻星蜂群', n => `追踪星蜂 ${n} → ${n + 1} 只，连击追加`, 'pierce', echo],
-    wing: ['护航僚机', n => wingCount(n) === wingCount(n + 1)
-      ? `${wingCount(n)} 架僚机每 ${wingDelay(n + 1)} 秒支援一次`
-      : `僚机 ${wingCount(n)} → ${wingCount(n + 1)} 架，两侧支援`, 'spread', formation],
+    spread: ['扇形光阵', (n) => `光束 ${1 + n * 2} → ${3 + n * 2} 道，扩大覆盖`, 'wing', formation],
+    pierce: ['极光穿透', (n) => `命中 ${n + 1} → ${n + 2} 架，主光束更强`, 'missile', echo],
+    missile: ['寻星蜂群', (n) => `追踪星蜂 ${n} → ${n + 1} 只，连击追加`, 'pierce', echo],
+    wing: [
+      '护航僚机',
+      (n) =>
+        wingCount(n) === wingCount(n + 1)
+          ? `${wingCount(n)} 架僚机每 ${wingDelay(n + 1)} 秒支援一次`
+          : `僚机 ${wingCount(n)} → ${wingCount(n + 1)} 架，两侧支援`,
+      'spread',
+      formation,
+    ],
   };
   let kills = 0,
     nextWave = 0.18,
@@ -16561,7 +17804,10 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     nextShot = 0,
     nextMissile = 0,
     nextEnemyShot = 3.4,
-    nextBossEscort = 64;
+    nextBossEscort = 64,
+    nextSpecial = 5.65,
+    specialIndex = (level - 1) % 4,
+    lastGraze = -1;
   let lastSalvo = -2,
     nextWing = 0,
     nextDraft = 3.5,
@@ -16571,7 +17817,11 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     ended = false,
     choosing = false,
     closed = false;
-  let lastX = player.x, lastHud = -1, lastHp = maxHp, lastKills = -1, lastReward = -1;
+  let lastX = player.x,
+    lastHud = -1,
+    lastHp = maxHp,
+    lastKills = -1,
+    lastReward = -1;
   let previous = arena.now(),
     lastBlast = -10,
     uid = 0,
@@ -16584,11 +17834,15 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   const locked = () => inactive() || choosing || arena.paused() || document.hidden;
   const limit = (n, a, b) => Math.max(a, Math.min(b, n));
   function nearest(x, y) {
-    let pick = null, distance = Infinity;
+    let pick = null,
+      distance = Infinity;
     for (const e of v.foes) {
       if (e.hp <= 0 || e.y < 0 || e.shielded) continue;
       const d = (x - e.x) ** 2 + (y - e.y) ** 2;
-      if (d < distance) { pick = e; distance = d; }
+      if (d < distance) {
+        pick = e;
+        distance = d;
+      }
     }
     return pick;
   }
@@ -16628,7 +17882,11 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: 420 / rect.width, sy: 660 / rect.height };
-    try { pad.setPointerCapture(e.pointerId); } catch (_) { /* 失焦时指针可能已经抬起。 */ }
+    try {
+      pad.setPointerCapture(e.pointerId);
+    } catch (_) {
+      /* 失焦时指针可能已经抬起。 */
+    }
   };
   pad.onpointermove = (e) => {
     if (pointer?.id !== e.pointerId) return;
@@ -16640,7 +17898,7 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     motion();
   };
   pad.onpointerup = pad.onpointercancel = pad.onlostpointercapture = release;
-  const aliases = {KeyW:'ArrowUp', KeyS:'ArrowDown', KeyA:'ArrowLeft', KeyD:'ArrowRight'};
+  const aliases = { KeyW: 'ArrowUp', KeyS: 'ArrowDown', KeyA: 'ArrowLeft', KeyD: 'ArrowRight' };
   function keydown(e) {
     if (e.code === 'Space' && !e.repeat && !locked() && !e.target?.closest?.('button')) {
       e.preventDefault();
@@ -16668,7 +17926,10 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   window.addEventListener('keyup', keyup);
   window.addEventListener('blur', blur);
   document.addEventListener('visibilitychange', blur);
-  arena.onHold = blur;
+  arena.onHold = () => {
+    blur();
+    sound('stop');
+  };
 
   // 连击把潮汐蓄得更快。保留发动时机，既可脱险也可在旗舰露出核心时加速。
   function surge() {
@@ -16677,52 +17938,58 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     v.charge = 0;
     v.surges++;
     v.bullets.length = 0;
-    player.inv = Math.max(player.inv, .92);
+    player.inv = Math.max(player.inv, 0.92);
     nextShot = nextMissile = nextWing = v.t;
     lastHud = -1;
-    SFX.cue('full');
+    sound('surge', player.x);
   }
   hud.bindSurge?.(surge);
 
   function draft() {
-    const slots = Object.keys(mods).filter(k => mods[k]).length;
-    const choices = Object.keys(perks).filter(k => mods[k] < 4 && (slots < 6 || mods[k]));
+    const slots = Object.keys(mods).filter((k) => mods[k]).length;
+    const choices = Object.keys(perks).filter((k) => mods[k] < 4 && (slots < 6 || mods[k]));
     if (!choices.length) return;
     choosing = true;
     blur();
-    SFX.cue('draft');
+    sound('draft');
     for (let i = choices.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [choices[i], choices[j]] = [choices[j], choices[i]];
     }
     // 给玩家同时保留升阶和凑组合的机会。第一轮至少有一项基础改装。
     const offers = [];
-    const offer = condition => {
-      const k = choices.find(k => condition(k) && !offers.includes(k));
+    const offer = (condition) => {
+      const k = choices.find((k) => condition(k) && !offers.includes(k));
       if (k && offers.length < 3) offers.push(k);
     };
-    if (!slots) offer(k => !spells.perks[k]);
-    offer(k => mods[k]);
-    offer(k => !mods[k] && mods[perks[k][2]]);
-    offer(k => !mods[k] && spells.perks[k]);
+    if (!slots) offer((k) => !spells.perks[k]);
+    offer((k) => mods[k]);
+    offer((k) => !mods[k] && mods[perks[k][2]]);
+    offer((k) => !mods[k] && spells.perks[k]);
     for (const k of choices) if (offers.length < 3 && !offers.includes(k)) offers.push(k);
     const round = v.upgrades;
-    hud.draft(offers, mods, perks, (k) => {
-      if (inactive() || !choosing || round !== v.upgrades || !offers.includes(k)) return;
-      mods[k]++;
-      v.xp -= v.goal;
-      v.upgrades++;
-      v.goal = thresholds[v.upgrades] || 0;
-      v.powered = 0.8;
-      nextShot = nextWing = nextMissile = v.t;
-      lastHud = -1;
-      SFX.cue('upgrade');
-      nextDraft = v.t + 6;
-      choosing = false;
-      previous = arena.now();
-      player.inv = Math.max(player.inv, .64);
-      arena.frame(loop);
-    }, v.upgrades + 2);
+    hud.draft(
+      offers,
+      mods,
+      perks,
+      (k) => {
+        if (inactive() || !choosing || round !== v.upgrades || !offers.includes(k)) return;
+        mods[k]++;
+        v.xp -= v.goal;
+        v.upgrades++;
+        v.goal = thresholds[v.upgrades] || 0;
+        v.powered = 0.8;
+        nextShot = nextWing = nextMissile = v.t;
+        lastHud = -1;
+        sound('upgrade', player.x, k);
+        nextDraft = v.t + 6;
+        choosing = false;
+        previous = arena.now();
+        player.inv = Math.max(player.inv, 0.64);
+        arena.frame(loop);
+      },
+      v.upgrades + 2,
+    );
   }
 
   function foe(kind, x, y, hp, r, slot = 0, driftVx = 0) {
@@ -16764,8 +18031,8 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       shoot(x, y, (i - (mods.missile - 1) / 2) * 150, -250, 'missile', 1.85);
   }
 
-  function burst(x, y, r, chain, xp = 0) {
-    v.bursts.push({ x, y, r, age: 0, chain, xp });
+  function burst(x, y, r, chain, xp = 0, style = 'hit') {
+    v.bursts.push({ x, y, r, age: 0, chain, xp, style, seed: (uid + ticks) * 0.83 });
     if (!v.calm && r >= 38) v.shake = Math.max(v.shake, Math.min(4, r / 24));
   }
 
@@ -16775,25 +18042,30 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   function damage(e, n, source) {
     if (e.hp <= 0 || (e.shielded && sea.isMob(e))) return;
     if (e.kind === 'boss' && v.foes.some((f) => f.kind === 'turret' && f.hp > 0)) return;
-    if (e.kind==='boss' && e.age<1.7) return;
-    e.hp -= n * (v.buffs.power ? 1.42 : 1);
-    e.flash = 0.1;
+    if (e.kind === 'boss' && e.age < 1.7) return;
+    const scale = e.open > 0 ? 1.55 : e.casting && e.kind === 'boss' ? 0.76 : 1;
+    e.hp -= n * scale * (v.buffs.power ? 1.32 : 1);
+    if (e.hp > 0 && !e.flash && e.y > 0) {
+      v.sparks.push({ x: e.x, y: e.y + e.r * 0.52, age: 0, seed: ticks + e.id, open: e.open > 0 });
+      sound(e.open > 0 ? 'critical' : 'strike', e.x);
+    }
+    e.flash = 0.08;
     if (e.hp > 0) return;
     kills++;
     const xp = xpFor[e.kind];
-    loot.drop(e,xp);
+    loot.drop(e, xp);
     v.totalXP += xp;
     if (v.goal) v.xp += xp;
     v.combo = v.t - lastBlast < 1.1 ? v.combo + 1 : 1;
     v.bestCombo = Math.max(v.combo, v.bestCombo);
     if (v.surge <= 0) v.charge = Math.min(v.chargeGoal, v.charge + Math.min(xp, 4) + (v.combo >= 3 ? 1 : 0));
     lastBlast = v.t;
-    if (v.t - lastImpactSound > 0.12) {
-      window.SFX?.cue('impact',v.combo);
+    if (e.kind !== 'boss' && v.t - lastImpactSound > 0.105) {
+      sound(e.sprite || e.kind === 'elite' ? 'burst' : 'pop', e.x, v.combo);
       lastImpactSound = v.t;
     }
     const resonant = source === 'missile' && mods.pierce > 0 && sea.isMob(e);
-    burst(e.x, e.y, e.kind === 'boss' ? 98 : resonant ? 65 : e.r * 2, v.combo, xp);
+    burst(e.x, e.y, e.kind === 'boss' ? 98 : resonant ? 65 : e.r * 2, v.combo, xp, e.kind);
     if (resonant) v.bursts[v.bursts.length - 1].echo = true;
     if (e.kind === 'boss') {
       bossStarted = false;
@@ -16804,13 +18076,15 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       v.magic.clear();
       for (const other of v.foes) other.hp = 0;
       chains = [];
-      SFX.cue('full');
-      nextBossTime = v.t + Math.max(24, 45 - v.bossRound * 2.5);
+      tactics.clear();
+      sound('victory', e.x);
+      nextSpecial = v.t + 2.65;
+      nextBossTime = v.t + Math.max(20, 31 - v.bossRound * 1.8);
       nextWave = v.t + 1.1;
       nextEnemyShot = v.t + 2.8;
       v.bullets = [];
       player.inv = Math.max(player.inv, 1.8);
-      if (player.hp===1) player.hp++;
+      if (player.hp === 1) player.hp++;
       nextDraft = Math.max(nextDraft, v.t + 1.1);
       v.victoryUntil = v.t + 2.4;
       return;
@@ -16824,19 +18098,21 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
   }
 
   function hitPlayer() {
-    if (player.inv > 0 || player.hp <= 0) return;
+    if (player.inv > 0 || player.hp <= 0) return false;
     if (v.buffs.ward) {
       v.buffs.ward = 0;
       player.inv = 1.2;
-      burst(player.x, player.y, 29, 0);
-      return;
+      burst(player.x, player.y, 29, 0, 0, 'shield');
+      sound('ward', player.x);
+      return true;
     }
     player.hp--;
     player.inv = player.hp === 1 ? 1.8 : 1.45;
     v.hurt = 0.34;
     if (!v.calm) v.shake = 4;
-    window.SFX?.playError();
-    burst(player.x, player.y, 34, 0);
+    sound('hurt', player.x);
+    burst(player.x, player.y, 34, 0, 0, 'hurt');
+    return true;
   }
 
   // 奖励预览和返航结算使用同一份战果。
@@ -16858,19 +18134,23 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     const win = v.bossRound > 0;
     const survivedSec = Math.floor(v.t);
     const title = `飞行 ${survivedSec} 秒 · 击落 ${kills} · 首领 ${v.bossRound}`;
-    arena.finish(
-      win,
-      title,
-      calcLiveReward(),
-      'flight',
-      v.level,
-      survivedSec,
-      { kills, bossRound: v.bossRound, chests:v.chests, pickups:v.pickups, manualExit, flightLevel: v.upgrades + 1, surges: v.surges,
-        upgrades: v.upgrades, bestCombo: v.bestCombo, xp: v.totalXP },
-    );
+    arena.finish(win, title, calcLiveReward(), 'flight', v.level, survivedSec, {
+      kills,
+      grazes: v.grazes,
+      bossRound: v.bossRound,
+      chests: v.chests,
+      pickups: v.pickups,
+      manualExit,
+      flightLevel: v.upgrades + 1,
+      surges: v.surges,
+      upgrades: v.upgrades,
+      bestCombo: v.bestCombo,
+      xp: v.totalXP,
+    });
   }
 
   function update(dt) {
+    const wasCharged = v.charge >= v.chargeGoal;
     v.t = ++ticks / 60;
     player.inv = Math.max(0, player.inv - dt);
     v.shake = Math.max(0, v.shake - dt * 13);
@@ -16878,65 +18158,99 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     v.surge = Math.max(0, v.surge - dt);
     v.hurt = Math.max(0, v.hurt - dt);
     for (const b of v.bursts) b.age += dt;
-    v.bursts = v.bursts.filter((b) => b.age < 0.75);
+    v.bursts = v.bursts.filter((b) => b.age < (b.style === 'boss' ? 1.16 : 0.63));
+    for (const s of v.sparks) s.age += dt;
+    if (v.sparks.length) v.sparks = v.sparks.filter((s) => s.age < 0.19);
+    if (!v.calm) {
+      v.wake.push({ x: player.x, y: player.y });
+      if (v.wake.length > 14) v.wake.shift();
+    }
     moveKeys(318 * dt);
     const follow = 1 - Math.exp(-dt * 54);
     player.x += (target.x - player.x) * follow;
     player.y += (target.y - player.y) * follow;
 
-    const lean=limit((player.x-lastX)/Math.max(.01,dt)/360,-1,1);
-    player.bank=(player.bank||0)+(lean-(player.bank||0))*(1-Math.exp(-dt*12));
-    lastX=player.x;
+    const lean = limit((player.x - lastX) / Math.max(0.01, dt) / 360, -1, 1);
+    player.bank = (player.bank || 0) + (lean - (player.bank || 0)) * (1 - Math.exp(-dt * 12));
+    lastX = player.x;
     loot.step(dt);
-    const enemyDt=dt*(v.buffs.hour ? .54 : 1);
+    const enemyDt = dt * (v.buffs.hour ? 0.54 : 1);
 
     if (!bossStarted && v.t >= nextBossTime) {
       bossStarted = true;
-      SFX.cue('boss');
+      tactics.clear();
+      sound('boss', 195, v.leader.id);
       v.foes = [];
       v.bullets = [];
       v.shots = [];
+      v.sparks.length = 0;
       chains = [];
       v.magic.clear();
-      nextBossEscort = v.t + 3.65;
-      nextEnemyShot = v.t + 1.95;
-      const type=v.leader;
-      const hp=(178 + difficulty * 107 + v.bossRound * 91)*type.hp;
+      nextBossEscort = v.t + 3.86;
+      nextEnemyShot = v.t + 2.74;
+      const type = v.leader;
+      const hp = (164 + difficulty * 82 + v.bossRound * 87) * type.hp;
       const leader = foe('boss', 195, -70, hp, 39);
-      Object.assign(leader,{type, sprite:type.sprite, ratio:type.ratio, orbit:0, age:0, shielded:type.id==='manta'});
-      if (leader.shielded) for (const side of [-1, 1])
-        foe('turret', 195 + side * 56, -45, 16 + difficulty * 8 + v.bossRound * 6, 20, side);
+      Object.assign(leader, {
+        type,
+        sprite: type.sprite,
+        ratio: type.ratio,
+        orbit: 0,
+        age: 0,
+        shielded: type.id === 'manta',
+      });
+      if (leader.shielded)
+        for (const side of [-1, 1])
+          foe('turret', 195 + side * 56, -45, 16 + difficulty * 8 + v.bossRound * 6, 20, side);
     }
 
-    if (bossStarted && v.t >= nextBossEscort) {
-      nextBossEscort = v.t + Math.max(2.85, 4.75 - v.bossRound * 0.6 - difficulty);
-      const fromLeft = Math.random() < 0.5;
-      const escort=sea.mobKinds[(v.level+wave++)%sea.mobKinds.length];
-      sea.school(foe,escort,fromLeft?34:356,-18,2.2+difficulty,fromLeft?1:-1);
+    if (
+      (bossStarted && v.t >= nextBossEscort) ||
+      (!bossStarted && v.t >= nextSpecial && nextBossTime - v.t > 2.2)
+    ) {
+      const index = specialIndex++;
+      const kind = sea.mobKinds[index % 4];
+      const side = index % 2 === 0 ? 1 : -1;
+      const x = kind === 'skate' ? (index % 8 > 3 ? 370 : 20) : limit(player.x + side * 116, 39, 351);
+      const h = 4.8 + 2.3 * difficulty + 0.67 * survivalTier();
+      sea.school(foe, kind, x, kind === 'skate' ? 47 : -22, h);
+      if (bossStarted) nextBossEscort = v.t + Math.max(4.6, 6.92 - difficulty - v.bossRound * 0.33);
+      else nextSpecial = v.t + Math.max(1.85, 3.85 - difficulty * 0.52 - survivalTier() * 0.15 - v.t * 0.008);
     }
 
     if (!bossStarted && v.t >= nextWave) {
       wave++;
       const heat = Math.min(2.2, v.t / bossTime);
-      nextWave = v.t + Math.max(0.85, 1.60 - heat * 0.56 - difficulty * 0.13);
+      nextWave = v.t + Math.max(0.85, 1.6 - heat * 0.56 - difficulty * 0.13);
       const x = wave === 1 ? 195 : wave === 2 ? 160 + Math.random() * 70 : 70 + Math.random() * 250;
       const lanes =
         wave % 4 === 2
-          ? [[0, 0], [0, -36], [0, -72], [0, -108]]
+          ? [
+              [0, 0],
+              [0, -36],
+              [0, -72],
+              [0, -108],
+            ]
           : wave % 4 === 3
-            ? [[-72, 0], [0, -18], [72, 0]]
-            : [[0, 0], [-42, -20], [42, -20]];
+            ? [
+                [-72, 0],
+                [0, -18],
+                [72, 0],
+              ]
+            : [
+                [0, 0],
+                [-42, -20],
+                [42, -20],
+              ];
       const scoutHp = v.t < 7 ? 1 : 1.82 + 0.98 * difficulty + 0.68 * survivalTier();
       for (const [dx, dy] of lanes) {
         const armored = v.t > 9 && dx === 0 && dy === 0 && wave % 3 === 0;
         const hp = armored ? 5 + heat * 2.2 + difficulty * 2 : scoutHp;
-        const special = v.t > 7 && dx === 0 && !armored && (dy===0 || dy===-18);
-        const kind=armored?'elite':special?sea.mobKinds[(wave+v.level)%4]:'scout';
-        sea.school(foe,kind,limit(x+dx,28,362),-24+dy,hp);
+        sea.school(foe, armored ? 'elite' : 'scout', limit(x + dx, 28, 362), -24 + dy, hp);
       }
-      if (v.t > 19 && wave % 2 === 1) {
-        const leftSide = wave % 4 === 1;
-        sea.school(foe, wave%3 ? 'scout' : 'imp', leftSide?26:364, -16, scoutHp+1.2,leftSide?1:-1);
+      if (v.t > 16 && wave % 3 === 1) {
+        const left = wave % 2;
+        sea.school(foe, 'scout', left ? 26 : 364, -16, scoutHp + 1, left ? 1 : -1);
       }
     }
 
@@ -16945,56 +18259,85 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
 
     for (const e of v.foes) {
       e.flash = Math.max(0, e.flash - dt);
+      const prevX = e.x;
+      if (e.kind === 'boss' && !e.rage && e.hp <= e.maxHp * 0.5) {
+        e.flare = v.t;
+        sound('rage', e.x, e.type.id);
+      }
       if (e.kind === 'boss') {
-        sea.moveBoss(e,enemyDt,turretsAlive,difficulty);
+        sea.moveBoss(e, enemyDt, turretsAlive, difficulty);
       } else if (e.kind === 'turret' && core) {
         e.x = core.x + 56 * e.slot;
         e.y = core.y + 16;
       } else {
-        const fallSpeed = 82 + Math.min(87, v.t * 0.88) + difficulty * 18 + survivalTier() * 6 - (e.kind === 'elite' ? 18 : 0);
-        sea.swim(e,enemyDt*(e.chill>0?.48:1),fallSpeed,player);
+        const fallSpeed =
+          82 +
+          Math.min(87, v.t * 0.88) +
+          difficulty * 18 +
+          survivalTier() * 6 -
+          (e.kind === 'elite' ? 18 : 0);
+        if (!e.casting || !['imp', 'skate'].includes(e.kind))
+          sea.swim(e, enemyDt * (e.chill > 0 ? 0.48 : 1), fallSpeed, player);
       }
-      if (e.chill>0) e.chill=Math.max(0,e.chill-dt);
-      if (e.hp > 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 8)
+      if (e.chill > 0) e.chill = Math.max(0, e.chill - dt);
+      e.bank = (e.bank || 0) * 0.85 + 0.15 * limit((e.x - prevX) / (dt * 230), -1, 1);
+      tactics.move(e, enemyDt, difficulty);
+      if (
+        e.hp > 0 &&
+        !(e.casting && (['imp', 'skate'].includes(e.kind) || e.skill === 'ray')) &&
+        Math.hypot(e.x - player.x, e.y - player.y) < e.r + 7
+      )
         hitPlayer();
     }
+    tactics.step(enemyDt);
     if (player.hp <= 0) return finish();
 
     if (v.t >= nextEnemyShot) {
       const heat = Math.min(2.3, v.t / bossTime);
-      const cadence=bossStarted
-        ? Math.max(.48, (core.rage ? .71 : .84) - difficulty*.16 - survivalTier()*.05)
-        : Math.max(.5, 1.36 - heat*.67 - difficulty*.35 - survivalTier()*.04);
-      nextEnemyShot=v.t+cadence*(v.buffs.hour?1.38:1);
-      if (core && core.y>26 && !core.warning) sea.warn(core,v,.44);
-      const shooters=v.foes.filter(e=>e!==core && !e.shielded && !e.warning && e.y>22 && e.y<427 && e.hp>0);
+      const cadence = bossStarted
+        ? Math.max(0.48, (core.rage ? 0.71 : 0.84) - difficulty * 0.16 - survivalTier() * 0.05)
+        : Math.max(0.48, 1.45 - heat * 0.59 - difficulty * 0.23 - survivalTier() * 0.04);
+      nextEnemyShot = v.t + cadence * (v.buffs.hour ? 1.38 : 1);
+      if (core && core.y > 26 && !core.warning && !core.casting && !core.open) sea.warn(core, v, 0.44);
+      const shooters = v.foes.filter(
+        (e) => e !== core && !e.sprite && !e.shielded && !e.warning && e.y > 22 && e.y < 427 && e.hp > 0,
+      );
       if (shooters.length) {
-        const count=bossStarted ? ((turretsAlive && (core.pattern||0)%2) || core.rage ? 1:0) : (v.t>30-13*difficulty?2:1);
-        for (let i=0;i<count && shooters.length;i++) {
-          const special=shooters.filter(e=>e.kind!=='scout');
-          const pool=special.length?special:shooters;
-          const gun=pool[Math.floor(Math.random()*pool.length)];
-          sea.warn(gun,v,.43);
-          shooters.splice(shooters.indexOf(gun),1);
+        const count = bossStarted
+          ? (turretsAlive && (core.pattern || 0) % 2) || core.rage
+            ? 1
+            : 0
+          : v.t > 36 - 8 * difficulty
+            ? 2
+            : 1;
+        for (let i = 0; i < count && shooters.length; i++) {
+          const special = shooters.filter((e) => e.kind !== 'scout');
+          const pool = special.length ? special : shooters;
+          const gun = pool[Math.floor(Math.random() * pool.length)];
+          sea.warn(gun, v, 0.43);
+          shooters.splice(shooters.indexOf(gun), 1);
         }
       }
     }
 
     for (const e of v.foes) {
-      if (!e.warning || e.hp<=0) continue;
-      if (v.t+1e-9 >= e.warning.at) {
-        v.bullets.push(...e.warning.marks);
+      if (!e.warning || e.hp <= 0) continue;
+      if (v.t + 1e-9 >= e.warning.at) {
+        if (!(e.kind === 'boss' && e.casting)) v.bullets.push(...e.warning.marks);
         delete e.warning;
       } else if (sea.isMob(e)) {
         // 小怪移动时提示跟着走，方向保持不变。
         for (const mark of e.warning.marks) {
-          mark.x=e.x; mark.y=e.y+7;
+          mark.x = e.x;
+          mark.y = e.y + 7;
         }
       }
     }
 
     if (v.t >= nextShot) {
       nextShot = v.t + (v.surge > 0 ? 0.115 : 0.19);
+      v.lastFire = v.t;
+      sound('pulse', player.x, v.surge > 0);
       for (let i = -mods.spread; i <= mods.spread; i++) {
         const a = i * 0.14;
         shoot(
@@ -17012,13 +18355,20 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       nextWing = v.t + wingDelay(mods.wing);
       for (let i = 0; i < wingCount(mods.wing); i++) {
         const side = i % 2 ? 1 : -1;
-        shoot(player.x + side * (i < 2 ? 28 : 49), player.y + (i < 2 ? 6 : 23),
-          -side * (i < 2 ? 43 : 83), -430, 'wing', 1.1);
+        shoot(
+          player.x + side * (i < 2 ? 28 : 49),
+          player.y + (i < 2 ? 6 : 23),
+          -side * (i < 2 ? 43 : 83),
+          -430,
+          'wing',
+          1.1,
+        );
       }
       if (mods.spread && v.combo >= 3 && v.t >= nextFormation) {
         nextFormation = v.t + 1.1;
-        for (const side of [-1, 1]) for (const slope of [0.18, 0.32])
-          shoot(player.x + 28 * side, player.y, side * 430 * slope, -430, 'wing', 1.25);
+        for (const side of [-1, 1])
+          for (const slope of [0.18, 0.32])
+            shoot(player.x + 28 * side, player.y, side * 430 * slope, -430, 'wing', 1.25);
       }
     }
     if (mods.missile && v.t >= nextMissile) {
@@ -17041,7 +18391,13 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       for (const e of v.foes) {
-        if (e.hp <= 0 || (e.shielded && sea.isMob(e)) || e.y < 15 || b.hit.has(e.id) || (e.x - b.x) ** 2 + (e.y - b.y) ** 2 > (e.r + 4) ** 2)
+        if (
+          e.hp <= 0 ||
+          (e.shielded && sea.isMob(e)) ||
+          e.y < 15 ||
+          b.hit.has(e.id) ||
+          (e.x - b.x) ** 2 + (e.y - b.y) ** 2 > (e.r + 4) ** 2
+        )
           continue;
         b.hit.add(e.id);
         damage(e, b.damage, b.kind);
@@ -17060,47 +18416,89 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     v.magic.step(dt);
     for (const b of v.bullets) {
       if (b.spent) continue;
-      sea.drift(b,enemyDt);
-      if (Math.hypot(b.x - player.x, b.y - player.y) < 10.5) {
+      sea.drift(b, enemyDt);
+      const d = Math.hypot(b.x - player.x, b.y - player.y);
+      if (d < 10.5) {
         b.spent = true;
         hitPlayer();
+      } else if (
+        d < 24 &&
+        !b.grazed &&
+        !player.inv &&
+        !v.surge &&
+        (b.x - player.x) * b.vx + (b.y - player.y) * b.vy > 0
+      ) {
+        b.grazed = true;
+        if (v.t - lastGraze > 0.25) {
+          lastGraze = v.t;
+          v.grazes++;
+          v.graze = { x: b.x, y: b.y, at: v.t };
+          v.charge = Math.min(v.chargeGoal, v.charge + 2);
+          sound('graze', b.x);
+        }
       }
     }
 
-    v.foes = v.foes.filter((e) => e.hp > 0 && e.y < 655);
+    v.foes = v.foes.filter((e) => e.hp > 0 && !e.escaped && e.y < 655);
     v.shots = v.shots.filter(
       (b) => b.passes > 0 && b.life > 0 && b.y > -45 && b.y < 650 && b.x > -35 && b.x < 425,
     );
-    v.bullets = v.bullets.filter(
-      (b) => !b.spent && b.y < 650 && b.y > -20 && b.x > -10 && b.x < 400,
-    );
+    v.bullets = v.bullets.filter((b) => !b.spent && b.y < 650 && b.y > -20 && b.x > -10 && b.x < 400);
 
     if (player.hp <= 0) return finish();
+    if (!wasCharged && v.charge >= v.chargeGoal) sound('ready');
     if (v.t - lastBlast > 1.1) v.combo = 0;
     if (v.t - lastMove.at >= (v.hasMoved ? 10 : 3)) {
       v.idle = true;
+      sound('stop');
       lastHud = -1;
     } else if (v.goal && v.xp >= v.goal && v.t >= nextDraft) draft();
   }
 
   function instruments() {
     const rewardNow = v.hasMoved ? calcLiveReward() : 0;
-    if (v.t - lastHud < 0.085 && lastHp === player.hp && lastKills === kills &&
-        lastReward === rewardNow && Math.floor(v.t) === Math.floor(lastHud) && !choosing) return;
+    if (
+      v.t - lastHud < 0.085 &&
+      lastHp === player.hp &&
+      lastKills === kills &&
+      lastReward === rewardNow &&
+      Math.floor(v.t) === Math.floor(lastHud) &&
+      !choosing
+    )
+      return;
     lastHud = v.t;
     lastHp = player.hp;
     lastKills = kills;
     lastReward = rewardNow;
-    const wings = v.foes.filter(e => e.kind === 'turret').length;
-    const boss=v.foes.find(e=>e.kind==='boss');
-    const move=boss?.warning?.echo?v.leader.echoMove:v.leader.move;
+    const wings = v.foes.filter((e) => e.kind === 'turret').length;
+    const boss = v.foes.find((e) => e.kind === 'boss');
+    const move = boss?.warning?.echo ? v.leader.echoMove : v.leader.move;
     const phase = bossStarted
-      ? (wings ? '护翼 ×' + wings : boss?.rage ? '狂暴 · '+move : v.leader.name+' · '+move)
-      : v.victoryUntil > v.t ? v.lastBoss+' · 击破'
-      : v.leader.name+' · '+Math.ceil(nextBossTime-v.t)+' 秒';
-    v.coins=v.hasMoved ? GAME.flightCoins({kills,bossRound:v.bossRound,chests:v.chests},Math.floor(v.t)) : 0;
-    hud.update(player.hp, kills, phase, v.goal ? Math.min(1, v.xp / v.goal) : 1,
-      GAME.arcadePayout('flight', rewardNow), Math.floor(v.t), bossStarted, v);
+      ? v.move
+        ? v.leader.name + ' · ' + v.move
+        : wings
+          ? '护翼 ×' + wings
+          : boss?.open
+            ? '破绽 · 伤害提升'
+            : boss?.rage
+              ? '狂暴 · ' + move
+              : v.leader.name + ' · ' + move
+      : v.victoryUntil > v.t
+        ? v.lastBoss + ' · 击破'
+        : v.leader.name + ' · ' + Math.ceil(nextBossTime - v.t) + ' 秒';
+    v.coins = v.hasMoved
+      ? GAME.flightCoins({ kills, bossRound: v.bossRound, chests: v.chests }, Math.floor(v.t))
+      : 0;
+    hud.update(
+      player.hp,
+      kills,
+      phase,
+      v.goal ? Math.min(1, v.xp / v.goal) : 1,
+      GAME.arcadePayout('flight', rewardNow),
+      Math.floor(v.t),
+      bossStarted,
+      v,
+    );
   }
 
   // 绘制与模拟分开。低刷新率设备也使用同样的 60 Hz 碰撞步长。
@@ -17135,10 +18533,16 @@ window.startFlight = function startFlight(arena, level, reward, drawSprite) {
     if (closed) return;
     closed = true;
     arena.onHold = null;
+    sound('stop');
     release();
     keys.clear();
     if (cashBtn) cashBtn.onclick = null;
-    pad.onpointerdown = pad.onpointermove = pad.onpointerup = pad.onpointercancel = pad.onlostpointercapture = null;
+    pad.onpointerdown =
+      pad.onpointermove =
+      pad.onpointerup =
+      pad.onpointercancel =
+      pad.onlostpointercapture =
+        null;
     window.removeEventListener('keydown', keydown);
     window.removeEventListener('keyup', keyup);
     window.removeEventListener('blur', blur);
@@ -17472,6 +18876,7 @@ window.MINIGAMES = (() => {
           if (typeof granted === 'number') finalEarned = granted;
         }
         stopActive();
+        if(key==='flight')play('flight',win||stats.manualExit?'land':'end');
         if (finalEarned > 0) setCooldown(key);
         const [bg, icon, heading] = {
           flight: ['landing', 0, win ? '凯旋' : stats.manualExit ? '返航' : '飞行结束'],
@@ -17575,7 +18980,7 @@ window.MINIGAMES = (() => {
       scene: 'falcon_sea',
       art: 'falcon_hero',
       unit: '秒',
-      guide: '拖动躲红点，接住发光道具。六个技能位，同组搭配能出合招。潮汐清屏并加速 3 秒。',
+      guide: '躲开红点和预警区。擦过红点能蓄潮，首领露出绿光时反击。潮汐清掉红点，加速 3 秒。',
       goal: (level) => '击退' + window.FLIGHT_SEA.bossAt(level).name,
       duration: () => '生存',
       begin: '起飞',
@@ -28856,7 +30261,7 @@ function albumPage() {
       const advance=gameKey==='flight' ? Math.max(1,stats.bossRound||0) : 1;
       state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + advance;
     }
-    if(reward>0)SFX.playWinStage();
+    if(reward>0 && gameKey!=='flight')SFX.playWinStage();
     pulsePill('pill-stamina');
     saveState();
     renderAll();return reward;

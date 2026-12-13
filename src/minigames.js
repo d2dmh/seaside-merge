@@ -321,6 +321,7 @@ window.MINIGAMES = (() => {
           if (typeof granted === 'number') finalEarned = granted;
         }
         stopActive();
+        if(key==='flight')play('flight',win||stats.manualExit?'land':'end');
         if (finalEarned > 0) setCooldown(key);
         const [bg, icon, heading] = {
           flight: ['landing', 0, win ? '凯旋' : stats.manualExit ? '返航' : '飞行结束'],
@@ -424,7 +425,7 @@ window.MINIGAMES = (() => {
       scene: 'falcon_sea',
       art: 'falcon_hero',
       unit: '秒',
-      guide: '拖动躲红点，接住发光道具。六个技能位，同组搭配能出合招。潮汐清屏并加速 3 秒。',
+      guide: '躲开红点和预警区。擦过红点能蓄潮，首领露出绿光时反击。潮汐清掉红点，加速 3 秒。',
       goal: (level) => '击退' + window.FLIGHT_SEA.bossAt(level).name,
       duration: () => '生存',
       begin: '起飞',

@@ -2,11 +2,11 @@
 window.FLIGHT_SEA = (() => {
   const bosses = [
     ['crab', '赤潮巨蟹', 0.875, 1, '双钳夹击'],
-    ['ray', '逐浪飞鳐', 0.777, 0.91, '掠海飞浪'],
+    ['ray', '逐浪飞鳐', 0.777, 1.05, '掠海飞浪'],
     ['jelly', '霓光水母', 0.946, 1.06, '旋转星环'],
     ['kraken', '深渊巨章', 0.882, 0.96, '深海裂隙'],
     ['manta', '铁翼旗舰', 0.495, 0.75, '铁翼星环'],
-    ['sun', '日冕金乌', 0.917, 1.05, '日轮绽放'],
+    ['sun', '日冕金乌', 0.917, .97, '日轮绽放'],
     ['dragon', '苍澜海龙', 0.866, 1.1, '双龙摆尾'],
   ];
   const mobs = {
@@ -75,14 +75,6 @@ window.FLIGHT_SEA = (() => {
       phase = a * 4;
       e.home += clamp((p.x - e.home) * 0.78, -69, 69) * dt;
     }
-    if (e.kind === 'imp') {
-      if (e.y >= 90 && e.dive == null) e.dive = clamp((p.x - e.x) / Math.max(150, p.y - e.y), -0.63, 0.63);
-      if (e.dive != null) {
-        wobble = 0;
-        stride = 1.38;
-        e.home += speed * stride * e.dive * dt;
-      }
-    }
     e.y += dt * speed * stride;
     if (e.sprite) e.shielded = e.y < 52;
     if (e.driftVx) {
@@ -97,6 +89,7 @@ window.FLIGHT_SEA = (() => {
     e.rage = e.hp <= e.maxHp * 0.5;
     const entered = e.age > 1.85;
     e.age += dt;
+    if(e.casting || e.open>0)return;
     const rate = 1 + difficulty * 0.17 + (e.rage ? 0.19 : 0);
     const t = (e.orbit += dt * rate);
     const id = e.type.id;
@@ -199,18 +192,6 @@ window.FLIGHT_SEA = (() => {
       case 'elite':
         fan(3, 0.24, 205);
         break;
-      case 'puffer':
-        fan(7, (Math.PI * 2) / 7, 157);
-        break;
-      case 'wisp':
-        fan(2, 0.55, 183, aim - 0.34, 0, 0.32);
-        break;
-      case 'skate':
-        fan(2, 0.4, 213);
-        break;
-      case 'imp':
-        dot(aim, 241);
-        break;
       default:
         dot(aim, 195 + Math.min(35, v.t * 0.5));
     }
@@ -256,7 +237,7 @@ window.FLIGHT_SEA = (() => {
         kind = 'ward';
       } else buffs[kind] = { power: 5, hour: 4, magnet: 12 }[kind];
       v.picked = { kind, until: v.t + 0.82, x: p.x, y: p.y };
-      window.SFX?.cue('upgrade');
+      v.sound?.('pickup',p.x,kind);
     }
     function step(dt) {
       for (const k of ['hour', 'power', 'magnet']) v.buffs[k] = Math.max(0, v.buffs[k] - dt);

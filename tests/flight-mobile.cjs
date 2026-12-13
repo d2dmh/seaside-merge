@@ -27,7 +27,7 @@ async function check(b, width, height, file, level) {
   try {
     page.setDefaultNavigationTimeout(60000);
     if (process.env.LIVE_FLIGHT_URL) {
-      await page.route('**/*',r=>r.request().resourceType()==='image'?r.abort():r.continue());
+      await page.route('**/*', (r) => (r.request().resourceType() === 'image' ? r.abort() : r.continue()));
     }
     await page.goto(process.env.LIVE_FLIGHT_URL || pathToFileURL(resolve(file)).href);
     const base = await read();
@@ -36,6 +36,7 @@ async function check(b, width, height, file, level) {
     base.miniLevels.flight = level;
     await page.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [key, base]);
     await page.reload();
+    await page.addScriptTag({ content: 'window.steer=' + require('./flight-pilot.cjs').toString() });
     await page.evaluate(() => {
       const draw = window.drawFlight,
         start = window.startFlight;
@@ -62,7 +63,7 @@ async function check(b, width, height, file, level) {
         const query = (sel) => document.querySelector(sel);
         const pointer = (name, x) =>
           sim.pad.dispatchEvent(
-            new PointerEvent(name, { pointerId: 7, isPrimary: true, clientX: x, clientY: 510 }),
+            new PointerEvent(name, { pointerId: 7, isPrimary: true, clientX: x, clientY: sim.y }),
           );
         for (let i = 0; i < 2400 && sim.view.t < to && !query('.postcard'); i++) {
           const draft = [...document.querySelectorAll('[data-perk]')];
@@ -93,7 +94,11 @@ async function check(b, width, height, file, level) {
             sim.press = false;
           }
           sim.t += 100;
-          sim.x = 195 + 118 * Math.sin(sim.t * 0.00185);
+          const [x, y] = steer(sim.view, FLIGHT_TACTICS);
+          const rect = document.querySelector('#arcade-canvas').getBoundingClientRect();
+          const step = (delta) => Math.max(-36, Math.min(36, delta));
+          sim.x += (step(x - sim.view.player.x) * rect.width) / 420;
+          sim.y += (step(y - sim.view.player.y) * rect.height) / 660;
           pointer('pointermove', sim.x);
           const surge = query('#flight-surge');
           if (!surge.disabled) surge.click();
@@ -140,11 +145,13 @@ async function check(b, width, height, file, level) {
     const mid = await fly(19);
     assert(mid.mods.length >= 2);
     await inspect('mob');
-    let run = await fly(38.3);
+    let run = await fly(32.56);
+    if (run.hp > 0) await inspect('tell');
+    if (run.hp > 0) run = await fly(33.43);
     if (run.hp > 0) {
       assert(await page.evaluate(() => !!sim.view.foes.find((e) => e.kind === 'boss')));
       await inspect('boss');
-      run = await fly(43);
+      run = await fly(36.1);
       if (run.hp > 0) await inspect('battle');
     }
     if (level === 1) run = await fly(74);
@@ -179,7 +186,7 @@ async function check(b, width, height, file, level) {
   const b = await chromium.launch({ channel: 'chrome' });
   try {
     await check(b, 390, 844, 'wechat.html', 1);
-    if(process.env.LIVE_FLIGHT_URL)return;
+    if (process.env.LIVE_FLIGHT_URL) return;
     await check(b, 320, 568, 'index.html', 4);
     await check(b, 844, 390, '海滨假日集市.html', 7);
   } finally {

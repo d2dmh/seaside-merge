@@ -766,7 +766,7 @@ window.GAME = (function () {
       const advance=gameKey==='flight' ? Math.max(1,stats.bossRound||0) : 1;
       state.miniLevels[gameKey] = (state.miniLevels[gameKey] || 1) + advance;
     }
-    if(reward>0)SFX.playWinStage();
+    if(reward>0 && gameKey!=='flight')SFX.playWinStage();
     pulsePill('pill-stamina');
     saveState();
     renderAll();return reward;
