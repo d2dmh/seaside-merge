@@ -54,7 +54,7 @@ assert.equal(run.chests, 2);
 const s = g.begin(943);
 const score = d.flightReward(45, 32, 1);
 assert.equal(score, 74);
-assert.equal(g.arcadePayout('flight', score), 56);
+assert.equal(g.arcadePayout('flight', score), 34);
 assert.equal(g.flightCoins({ kills: 32, bossRound: 1 }), 29);
 assert.equal(g.flightCoins({ kills: 32, bossRound: 1, chests: 1 }, 45), 38);
 assert.equal(g.flightCoins({}), 0);

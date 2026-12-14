@@ -13,15 +13,15 @@ window.GAME_DATA = {
   },
   arcadeScale(key, lv) {
     // Short games pay less per run. Marginal gains stay positive beyond the goal.
-    const durationWeight = {bubble:0.86, pets:1.55, flight:.76, water:0.56, memory:1.65, catch:1.65};
+    const durationWeight = { bubble: .55, pets: .88, flight: .46, water: .36, memory: .95, catch: .95 };
     return (durationWeight[key] || 1) * (1 + Math.min(9, Math.max(0, lv - 2) * 0.6));
   },
   arcadeMerit(key, base, stage = 1) {
     if (!Number.isFinite(base) || base <= 0) return 0;
-    // 飞过第一轮后，额外体力平缓增长，击破首领和宝箱的金币另算。
-    const slope = { pets: .5, bubble: .78, memory: .85, catch: .85 }[key];
-    const earned = key==='flight' && base>75 ? 75*(1+Math.log(base/75))
-      : slope && base > 55 ? 55 * (1 + slope * Math.log(base / 55)) : base;
+    // 过关前按完成比例结算。连锁和长局继续得体力，但越往后增长越慢。
+    const slope = { bubble: .52, pets: .28, flight: .65, memory: .62, catch: .62 }[key];
+    const target = key === 'flight' ? 75 : 55;
+    const earned = slope && base > target ? target * (1 + slope * Math.log(base / target)) : base;
     const mastery = Math.min(10, Math.max(0, stage - 1)) * .02;
     return earned * (1 + mastery);
   },

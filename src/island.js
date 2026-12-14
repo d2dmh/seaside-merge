@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id),
   D = GAME_DATA,
-  backup = SAVE_KEY + '.previous';
+  backup = SAVE_KEY + '.previous',
+  resetBackup = SAVE_KEY + '.beforeReset';
 let blocked = false,
   current = '',
   lastSave = '',
@@ -374,8 +375,8 @@ function migrateMarket(s) {
   s.marketVersion=1;
   if (refund || moved) s.marketReceipt={refund,moved};
 }
-function loadState() {
-  state = Object.assign(createInitialState(), {
+function initialProgress() {
+  return Object.assign(createInitialState(), {
     schema: 5,
     vipToday: 0,
     invites: 0,
@@ -409,6 +410,9 @@ function loadState() {
     freeze: 0,
     volume: [65, 78, 25],
   });
+}
+function loadState() {
+  state = initialProgress();
   try {
     let raw = localStorage.getItem(SAVE_KEY);
     if (!raw) state.awaitOpening=true;
@@ -439,7 +443,11 @@ function loadState() {
     blocked = true;
     setTimeout(() => showToast('读取异常，已暂停写入。请到「我的 · 存档」恢复备份。'), 600);
   }
-  setUpHarbor(state,!!lastSave);
+  prepareProgress(!!lastSave);
+  saveState();
+}
+function prepareProgress(existing) {
+  setUpHarbor(state, existing);
   migrateMarket(state);
   SHIFT.setup(state);
   state.orders.forEach((o) => {
@@ -453,7 +461,6 @@ function loadState() {
   }
   milestones();
   syncAlbum(state);
-  saveState();
 }
 function saveState() {
   if (blocked) return;
@@ -471,17 +478,78 @@ function saveState() {
     showToast('保存暂停，请先导出进度 · ' + e.message);
   }
 }
-function restore(raw) {
+function restartProgress() {
+  const previous = state;
+  try {
+    // Starting orders read global patience bonuses. Build them with no old shop attached.
+    state = null;
+    state = initialProgress();
+    state.awaitOpening = true;
+    for (const key of ['volume', 'musicOn', 'soundOff', 'showFPS', 'eco', 'noHaptics']) {
+      if (previous[key] !== undefined) state[key] = previous[key];
+    }
+    prepareProgress(false);
+    return JSON.stringify(validate(state));
+  } finally {
+    state = previous;
+  }
+}
+function storeOrRemove(key, value) {
+  if (value === null) localStorage.removeItem(key);
+  else localStorage.setItem(key, value);
+}
+function replaceProgress(raw, backupKey, rest) {
+  const resetting = backupKey === resetBackup;
+  const timersKey = MINIGAMES.cooldownKey;
+  const currentSave = localStorage.getItem(SAVE_KEY);
+  if ((lastSave && lastSave !== currentSave) || (resetting && (blocked || !lastSave))) {
+    showToast('存档已变化或写入暂停，请重新打开游戏');
+    return;
+  }
+  const priorBackup = localStorage.getItem(backupKey);
+  const timers = localStorage.getItem(timersKey);
+  // Keep one independent reset backup. Commit the active slot last so a
+  // failed write never replaces the player's game with an incomplete save.
+  const copy = resetting ? JSON.stringify({ raw: currentSave, rest: timers }) : currentSave || '';
+  localStorage.setItem(backupKey, copy);
+  try {
+    if (rest !== undefined) storeOrRemove(timersKey, rest);
+    localStorage.setItem(SAVE_KEY, raw);
+  } catch (error) {
+    storeOrRemove(backupKey, priorBackup);
+    if (rest !== undefined) storeOrRemove(timersKey, timers);
+    throw error;
+  }
+  blocked = true; // Ignore the old page's autosave and pagehide callbacks.
+  location.reload();
+}
+function resetProgress() {
+  if (current !== '设置' || sheet !== '重置') return;
+  try {
+    replaceProgress(restartProgress(), resetBackup, null);
+  } catch {
+    showToast('无法保存，进度未重置');
+  }
+}
+function restore(raw, rest) {
   try {
     const s = validate(JSON.parse(raw));
     if (!confirm('恢复到 Lv.' + s.playerLv + '，金币 ' + s.coins + ' 的进度？当前进度会另存备份。')) return;
-    localStorage.setItem(SAVE_KEY + '.restore', localStorage.getItem(SAVE_KEY) || '');
-    localStorage.setItem(SAVE_KEY, raw);
-    blocked = true;
-    location.reload();
+    replaceProgress(raw, SAVE_KEY + '.restore', rest);
   } catch {
-    showToast('存档不完整，原进度未改动');
+    showToast('恢复失败，原进度未改动');
   }
+}
+function restoreResetButton() {
+  try {
+    if (!localStorage.getItem(resetBackup)) return '';
+  } catch { return ''; }
+  return button('恢复重置前进度', () => {
+    try {
+      const snapshot = JSON.parse(localStorage.getItem(resetBackup));
+      restore(snapshot.raw, snapshot.rest);
+    } catch { showToast('无法读取重置前的备份'); }
+  });
 }
 function milestones() {
   let n = 0;
@@ -1688,6 +1756,7 @@ function content() {
       }) +
       button('导入存档', () => $('import-save').click()) +
       '<input hidden type=file id=import-save accept=".json">' +
+      restoreResetButton() +
       [
         [backup, '上一份'],
         [SAVE_KEY + '.preMarket', '合并前进度'],
@@ -1700,6 +1769,18 @@ function content() {
       '</section>'
     );
   if (current === '设置') {
+    if (sheet === '重置') {
+      return (
+        '<section class="reset-check" role="group" aria-labelledby="reset-heading">' +
+        pic('ui_book') +
+        '<h3 id="reset-heading">从第 1 天重新开始？</h3>' +
+        '<strong>第 ' + s.day + ' 天　·　小店 Lv.' + s.playerLv + '　·　已交 ' + s.ordersDone + ' 单</strong>' +
+        '<p>小店、家园和小游戏都会重置。</p>' +
+        '<p>保留设置，可从「导入与备份」恢复。</p>' +
+        '<div>' + button('确认重置', resetProgress) + button('取消', () => page('设置')) +
+        '</div></section>'
+      );
+    }
     const toggle = (title, on, fn) =>
       '<div class="option"><strong>' + title + '</strong>' + button(on ? '已开启' : '已关闭', fn) + '</div>';
     const range = (i, title) =>
@@ -1728,8 +1809,9 @@ function content() {
         document.body.classList.toggle('eco', s.eco);
       }) +
       toggle('触感反馈', !s.noHaptics, () => (s.noHaptics = !s.noHaptics)) +
-      '<div class="option"><strong>本地存档</strong>' +
+      '<h3>本地存档</h3><div class="save-actions">' +
       button('导入与备份', () => page('存档')) +
+      button('重置进度', () => page('设置', null, '重置')) +
       '</div></div>'
     );
   }
@@ -1781,7 +1863,8 @@ function refreshPage() {
     if (sheet) $('pocket-back').onclick = () => { sheet = ''; refreshPage(); };
   }
   if (current === '评分') $('shop-modal-title').textContent = '店铺评分';
-  if (current === '设置') $('shop-modal-title').textContent = '游戏设置';
+  $('modal-shop').classList.toggle('resetting', current === '设置' && sheet === '重置');
+  if (current === '设置') $('shop-modal-title').textContent = sheet === '重置' ? '重置进度' : '游戏设置';
   host.innerHTML =
     (['配货','家园', '手记', '设置', '评分', '随身道具', '修理'].includes(current)
       ? ''

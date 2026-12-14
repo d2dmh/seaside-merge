@@ -5,7 +5,7 @@
   <!--WX_START--><script>
 if ((/MicroMessenger/i.test(navigator.userAgent) && !/[?&]standard=1(?:&|$)/.test(location.search)) ||
     /[?&]wx=1(?:&|$)/.test(location.search)) {
-  location.replace('wechat.html?v=0e5947ee05f1'+location.hash);
+  location.replace('wechat.html?v=39586e68aaf6'+location.hash);
 }
 </script><!--WX_END-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -4142,6 +4142,45 @@ body {
 }
 .options {
   padding: 4px 7px 14px;
+}
+.save-actions,
+.reset-check > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 6px;
+}
+.save-actions button,
+.reset-check button {
+  min-height: 44px;
+  border: 1px solid #176e67;
+  border-radius: 13px;
+  background: #16766c;
+  color: white;
+  font: 750 14px/1.3 system-ui;
+  cursor: pointer;
+}
+.save-actions button:last-child {
+  background: #fff9ec;
+  color: #a43c29;
+  border-color: #cf846d;
+}
+#modal-shop.resetting .modal-panel {min-height: 0}
+.reset-check {
+  padding: 12px 5px 8px;
+  text-align: center;
+  color: #205956;
+}
+.reset-check img {width: 68px; height: 68px; object-fit: contain}
+.reset-check h3 {font-size: 19px; margin: 9px 0}
+.reset-check strong {color: #87512b; font-size: 13px}
+.reset-check p {font: 550 14px/1.6 system-ui; margin: 12px auto; max-width: 27em}
+.reset-check p + p {font-size: 12px; color: #715b48; margin-top: -5px}
+.reset-check button:first-child {background: #ad422d; border-color: #963621}
+@media (orientation: landscape) and (max-height: 480px) {
+  .reset-check {padding: 0}
+  .reset-check img {display: none}
+  .reset-check p {margin: 6px auto}
 }
 .options h3 {
   color: #895631;
@@ -12924,15 +12963,15 @@ window.GAME_DATA = {
   },
   arcadeScale(key, lv) {
     // Short games pay less per run. Marginal gains stay positive beyond the goal.
-    const durationWeight = {bubble:0.86, pets:1.55, flight:.76, water:0.56, memory:1.65, catch:1.65};
+    const durationWeight = { bubble: .55, pets: .88, flight: .46, water: .36, memory: .95, catch: .95 };
     return (durationWeight[key] || 1) * (1 + Math.min(9, Math.max(0, lv - 2) * 0.6));
   },
   arcadeMerit(key, base, stage = 1) {
     if (!Number.isFinite(base) || base <= 0) return 0;
-    // 飞过第一轮后，额外体力平缓增长，击破首领和宝箱的金币另算。
-    const slope = { pets: .5, bubble: .78, memory: .85, catch: .85 }[key];
-    const earned = key==='flight' && base>75 ? 75*(1+Math.log(base/75))
-      : slope && base > 55 ? 55 * (1 + slope * Math.log(base / 55)) : base;
+    // 过关前按完成比例结算。连锁和长局继续得体力，但越往后增长越慢。
+    const slope = { bubble: .52, pets: .28, flight: .65, memory: .62, catch: .62 }[key];
+    const target = key === 'flight' ? 75 : 55;
+    const earned = slope && base > target ? target * (1 + slope * Math.log(base / target)) : base;
     const mastery = Math.min(10, Math.max(0, stage - 1)) * .02;
     return earned * (1 + mastery);
   },
@@ -21401,7 +21440,7 @@ function catchGame(level, game) {
     loop(last);
   }
 
-  return { renderLobby, stopActive, rest: (key) => (key ? remainingCooldown(key) : 0) };
+  return { renderLobby, stopActive, rest: (key) => (key ? remainingCooldown(key) : 0), cooldownKey: COOLDOWN_KEY };
 })();
 
 
@@ -25134,7 +25173,8 @@ function petShift() {
 
 const $ = (id) => document.getElementById(id),
   D = GAME_DATA,
-  backup = SAVE_KEY + '.previous';
+  backup = SAVE_KEY + '.previous',
+  resetBackup = SAVE_KEY + '.beforeReset';
 let blocked = false,
   current = '',
   lastSave = '',
@@ -25508,8 +25548,8 @@ function migrateMarket(s) {
   s.marketVersion=1;
   if (refund || moved) s.marketReceipt={refund,moved};
 }
-function loadState() {
-  state = Object.assign(createInitialState(), {
+function initialProgress() {
+  return Object.assign(createInitialState(), {
     schema: 5,
     vipToday: 0,
     invites: 0,
@@ -25543,6 +25583,9 @@ function loadState() {
     freeze: 0,
     volume: [65, 78, 25],
   });
+}
+function loadState() {
+  state = initialProgress();
   try {
     let raw = localStorage.getItem(SAVE_KEY);
     if (!raw) state.awaitOpening=true;
@@ -25573,7 +25616,11 @@ function loadState() {
     blocked = true;
     setTimeout(() => showToast('读取异常，已暂停写入。请到「我的 · 存档」恢复备份。'), 600);
   }
-  setUpHarbor(state,!!lastSave);
+  prepareProgress(!!lastSave);
+  saveState();
+}
+function prepareProgress(existing) {
+  setUpHarbor(state, existing);
   migrateMarket(state);
   SHIFT.setup(state);
   state.orders.forEach((o) => {
@@ -25587,7 +25634,6 @@ function loadState() {
   }
   milestones();
   syncAlbum(state);
-  saveState();
 }
 function saveState() {
   if (blocked) return;
@@ -25605,17 +25651,78 @@ function saveState() {
     showToast('保存暂停，请先导出进度 · ' + e.message);
   }
 }
-function restore(raw) {
+function restartProgress() {
+  const previous = state;
+  try {
+    // Starting orders read global patience bonuses. Build them with no old shop attached.
+    state = null;
+    state = initialProgress();
+    state.awaitOpening = true;
+    for (const key of ['volume', 'musicOn', 'soundOff', 'showFPS', 'eco', 'noHaptics']) {
+      if (previous[key] !== undefined) state[key] = previous[key];
+    }
+    prepareProgress(false);
+    return JSON.stringify(validate(state));
+  } finally {
+    state = previous;
+  }
+}
+function storeOrRemove(key, value) {
+  if (value === null) localStorage.removeItem(key);
+  else localStorage.setItem(key, value);
+}
+function replaceProgress(raw, backupKey, rest) {
+  const resetting = backupKey === resetBackup;
+  const timersKey = MINIGAMES.cooldownKey;
+  const currentSave = localStorage.getItem(SAVE_KEY);
+  if ((lastSave && lastSave !== currentSave) || (resetting && (blocked || !lastSave))) {
+    showToast('存档已变化或写入暂停，请重新打开游戏');
+    return;
+  }
+  const priorBackup = localStorage.getItem(backupKey);
+  const timers = localStorage.getItem(timersKey);
+  // Keep one independent reset backup. Commit the active slot last so a
+  // failed write never replaces the player's game with an incomplete save.
+  const copy = resetting ? JSON.stringify({ raw: currentSave, rest: timers }) : currentSave || '';
+  localStorage.setItem(backupKey, copy);
+  try {
+    if (rest !== undefined) storeOrRemove(timersKey, rest);
+    localStorage.setItem(SAVE_KEY, raw);
+  } catch (error) {
+    storeOrRemove(backupKey, priorBackup);
+    if (rest !== undefined) storeOrRemove(timersKey, timers);
+    throw error;
+  }
+  blocked = true; // Ignore the old page's autosave and pagehide callbacks.
+  location.reload();
+}
+function resetProgress() {
+  if (current !== '设置' || sheet !== '重置') return;
+  try {
+    replaceProgress(restartProgress(), resetBackup, null);
+  } catch {
+    showToast('无法保存，进度未重置');
+  }
+}
+function restore(raw, rest) {
   try {
     const s = validate(JSON.parse(raw));
     if (!confirm('恢复到 Lv.' + s.playerLv + '，金币 ' + s.coins + ' 的进度？当前进度会另存备份。')) return;
-    localStorage.setItem(SAVE_KEY + '.restore', localStorage.getItem(SAVE_KEY) || '');
-    localStorage.setItem(SAVE_KEY, raw);
-    blocked = true;
-    location.reload();
+    replaceProgress(raw, SAVE_KEY + '.restore', rest);
   } catch {
-    showToast('存档不完整，原进度未改动');
+    showToast('恢复失败，原进度未改动');
   }
+}
+function restoreResetButton() {
+  try {
+    if (!localStorage.getItem(resetBackup)) return '';
+  } catch { return ''; }
+  return button('恢复重置前进度', () => {
+    try {
+      const snapshot = JSON.parse(localStorage.getItem(resetBackup));
+      restore(snapshot.raw, snapshot.rest);
+    } catch { showToast('无法读取重置前的备份'); }
+  });
 }
 function milestones() {
   let n = 0;
@@ -26822,6 +26929,7 @@ function content() {
       }) +
       button('导入存档', () => $('import-save').click()) +
       '<input hidden type=file id=import-save accept=".json">' +
+      restoreResetButton() +
       [
         [backup, '上一份'],
         [SAVE_KEY + '.preMarket', '合并前进度'],
@@ -26834,6 +26942,18 @@ function content() {
       '</section>'
     );
   if (current === '设置') {
+    if (sheet === '重置') {
+      return (
+        '<section class="reset-check" role="group" aria-labelledby="reset-heading">' +
+        pic('ui_book') +
+        '<h3 id="reset-heading">从第 1 天重新开始？</h3>' +
+        '<strong>第 ' + s.day + ' 天　·　小店 Lv.' + s.playerLv + '　·　已交 ' + s.ordersDone + ' 单</strong>' +
+        '<p>小店、家园和小游戏都会重置。</p>' +
+        '<p>保留设置，可从「导入与备份」恢复。</p>' +
+        '<div>' + button('确认重置', resetProgress) + button('取消', () => page('设置')) +
+        '</div></section>'
+      );
+    }
     const toggle = (title, on, fn) =>
       '<div class="option"><strong>' + title + '</strong>' + button(on ? '已开启' : '已关闭', fn) + '</div>';
     const range = (i, title) =>
@@ -26862,8 +26982,9 @@ function content() {
         document.body.classList.toggle('eco', s.eco);
       }) +
       toggle('触感反馈', !s.noHaptics, () => (s.noHaptics = !s.noHaptics)) +
-      '<div class="option"><strong>本地存档</strong>' +
+      '<h3>本地存档</h3><div class="save-actions">' +
       button('导入与备份', () => page('存档')) +
+      button('重置进度', () => page('设置', null, '重置')) +
       '</div></div>'
     );
   }
@@ -26915,7 +27036,8 @@ function refreshPage() {
     if (sheet) $('pocket-back').onclick = () => { sheet = ''; refreshPage(); };
   }
   if (current === '评分') $('shop-modal-title').textContent = '店铺评分';
-  if (current === '设置') $('shop-modal-title').textContent = '游戏设置';
+  $('modal-shop').classList.toggle('resetting', current === '设置' && sheet === '重置');
+  if (current === '设置') $('shop-modal-title').textContent = sheet === '重置' ? '重置进度' : '游戏设置';
   host.innerHTML =
     (['配货','家园', '手记', '设置', '评分', '随身道具', '修理'].includes(current)
       ? ''
@@ -30343,7 +30465,7 @@ function albumPage() {
     const mult=1+talent('arcade_stam')+(state.playerLv>=9?.1:0)+bonus('arcade')+(key==='bubble'?bonus('sea'):0);
     // Shop expansions need a night at home. A busy shift should not force
     // a fast player into twice as many arcade trips while waiting to move.
-    const pace=Math.min(17,2+Math.floor((state.shift?.manual||0)/14));
+    const pace=Math.min(17,2+Math.floor((state.shift?.manual||0)/16));
     const merit=D.arcadeMerit(key,base,state.miniLevels?.[key]||1);
     return merit>0 ? Math.max(1,Math.round(merit*mult*D.arcadeScale(key,Math.max(state.playerLv,pace)))) : 0;
   }

@@ -745,7 +745,7 @@ window.GAME = (function () {
     const mult=1+talent('arcade_stam')+(state.playerLv>=9?.1:0)+bonus('arcade')+(key==='bubble'?bonus('sea'):0);
     // Shop expansions need a night at home. A busy shift should not force
     // a fast player into twice as many arcade trips while waiting to move.
-    const pace=Math.min(17,2+Math.floor((state.shift?.manual||0)/14));
+    const pace=Math.min(17,2+Math.floor((state.shift?.manual||0)/16));
     const merit=D.arcadeMerit(key,base,state.miniLevels?.[key]||1);
     return merit>0 ? Math.max(1,Math.round(merit*mult*D.arcadeScale(key,Math.max(state.playerLv,pace)))) : 0;
   }

@@ -2172,5 +2172,5 @@ window.MINIGAMES = (() => {
     loop(last);
   }
 
-  return { renderLobby, stopActive, rest: (key) => (key ? remainingCooldown(key) : 0) };
+  return { renderLobby, stopActive, rest: (key) => (key ? remainingCooldown(key) : 0), cooldownKey: COOLDOWN_KEY };
 })();

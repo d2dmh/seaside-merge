@@ -8,9 +8,9 @@
       "wins": 100,
       "score": 41.7,
       "seconds": 7.9,
-      "energy": 59.2,
-      "perMinute": 451,
-      "perMinuteWithRest": 27.8
+      "energy": 35.3,
+      "perMinute": 269.4,
+      "perMinuteWithRest": 16.6
     },
     {
       "key": "bubble",
@@ -20,9 +20,9 @@
       "wins": 100,
       "score": 49.2,
       "seconds": 7.9,
-      "energy": 65.4,
-      "perMinute": 498.4,
-      "perMinuteWithRest": 30.7
+      "energy": 38,
+      "perMinute": 289.9,
+      "perMinuteWithRest": 17.8
     },
     {
       "key": "bubble",
@@ -32,9 +32,9 @@
       "wins": 100,
       "score": 55.7,
       "seconds": 3.2,
-      "energy": 69.8,
-      "perMinute": 1292.8,
-      "perMinuteWithRest": 34
+      "energy": 39.9,
+      "perMinute": 738.2,
+      "perMinuteWithRest": 19.4
     },
     {
       "key": "bubble",
@@ -44,9 +44,9 @@
       "wins": 42,
       "score": 36.3,
       "seconds": 7.9,
-      "energy": 48.5,
-      "perMinute": 369.8,
-      "perMinuteWithRest": 22.8
+      "energy": 30.9,
+      "perMinute": 235.9,
+      "perMinuteWithRest": 14.5
     },
     {
       "key": "bubble",
@@ -56,9 +56,9 @@
       "wins": 100,
       "score": 53.1,
       "seconds": 7.9,
-      "energy": 64.1,
-      "perMinute": 489,
-      "perMinuteWithRest": 30.1
+      "energy": 38.3,
+      "perMinute": 292.3,
+      "perMinuteWithRest": 18
     },
     {
       "key": "bubble",
@@ -68,9 +68,9 @@
       "wins": 100,
       "score": 59.9,
       "seconds": 3.2,
-      "energy": 68.7,
-      "perMinute": 1272.2,
-      "perMinuteWithRest": 33.4
+      "energy": 40.1,
+      "perMinute": 742.6,
+      "perMinuteWithRest": 19.5
     },
     {
       "key": "bubble",
@@ -80,9 +80,9 @@
       "wins": 0,
       "score": 35.1,
       "seconds": 7.2,
-      "energy": 42,
-      "perMinute": 350.6,
-      "perMinuteWithRest": 19.8
+      "energy": 27,
+      "perMinute": 225.8,
+      "perMinuteWithRest": 12.7
     },
     {
       "key": "bubble",
@@ -92,9 +92,9 @@
       "wins": 70,
       "score": 50.1,
       "seconds": 7.8,
-      "energy": 51.6,
-      "perMinute": 396.9,
-      "perMinuteWithRest": 24.2
+      "energy": 31.7,
+      "perMinute": 243.9,
+      "perMinuteWithRest": 14.9
     },
     {
       "key": "bubble",
@@ -104,9 +104,9 @@
       "wins": 55,
       "score": 46.7,
       "seconds": 3,
-      "energy": 59.7,
-      "perMinute": 1187,
-      "perMinuteWithRest": 29.1
+      "energy": 37,
+      "perMinute": 736.4,
+      "perMinuteWithRest": 18.1
     },
     {
       "key": "pets",
@@ -116,9 +116,9 @@
       "wins": 100,
       "score": 48.7,
       "seconds": 47.8,
-      "energy": 140.7,
-      "perMinute": 176.6,
-      "perMinuteWithRest": 50.3
+      "energy": 66,
+      "perMinute": 82.9,
+      "perMinuteWithRest": 23.6
     },
     {
       "key": "pets",
@@ -128,9 +128,9 @@
       "wins": 100,
       "score": 123.3,
       "seconds": 48.2,
-      "energy": 180.8,
-      "perMinute": 225.2,
-      "perMinuteWithRest": 64.5
+      "energy": 78.8,
+      "perMinute": 98.2,
+      "perMinuteWithRest": 28.1
     },
     {
       "key": "pets",
@@ -140,9 +140,9 @@
       "wins": 96,
       "score": 32.3,
       "seconds": 45.2,
-      "energy": 103,
-      "perMinute": 136.9,
-      "perMinuteWithRest": 37.4
+      "energy": 55.7,
+      "perMinute": 74,
+      "perMinuteWithRest": 20.2
     },
     {
       "key": "pets",
@@ -152,9 +152,9 @@
       "wins": 100,
       "score": 93.9,
       "seconds": 48.2,
-      "energy": 152.8,
-      "perMinute": 190.4,
-      "perMinuteWithRest": 54.5
+      "energy": 71.6,
+      "perMinute": 89.2,
+      "perMinuteWithRest": 25.5
     },
     {
       "key": "pets",
@@ -164,9 +164,9 @@
       "wins": 69,
       "score": 32.3,
       "seconds": 45.2,
-      "energy": 103.4,
-      "perMinute": 137.3,
-      "perMinuteWithRest": 37.6
+      "energy": 57.5,
+      "perMinute": 76.4,
+      "perMinuteWithRest": 20.9
     },
     {
       "key": "pets",
@@ -176,9 +176,9 @@
       "wins": 100,
       "score": 93.9,
       "seconds": 48.2,
-      "energy": 160.5,
-      "perMinute": 199.9,
-      "perMinuteWithRest": 57.3
+      "energy": 76.6,
+      "perMinute": 95.4,
+      "perMinuteWithRest": 27.3
     },
     {
       "key": "water",
@@ -188,9 +188,9 @@
       "wins": 100,
       "score": 0.2,
       "seconds": 12,
-      "energy": 36.5,
-      "perMinute": 182.7,
-      "perMinuteWithRest": 16.6
+      "energy": 23.3,
+      "perMinute": 116.8,
+      "perMinuteWithRest": 10.6
     },
     {
       "key": "water",
@@ -200,9 +200,9 @@
       "wins": 100,
       "score": 3,
       "seconds": 10.3,
-      "energy": 45,
-      "perMinute": 261,
-      "perMinuteWithRest": 20.7
+      "energy": 29,
+      "perMinute": 168.2,
+      "perMinuteWithRest": 13.3
     },
     {
       "key": "water",
@@ -212,9 +212,9 @@
       "wins": 100,
       "score": 1.1,
       "seconds": 10.7,
-      "energy": 45.3,
-      "perMinute": 253.1,
-      "perMinuteWithRest": 20.8
+      "energy": 29.2,
+      "perMinute": 163.2,
+      "perMinuteWithRest": 13.4
     },
     {
       "key": "water",
@@ -224,9 +224,9 @@
       "wins": 100,
       "score": 4,
       "seconds": 7.9,
-      "energy": 54,
-      "perMinute": 408.4,
-      "perMinuteWithRest": 25.3
+      "energy": 35,
+      "perMinute": 264.7,
+      "perMinuteWithRest": 16.4
     },
     {
       "key": "water",
@@ -236,9 +236,9 @@
       "wins": 100,
       "score": 1,
       "seconds": 12.4,
-      "energy": 54.1,
-      "perMinute": 261.9,
-      "perMinuteWithRest": 24.5
+      "energy": 34.9,
+      "perMinute": 169.2,
+      "perMinuteWithRest": 15.8
     },
     {
       "key": "water",
@@ -248,9 +248,9 @@
       "wins": 100,
       "score": 6,
       "seconds": 10.5,
-      "energy": 71,
-      "perMinute": 407.5,
-      "perMinuteWithRest": 32.7
+      "energy": 46,
+      "perMinute": 264,
+      "perMinuteWithRest": 21.2
     }
   ],
   "flight": [
