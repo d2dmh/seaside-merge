@@ -2,7 +2,7 @@
 
 打开 `海滨假日集市.html` 可离线玩。网站使用 `index.html` 和同目录的 `assets/`。在项目根目录运行 `python3 build.py` 重建两版。
 
-微信内打开网站会自动进入同域的 [微信版](wechat.html)，图片全部内嵌为 PNG 或 JPEG，沿用原存档。用 `?wx=1` 可手动进入，`?standard=1` 可回普通网页。发布时要同时重建三个入口。在 Node.js 22 环境安装依赖 `npm install --no-save sharp@0.35.5 esbuild@0.25.12`，运行 `python3 build.py --wechat`。安装 Playwright 和 Chrome 后，运行 `node tests/wechat-mobile.cjs` 检查在外部图片请求全部中断时能否正常进入游戏。
+微信内打开网站会自动进入同域的 [微信版](wechat.html)，内嵌首屏和初始棋盘图片，其他图片按需加载。如果图片请求失败，可以切换到[完整图片版](wechat-full.html)。在同一设备和微信浏览环境下，两个入口沿用原存档。用 `?wx=1` 可手动进入，`?standard=1` 可回普通网页。发布时要同时重建所有入口。在 Node.js 22 环境安装依赖 `npm install --no-save sharp@0.35.5 esbuild@0.27.2`，运行 `python3 build.py --wechat`。安装 Playwright 和 Chrome 后，运行 `node tests/wechat-mobile.cjs` 检查在外部图片请求全部中断时能否正常进入游戏。
 
 本版保留 8 分钟营业日与 24 点初始体力。分档模拟和复跑方式见 [平衡验证](tests/平衡验证.md)。
 

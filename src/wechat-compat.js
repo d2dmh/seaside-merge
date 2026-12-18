@@ -1,19 +1,26 @@
 // Only needed by older in-app browsers. Do not touch or reset saved progress.
 (function () {
-  var late = setTimeout(function () {
-    var sheet = document.getElementById('mobile-loading');
-    if (sheet)
-      sheet.innerHTML = '正在装船 <a style="color:inherit" href="?retry=' + Date.now() + '">重试</a>';
-  }, 20000);
   function ready() {
-    clearTimeout(late);
     var sheet = document.getElementById('mobile-loading');
     if (document.getElementById('nav').children.length && window.GAME) {
       sheet.remove();
     } else {
-      sheet.innerHTML = '<a style="color:inherit" href="?retry=' + Date.now() + '">加载中断，点此重试</a>';
+      document.getElementById('wx-status').textContent = '加载中断，请重试';
+      document.getElementById('wx-links').hidden = false;
     }
   }
+  // A failed secondary image must never block startup or force a reload mid-game.
+  document.addEventListener('error', function (event) {
+    var img = event.target;
+    if (img.tagName !== 'IMG' || !/\/assets\/[^/]+\.webp$/.test(img.src) ||
+        document.getElementById('wx-image-help')) return;
+    var help = document.createElement('div');
+    help.id = 'wx-image-help';
+    help.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12%;z-index:2147483646;background:#075b69;color:white;padding:12px;border-radius:14px;white-space:nowrap;font:14px system-ui';
+    help.innerHTML = '图片未加载　<a style="color:#ffefb9" href="wechat-full.html">打开完整图片版</a>　<button type="button">关闭</button>';
+    help.querySelector('button').onclick = function () { help.hidden = true; };
+    document.body.appendChild(help);
+  }, true);
   document.addEventListener('DOMContentLoaded', function () {
     setTimeout(ready, 0);
   });

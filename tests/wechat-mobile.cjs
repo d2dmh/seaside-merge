@@ -50,7 +50,9 @@ async function test(browser, url) {
     await page.waitForURL('**/wechat.html*', { timeout: 60000 });
     await page.locator('#route-enter').waitFor();
     await page.locator('#mobile-loading').waitFor({ state: 'detached' });
-    const count = await page.evaluate(async () => {
+    const embedded = await page.evaluate(() => Object.values(SPRITES).filter(v => v.startsWith('data:')).length);
+    assert(embedded >= 27 && embedded < 60);
+    const decodeAll = () => page.evaluate(async () => {
       const assets = Object.entries(window.SPRITES);
       for (let i = 0; i < assets.length; i += 10)
         await Promise.all(
@@ -64,7 +66,7 @@ async function test(browser, url) {
         );
       return assets.length;
     });
-    assert(count >= 606);
+
     assert(
       await page
         .locator('.route-chart')
@@ -81,6 +83,17 @@ async function test(browser, url) {
     await page.reload({ timeout: 60000 });
     await page.locator('#mobile-loading').waitFor({ state: 'detached' });
     assert.equal((await read()).merges, 1);
+    assert.deepEqual(external, []);
+    await tap('#nav button:nth-child(3)');
+    await page.locator('#wx-image-help a').waitFor();
+    assert(external.length > 0);
+    await tap('#wx-image-help a');
+    await page.waitForURL('**/wechat-full.html', { timeout: 60000 });
+    await page.locator('#mobile-loading').waitFor({ state: 'detached' });
+    assert.equal((await read()).merges, 1);
+    external.length = 0;
+    const count = await decodeAll();
+    assert(count >= 606);
     await tap('#nav button:nth-child(3)');
     assert.equal(await page.locator('.booths .stall').count(), 6);
     await page.waitForFunction(
@@ -104,7 +117,7 @@ async function test(browser, url) {
 (async () => {
   const server = http.createServer((req, res) => {
     const name = new URL(req.url, 'http://localhost').pathname;
-    if (!['/', '/index.html', '/wechat.html'].includes(name)) return res.writeHead(404).end();
+    if (!['/', '/index.html', '/wechat.html', '/wechat-full.html'].includes(name)) return res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': 'text/html;charset=UTF-8' });
     fs.createReadStream(join(__dirname, '..', name === '/' ? 'index.html' : name)).pipe(res);
   });

@@ -55,8 +55,8 @@ online_out = (
 )
 
 music = (ROOT / "assets/audio/harbor-afternoon.m4a").read_bytes()
-# Select the separate all-in-one entry before starting the main game.
-stamp = hashlib.sha256((offline_all_sprites_js + online_out + (SRC/'wechat-compat.js').read_text() + (ROOT/'build-wechat.cjs').read_text()).encode()).hexdigest()[:12]
+# Select the lightweight WeChat entry before starting the main game.
+stamp = hashlib.sha256((offline_all_sprites_js + online_out + (SRC/'wechat-compat.js').read_text() + (SRC/'wechat-loading.html').read_text() + (ROOT/'build-wechat.cjs').read_text()).encode()).hexdigest()[:12]
 redirect = """<!--WX_START--><script>
 if ((/MicroMessenger/i.test(navigator.userAgent) && !/[?&]standard=1(?:&|$)/.test(location.search)) ||
     /[?&]wx=1(?:&|$)/.test(location.search)) {

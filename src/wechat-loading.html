@@ -1,0 +1,16 @@
+<div id="mobile-loading" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#075b69;color:#ffefb9;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 18px system-ui">
+  <div id="wx-status">海滨假日集市　·　装船中</div>
+  <div id="wx-links" hidden style="margin-top:24px;font:16px system-ui">
+    <a id="wx-retry" style="color:white;padding:12px" href="">重新加载</a>
+    <a style="color:white;padding:12px" href="./?standard=1">打开普通版</a>
+  </div>
+</div>
+<script>
+(function () {
+  document.getElementById('wx-retry').href = '?retry=' + Date.now() + location.hash;
+  setTimeout(function () {
+    var links = document.getElementById('wx-links');
+    if (links) links.hidden = false;
+  }, 6000);
+})();
+</script>
