@@ -14,9 +14,14 @@ const lazy = { ...sprites };
 // Keep the first map and starter board usable without any image requests.
 const starter = new Set((
   'yard dock cafe board plank hud0 gear ui_chest extra6 extra7 extra8 ui_book ui_bolt ui_coin ui_gem ' +
-  'hud1 cust_raccoon shell_3 ui_check shell_2 shell_4 gen_shell ui_crown_star shell_1 face3 face32 harbor-route cust_kid souvenir0 cust_girl'
+  'hud1 cust_raccoon shell_3 ui_check shell_2 shell_4 gen_shell ui_crown_star shell_1 harbor-route souvenir0'
 ).split(' '));
 const keys = Object.keys(sprites);
+// Random customers can be waiting or ready when the board first renders.
+for (const key of keys) {
+  const face = /^face(\d+)$/.exec(key);
+  if (key.startsWith('cust_') || (face && [0, 3].includes(Number(face[1]) % 4))) starter.add(key);
+}
 sharp.cache(false);
 sharp.concurrency(1);
 async function pack(key) {

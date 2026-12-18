@@ -51,7 +51,7 @@ async function test(browser, url) {
     await page.locator('#route-enter').waitFor();
     await page.locator('#mobile-loading').waitFor({ state: 'detached' });
     const embedded = await page.evaluate(() => Object.values(SPRITES).filter(v => v.startsWith('data:')).length);
-    assert(embedded >= 27 && embedded < 60);
+    assert(embedded >= 60 && embedded < 90);
     const decodeAll = () => page.evaluate(async () => {
       const assets = Object.entries(window.SPRITES);
       for (let i = 0; i < assets.length; i += 10)
@@ -91,6 +91,7 @@ async function test(browser, url) {
     await page.waitForURL('**/wechat-full.html', { timeout: 60000 });
     await page.locator('#mobile-loading').waitFor({ state: 'detached' });
     assert.equal((await read()).merges, 1);
+    assert(external.every(url => url.includes('/assets/')));
     external.length = 0;
     const count = await decodeAll();
     assert(count >= 606);
