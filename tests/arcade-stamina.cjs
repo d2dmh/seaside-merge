@@ -8,6 +8,10 @@ const examples = [
   ['water', d.grillReward(1, 0, 0), 23, 36],
   ['memory', 55, 52, 91],
   ['catch', 55, 52, 91],
+  ['fishing', 55, 42, 91],
+  ['fruit', 55, 45, 91],
+  ['target', 55, 41, 91],
+  ['surf', 55, 41, 91],
 ];
 const s = g.begin(321);
 for (const [key, base, want, prior] of examples) {
@@ -43,4 +47,4 @@ for (const lv of [1, 5, 10, 17, 35]) {
     shop.talents.arcade_stam = 0;
   }
 }
-console.log('Six arcade quotes, payouts, coin separation, pace, mastery and uncapped scores passed');
+console.log('Ten boutique arcade quotes, payouts, coin separation, pace, mastery and uncapped scores passed');

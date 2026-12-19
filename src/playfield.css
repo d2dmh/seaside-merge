@@ -178,9 +178,23 @@ body:not(.eco) #app-shell #board-frame .sp-img {
     20%, 70% { opacity: 1 }
   }
 }
+#app-shell #board-frame[data-skin] .cell.merge-partner:not(.prop-valid, .merge-hover) {
+  z-index: 2;
+  background: radial-gradient(ellipse at 45% 32%, #fffff5, #ccf7df 58%, #6ed7b2);
+  box-shadow: inset 0 0 0 2px #fffcd0, inset 0 -3px #1b8c74, 0 0 10px #78f0c899;
+}
+body:not(.eco) #app-shell #board-frame[data-skin] .cell.merge-partner:not(.prop-valid, .merge-hover) .tile-item {
+  animation: partner-pulse 0.72s ease-in-out infinite alternate;
+}
+@keyframes partner-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.07) translateY(-2px); }
+}
 #app-shell #board-frame[data-skin] .cell.merge-hover:not(.prop-valid) {
   z-index: 3;
   background: radial-gradient(ellipse, #fff, #8effc4);
+  transform: scale(1.06);
+  transition: transform 90ms ease-out;
 }
 #app-shell #board-frame .cell.merge-hover::after {
   border-color: #fff9af;

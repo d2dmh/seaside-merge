@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const { d } = require('./engine.cjs');
 const src = fs
   .readFileSync('src/minigames.js', 'utf8')
+  .replace('/* BOUTIQUE_GAMES */', fs.readFileSync('src/boutique-games.js', 'utf8'))
   .replace(
     'return { renderLobby, stopActive, rest:',
     'return { stage, GAMES, emergencyGame, renderLobby, stopActive, rest:',
@@ -68,14 +69,14 @@ assert.equal(awarded, 0);
 start('pets').finish(false, '', 0, 'pets', 1);
 assert.equal(mg.rest('pets'), 0);
 assert.equal(energy, 0);
-for (const key of ['bubble', 'pets', 'flight', 'water', 'memory', 'catch']) {
+for (const key of ['bubble', 'pets', 'flight', 'water', 'fishing', 'fruit', 'target', 'surf', 'memory', 'catch']) {
   const session = start(key);
   assert.equal(mg.rest(key), 0);
   session.finish(true, '', 12, key, 2);
   session.finish(true, '', 12, key, 2);
   assert.equal(mg.rest(key), 30000);
   time += 500;
-  if (key === 'water') {
+  if (key === 'surf') {
     assert.equal(mg.emergencyGame(), null);
     energy = 0;
     assert.equal(mg.emergencyGame(), 'bubble');
@@ -84,16 +85,16 @@ for (const key of ['bubble', 'pets', 'flight', 'water', 'memory', 'catch']) {
     assert.equal(mg.emergencyGame(), null);
   }
 }
-assert.equal(awarded, 7);
+assert.equal(awarded, 11);
 assert.equal(energy, 24);
 mg = boot();
-assert.equal(mg.rest('bubble'), 27000);
+assert.equal(mg.rest('bubble'), 25000);
 assert.equal(mg.rest('catch'), 29500);
-time += 27000;
+time += 25000;
 assert.equal(mg.rest('bubble'), 0);
-assert.equal(mg.rest('catch'), 2500);
-time += 2501;
+assert.equal(mg.rest('catch'), 4500);
+time += 4501;
 for (const { key } of mg.GAMES) assert.equal(mg.rest(key), 0);
 console.log(
-  'arcade: all six stations, cancellation, single payout, independent timers, relief and reload passed',
+  'arcade: all ten boutique stations, cancellation, single payout, independent timers, relief and reload passed',
 );

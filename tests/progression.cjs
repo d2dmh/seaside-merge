@@ -255,6 +255,7 @@ function snapshot(seed, lv, fast, priority, trained, run = null) {
         break;
       }
     if (pair) {
+      v.simTime = wall;
       g.performMerge(pair[0], pair[1]);
       advance(drag);
       continue;

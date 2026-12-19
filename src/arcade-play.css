@@ -586,3 +586,48 @@ body:has(#modal-arcade.open .souvenir) #album-note:not([hidden]) {
     font-size: 11px;
   }
 }
+
+/* Ten curated boutique attractions with a clean 3-tab filter bar. */
+#app-shell .pier {
+  align-items: flex-start;
+  background-attachment: local;
+}
+#app-shell .pier .booths .stall[hidden] {
+  display: none;
+}
+#app-shell .pier .arcade-cats {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 18px;
+  background: #063743c4;
+  border: 1px solid #ffe8a875;
+}
+#app-shell .arcade-cats button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #ebfaf7;
+  font: 800 13.5px/1.15 system-ui;
+  cursor: pointer;
+}
+#app-shell .arcade-cats button[aria-pressed='true'] {
+  background: linear-gradient(#fff6c4, #ffd280);
+  color: #6b380f;
+  box-shadow: 0 2px 5px #04253055;
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  #app-shell .pier .booths .stall,
+  #app-shell .pier:has(.supply-strip:not([hidden])) .booths .stall {
+    height: clamp(128px, 19dvh, 192px);
+  }
+}
+@media (min-width: 701px), (orientation: landscape) {
+  #app-shell .pier .booths {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

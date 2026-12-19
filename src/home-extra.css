@@ -1,0 +1,124 @@
+.garden .furn img {transform:var(--yaw,none)}
+.y-entry,.y-play,.y-controls {
+  position:absolute; z-index:6; left:50%; translate:-50% 0; display:flex; gap:6px; white-space:nowrap;
+}
+.y-entry {bottom:48px}
+.y-play {bottom:12%}
+.y-controls {top:calc(var(--top) + 12px)}
+#app-shell .garden :is(.y-entry,.y-play,.y-controls,.y-rack,footer nav) button {
+  font:800 clamp(12px,3.5vw,15px) system-ui; min-width:0; margin:0; padding:8px 12px; border-radius:20px;
+  color:white; background:linear-gradient(#29bba2,#017967);border:2px solid #fff3c6; box-shadow:0 3px 0 #054c48,0 5px 8px #52321142;
+}
+#app-shell .y-controls button:first-child {background:linear-gradient(#ff9770,#cc4839);box-shadow:0 3px 0 #893621}
+#app-shell .garden.y-layout {background-size:100% 100%;overflow:hidden}
+.y-canvas {position:absolute;inset:0;touch-action:none}
+.y-grid {position:absolute;inset:30% 0 15%;pointer-events:none;opacity:.34;background:linear-gradient(90deg,#fffef0 1px,transparent 1px) 0 0/5% 100%,linear-gradient(#fffef0 1px,transparent 1px) 0 0/100% calc(100% / 11);mask-image:linear-gradient(transparent,#000 22%,#000 84%,transparent)}
+#app-shell .garden .y-piece {
+  position:absolute;transform:translate(-50%,-50%) scale(calc(.84 + var(--depth,.5) * .26));padding:0; margin:0;border:0;min-width:0;
+  width:min(calc(var(--size)*1%),calc(var(--size)*.72dvh));background:none;box-shadow:none;cursor:grab;touch-action:none;
+}
+.y-piece img {width:100%;display:block;transform:var(--yaw);pointer-events:none;filter:drop-shadow(1px 7px 5px #38260552)}
+.y-piece[aria-pressed=true] img {filter:drop-shadow(0 0 2.5px #fff) drop-shadow(0 0 7px #fffb9c) drop-shadow(1px 7px 5px #3826054a)}
+.y-piece[aria-pressed=true]::before {
+  content:'';position:absolute;inset:70% -6% -8%;transform:skewX(-24deg);border:2.5px dashed #fffef2;background:radial-gradient(ellipse,#d4ff6896,#8cd8446b);border-radius:12px;box-shadow:0 0 14px #d5ff6680;
+}
+.y-halo {
+  position:absolute;z-index:148;transform:translate(-50%,-100%);display:flex;gap:10px;padding:4px 6px;pointer-events:auto;
+}
+#app-shell .garden .y-halo button {
+  width:40px;height:40px;min-width:0;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;
+  font:900 20px/1 system-ui;color:#fff;border:2.5px solid #fffef0;box-shadow:0 3px 0 #05444280,0 5px 10px #2b1d074a;
+}
+#app-shell .garden .y-halo .y-act-rot {background:linear-gradient(#26bda7,#097f73)}
+#app-shell .garden .y-halo .y-act-store {background:linear-gradient(#ff7b61,#cc3528)}
+#app-shell .garden .y-halo .y-act-ok {background:linear-gradient(#3ed167,#15933c)}
+#app-shell .garden .y-halo button:active {transform:scale(.92)}
+.y-companions {
+  position:absolute;left:3%;bottom:20%;z-index:95;display:flex;align-items:flex-end;pointer-events:none;
+  width:clamp(108px,32vw,164px);height:clamp(112px,26vh,178px);
+}
+.y-companions .y-girl {
+  display:block;width:68%;height:100%;background-size:300% 200%;background-position:50% 0%;
+  filter:drop-shadow(0 6px 4px #442b0848);transform-origin:bottom center;
+}
+.y-companions .y-buddy {
+  display:block;width:46%;margin-left:-16%;margin-bottom:2%;
+  filter:drop-shadow(0 5px 3px #442b0848);transform-origin:bottom center;
+}
+.y-companions .y-buddy img {width:100%;height:auto;display:block;object-fit:contain}
+.y-companions em {
+  position:absolute;left:42%;top:8%;font:900 22px system-ui;color:#fff799;text-shadow:0 2px 6px #d17c09;
+  animation:y-cheer-star .95s ease-out both;
+}
+body:not(.eco) .y-companions.cheering .y-girl {animation:y-cheer-hop .52s ease}
+body:not(.eco) .y-companions.cheering .y-buddy {animation:y-cheer-hop .52s .07s ease}
+@keyframes y-cheer-hop {0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-10px) scale(1.05,.96)}70%{transform:translateY(0) scale(.97,1.03)}}
+@keyframes y-cheer-star {from{opacity:0;transform:translateY(8px) scale(.5)}35%{opacity:1;transform:translateY(-8px) scale(1.2)}to{opacity:0;transform:translateY(-24px) scale(.9)}}
+#app-shell .garden.y-layout footer {
+  position:absolute;bottom:0;left:50%;translate:-50% 0;width:min(100%,640px);z-index:155;
+  background:linear-gradient(#fffbee,#ffebc4);border:2px solid #ffcf80;border-radius:24px 24px 0 0;
+  padding:6px 10px;color:#70401a;box-shadow:0 -4px 16px #5b442c38;
+}
+.y-layout footer nav,.y-rack,.y-rack>div {display:flex;gap:5px;align-items:center}
+#app-shell .garden.y-layout footer nav button {padding:4px 11px;font-size:12px;box-shadow:none}
+#app-shell .garden.y-layout footer nav button[aria-pressed=false] {background:#ffebc4;color:#70401a;border-color:#eac487}
+.y-rack>div {position:relative;overflow-x:auto;flex:1;padding:5px 0;scrollbar-width:none}
+#app-shell .garden .y-rack>div button {
+  flex:0 0 auto;padding:2px;width:56px;background:#ffe6be;border-color:#edc082;box-shadow:none;color:#73431b;font-size:10px;border-radius:12px;
+}
+#app-shell .garden .y-rack>div button[aria-pressed=true] {border-color:#10a979;background:#d8f6cf}
+.y-rack img {display:block;width:100%;height:clamp(26px,5dvh,48px);object-fit:contain}
+.y-rack span {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.y-layout footer small {font:700 11px system-ui}
+@media(max-height:620px) {
+  #app-shell .garden.y-layout footer {padding:3px 6px}
+  #app-shell .garden .y-controls button {padding:4px 9px}
+  .y-rack>div {padding:2px 0}
+}
+.y-path {position:absolute;inset:0;pointer-events:none}
+.y-path i {position:absolute;width:5%;height:5%;display:grid;place-items:center}
+.y-path i::before {content:'';position:absolute;width:110%;height:105%;border-radius:45%;background:radial-gradient(ellipse,#fff3d5,#f8dbab 60%,#dbab75);box-shadow:0 2px 3px #7d503d8c}
+.y-path img {width:84%;position:relative;filter:drop-shadow(0 1px 1px #87562c)}
+.y-paint .y-piece {pointer-events:none;opacity:.72}
+#app-shell .garden .gd-island {background-size:100% 100%}
+@media(max-width:350px) {
+  #app-shell .garden.y-layout footer nav button {padding:4px 7px}
+}
+.y-path i:nth-child(odd) img {rotate:-16deg}
+.y-paint .y-piece[aria-pressed=true]::before {display:none}
+.y-progress {display:block;width:min(26vw,170px);height:9px;accent-color:#179e85;margin-top:4px}
+.y-piece[aria-pressed=true]:active {cursor:grabbing}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.eco) #app-shell .y-piece[aria-pressed=true]::before {animation:y-shimmer 1.7s alternate infinite ease-in-out}
+  body:not(.eco) #app-shell .y-paint .y-path i {animation:y-pop .28s ease-out}
+}
+@keyframes y-shimmer {to{background-color:#b7f96650;box-shadow:0 0 11px #fff7be}}
+@keyframes y-pop {from{scale:.3}65%{scale:1.18}to{scale:1}}
+.y-duck-link {position:absolute;z-index:5;left:50%;translate:-50%;top:calc(var(--top) + 9px)}
+#app-shell .field .y-duck-link button {display:flex;align-items:center;gap:4px;white-space:nowrap;border:2px solid #ffe5a0;background:linear-gradient(#fffbed,#ffdf9c);color:#75401c;padding:1px 11px 1px 4px;box-shadow:0 3px 0 #a86a34;border-radius:24px;font:800 13px system-ui}
+#app-shell .field .y-duck-link img {width:33px;height:33px;object-fit:contain}
+.y-ducks {position:relative;height:clamp(116px,27dvh,245px);background-size:cover;background-position:50% 74%;border-radius:16px;overflow:hidden}
+#app-shell .garden .y-ducks img {position:absolute;width:88%;height:92%;object-fit:contain;bottom:0;left:6%;filter:drop-shadow(0 4px 4px #36200a50)}
+.y-ducks b {position:absolute;top:6px;left:8px;border-radius:15px;background:#084b44e6;color:#fffae8;padding:5px 9px;font:750 12px system-ui}
+.y-duck-actions {display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:8px 0}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.eco) .y-ducks img {animation:y-peck 3s ease-in-out infinite;transform-origin:center bottom}
+}
+@keyframes y-peck {30%,60%{transform:none}42%{transform:rotate(-2deg) scaleY(.97)}53%{transform:rotate(1deg)}}
+#app-shell .garden .y-entry button {padding:8px 9px;font-size:clamp(11px,3.25vw,14px)}
+#app-shell .garden .y-entry button:nth-child(2) {background:linear-gradient(#ffb851,#c96418);box-shadow:0 3px 0 #98430b}
+#app-shell .garden .y-controls button {padding:7px 10px}
+.y-plans {position:absolute;left:50%;top:48%;translate:-50% -50%;width:min(90%,360px);background:linear-gradient(#fffcef,#ffe9b5);border-radius:22px;padding:18px;color:#76451a;font:700 14px system-ui;z-index:170;text-align:center;box-shadow:0 0 0 150vmax #042c3a87,0 6px 10px #43271050}
+.y-plans b {font-size:19px;color:#066452}
+.y-plans p {text-align:left;font-size:12px;line-height:1.6}
+.y-plans div {display:flex;align-items:center;gap:6px;margin-bottom:10px;background:#fffdf7;border-radius:15px;padding:8px;text-align:left}
+.y-plans span {flex:1}
+.y-plans small {display:block;font-size:11px;color:#9b672f}
+#app-shell .garden .y-plans button,#app-shell .garden .y-sections button {font:750 13px system-ui;border:0;border-radius:15px;padding:8px 12px;color:white;background:linear-gradient(#26b896,#03766b);box-shadow:0 2px 0 #034b43}
+.y-sections {display:flex;gap:6px;flex-wrap:wrap}
+#app-shell .garden .y-sections button {font-size:12px;padding:7px 9px}
+#app-shell .garden .y-sections button[aria-pressed=false]{color:#734419;background:#ffebbc;box-shadow:0 2px 0 #c7833a}
+.soil-level {position:absolute;bottom:3%;left:50%;translate:-50% 0;background:#0c574edb;color:#ffefad;white-space:nowrap;font:700 11px system-ui;border-radius:10px;padding:2px 5px;pointer-events:none}
+@media(max-width:360px){#app-shell .garden .y-controls button {padding:6px 8px}}
+.y-layout:has(.y-plans) :is(.y-controls,.y-canvas,footer) {pointer-events:none}
+.y-plans {max-height:86%;overflow-y:auto;overscroll-behavior:contain}

@@ -2,9 +2,9 @@
 // No top-ups. Stop when all remaining ingredients have been used or no longer match.
 // Both policies can clear another seat while a guest leaves. Never spend unearned energy.
 const assert = require('node:assert/strict');
-const { g, d, seatMs } = require('./engine.cjs');
+const { g, d, v, seatMs } = require('./engine.cjs');
 function run(se, policy, tps, drag) {
-  const s = g.begin(se);
+  const s = g.begin(se); v.simTime=0;
   const locks = [0, 0, 0],
     land = new Map();
   let now = 0,
@@ -20,7 +20,7 @@ function run(se, policy, tps, drag) {
       g.tick();
       ns++;
     }
-    now = end;
+    now = end; v.simTime=now;
   };
   const cost = 1000 / tps;
   while (n++ < 440) {

@@ -12,8 +12,8 @@ const mementos = [
   ['晴湾小店', '将小店升到 5 级，开出晴湾露台。', (s) => s.playerLv, 5, 'route'],
   [
     '向阳花盆',
-    '花园同时摆出 3 件家具。',
-    (s) => s.garden?.decor.filter((d) => !d.stored).length,
+    '花园同时摆出 3 件家具，纯装饰品除外。',
+    (s) => s.garden?.decor.filter((d) => !d.stored && !d.sample).length,
     3,
     'yard',
   ],
@@ -24,7 +24,7 @@ const mementos = [
   [
     '彩贝风车',
     '在 3 款小游戏中得分。',
-    ['bubble', 'pets', 'flight', 'water', 'memory', 'catch'],
+    Object.keys(D.arcadeFeats),
     3,
     'play',
   ],

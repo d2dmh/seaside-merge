@@ -5,7 +5,8 @@ const $ = (id) => document.getElementById(id),
 let blocked = false,
   current = '',
   lastSave = '',
-  ticks = 0;
+  ticks = 0,
+  syncFpsLoop = () => {};
 const cap = (id, s = state) => s?.caps?.[id] || 10;
 const bonus = k => (state?.garden ? gardenBonus(k) || 0 : 0) + decorBonus(k);
 function talentLevel(t) {
@@ -725,7 +726,8 @@ function patience(o) {
   const need = o.reqs.reduce((n,r) => n + 2 ** (r.level - 1), 0);
   const prep = o.slotRole===2 ? Math.min(60, Math.ceil(Math.max(0,need-64)/4)) : 0;
   const limit = lv<4 ? base : (seats[o.slotRole] || base) + prep + Math.ceil(Math.max(0, need-320)/11);
-  return Math.round(Math.min(base, limit) + (lv>=3 ? 15 : 0) + effective + (state?.shift?.breakfast==='tea'?12:0));
+  const hotSpringBonus = state?.harbor?.spots?.day === state?.day && state?.harbor?.spots?.bathBrewed ? 12 : 0;
+  return Math.round(Math.min(base, limit) + (lv>=3 ? 15 : 0) + effective + (state?.shift?.breakfast==='tea'?12:0) + hotSpringBonus);
 }
 function generateOrder(s, i = 0, force = null, vip = false) {
   const lv = s.playerLv,
@@ -1387,8 +1389,9 @@ function use(id) {
 const pic = (k) => '<img draggable="false" alt="" src="' + SPRITES[k] + '">';
 const shopSections = [
   { name:'道具铺', pages:['道具'], icon:'ui_chest' },
-  { name:'经营升级', pages:['工坊','天赋'], icon:'hud2' },
-  { name:'海岛收藏', pages:['装饰','店景','蓝钻','纪念册'], icon:'orn_mermaid' },
+  { name:'升级', pages:['工坊','天赋'], icon:'hud2' },
+  { name:'收藏', pages:['装饰','店景','蓝钻','纪念册'], icon:'orn_mermaid' },
+  { name:'我的', pages:['背包','成长','成就','图鉴','存档'], icon:'ui_book' },
 ];
 const shopTabs = shopSections.flatMap(t=>t.pages),
   myTabs = ['背包', '成长', '成就', '图鉴', '存档'];
@@ -1505,7 +1508,7 @@ function productRow(p, bag) {
   return row(icon,name,p.desc+'<br><b>'+terms+'</b>',buttons,sold?'今日已购':price);
 }
 function shopNav(){
-  const section=shopSections.find(t=>t.pages.includes(current));
+  const section=shopSections.find(t=>t.pages.includes(current))||shopSections[0];
   return '<nav class="is-tabs market-tabs">'+
     shopSections.map(t=>button(t.name,()=>page(t.pages[0]))).join('')+'</nav>'+
     (section.pages.length===1?'':'<div class="market-switch">'+
@@ -1713,10 +1716,10 @@ function content() {
         celebrate();
       }),
     );
-    // Preserve badge IDs 0–8 even when arcade achievements are shown first.
-    const arcadeRows=()=>'<h3>游乐场挑战 · '+complete+'/6</h3>'+
-      feats.map(([n,ok],i)=>claim(n,ok,i+9)).join('')+
-      claim('游乐场全能奖 · '+complete+'/6',complete===feats.length,15,true);
+    // Preserve badge IDs 0–8 (shop), 9–14 (original six), 15 (all-master), 16–19 (new boutique four).
+    const arcadeRows=()=>'<h3>游乐场挑战 · '+complete+'/'+feats.length+'</h3>'+
+      feats.map(([n,ok],i)=>claim(n,ok,i<6?i+9:i+10)).join('')+
+      claim('游乐场全能奖 · '+complete+'/'+feats.length,complete===feats.length,15,true);
     return (
       albumLink()+'<p>最高纪录 · 赶海 ' +
       (r.bubble || 0) +
@@ -1726,7 +1729,7 @@ function content() {
       (r.pets || 0) +
       ' 组　烤串 ' +
       (r.water || 0) +
-      ' 连击<br>记忆 '+(r.memory||0)+' 轮　接果 '+(r.catch||0)+' 分</p>' +
+      ' 连击<br>记忆 '+(r.memory||0)+' 轮　接果 '+(r.catch||0)+' 分<br>垂钓 '+(r.fishing||0)+' 分　合果 '+(r.fruit||0)+' 分<br>打靶 '+(r.target||0)+' 分　冲浪 '+(r.surf||0)+' 分</p>' +
       (focusArcade?arcadeRows()+'<h3>小店与海岛</h3>':'')+
       [
         ['赚取一万金币', s.earned >= 10000],
@@ -1803,6 +1806,7 @@ function content() {
       '<h3>画面与操作</h3>' +
       toggle('显示帧率', s.showFPS, () => {
         $('fps-pill').hidden = !(s.showFPS = !s.showFPS);
+        syncFpsLoop();
       }) +
       toggle('省电模式', s.eco, () => {
         s.eco = !s.eco;
@@ -1824,8 +1828,7 @@ function page(name, group, view='') {
   current = name;
   shopGroup = group || (name==='道具'?'经营':'全部');
   if (name === '图鉴') return openCodexModal();
-  const shop = shopTabs.includes(name);
-  const route = name === '家园' ? 1 : shop ? 3 : 4;
+  const route = name === '家园' ? 1 : 4;
   const mask = $('modal-shop');
   mask.dataset.page = name;
   if (['配货','修理', '随身道具', '评分', '设置', '手记'].includes(name)) {
@@ -1844,14 +1847,14 @@ function refreshPage() {
   handlers = [];
   details = [];
   $('shop-modal-title').innerHTML =
-    (shop ? '集市' : current === '家园' ? '海滨家园' : current === '手记' ? '海岛手记' : '我的') +
+    (current === '家园' ? '海滨家园' : current === '手记' ? '海岛手记' : myTabs.includes(current) ? '我的' : '集市') +
     '<small>' +
     (current === '家园' ? '<span id="garden-energy">' + pic('ui_bolt') + state.stamina + '</span>' : '') +
     pic('ui_coin') +
     state.coins +
     pic('ui_gem') +
     state.diamonds +
-    (shop || current === '背包' || current === '成就' ? pic('azure0') + state.blue : '') +
+    (shop ? pic('azure0') + state.blue : '') +
     '</small>';
   if (current === '手记') $('shop-modal-title').textContent = state.night?'打烊手记':'海岛手记';
   if(current==='配货')$('shop-modal-title').textContent='配货台';
@@ -1868,9 +1871,7 @@ function refreshPage() {
   host.innerHTML =
     (['配货','家园', '手记', '设置', '评分', '随身道具', '修理'].includes(current)
       ? ''
-      : shop ? shopNav() : '<nav class="is-tabs">' +
-        myTabs.map((n) => button(n, () => page(n))).join('') +
-        '</nav>') + content();
+      : shopNav()) + content();
   if (details.length) {
     const grid = document.createElement('div');
     grid.className = 'merch-grid';
@@ -1978,7 +1979,7 @@ function islandHUD() {
     if (state.skin === 'jade') frame.style.removeProperty('--surface');
     else frame.style.setProperty('--surface', 'url("' + SPRITES['skin_' + state.skin] + '")');
   }
-  $('nav').lastElementChild.classList.toggle(
+  $('nav').children[4].classList.toggle(
     'notify',
     hasAlbumPrize(state) || state.tipJar >= 50 || (state.ordersDone >= 10 && !state.badges.includes(7)),
   );
@@ -2016,9 +2017,9 @@ function setupIsland() {
   $('settings').onclick = () => page('设置');
   $('fps-pill').hidden = !state.showFPS;
   $('day').onclick = () => page('手记','全部',state.night?'':'故事');
-  $('nav').innerHTML = ['小店', '家园', '游乐场', '商店', '我的']
+  $('nav').innerHTML = ['小店', '家园', '海岛', '游乐场', '集市']
     .map(
-      (n, i) => '<button>' + pic(['extra6', 'extra7', 'extra8', 'ui_chest', 'ui_book'][i]) + n + '</button>',
+      (n, i) => '<button' + (i === 2 ? ' class="nav-island"' : '') + '>' + pic(['extra6', 'extra7', 'souvenir3', 'extra8', 'ui_chest'][i]) + n + '</button>',
     )
     .join('');
   [...$('nav').children].forEach(
@@ -2026,9 +2027,9 @@ function setupIsland() {
       (b.onclick = [
         closeAllModals,
         () => page('家园'),
+        openExplore,
         openArcadeModal,
         openDiamondShopModal,
-        () => page('背包'),
       ][i]),
   );
   markScene(0);
@@ -2042,21 +2043,39 @@ function setupIsland() {
     window.addEventListener('pointerdown', resume, { capture: true, once: true });
   }
   SFX.volume(state.volume);
-  let start = performance.now(),
+  let fpsRaf = 0,
+    start = performance.now(),
     num = 0;
   function fps(t) {
+    if (!state.showFPS || document.hidden) {
+      fpsRaf = 0;
+      return;
+    }
     num++;
     if (t - start >= 1000) {
       $('fps-pill').textContent = Math.round((num * 1000) / (t - start)) + ' FPS';
       num = 0;
       start = t;
     }
-    requestAnimationFrame(fps);
+    fpsRaf = requestAnimationFrame(fps);
   }
-  requestAnimationFrame(fps);
+  syncFpsLoop = () => {
+    if (state.showFPS && !document.hidden) {
+      if (!fpsRaf) {
+        start = performance.now();
+        num = 0;
+        fpsRaf = requestAnimationFrame(fps);
+      }
+    } else if (fpsRaf) {
+      cancelAnimationFrame(fpsRaf);
+      fpsRaf = 0;
+    }
+  };
+  syncFpsLoop();
   setInterval(tick, 1000);
   window.addEventListener('pagehide', saveState);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) saveState();
+    syncFpsLoop();
   });
 }

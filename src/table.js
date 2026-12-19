@@ -15,7 +15,7 @@ function openPoker(stake) {
     state.coins -= stake;
   }
   closeAllModals();
-  enterScene('lottery', 2);
+  enterScene('lottery', 3);
   const host = $('lottery-body'),
     session = state.table;
   $('modal-lottery').querySelector('.modal-header h3').textContent = '海湾牌桌';

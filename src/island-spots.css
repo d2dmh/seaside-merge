@@ -1,0 +1,376 @@
+/* Multi-scene island switcher & 3 illustrated interactive island sanctuaries */
+.is-scenes {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  margin-top: 6px;
+  border-radius: 22px;
+  background: #063848cc;
+  border: 1px solid #ffe7a580;
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+#modal-explore .is-scenes button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 18px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #e4f8f5;
+  font: 800 clamp(11px, 3vw, 13px)/1.15 system-ui;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+#modal-explore .is-scenes button[aria-current='page'] {
+  background: linear-gradient(#fff6c4, #ffd278);
+  color: #63340e;
+  box-shadow: 0 2px 5px #04253055;
+}
+.is-explore-top {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: 8px;
+  right: 8px;
+  z-index: 4;
+  pointer-events: none;
+}
+.is-explore-top .is-hud {
+  position: static;
+}
+
+.spot-stage {
+  position: relative;
+  width: min(100%, 560px);
+  height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 36px #04202f80;
+}
+.spot-top {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: 10px;
+  right: 10px;
+  z-index: 6;
+  pointer-events: none;
+}
+.spot-top .is-hud {
+  position: static;
+}
+.spot-banner {
+  position: absolute;
+  top: calc(max(8px, env(safe-area-inset-top)) + 86px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 16px;
+  border-radius: 20px;
+  background: linear-gradient(#0b4f62d9, #063144d9);
+  border: 1.5px solid #ffe7a5aa;
+  box-shadow: 0 4px 12px #04233360;
+  color: #fffbe6;
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.spot-banner b {
+  font: 900 16px/1.2 system-ui;
+  letter-spacing: 0.04em;
+}
+.spot-banner small {
+  font: 700 11px/1.25 system-ui;
+  color: #ffe8a3;
+}
+.spot-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+#modal-explore .spot-node,
+#modal-explore .spot-pet-soak {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-radius: 18px;
+  background: linear-gradient(#126c84eb, #074358eb);
+  border: 1.5px solid #ffe9a8;
+  box-shadow: 0 5px 14px #04243478, inset 0 1px #fff6;
+  color: #fffbe6;
+  transition: transform 0.14s ease;
+}
+#modal-explore .spot-node.spot-primary {
+  background: linear-gradient(#1db89f, #067367);
+  border-color: #fff6bc;
+  box-shadow: 0 0 18px #ffea8866, 0 5px 14px #04243478;
+}
+#modal-explore .spot-node.claimed {
+  background: #0d4555b8;
+  border-color: #c2e7df80;
+  opacity: 0.86;
+}
+#modal-explore .spot-node img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px #05263566);
+}
+#modal-explore .spot-node span,
+#modal-explore .spot-pet-soak span {
+  font: 800 12px/1.2 system-ui;
+  white-space: nowrap;
+}
+#modal-explore .spot-node:active,
+#modal-explore .spot-pet-soak:active {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+#modal-explore .spot-pet-soak {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+#modal-explore .spot-pet-soak img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px #38230a66);
+  animation: spotBob 2.4s ease-in-out infinite;
+}
+#modal-explore .spot-pet-soak span {
+  padding: 3px 9px;
+  border-radius: 14px;
+  background: #0a4f5ae0;
+  border: 1px solid #ffe49c;
+  color: #fff8dc;
+}
+@keyframes spotBob {
+  50% { transform: translateY(-5px) scale(1.03); }
+}
+
+.spot-dock {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+#modal-explore .spot-dock button {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 6px;
+  border-radius: 18px;
+  background: linear-gradient(#fffdf4f5, #ffebc1f5);
+  border: 2px solid #f2c272;
+  color: #5d3512;
+  box-shadow: 0 4px 12px #05233368;
+  font: 850 12.5px/1.15 system-ui;
+}
+#modal-explore .spot-dock img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: none;
+}
+
+.spot-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  z-index: 8;
+  max-width: 90%;
+  padding: 7px 14px;
+  border-radius: 22px;
+  background: #074454f0;
+  border: 1.5px solid #ffe69d;
+  color: #fffbe6;
+  font: 800 12.5px/1.3 system-ui;
+  text-align: center;
+  box-shadow: 0 4px 12px #04213075;
+}
+.spot-tip:empty {
+  display: none;
+}
+
+.spot-drawer {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  z-index: 7;
+  width: min(94%, 420px);
+  max-height: 54%;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: linear-gradient(#fffdf5, #ffefcd);
+  border: 2px solid #f0c274;
+  box-shadow: 0 10px 28px #04203099;
+  color: #164f54;
+}
+.spot-drawer header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.spot-drawer header b {
+  font: 900 15px system-ui;
+  color: #0b5a5f;
+}
+#modal-explore .spot-drawer header button {
+  padding: 5px 11px;
+  font-size: 12px;
+  background: #ebd8b4;
+  color: #6b431f;
+  border-color: #d6b177;
+  box-shadow: none;
+}
+.spot-drawer p {
+  margin: 0 0 9px;
+  font: 650 12.5px/1.45 system-ui;
+  color: #6b4620;
+}
+.spot-letter {
+  padding: 12px;
+  border-radius: 14px;
+  background: #fff8e4;
+  border: 1px dashed #dfae64;
+  font-size: 13.5px !important;
+  color: #4f3114 !important;
+}
+.spot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#modal-explore .spot-list button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1.5px solid #ead0a1;
+  box-shadow: 0 2px 4px #6b411114;
+  color: #184f54;
+}
+#modal-explore .spot-list button:disabled {
+  opacity: 0.56;
+}
+.spot-list img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex: none;
+}
+.spot-list span {
+  flex: 1;
+  min-width: 0;
+}
+.spot-list span b {
+  display: block;
+  font: 850 13.5px/1.2 system-ui;
+}
+.spot-list span small {
+  display: block;
+  font: 650 11.5px/1.25 system-ui;
+  color: #7d562d;
+  margin-top: 2px;
+}
+.spot-list em {
+  font-style: normal;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: linear-gradient(#1ea594, #09726c);
+  color: #fffce6;
+  font: 800 12px system-ui;
+  white-space: nowrap;
+}
+
+/* Ambient particles for the 3 scenes */
+.spot-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+.spot-bubbles i {
+  position: absolute;
+  bottom: -20px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid #ffffffbb;
+  background: radial-gradient(circle at 30% 30%, #ffffffcc, #a8f8ff33 70%);
+  animation: spotRise 4.4s linear infinite;
+}
+.spot-steam i {
+  position: absolute;
+  bottom: 24%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9eed4, transparent 70%);
+  filter: blur(8px);
+  animation: spotSteam 4.8s ease-out infinite;
+}
+.spot-fireflies i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff38d;
+  box-shadow: 0 0 14px 5px #ffd25588;
+  animation: isleSpark 3.2s ease-in-out infinite alternate;
+}
+.spot-flying-lantern {
+  position: absolute;
+  left: 65%;
+  top: 46%;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 16px #ffbe3b);
+  animation: lanternAscend 2.2s ease-out forwards;
+}
+.spot-flying-lantern img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@keyframes spotRise {
+  from { transform: translateY(0) translateX(0); opacity: 0; }
+  15% { opacity: 0.78; }
+  85% { opacity: 0.55; }
+  to { transform: translateY(-92vh) translateX(18px); opacity: 0; }
+}
+@keyframes spotSteam {
+  from { transform: translateY(0) scale(0.7); opacity: 0; }
+  25% { opacity: 0.55; }
+  to { transform: translateY(-160px) scale(1.8); opacity: 0; }
+}
+@keyframes lanternAscend {
+  0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.9; }
+  20% { opacity: 1; }
+  100% { transform: translate(-30%, -340px) scale(0.5); opacity: 0; }
+}

@@ -330,6 +330,10 @@ window.MINIGAMES = (() => {
           memory: ['lagoon', 1, '珍珠手记'],
           catch: ['meadow', 3, win ? '满篮了' : '收好果篮'],
           water: ['grill_scene', 3, win ? '开饭了' : '收摊'],
+          fishing: ['scene-fishing', 1, win ? '渔获满舱' : '收竿回港'],
+          fruit: ['scene-fruit-drop', 2, win ? '硕果累累' : '果箱手记'],
+          target: ['scene-carnival-target', 0, win ? '夜市神枪手' : '靶场留影'],
+          surf: ['scene-surf-bay', 2, win ? '逐浪达人' : '海湾浪记'],
         }[key];
         const best = record > previousBest;
         const result =
@@ -465,6 +469,50 @@ window.MINIGAMES = (() => {
       duration: () => '38 秒',
       begin: '开始接果',
     },
+    {
+      key: 'fishing',
+      name: '珊瑚湾垂钓',
+      scene: 'scene-fishing',
+      art: 'seafood_10',
+      unit: '分',
+      guide: '点鱼抛钩，按住收线保持绿区，张力变红前松手。连钓三条起每条加分！',
+      goal: (level) => '钓到 ' + boutiqueGoal('fishing', level) + ' 分',
+      duration: () => '35 秒',
+      begin: '出海垂钓',
+    },
+    {
+      key: 'fruit',
+      name: '水果碰碰乐',
+      scene: 'scene-fruit-drop',
+      art: 'farm3',
+      unit: '分',
+      guide: '拖动瞄准松手落果，相同水果相碰合成升级。越大的水果分数越高！',
+      goal: (level) => '拿到 ' + boutiqueGoal('fruit', level) + ' 分',
+      duration: () => '40 秒',
+      begin: '打开果箱',
+    },
+    {
+      key: 'target',
+      name: '夜市打靶',
+      scene: 'scene-carnival-target',
+      art: 'ui_crown_star',
+      unit: '分',
+      guide: '拖动瞄准松手发射软木弹，打中小鸭、珍珠和金星得分，避开灰蟹！',
+      goal: (level) => '拿到 ' + boutiqueGoal('target', level) + ' 分',
+      duration: () => '35 秒',
+      begin: '举起弹弓',
+    },
+    {
+      key: 'surf',
+      name: '逐浪冲浪',
+      scene: 'scene-surf-bay',
+      art: 'cust_surfer',
+      unit: '分',
+      guide: '按住向上冲浪，松手顺浪下滑。连穿金环加倍得分，拾珍珠并避开刺豚！',
+      goal: (level) => '拿到 ' + boutiqueGoal('surf', level) + ' 分',
+      duration: () => '35 秒',
+      begin: '踏浪出发',
+    },
   ];
   function standardReward(game, level) {
     const base =
@@ -479,6 +527,11 @@ window.MINIGAMES = (() => {
     const keys = GAMES.filter((g) => !g.gate || GAME.gameUnlocked(g.key)).map((g) => g.key);
     return GAME_DATA.reliefGame(keys, GAME.energy(), cooldowns, Date.now());
   }
+  const arcadeCategories = [
+    ['全部 10', []],
+    ['海湾动作', ['bubble', 'flight', 'fishing', 'surf', 'target']],
+    ['休闲益智', ['pets', 'fruit', 'water', 'memory', 'catch']],
+  ];
   function renderLobby(lv = levels()) {
     stopActive();
     $('arcade-modal-title').textContent = '海滨游乐场';
@@ -486,7 +539,8 @@ window.MINIGAMES = (() => {
       `<section class="pier" style="background-image:url('${ART.getSrc('pier')}')">
       <div class="booths${GAME.energy() === 0 ? ' empty-shop' : ''}">
       <header class="arcade-sign"><h2>海滨游乐场</h2><div id="mg-lobby-cooldown" role="status"></div>
-      <button id="arcade-goals">挑战 ${GAMES.filter((g) => GAME.bestScore('master_' + g.key)).length}/6 ›</button></header>
+      <button id="arcade-goals">挑战 ${GAMES.filter((g) => GAME.bestScore('master_' + g.key)).length}/${GAMES.length} ›</button></header>
+      <div class="arcade-cats">${arcadeCategories.map(([name], i) => '<button data-cat="' + i + '" aria-pressed="' + (i === 0) + '">' + name + '</button>').join('')}</div>
       <div class="supply-strip" hidden></div>
       ${GAMES.map((g) => {
         const best = GAME.bestScore(g.key),
@@ -508,6 +562,16 @@ window.MINIGAMES = (() => {
       const key = el.dataset.game;
       el.onclick = () => start(key, lv[key] || 1);
     }
+    const catBtns = [...$('arcade-modal-body').querySelectorAll('[data-cat]')];
+    for (const btn of catBtns) {
+      btn.onclick = () => {
+        const keys = arcadeCategories[+btn.dataset.cat][1];
+        for (const item of catBtns) item.setAttribute('aria-pressed', String(item === btn));
+        for (const stall of stalls) stall.hidden = !!keys.length && !keys.includes(stall.dataset.game);
+        $('arcade-modal-body').scrollTop = 0;
+      };
+    }
+    $('arcade-modal-body').scrollTop = 0;
     const notice = $('mg-lobby-cooldown');
     const supplies = $('arcade-modal-body').querySelector('.supply-strip');
     supplies.onclick = (e) => {
@@ -584,6 +648,7 @@ window.MINIGAMES = (() => {
     ctx.fillRect(0, 0, 390, 620);
   }
   /* SEASIDE_GAMES */
+  /* BOUTIQUE_GAMES */
   function start(key, level) {
     if (remainingCooldown(key) > 0 && key !== emergencyGame()) {
       renderLobby(levels());
@@ -596,7 +661,8 @@ window.MINIGAMES = (() => {
       return;
     }
     $('toast-box').replaceChildren();
-    if (key === 'memory') memoryGame(level, game);
+    if (['fishing', 'fruit', 'target', 'surf'].includes(key)) boutiquePlay(level, game);
+    else if (key === 'memory') memoryGame(level, game);
     else if (key === 'catch') catchGame(level, game);
     else if (key === 'bubble') tide(level, game);
     else if (key === 'pets') petMatch(level, game);

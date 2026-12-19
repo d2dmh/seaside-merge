@@ -52,6 +52,7 @@ const w = {
 w.window = w;
 const read = (name) => fs.readFileSync('src/' + name + '.js', 'utf8');
 let js = read('minigames')
+  .replace('/* BOUTIQUE_GAMES */', read('boutique-games'))
   .replace(
     'function step(r, c)',
     'window.inspect=()=>({pos,cargo,pearl,loot,gold,time,bargain,homeCost,step,s}); function step(r, c)',

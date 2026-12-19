@@ -994,8 +994,27 @@
 }
 #app-shell .counter-ledge:has(#speech:not(:empty)) #inspect,
 #app-shell .counter-ledge:has(#speech:not(:empty)) #buff,
-#app-shell .counter-ledge:has(.status-banner[style*='flex']) :is(#speech, #inspect, #buff) {
+#app-shell .counter-ledge:has(.status-banner[style*='flex']) :is(#speech, #inspect, #buff, #tidy-board) {
   display: none;
+}
+#app-shell #tidy-board:not([hidden]) {
+  order: 6;
+  flex: none;
+  margin-left: auto;
+  height: 21px;
+  padding: 0 9px;
+  border: 1px solid #ffebb2aa;
+  border-radius: 12px;
+  background: linear-gradient(#1f8b85, #0c5d63);
+  color: #fffbe4;
+  font: 800 10.5px/19px system-ui;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px #ffffff40, 0 1px 2px #042e3380;
+}
+#app-shell #tidy-board:active {
+  transform: scale(0.94);
 }
 #app-shell #fps-pill:not([hidden]),
 #app-shell #buff:not(:empty) {

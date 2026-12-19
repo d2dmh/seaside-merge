@@ -10,6 +10,14 @@
 #app-shell .top-bar #lv-crest-btn {
   width: min(8.8cqw, 43px);
   filter: drop-shadow(0 2px 1px #002a37a6);
+  transition: transform 0.14s ease;
+}
+#app-shell .top-bar #lv-crest-btn.can-level {
+  filter: drop-shadow(0 0 6px #ffe378) drop-shadow(0 2px 2px #002a37a6);
+}
+#app-shell .top-bar #lv-crest-btn:active,
+#app-shell .top-bar :is(#warehouse-dock-btn, #quick-props, #btn-mult, #settings):active {
+  transform: scale(0.92);
 }
 #app-shell .top-bar #shop-rating {
   width: min(7.6cqw, 40px);

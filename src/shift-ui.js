@@ -5,10 +5,13 @@ const shopfronts = [
   { id: 'cafe-bakery', name: '丰收街坊', lv: 10 },
   { id: 'cafe-marina', name: '金霞海湾', lv: 15 },
   { id: 'cafe-beacon', name: '灯塔港', lv: 20 },
+  { id: 'cafe-hotspring', name: '星霞温泉湾', spot: 'cafe-hotspring', spotGo: 'spring', spotHint: '前往海岛 · 星霞温泉泡汤解锁' },
+  { id: 'cafe-nightmarket', name: '灯塔星夜市', spot: 'cafe-nightmarket', spotGo: 'market', spotHint: '前往海岛 · 灯塔夜市放飞许愿灯解锁' },
   { id: 'lighthouse-sea', name: '灯塔群岛', lights: 8 },
   { id: 'cafe-festival', name: '星灯庆典', album: true },
 ];
 function viewUnlocked(v) {
+  if (v.spot) return !!state.harbor?.spots?.unlocked?.includes(v.spot);
   if (v.album) return !!state.album?.claimed.includes(3);
   return v.lights ? state.lights >= v.lights : state.playerLv >= v.lv;
 }
@@ -52,23 +55,27 @@ function viewShopfronts() {
       .map((v) => {
         const has = viewUnlocked(v),
           chosen = state.shopView === v.id;
-        const hint = v.album
-          ? '纪念册全收集 · ' + state.album.found.length + '/12'
-          : v.lights
-            ? '完成 8 天主目标 · ' + state.lights + '/8'
-            : v.lv + ' 级店铺开放';
+        const hint = v.spot
+          ? v.spotHint
+          : v.album
+            ? '纪念册全收集 · ' + state.album.found.length + '/12'
+            : v.lights
+              ? '完成 8 天主目标 · ' + state.lights + '/8'
+              : v.lv + ' 级店铺开放';
         return (
           '<article class="vista-card">' +
           pic(v.id) +
           '<div><section><b>' +
           v.name +
           '</b><small>' +
-          (has ? (v.album ? '全收藏限定' : v.lights ? '灯塔纪念景色' : 'Lv.' + v.lv + ' · 已开放') : hint) +
+          (has ? (v.spot ? '海岛秘境限定 · 已开放' : v.album ? '全收藏限定' : v.lights ? '灯塔纪念景色' : 'Lv.' + v.lv + ' · 已开放') : hint) +
           '</small></section>' +
           (!has
-            ? v.album
-              ? button('看纪念册', () => page('纪念册'))
-              : '<span>未开放</span>'
+            ? v.spot
+              ? button('去看看', () => openIslandSpot(v.spotGo))
+              : v.album
+                ? button('看纪念册', () => page('纪念册'))
+                : '<span>未开放</span>'
             : chosen
               ? '<span>使用中</span>'
               : button('换上', () => {

@@ -13,13 +13,13 @@ window.GAME_DATA = {
   },
   arcadeScale(key, lv) {
     // Short games pay less per run. Marginal gains stay positive beyond the goal.
-    const durationWeight = { bubble: .55, pets: .88, flight: .46, water: .36, memory: .95, catch: .95 };
+    const durationWeight = { bubble: .55, pets: .88, flight: .46, water: .36, memory: .95, catch: .95, fishing: .76, fruit: .82, target: .74, surf: .74 };
     return (durationWeight[key] || 1) * (1 + Math.min(9, Math.max(0, lv - 2) * 0.6));
   },
   arcadeMerit(key, base, stage = 1) {
     if (!Number.isFinite(base) || base <= 0) return 0;
     // 过关前按完成比例结算。连锁和长局继续得体力，但越往后增长越慢。
-    const slope = { bubble: .52, pets: .28, flight: .65, memory: .62, catch: .62 }[key];
+    const slope = { bubble: .52, pets: .28, flight: .65, memory: .62, catch: .62, fishing: .48, fruit: .46, target: .48, surf: .48 }[key];
     const target = key === 'flight' ? 75 : 55;
     const earned = slope && base > target ? target * (1 + slope * Math.log(base / target)) : base;
     const mastery = Math.min(10, Math.max(0, stage - 1)) * .02;
@@ -32,6 +32,10 @@ window.GAME_DATA = {
     water: '烤串过关并完成三次完美连击',
     memory: '记忆过关且两次倒序全对',
     catch: '接果过关、开磁吸并达到十连击',
+    fishing: '垂钓过关且连续钓上四条鱼',
+    fruit: '合果过关并合成一只凤梨',
+    target: '夜市打靶过关并命中六次金星或红心',
+    surf: '冲浪过关且连续穿过六个金环',
   },
   recordArcadeFeat(records,key,stats) {
     if (key==='bubble' && stats.bargain==='浅滩') records.tideShore = 1;
@@ -43,6 +47,10 @@ window.GAME_DATA = {
       water: stats.best >= 3,
       memory: stats.extra >= 2,
       catch: stats.powers > 0 && stats.best >= 10,
+      fishing: stats.best >= 4,
+      fruit: stats.tier >= 5,
+      target: stats.bulls >= 6,
+      surf: stats.rings >= 6,
     }[key];
     if (achieved) records['master_'+key] = 1;
   },

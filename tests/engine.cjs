@@ -22,16 +22,18 @@ const src = html
     recordStat:`,
   );
 let sink = {
+  getBoundingClientRect() { return {width:0,height:0}; },
   animate() {},
   querySelector() {
     return null;
   },
   children: [],
-  classList: { add() {}, remove() {} },
+  classList: { add() {}, remove() {}, toggle() {} },
 };
-sink.children = Array(4).fill(sink);
+sink.children = Array(5).fill(sink);
 const v = {
   window: null,
+  performance: { now: () => v.simTime || 0 },
   document: {
     querySelector() {
       return null;

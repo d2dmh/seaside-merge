@@ -1,0 +1,23 @@
+.merge-run,.merge-halo{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:1165}
+.merge-run{display:flex;align-items:center;gap:5px;border-radius:22px;padding:4px 10px;white-space:nowrap;color:white;background:linear-gradient(#128a8c,#04585f);border:2px solid #ffedac;box-shadow:0 3px 8px #5d350a52,inset 0 1px #ffffff55;font-size:14px;font-weight:900;text-shadow:0 1px 1px #4b2c17a8}
+.merge-run.gold{background:linear-gradient(#e08b28,#a84f12);border-color:#fff5b8;box-shadow:0 4px 12px #8a430866,inset 0 1px #fff8c980}
+.merge-run.hot,.merge-run.rare{background:linear-gradient(#df5a3e,#9c2c44);border-color:#ffe799;box-shadow:0 4px 14px #8c233a6e,inset 0 1px #ffd6b575}
+.merge-run.mythic{background:linear-gradient(120deg,#f59d2a,#de425e 52%,#7b3eb8);border-color:#fff6c4;box-shadow:0 0 18px #ffd55c88,0 5px 14px #4f1d6970,inset 0 1px #fff9d288;font-size:15px;padding:5px 12px}
+.merge-run small,.merge-run strong{font-size:12px;color:#fff0ad}
+.merge-run strong{display:flex;align-items:center;gap:2px;font-size:15px}
+.merge-run img{width:19px;height:19px;object-fit:contain}
+.merge-run.moving{animation:merge-rise 1.15s cubic-bezier(.2,.9,.3,1) both}
+@keyframes merge-rise{
+  0%{opacity:0;transform:translate(-50%,0%) scale(.66)}
+  16%{opacity:1;transform:translate(-50%,-62%) scale(1.1)}
+  28%,70%{opacity:1;transform:translate(-50%,-54%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-115%) scale(.96)}
+}
+.merge-halo{aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,transparent 24%,#ffe57ab0 46%,transparent 70%);animation:merge-halo .82s ease-out both}
+.merge-halo.mythic{background:radial-gradient(circle,#fff9cc66 10%,#ffd559c8 38%,#ff7a9f55 58%,transparent 75%)}
+.merge-halo i{position:absolute;width:15%;height:19%;background:linear-gradient(white,#ffd44e);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);transform:rotate(var(--angle)) translateY(-185%)}
+@keyframes merge-halo{
+  0%{transform:translate(-50%,-50%) rotate(-45deg) scale(.35);opacity:.95}
+  42%{opacity:1}
+  100%{transform:translate(-50%,-50%) rotate(45deg) scale(1.58);opacity:0}
+}

@@ -291,18 +291,12 @@ window.GAME = (function () {
     };
     selectedIdx = dstIdx;
 
-    const combo = SFX.playMerge(newLv);
+    SFX.playMerge(newLv);
     const dstEl = getCellEl(dstIdx);
     spawnShockwave(dstEl);
     spawnBurstParticles(dstEl, newLv >= 8 ? '#ffd54f' : GAME_DATA.CHAINS[b.chainId].badgeColor, newLv === 10 ? 26 : 14);
 
-    if (newLv === 10) {
-      spawnFloatingText(dstEl, '10级传说!', '#ffd54f');
-    } else if (combo >= 3) {
-      spawnFloatingText(dstEl, `连击 ×${combo}!`, '#fff59d');
-    } else if (newLv >= 6) {
-      spawnFloatingText(dstEl, `Lv.${newLv} 完美合成!`, '#ffe082');
-    }
+    showMergeCombo(dstIdx);
 
     markDiscovered(b.chainId, newLv, dstEl);
     if(newLv>=4)addXp(1);
@@ -407,7 +401,7 @@ window.GAME = (function () {
     state.diamonds += finalGems;
     state.ordersDone += 1;
     if (issueTicket(state)) {
-      $('nav').children[2].animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
+      $('nav').children[3].animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
       showToast('购票机会 +1');
     }
     const earnedXP = D.orderXP(ord.reqs);
@@ -428,8 +422,9 @@ window.GAME = (function () {
       SFX.playOrderBell();
       showCustomerSpeech(orderIdx, (helped?'邻桌 +8秒 · ':'')+(extraPay?'加赏 +'+extraPay+' · ':'')+(rushTip?'接力 +'+rushTip+' 金币 · ':'')+'经验 +'+earnedXP+' · '+stars+' 分'+(ord.vip&&!isRoyalBellFree?' · 蓝钻 +1':''), stars>=8, 1000);
       if(stars>=8)spawnCustomerHearts(cardEl);
+      if(stars>=9 || extraPay>0 || rushTip>0) spawnBurstParticles(cardEl.querySelector('.order-tray'), '#ffd54f', 12);
       flyCoinsToTop(cardEl.querySelector('.reward-stack'), finalCoins);
-      if(ord.vip&&!isRoyalBellFree)parcel('azure0',centerOf(cardEl.querySelector('.order-tray')),$('nav').lastElementChild.querySelector('img'),150,1);
+      if(ord.vip&&!isRoyalBellFree)parcel('azure0',centerOf(cardEl.querySelector('.order-tray')),$('nav').children[4].querySelector('img'),150,1);
       if(finalGems)parcel('ui_gem',centerOf(cardEl.querySelector('.reward-stack')),$('pill-diamond'),120,finalGems);
       if (finalGems > 0) {
         SFX.playDiamond();
@@ -1240,6 +1235,11 @@ window.GAME = (function () {
     $('inspect').disabled=!tile;
     $('inspect').textContent=tile?(tile.kind==='item'?D.CHAINS[tile.chainId].items[tile.level-1].name+'  ·  Lv.'+tile.level:D.CHAINS[tile.chainId].generator.name)+'  ›':'';
     $('inspect').hidden=!tile;
+    const tidyBtn = $('tidy-board');
+    if (tidyBtn) {
+      const movableCount = state.board.filter((t) => t && t.kind === 'item' && !t.inFlight).length;
+      tidyBtn.hidden = !!(state.night || state.awaitOpening || activeProp || state.coach || movableCount < 5);
+    }
     if(!tile)document.querySelector('.info-card').classList.remove('show');
     const nameEl = document.getElementById('info-name');
     const descEl = document.getElementById('info-desc');
@@ -1300,6 +1300,51 @@ window.GAME = (function () {
   }
 
 
+  function tidyBoard() {
+    if (state.night || activeProp || drag.active || state.board.some((t) => t?.inFlight)) return;
+    const orderMap = new Map(GAME_DATA.CHAIN_ORDER.map((id, i) => [id, i]));
+    const openSlots = [];
+    const items = [];
+    for (let i = 0; i < TOTAL_CELLS; i++) {
+      const t = state.board[i];
+      if (!t) openSlots.push(i);
+      else if (t.kind === 'item') {
+        openSlots.push(i);
+        items.push({ tile: t, from: i });
+      }
+    }
+    if (items.length < 2) return;
+    items.sort((a, b) => {
+      const ca = orderMap.get(a.tile.chainId) ?? 99;
+      const cb = orderMap.get(b.tile.chainId) ?? 99;
+      if (ca !== cb) return ca - cb;
+      if (b.tile.level !== a.tile.level) return b.tile.level - a.tile.level;
+      return (b.tile.shiny ? 1 : 0) - (a.tile.shiny ? 1 : 0);
+    });
+    let changed = false;
+    const nextBoard = state.board.slice();
+    for (const slot of openSlots) nextBoard[slot] = null;
+    items.forEach((entry, idx) => {
+      const dst = openSlots[idx];
+      if (dst !== entry.from) {
+        changed = true;
+        entry.tile.justLanded = true;
+      }
+      nextBoard[dst] = entry.tile;
+    });
+    if (!changed) {
+      SFX.playTap();
+      showToast('棋盘已经很整齐啦');
+      return;
+    }
+    state.board = nextBoard;
+    selectedIdx = openSlots[0];
+    SFX.playDrop();
+    saveState();
+    renderAll();
+    showToast('已整理同类商品，方便快速连合');
+  }
+
   function resetIdleMergeHint() {
     clearTimeout(idleHintTimer);
     idleHintTimer = setTimeout(() => {
@@ -1354,6 +1399,20 @@ window.GAME = (function () {
 
     function clearWantingCustomers() {
       document.querySelectorAll('.order-card.drag-want').forEach((c) => c.classList.remove('drag-want'));
+    }
+
+    function highlightMergePartners(srcIdx) {
+      const srcTile = state.board[srcIdx];
+      if (!srcTile || srcTile.kind !== 'item') return;
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (i !== srcIdx && canMerge(srcTile, state.board[i])) {
+          getCellEl(i)?.classList.add('merge-partner');
+        }
+      }
+    }
+
+    function clearMergePartners() {
+      frame.querySelectorAll('.cell.merge-partner').forEach((c) => c.classList.remove('merge-partner'));
     }
 
     function updateGhostLoop() {
@@ -1428,6 +1487,7 @@ window.GAME = (function () {
         const srcItemEl = getCellEl(drag.srcIdx)?.querySelector('.tile-item');
         if (srcItemEl) srcItemEl.style.opacity = '0';
         highlightWantingCustomers(srcTile);
+        highlightMergePartners(drag.srcIdx);
         if (!ghostRAF) ghostRAF = requestAnimationFrame(updateGhostLoop);
       }
       if (!drag.moved) return;
@@ -1467,6 +1527,7 @@ window.GAME = (function () {
       if (ghostRAF) { cancelAnimationFrame(ghostRAF); ghostRAF = null; }
       ghost.style.display = 'none';
       clearWantingCustomers();
+      clearMergePartners();
       document.getElementById('warehouse-dock-btn').classList.remove('drag-target');
       if (drag.hoverCell !== -1) getCellEl(drag.hoverCell)?.classList.remove('merge-hover');
 
@@ -1593,6 +1654,7 @@ window.GAME = (function () {
   // ==================== 弹窗面板 ====================
   let closeLotteryView;
   function closeAllModals() {
+    stopExploring?.();
     document.querySelectorAll('.delivery-fx').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
     closeLotteryView?.();
     closeLotteryView = null;
@@ -1697,12 +1759,12 @@ window.GAME = (function () {
   let ticketApi;
   function openTickets(){
     closeAllModals();
-    enterScene('lottery',2);
+    enterScene('lottery',3);
     closeLotteryView=Lottery.render($('lottery-body'),ticketApi);
   }
   function openArcadeModal() {
     SFX.playTap();
-    closeAllModals(); enterScene('arcade',2);
+    closeAllModals(); enterScene('arcade',3);
     if (window.MINIGAMES) {
       window.MINIGAMES.renderLobby(state.miniLevels);
     }
@@ -1735,7 +1797,7 @@ window.GAME = (function () {
   // 餐厅暖光环境萤火微粒 & 顾客偶发闲聊气泡，让画面充满生命力
   function startAmbientLifeLoop() {
     setInterval(() => {
-      if (document.querySelector('.modal-mask.open,.scene-page.open')) return;
+      if (document.hidden || document.querySelector('.modal-mask.open,.scene-page.open')) return;
       // 偶尔让一位在等餐的客人冒一句可爱台词
       if (state.night || state.awaitOpening) return;
       if (Math.random() < 0.45) {
@@ -1786,6 +1848,7 @@ window.GAME = (function () {
     document.getElementById('pill-coin').onclick = () => openWorkshopModal();
     const info=document.querySelector('.info-card');
     $('inspect').onclick=()=>info.classList.toggle('show');
+    if ($('tidy-board')) $('tidy-board').onclick = tidyBoard;
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('.info-card,#inspect'))info.classList.remove('show')});
     $('shop-rating').onclick=()=>page('评分');
     $('lv-crest-btn').onclick=()=>openRoute();

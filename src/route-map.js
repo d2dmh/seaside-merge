@@ -83,6 +83,7 @@ function openRoute(intro = false) {
         <span>${i === currentPort ? '<i>◆</i>' : i < currentPort ? '✓ ' : ''}${p.name}${i > currentPort ? '<small>Lv.' + p.level + '</small>' : ''}</span></button>`,
           )
           .join('')}
+        <button id="go-explore">海岛漫步 ›</button>
         <button id="route-album" class="route-lamps ${hasAlbumPrize(s) ? 'ready' : ''}">${pic('ui_book')}<span><b>${hasAlbumPrize(s) ? '开宝箱' : '纪念册'} ${s.album.found.length}/12</b><small>灯塔 ${s.lights}/8</small></span></button>
       </div>
       <section class="port-desk"><div class="port-sheet">
@@ -125,6 +126,7 @@ function openRoute(intro = false) {
         })),
     );
     $('route-enter').onclick = enter;
+    $('go-explore').onclick = leave(openExplore);
     $('route-album').onclick = leave(() => page('纪念册'));
     $('route-grow').onclick = leave(() => page('成长'));
     if ($('route-task')) $('route-task').onclick = leave(action.go);

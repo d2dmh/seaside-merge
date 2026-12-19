@@ -210,7 +210,7 @@ function actionFeedback(before, host) {
       parcel(
         product.icon || 'prop_' + product.id,
         before.source,
-        $('nav').lastElementChild.querySelector('img'),
+        $('nav').children[4].querySelector('img'),
       );
   }
   if (before.money !== state.coins || before.diamonds !== state.diamonds || before.blue !== state.blue) {

@@ -14,7 +14,7 @@ const lazy = { ...sprites };
 // Keep the first map and starter board usable without any image requests.
 const starter = new Set((
   'yard dock cafe board plank hud0 gear ui_chest extra6 extra7 extra8 ui_book ui_bolt ui_coin ui_gem ' +
-  'hud1 cust_raccoon shell_3 ui_check shell_2 shell_4 gen_shell ui_crown_star shell_1 harbor-route souvenir0'
+  'hud1 cust_raccoon shell_3 ui_check shell_2 shell_4 gen_shell ui_crown_star shell_1 harbor-route souvenir0 souvenir3'
 ).split(' '));
 const keys = Object.keys(sprites);
 // Random customers can be waiting or ready when the board first renders.
@@ -28,11 +28,11 @@ async function pack(key) {
   const img = sharp(read(sprites[key]));
   const meta = await img.metadata();
   const alpha = meta.hasAlpha;
-  const size = alpha
+  const size = /^(walker|swing|host|duck)-coast$/.test(key) ? 512 : alpha
     ? /^(face|cust_|pet_|gen_|indoor|build|decor|avatar|char|sky-boss|falcon_|slot_cabinet|award)/.test(key)
       ? 126
       : 88
-    : /^(harbor-route|baymap|cottage)/.test(key)
+    : /^(harbor-route|baymap|cottage|.*-coast|scene-(?:coral-reef|hot-spring|night-market))/.test(key)
       ? 868
       : Math.max(meta.width, meta.height) > 512
         ? 638

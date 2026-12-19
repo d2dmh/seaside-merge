@@ -112,11 +112,12 @@ async function check(browser, file, width, height) {
     await p.locator('#pet-settle').waitFor();
     await nav(1);
     const all = {};
-    for (const [i, k] of ['water', 'flight', 'pets', 'bubble'].entries())
+    const playable = await p.evaluate(() => Object.keys(GAME_DATA.arcadeFeats).filter(k=>!['memory','catch','water'].includes(k)));
+    for (const [i, k] of ['water', ...playable].entries())
       all[k] = Date.now() + 30000 + i * 10000;
     await seed(drained, all);
     await nav(3);
-    assert.equal(await p.locator('.stall:disabled').count(), 3);
+    assert.equal(await p.locator('.stall:disabled').count(), playable.length);
     assert.match(await p.locator('[data-game="water"] small').innerText(), /应急/);
     assert.equal((await read()).stamina, 0);
     await shot('relief');

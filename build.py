@@ -4,13 +4,19 @@ from pathlib import Path
 import base64
 import json
 import hashlib
+import re
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
-raw_css = "\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css", "garden.css", "island.css", "coast.css", "scenes.css", "life.css","motion.css", "market-polish.css", "shift.css", "market-pages.css","playfield.css","counter.css","harbor.css","album.css","arcade-play.css","flight-polish.css"] if (SRC/name).exists())
+def compact_css(text: str) -> str:
+    text = re.sub(r"/\*[\s\S]*?\*/", "", text)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return "\n".join(lines)
+
+raw_css = compact_css("\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css", "garden.css", "island.css", "coast.css", "scenes.css", "life.css","motion.css", "market-polish.css", "shift.css", "market-pages.css","playfield.css","counter.css","harbor.css","album.css","arcade-play.css","flight-polish.css","home-extra.css","pet-life.css","explore.css","island-spots.css","combo.css"] if (SRC/name).exists()))
 
 # 离线版 CSS：将背景图内联为 base64；线上版 CSS：直接使用轻量同源 assets/*.webp
 offline_css = raw_css
@@ -22,8 +28,9 @@ for name in ("wheel-cabinet", "shell-ticket", "lighthouse-sea", "sailboat", "tic
 core_js_files = ["data.js", "shift-rules.js", "audio.js", "flight-audio.js", "art.js", "flight-sea.js", "flight-tactics.js", "flight-magic.js", "flight-effects.js", "flight-render.js", "flight-ui.js", "flight.js", "minigames.js", "poker.js", "tickets.js", "lottery.js", "game.js"]
 core_js = "\n\n".join(f"// ===== {name} =====\n" + (SRC / name).read_text(encoding="utf-8") for name in core_js_files if (SRC / name).exists())
 
-core_js = core_js.replace('/* ISLAND */', '\n'.join((SRC/name).read_text() for name in ('garden.js','island.js','story.js','motion.js','table.js','guests.js','shift-ui.js','harbor.js','manifest.js','route-map.js','album.js')))
+core_js = core_js.replace('/* ISLAND */', '\n'.join((SRC/name).read_text() for name in ('garden.js','island.js','story.js','motion.js','table.js','guests.js','shift-ui.js','harbor.js','manifest.js','route-map.js','album.js','pet-life.js','explore.js','island-spots.js','combo.js')))
 core_js = core_js.replace('/* SEASIDE_GAMES */', (SRC/'seaside-games.js').read_text())
+core_js = core_js.replace('/* BOUTIQUE_GAMES */', (SRC/'boutique-games.js').read_text())
 arcade_keys = sorted(p.stem for p in (ROOT/"assets").glob("*.webp"))
 # 1. 构建线上极速版精灵映射 (直接指向 assets/<key>.webp + 空闲预热街机贴图)
 online_sprites = {}
@@ -33,8 +40,9 @@ for p in sorted((ROOT / "assets").glob("*.webp")):
 online_preload_js = (
     "window.SPRITES = " + json.dumps(online_sprites, ensure_ascii=False) + ";\n"
     "window.addEventListener('load', function(){\n"
-    "  var warm = ['cozy_bg','gen_shell','shell_1','shell_2','shell_3','shell_4','falcon_hero','enemy','falcon_manta','falcon_sea','tide_scene','grill_scene'];\n"
-    "  warm.forEach(function(k){ if(window.SPRITES[k]){ var i=new Image(); i.src=window.SPRITES[k]; } });\n"
+    "  var warm = ['cozy_bg','gen_shell','shell_1','shell_2','shell_3','shell_4','isle-coast','yard-coast','pet-coast','falcon_hero','falcon_sea','tide_scene','grill_scene'];\n"
+    "  var run = function(){ warm.forEach(function(k){ if(window.SPRITES[k]){ var i=new Image(); i.decoding='async'; i.src=window.SPRITES[k]; } }); };\n"
+    "  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 300);\n"
     "});"
 )
 
