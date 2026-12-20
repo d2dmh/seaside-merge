@@ -13,7 +13,7 @@ function openPetLife() {
   root.setAttribute('aria-label','萌宠庭院');
   root.setAttribute('aria-modal','true');
   const modes=['摸摸','喂食','玩球','装扮','跟随'];
-  const clothes=['本色','珊瑚结','晴海结','珍珠花','小皇冠'];
+  const clothes=['本色','珊瑚结','晴海结','珍珠花','小皇冠','星光花环','传奇金冠'];
   const icons=['care0','care1','care2','flora_3','care5'];
   root.innerHTML=`<div class="pl-yard">
     <div class="pl-head"><button data-back>‹ 萌宠庭院</button><span></span></div>
@@ -70,13 +70,13 @@ function openPetLife() {
   function dress(i){
     const item=q('.pl-idle i');
     item.className='pl-look-'+i;
-    item.innerHTML=i===3?pic('flora_3'):i===4?pic('ui_crown_star'):'';
+    item.innerHTML=i===3?pic('flora_3'):i===4?pic('ui_crown_star'):i===5?pic('flora_7'):i===6?pic('ui_crown_star'):'';
   }
   function stats(){
     q('.pl-head span').innerHTML=pic('ui_bolt')+state.stamina+pic('ui_coin')+state.coins+pic('ui_gem')+state.diamonds;
-    const v=petDay(p), nextTarget=Math.min(330,petLevel(p)*30);
-    const duty=p===guest?'体验 · 不计成长':(p.active?'上岗中 · ':'')+ageName(p)+' '+p.aff+'/'+nextTarget+' · 今日 '+v.used+'/'+dailyPetLimit;
-    card.innerHTML=pic('care8')+escapeName(p.name)+'　Lv.'+petLevel(p)+' ▾<b><i style="width:'+(p.aff===330?100:p.aff%30/30*100)+'%"></i></b><small>'+duty+'</small>';
+    const v=petDay(p), lv=petLevel(p), limit=petVisitLimit(p), nextTarget=Math.min(PET_MAX_AFF,lv*30);
+    const duty=p===guest?'体验 · 不计成长':(p.active?'上岗中 · ':'')+ageName(p)+' '+p.aff+'/'+nextTarget+' · 今日 '+v.used+'/'+limit;
+    card.innerHTML=pic('care8')+escapeName(p.name)+'　Lv.'+lv+'/'+PET_MAX_LV+' ▾<b><i style="width:'+(p.aff>=PET_MAX_AFF?100:p.aff%30/30*100)+'%"></i></b><small>'+duty+'</small>';
     const buddy=choices.find(o=>o!==p);
     bed.hidden=!buddy || !SPRITES['pet-coast'];
     if(buddy){
@@ -84,7 +84,9 @@ function openPetLife() {
       bed.setAttribute('aria-label','切换到'+buddy.name);
       bed.onclick=()=>pick(buddy);
     }
-    animal.style.width=(43+petAge(p)*3)+'%';
+    animal.style.width=(43+Math.min(2,petAge(p))*3)+'%';
+    animal.classList.toggle('pet-elite',petAge(p)===3);
+    animal.classList.toggle('pet-legend',petAge(p)>=4);
     dress(p.look || 0);
   }
   function place(el,a,b){
@@ -117,7 +119,7 @@ function openPetLife() {
     busy=false;
     const before=p.aff;
     const age=petAge(p);
-    if(p===guest || petDay(p).used>=dailyPetLimit){
+    if(p===guest || petDay(p).used>=petVisitLimit(p)){
       SFX.pet(p.i,2);
       line+=p===guest?' · 体验中':' · 今日成长已满';
     } else {
@@ -136,7 +138,7 @@ function openPetLife() {
   }
   function feed(){
     if(p===guest){pulse(field,x+.1,y,'care1');return finish('喂食',0,'吃饱啦！')}
-    if(petDay(p).used>=dailyPetLimit || p.aff>=330)return say('已经吃饱啦，陪我玩吧！');
+    if(petDay(p).used>=petVisitLimit(p) || p.aff>=PET_MAX_AFF)return say('已经吃饱啦，陪我玩吧！');
     menu('选一份点心');
     g.stock.forEach((n,i)=>{
       if(n>0) option(pic(produceKey(i))+cropName(i)+' ×'+n,()=>{
@@ -153,21 +155,30 @@ function openPetLife() {
   function wardrobe(){
     menu('庭院装扮');
     clothes.forEach((label,i)=>{
-      const need=[0,0,3,8,15][i], locked=p!==guest && (p.fetches||0)<need;
-      option('<i class="pl-look-'+i+'">'+(i===3?pic('flora_3'):i===4?pic('ui_crown_star'):i===0?pic(petFrame(p)):'')+'</i>'+label+(locked?' · 接球 '+need+' 次解锁':(p.look||0)===i?' ✓':''),()=>{
-        if(locked){dismiss();return say('再接 '+(need-(p.fetches||0))+' 次球就能戴上啦')}
+      const need=[0,0,3,8,15,25,40][i], lvNeed=[0,0,0,0,0,18,25][i];
+      const locked=p!==guest && (p.fetches||0)<need && (!lvNeed || petLevel(p)<lvNeed);
+      const iconHtml=i===3?pic('flora_3'):i===4||i===6?pic('ui_crown_star'):i===5?pic('flora_7'):i===0?pic(petFrame(p)):'';
+      const lockTxt=lvNeed?' · 接球 '+need+' 次或 Lv.'+lvNeed+' 解锁':' · 接球 '+need+' 次解锁';
+      option('<i class="pl-look-'+i+'">'+iconHtml+'</i>'+label+(locked?lockTxt:(p.look||0)===i?' ✓':''),()=>{
+        if(locked){dismiss();return say('再接 '+(need-(p.fetches||0))+' 次球'+(lvNeed?'或升至 Lv.'+lvNeed:'')+'就能戴上啦')}
         p.look=i;dress(i);if(p!==guest)saveState();dismiss();say('换好啦！');pose(2);cheerHost();
       });
     });
   }
   card.onclick=()=>{
     if(busy||pointer)return;
-    menu(p===guest?(pets.length?'伙伴外出中':'到家园宠物间免费领养'):'接球 '+(p.fetches||0)+' 次 · 帮忙效率 ×'+petPower(p));
-    choices.forEach(o=>option(pic(petFrame(o))+escapeName(o.name)+' · '+species[o.i]+(o===p?' ✓':''),()=>pick(o)));
+    const lv=petLevel(p);
+    menu(p===guest?(pets.length?'伙伴外出中':'到家园宠物间免费领养'):ageName(p)+' Lv.'+lv+'/'+PET_MAX_LV+' · 效率 ×'+petPower(p));
     if(p!==guest){
-      option(pic('care5')+(p.active?'先让它休息':'派它去小店帮忙'),()=>{
-        if(!p.active && pets.filter(o=>o.active).length>=3){
-          dismiss();return say('已有三位伙伴在帮忙，先让一位休息吧');
+      option(pic('ui_crown_star')+petSkills[p.i]+(lv>=15?' / '+petEliteSkills[p.i]:' (Lv.15 进阶)'),()=>{
+        close();g.tab=3;page('家园',undefined,'能力');
+      });
+    }
+    choices.forEach(o=>option(pic(petFrame(o))+escapeName(o.name)+' · Lv.'+petLevel(o)+' '+species[o.i]+(o===p?' ✓':''),()=>pick(o)));
+    if(p!==guest){
+      option(pic('care5')+(p.active?'先让它休息':'派它去小店帮忙 ('+pets.filter(o=>o.active).length+'/'+activePetLimit()+')'),()=>{
+        if(!p.active && pets.filter(o=>o.active).length>=activePetLimit()){
+          dismiss();return say('已有 '+activePetLimit()+' 位伙伴在帮忙，先让一位休息吧');
         }
         p.active=!p.active;saveState();stats();dismiss();
         say(p.active?p.name+' 已上岗，会在小店帮忙！':p.name+' 回庭院歇息啦');
@@ -251,9 +262,9 @@ function openPetLife() {
       place(animal,x,y);animal.style.setProperty('--dir',fetch?-1:1);
       if(fetch){
         catches++;p.fetches=(p.fetches||0)+1;
-        if(p!==guest&&petDay(p).used>=dailyPetLimit)saveState();
+        if(p!==guest&&petDay(p).used>=petVisitLimit(p))saveState();
         go.textContent='再扔一次';ball.style.transform='';place(ball,.42,.86);
-        const unlock={3:'晴海结',8:'珍珠花',15:'小皇冠'}[p.fetches];
+        const unlock={3:'晴海结',8:'珍珠花',15:'小皇冠',25:'星光花环',40:'传奇金冠'}[p.fetches];
         finish('散步',2,unlock?'解锁新装扮 · '+unlock:'漂亮接住！累计 '+p.fetches+' 次');
       }else finish('散步',2,'一路开心跟上了！');
     }

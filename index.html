@@ -5,7 +5,7 @@
   <!--WX_START--><script>
 if ((/MicroMessenger/i.test(navigator.userAgent) && !/[?&]standard=1(?:&|$)/.test(location.search)) ||
     /[?&]wx=1(?:&|$)/.test(location.search)) {
-  location.replace('wechat.html?v=1bfc9d7703eb'+location.hash);
+  location.replace('wechat.html?v=4d85f531bca1'+location.hash);
 }
 </script><!--WX_END-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -12806,7 +12806,11 @@ body:not(.eco) .y-ducks img {animation:y-peck 3s ease-in-out infinite;transform-
 .pl-idle i,.pl-options i{display:inline-block;width:24%;aspect-ratio:1;position:relative}
 .pl-idle i{position:absolute;top:45%;left:47%;filter:drop-shadow(0 2px 1px #69410864)}
 .pl-idle i img{width:100%;height:100%}
-.pl-idle .pl-look-4{top:-8%;left:48%;width:32%}
+.pl-idle .pl-look-4,.pl-idle .pl-look-6{top:-8%;left:48%;width:32%}
+.pl-idle .pl-look-5{top:6%;left:46%;width:34%;filter:drop-shadow(0 0 6px #fff3a3)}
+.pl-idle .pl-look-6{width:38%;filter:drop-shadow(0 0 8px #ffd64a) drop-shadow(0 0 3px #fff)}
+.pet-elite img,.pl-animal.pet-elite .pl-idle>img{filter:drop-shadow(0 0 7px #9ef6e4cc) drop-shadow(0 3px 3px #422b0844)}
+.pet-legend img,.pl-animal.pet-legend .pl-idle>img{filter:drop-shadow(0 0 11px #ffe26edd) drop-shadow(0 0 4px #fff8cc) drop-shadow(0 4px 4px #422b0852)}
 .pl-look-1,.pl-look-2{background:radial-gradient(circle at 48% 46%,#fff4b9 2%,#ffcb48 13%,#c86a26 20%,transparent 22%),radial-gradient(ellipse at center,#c71548 0%,#fe7283 50%,#ffb0b8 58%,#be1a48 76%);clip-path:polygon(3% 21%,9% 14%,18% 14%,50% 34%,82% 14%,91% 14%,97% 21%,100% 75%,94% 86%,82% 86%,50% 65%,18% 86%,6% 86%,0 75%)}
 .pl-look-2{filter:hue-rotate(205deg)!important}
 .pl-ball{width:12%;max-width:7vh;z-index:3;filter:drop-shadow(1px 5px 3px #4e3b14a1)}
@@ -24165,17 +24169,25 @@ function grantHome(amount) {
  state.stamina+=amount;
  return amount;
 }
+const PET_MAX_LV = 30,
+  PET_MAX_AFF = (PET_MAX_LV - 1) * 30;
 function petLevel(p) {
-  return Math.min(12, 1 + Math.floor(p.aff / 30));
+  return Math.min(PET_MAX_LV, 1 + Math.floor((p?.aff || 0) / 30));
 }
 function petPower(p) {
   return +(1 + (petLevel(p) - 1) * 0.08).toFixed(2);
+}
+function activePetLimit() {
+  return ownsBlue(21) ? 4 : 3;
+}
+function petVisitLimit(p) {
+  return 8 + (ownsBlue(24) ? 2 : 0) + (p && petLevel(p) >= 25 ? 2 : 0);
 }
 
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
   return [
-    Math.floor(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest') + decorBonus('harvest'))) * 0.45),
+    Math.floor(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest') + bonus('harvest'))) * 0.45),
     Math.ceil(GARDEN_CROPS[i].p * 0.9 * factor),
   ];
 }
@@ -24197,6 +24209,22 @@ const petSkills = [
   '贵宾概率 +5%',
   '赶海奖励 +10%',
   '耐心 +20 秒',
+];
+const petEliteSkills = [
+  '寻宝金币翻倍并有概率带回红钻',
+  '订单金币额外 +4%',
+  '农场收获体力额外 +15%',
+  '合成掉落金币概率额外 +4%',
+  '厨房料理体力额外 +12%',
+  '游乐场体力奖励额外 +10%',
+  '珍珠湾收益额外 +15%',
+  '睡醒恢复体力额外 +15',
+];
+const petMilestones = [
+  [6, '自动送货', '在岗定期送来订单缺货（见习店员 Lv.3 提前开启）'],
+  [12, '闪光巧爪', '送货提速 4 秒，且有 25% 概率送来闪光 ✦ 商品'],
+  [18, '默契协奏', '订单金币 +6%、亲手交单经验 +1，巡田秒熟将熟作物'],
+  [25, '双份奇迹', '送货有 35% 概率一次送两件缺货，每日互动上限 +2'],
 ];
 const builds = [
   ['海滨遮阳伞', '耐心 +30 秒', 'patience', 30],
@@ -24235,9 +24263,9 @@ const mealEnergy = [78,55,112,240,65,50,80,92,85,66,105,115,185,82,145,40];
 const mealCoins = i => Math.ceil(mealEnergy[i] / 4);
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
-const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
-const ageName = (p) => ['幼崽', '少年', '成年'][petAge(p)];
-const petFrame = (p, n = 0) => (petAge(p) === 2 ? 'adult' : 'cub') + (p.i * 4 + n);
+const petAge = (p) => (p.aff >= 720 ? 4 : p.aff >= 510 ? 3 : p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
+const ageName = (p) => ['幼崽', '少年', '成年', '精英', '传奇'][petAge(p)];
+const petFrame = (p, n = 0) => (petAge(p) >= 2 ? 'adult' : 'cub') + (p.i * 4 + n);
 const escapeName = (t) => String(t).replace(/[<>&"']/g, '');
 const remain = (t) => Math.max(0, Math.ceil((t - Date.now()) / 1000));
 const effectLabels = {
@@ -24300,7 +24328,8 @@ function gardenBonus(k) {
   let v = builds.reduce((a, b, i) => a + (g.builds.includes(i) && b[2] === k ? b[3] : 0), 0);
   for (const p of g.pets) {
     if (!p.active || p.end) continue;
-    const f = petPower(p);
+    const f = petPower(p),
+      lv = petLevel(p);
     v +=
       {
         treasure: [0, 1],
@@ -24314,15 +24343,29 @@ function gardenBonus(k) {
       }[k]?.[0] === p.i
         ? [1, 0.05, 0.1, 0.03, 1, 0.05, 0.1, 20][p.i] * f
         : 0;
+    if (lv >= 15) {
+      if (k === 'treasureGold' && p.i === 0) v += 1;
+      if (k === 'gold' && p.i === 1) v += 0.04;
+      if (k === 'harvest' && p.i === 2) v += 0.15;
+      if (k === 'mergeGold' && p.i === 3) v += 0.04;
+      if (k === 'cooking' && p.i === 4) v += 0.12;
+      if (k === 'arcade' && p.i === 5) v += 0.1;
+      if (k === 'pearls' && p.i === 6) v += 0.15;
+      if (k === 'sleep' && p.i === 7) v += 15;
+    }
+    if (lv >= 18) {
+      if (k === 'gold') v += 0.06;
+      if (k === 'orderXp') v += 1;
+    }
   }
   return v + (k === 'crit' && g.salad > Date.now() ? 0.1 : 0);
 }
 function mealReward(i, perfect=false) {
-  const base=Math.round(mealEnergy[i]*1.25*(1+talent('cooking')+decorBonus('cooking')+(ownsBlue(10)?0.1:0)));
+  const base=Math.round(mealEnergy[i]*1.25*(1+talent('cooking')+bonus('cooking')+(ownsBlue(10)?0.1:0)));
   return perfect ? Math.round(base*1.5) : base;
 }
 function pearlReward(i) {
-  const f = 1 + talent('pearls') + decorBonus('pearls');
+  const f = 1 + talent('pearls') + bonus('pearls');
   return [Math.round([15,30,60][i]*f), Math.round([2, 5, 12][i] * f)];
 }
 function cropSeconds(i) {
@@ -24342,15 +24385,20 @@ function gardenRewards() {
     n = Math.min(4, Math.floor((now - g.last) / 300000));
   if (n > 0) {
     g.last = now;
-    state.coins += Math.round(2 * n * gardenBonus('treasure'));
+    const goldMult = gardenBonus('treasureGold') ? 2 : 1;
+    state.coins += Math.round(2 * n * gardenBonus('treasure') * goldMult);
     grantHome(Math.round(n * gardenBonus('energy')));
+    if (gardenBonus('treasureGold') && Math.random() < 0.08 * n) {
+      state.diamonds++;
+      showToast('金毛寻宝顺手衔回 1 颗红钻！');
+    }
     if (gardenBonus('treasure') && Math.random() < 0.01 * n) give('mystery_box');
   }
   for (const p of g.pets)
     if (p.end && now >= p.end) {
       p.end = 0;
       trailFinish(g,p);
-      p.aff = Math.min(330, p.aff + 5);
+      p.aff = Math.min(PET_MAX_AFF, p.aff + (ownsBlue(24) ? 10 : 5));
       state.blue++;
       growthGems(p);
       state.coins += expeditionGold();
@@ -24673,10 +24721,12 @@ function skyView(g) {
 function petActor(p, i, room = false) {
   const mood = p.until > Date.now() ? p.mood : 0;
   return (
-    '<button class="actor" data-actor="' +
+    '<button class="actor' +
+    (petAge(p) >= 4 ? ' pet-legend' : petAge(p) >= 3 ? ' pet-elite' : '') +
+    '" data-actor="' +
     i +
     '" style="width:' +
-    ((room ? 25 : 15) + petAge(p) * (room ? 6 : 3)) +
+    ((room ? 25 : 15) + Math.min(2, petAge(p)) * (room ? 6 : 3)) +
     '%;left:' +
     (room ? 50 : 25 + (i % 3) * 23) +
     '%;top:' +
@@ -25263,7 +25313,7 @@ function adoption(g) {
                     i,
                     name: n,
                     aff: 0,
-                    active: g.pets.filter((p) => p.active).length < 3,
+                    active: g.pets.filter((p) => p.active).length < activePetLimit(),
                     mood: 2,
                     until: Date.now() + 1800,
                   });
@@ -25654,13 +25704,16 @@ function patrol(g,pet,manual=false) {
     const i=ids.find(i=>!g.plots[i][job]);
     if (i===undefined) continue;
     g.careIndex=k+1;
-    g.patrolAt=now+Math.max(15,40-2*petLevel(pet))*1000;
+    const patrolCd=Math.max(8,Math.round(Math.max(12,40-1.5*petLevel(pet))*(ownsBlue(23)?0.75:1)));
+    g.patrolAt=now+patrolCd*1000;
     careFor(g,i,job,pet);
+    if(petLevel(pet)>=18 && g.plots[i] && g.plots[i].end-now<=15000) g.plots[i].end=now;
     if (ownsBlue(17)) {
       const second=ids.find(j=>j!==i && jobs.some(k=>!g.plots[j][k]));
       if (second!==undefined) {
         const task=jobs.find(k=>!g.plots[second][k]);
         careFor(g,second,task);
+        if(petLevel(pet)>=18 && g.plots[second] && g.plots[second].end-now<=15000) g.plots[second].end=now;
         showToast(pet.name+' 照料了两株 · '+careJobs[job][0]+'和'+careJobs[task][0]);
       }
     }
@@ -25692,7 +25745,8 @@ function plantStage(t) {
 }
 function react(p, mood, amount) {
   const age = petAge(p);
-  p.aff = Math.min(330, p.aff + amount);
+  const gain = amount > 0 && ownsBlue(24) ? amount * 2 : amount;
+  p.aff = Math.min(PET_MAX_AFF, p.aff + gain);
   p.mood = mood;
   p.until = Date.now() + (mood === 3 ? 7000 : 2100);
   SFX.pet(p.i, mood);
@@ -25870,7 +25924,7 @@ function kitchenBind(el, g) {
   }, 65);
 }
 
-const dailyPetLimit = 5;
+const dailyPetLimit = 8;
 const petWishes = [
   ['有点失落', '摸摸头', '梦见你坐船走了……摸摸我的头好吗？', '原来你一直在，心里暖暖的。'],
   ['肚子饿', '喂食', '闻到厨房的香味了，能分我一小口吗？', '吃饱了！留一口给你……咦，吃完了。'],
@@ -25887,7 +25941,7 @@ function petDay(p) {
   return p.visit;
 }
 function canPlay(p) {
-  if (petDay(p).used < dailyPetLimit) return true;
+  if (petDay(p).used < petVisitLimit(p)) return true;
   showToast('睡着了');
   return false;
 }
@@ -25901,9 +25955,9 @@ function spendVisit(p, action) {
     p.say = wish[3];
     react(p, action === '睡觉' ? 3 : 2, 2);
     SFX.cue('upgrade');
-    showToast('达成心愿 · 额外亲密度 +2');
+    showToast('达成心愿 · 额外亲密度 +' + (ownsBlue(24) ? 4 : 2));
   } else if (wish && v.used === 3) p.say = wish[2];
-  if (v.used >= dailyPetLimit && !p.end) p.say = '今天一起玩了好多次，明天见呀。';
+  if (v.used >= petVisitLimit(p) && !p.end) p.say = '今天一起玩了好多次，明天见呀。';
 }
 // A voyage shares the original end timestamp and reward path. Only its field
 // notes are new. Older saves and the return whistle need no extra settlement.
@@ -26008,7 +26062,9 @@ function petView(g) {
     '<div class="petroom">' + (p ? petActor(p, g.pet, true) : '') + '<div class="pet-effects"></div></div>';
   if (!p)
     return room + playLink + button('免费领养', () => (sheet = '领养')) + (sheet ? popup('领养', adoption(g)) : '');
-  const target = Math.min(330, petLevel(p) * 30);
+  const lv = petLevel(p),
+    limit = petVisitLimit(p),
+    target = Math.min(PET_MAX_AFF, lv * 30);
   const name = escapeName(p.name);
   const profile =
     '<div class="pet-profile">' +
@@ -26016,11 +26072,13 @@ function petView(g) {
     '<small>' +
     ageName(p) +
     ' · Lv.' +
-    petLevel(p) +
+    lv +
+    '/' +
+    PET_MAX_LV +
     ' · 帮忙 ×' +
     petPower(p) +
     '</small><small class="pet-mind">' +
-    (visit.used >= dailyPetLimit
+    (visit.used >= limit
       ? '休息中'
       : wish
         ? wish[0] + ' · 想' + wish[1]
@@ -26028,7 +26086,7 @@ function petView(g) {
           ? '心花怒放'
           : '心情不错') +
     '<br>' +
-    (petLevel(p) >= deliveryLevel()
+    (lv >= deliveryLevel()
       ? p.end
         ? '探险中'
         : p.active
@@ -26038,7 +26096,7 @@ function petView(g) {
     ' · 互动 ' +
     visit.used +
     ' / ' +
-    dailyPetLimit +
+    limit +
     '</small><div class="bond"><progress value="' +
     p.aff +
     '" max="' +
@@ -26055,6 +26113,7 @@ function petView(g) {
   const menu =
     button('聊天', () => petAction('聊天')) +
     button(caring ? '收起' : '照顾', () => (caring = !caring)) +
+    button('能力', () => (sheet = '能力')) +
     button('伙伴们', () => (sheet = '伙伴们')) +
     button('领养', () => (sheet = '领养')) +
     (state.night ? button('回小屋',goToBed) : '');
@@ -26090,8 +26149,8 @@ function petView(g) {
       sheet = '出发';
       return;
     }
-    if (action === '帮忙' && g.pets.filter((x) => x.active).length >= 3) {
-      p.say = '已经有三位小伙伴帮忙啦，先让一位休息吧。';
+    if (action === '帮忙' && g.pets.filter((x) => x.active).length >= activePetLimit()) {
+      p.say = '已经有 ' + activePetLimit() + ' 位小伙伴帮忙啦，先让一位休息吧。';
       return;
     }
     let food;
@@ -26114,7 +26173,7 @@ function petView(g) {
     if (action === '探险') p.end = Date.now() + expeditionMinutes() * 60000;
     if (action === '休息' || action === '帮忙') {
       p.active = action === '帮忙';
-      if (p.visit.used >= dailyPetLimit) return;
+      if (p.visit.used >= petVisitLimit(p)) return;
     }
     if (action === '聊天') talk(p);
     else {
@@ -26153,6 +26212,30 @@ function petView(g) {
         ),
       )
     );
+  if (sheet === '能力')
+    return (
+      card +
+      popup(
+        escapeName(p.name) + ' · Lv.' + lv + '/' + PET_MAX_LV,
+        '<div class="pt-journal">' +
+          '<p><b>' + ageName(p) + '期</b> · 基础技能倍率 ×' + petPower(p) + ' · 上岗名额 ' + g.pets.filter((x) => x.active).length + '/' + activePetLimit() + '</p>' +
+          '<div class="pt-skills">' +
+          '<div class="earned">✓ 专属天赋：' + petSkills[p.i] + '</div>' +
+          '<div class="' + (lv >= 15 ? 'earned' : '') + '">' + (lv >= 15 ? '✓ ' : '○ ') + 'Lv.15 进阶秘技：' + petEliteSkills[p.i] + '</div>' +
+          petMilestones
+            .map(([reqLv, title, desc]) => {
+              const need = reqLv === 6 ? deliveryLevel() : reqLv;
+              const ok = lv >= need;
+              return '<div class="' + (ok ? 'earned' : '') + '">' + (ok ? '✓ ' : '○ ') + 'Lv.' + need + ' ' + title + '：' + desc + '</div>';
+            })
+            .join('') +
+          '</div>' +
+          '<div class="bag-links">' +
+          button('伙伴天赋', () => page('天赋', '伙伴')) +
+          button('蓝钻伙伴能力', () => page('蓝钻', '伙伴')) +
+          '</div></div>',
+      )
+    );
   if (sheet === '改名')
     return (
       card +
@@ -26184,8 +26267,8 @@ function petView(g) {
           .map((x, i) =>
             row(
               petFrame(x),
-              escapeName(x.name),
-              ageName(x) + ' · ' + trailTraits[x.i][0]+' · ' + petSkills[x.i] + (x.end ? ' · 探险中' : x.active ? ' · 帮忙中' : ''),
+              escapeName(x.name) + ' · Lv.' + petLevel(x),
+              ageName(x) + ' · ' + petSkills[x.i] + (petLevel(x) >= 15 ? ' · ' + petEliteSkills[x.i] : '') + (x.end ? ' · 探险中' : x.active ? ' · 帮忙中' : ''),
               button('作伴', () => {
                 g.pet = i;
                 sheet = '';
@@ -26296,7 +26379,7 @@ function animateCompanion(b, p, frames) {
         b.hidden = true;
         return;
       }
-      if (p.visit.used >= dailyPetLimit) {
+      if (p.visit.used >= petVisitLimit(p)) {
         pose(3);
         return;
       }
@@ -26876,7 +26959,10 @@ function cottageBind(el, g) {
 
 // Track only seconds in the open shop. Keep one pending delivery until a cell is free.
 function deliveryLevel(){ return ownsBlue(15)?3:6; }
-function deliveryInterval(){ return 60-talent('courier')-decorBonus('delivery'); }
+function deliveryInterval(){
+  const eliteCouriers = (state?.garden?.pets || []).filter((p) => p.active && !p.end && petLevel(p) >= 12).length;
+  return Math.max(15, 60 - talent('courier') - decorBonus('delivery') - (ownsBlue(23) ? 10 : 0) - Math.min(12, eliteCouriers * 4));
+}
 function showShopPet() {
   const dock=$('shop-pet'), g=state.garden;
   if (!dock) return;
@@ -26897,7 +26983,9 @@ function showShopPet() {
   dock.onclick=()=>{
     SFX.pet(pet.i,2);
     spring(dock);
-    showToast(pet.name+' · Lv.'+petLevel(pet)+' · '+(!eligible.length?'正在迎客，升到 '+deliveryLevel()+' 级开始送货':wait?'再营业 '+wait+' 秒，送来订单缺货':!state.board.includes(null)?'请腾出一格':'订单暂时不缺货，随时可以送'));
+    const pLv = petLevel(pet);
+    const perks = [pLv >= 12 ? '闪光巧爪' : '', pLv >= 18 ? '默契协奏' : '', pLv >= 25 ? '双份奇迹' : ''].filter(Boolean).join('/');
+    showToast(pet.name+' · Lv.'+pLv+(perks?' ('+perks+')':'')+' · '+(!eligible.length?'正在迎客，升到 '+deliveryLevel()+' 级开始送货':wait?'再营业 '+wait+' 秒，送来订单缺货':!state.board.includes(null)?'请腾出一格':'订单暂时不缺货，随时可以送'));
   };
 }
 function petShift() {
@@ -26915,21 +27003,52 @@ function petShift() {
       ? []
       : status.reqMatches.flatMap((cell, j) => (cell < 0 ? [state.orders[i].reqs[j]] : [])),
   );
-  const item = missing.sort((a,b) => ownsBlue(16)?b.level-a.level:a.level-b.level)[0];
+  const sortedMissing = missing.sort((a,b) => ownsBlue(16)?b.level-a.level:a.level-b.level);
+  const item = sortedMissing[0];
   if (!item) return;
   const pet = helpers[(g.helperIndex || 0) % helpers.length];
+  const pLv = petLevel(pet);
   g.helperIndex = (g.helperIndex || 0) + 1;
   g.shift = 0;
-  showToast(pet.name+' 找到了'+D.CHAINS[item.chainId].items[item.level-1].name+'！');
+  const shinyChance = (pLv >= 12 ? 0.25 : 0) + (ownsBlue(22) ? 0.35 : 0);
+  const isShiny = shinyChance > 0 && Math.random() < shinyChance;
   const moving = motionAllowed();
   const tile = (state.board[index] = {
     kind: 'item',
     uid: nextUid(),
     chainId: item.chainId,
     level: item.level,
+    shiny: isShiny,
     inFlight: moving,
   });
   markDiscovered(tile.chainId, tile.level);
+  // Legend Lv.25+ Awakening: 35% chance to bring a second missing order item at once!
+  let bonusName = '';
+  if (pLv >= 25 && sortedMissing.length > 1 && Math.random() < 0.35) {
+    const secondIdx = findNearestEmptyCell(index);
+    if (secondIdx >= 0) {
+      const item2 = sortedMissing[1];
+      state.board[secondIdx] = {
+        kind: 'item',
+        uid: nextUid(),
+        chainId: item2.chainId,
+        level: item2.level,
+        shiny: shinyChance > 0 && Math.random() < shinyChance,
+        justLanded: true,
+      };
+      markDiscovered(item2.chainId, item2.level);
+      bonusName = ' 和 ' + D.CHAINS[item2.chainId].items[item2.level - 1].name;
+    }
+  }
+  showToast(
+    (bonusName ? '传奇双份惊喜！' : isShiny ? '闪光快递！' : '') +
+      pet.name +
+      ' 送来了' +
+      (isShiny ? '闪光✦' : '') +
+      D.CHAINS[item.chainId].items[item.level - 1].name +
+      bonusName +
+      '！',
+  );
   renderAll();
   saveState();
   if (!moving) return;
@@ -27164,6 +27283,12 @@ const blueGoods = [
   ].map(([name,icon,cost,desc])=>({name,icon,cost,desc,group:'伙伴'})),
   {name:'月光枕',icon:'indoor0',cost:10,group:'常用器具',desc:'每次睡到明天额外恢复 30 体力。'},
   {name:'蜜糖温度计',icon:'pan0',cost:12,group:'常用器具',desc:'烹饪金区从 24% 扩大到 36%，更容易做出完美料理。'},
+  ...[
+    ['四位同岗','care5',14,'同时上岗帮忙的伙伴上限从 3 只提升到 4 只。'],
+    ['闪光快递','ui_crown_star',15,'伙伴送货有 35% 概率自带闪光 ✦（与 Lv.12 闪光巧爪叠加），交单金币 ×1.5。'],
+    ['极速小跑','care2',11,'伙伴送货冷却额外缩短 10 秒，农田巡田冷却再缩短 25%。'],
+    ['亲密伴行','care8',10,'陪伙伴互动与探险获得的亲密度翻倍，每日互动上限额外 +2 次。'],
+  ].map(([name,icon,cost,desc])=>({name,icon,cost,desc,group:'伙伴'})),
 ];
 // One purchase per product and game day, regardless of entry point.
 function soldToday(id) {
@@ -27224,7 +27349,7 @@ function bluePanel() {
     filters(['全部','伙伴','贵宾','常用器具','花园','补给']) +
     (shopGroup==='伙伴'?'<div class="bag-links">'+button('伙伴天赋',()=>page('天赋','伙伴'))+button('回家园',()=>page('家园'))+'</div>':'') +
     (['全部', '贵宾'].includes(shopGroup) ? vipRows(state) : '') +
-    [15,16,17,18,19,20,9,10,11,0,1,2,3,4,5,6,7,8,12,13,14]
+    [15,16,17,18,21,22,23,24,19,20,9,10,11,0,1,2,3,4,5,6,7,8,12,13,14]
       .map((i) => {
         const t = blueGoods[i];
         if (shopGroup !== '全部' && shopGroup !== t.group) return '';
@@ -27803,7 +27928,7 @@ function basePayout(o) {
     o.coins *
       (state.festival > 0 ? 1.1 : 1) *
       (1 +
-        talent('order_gold') + decorBonus('gold') +
+        talent('order_gold') + bonus('gold') +
         (l >= 5 ? 0.1 : 0) +
         (l >= 8 ? 0.15 : 0) +
         (l >= 10 ? 0.25 : 0) +
@@ -29299,7 +29424,7 @@ function talk(p) {
     ...lines.slice(0, 3),
     ...(state.night ? [lines[3], '今天辛苦啦，靠着我歇一会儿。'] : ['我在等你收工。']),
     g.plots.some((t) => t && !remain(t.end)) ? '菜地有东西熟了，我们去看看？' : '海风把你的围裙吹得鼓鼓的。',
-    ...['你会一直陪我长大吗？', '我今天又长高了一点！', '以前是你照顾我，现在轮到我啦。'].slice(
+    ...['你会一直陪我长大吗？', '我今天又长高了一点！', '以前是你照顾我，现在轮到我啦。', '海湾里大家都认得我们的默契拍档！', '一起走过这么多海风与星空，真好呀！'].slice(
       petAge(p),
       petAge(p) + 1,
     ),
@@ -29373,7 +29498,7 @@ function storyCard() {
   );
 }
 function sleepEnergy(lv=furnitureRank('room0')) {
-  return 50 + 5 * (state.playerLv - 1) + decorBonus('sleep') + (lv-1)*5 + (ownsBlue(19)?30:0);
+  return 50 + 5 * (state.playerLv - 1) + bonus('sleep') + (lv-1)*5 + (ownsBlue(19)?30:0);
 }
 function sleepLabel() {
   return '睡到明天 · 体力 +' + sleepEnergy();
@@ -31647,7 +31772,7 @@ function openPetLife() {
   root.setAttribute('aria-label','萌宠庭院');
   root.setAttribute('aria-modal','true');
   const modes=['摸摸','喂食','玩球','装扮','跟随'];
-  const clothes=['本色','珊瑚结','晴海结','珍珠花','小皇冠'];
+  const clothes=['本色','珊瑚结','晴海结','珍珠花','小皇冠','星光花环','传奇金冠'];
   const icons=['care0','care1','care2','flora_3','care5'];
   root.innerHTML=`<div class="pl-yard">
     <div class="pl-head"><button data-back>‹ 萌宠庭院</button><span></span></div>
@@ -31704,13 +31829,13 @@ function openPetLife() {
   function dress(i){
     const item=q('.pl-idle i');
     item.className='pl-look-'+i;
-    item.innerHTML=i===3?pic('flora_3'):i===4?pic('ui_crown_star'):'';
+    item.innerHTML=i===3?pic('flora_3'):i===4?pic('ui_crown_star'):i===5?pic('flora_7'):i===6?pic('ui_crown_star'):'';
   }
   function stats(){
     q('.pl-head span').innerHTML=pic('ui_bolt')+state.stamina+pic('ui_coin')+state.coins+pic('ui_gem')+state.diamonds;
-    const v=petDay(p), nextTarget=Math.min(330,petLevel(p)*30);
-    const duty=p===guest?'体验 · 不计成长':(p.active?'上岗中 · ':'')+ageName(p)+' '+p.aff+'/'+nextTarget+' · 今日 '+v.used+'/'+dailyPetLimit;
-    card.innerHTML=pic('care8')+escapeName(p.name)+'　Lv.'+petLevel(p)+' ▾<b><i style="width:'+(p.aff===330?100:p.aff%30/30*100)+'%"></i></b><small>'+duty+'</small>';
+    const v=petDay(p), lv=petLevel(p), limit=petVisitLimit(p), nextTarget=Math.min(PET_MAX_AFF,lv*30);
+    const duty=p===guest?'体验 · 不计成长':(p.active?'上岗中 · ':'')+ageName(p)+' '+p.aff+'/'+nextTarget+' · 今日 '+v.used+'/'+limit;
+    card.innerHTML=pic('care8')+escapeName(p.name)+'　Lv.'+lv+'/'+PET_MAX_LV+' ▾<b><i style="width:'+(p.aff>=PET_MAX_AFF?100:p.aff%30/30*100)+'%"></i></b><small>'+duty+'</small>';
     const buddy=choices.find(o=>o!==p);
     bed.hidden=!buddy || !SPRITES['pet-coast'];
     if(buddy){
@@ -31718,7 +31843,9 @@ function openPetLife() {
       bed.setAttribute('aria-label','切换到'+buddy.name);
       bed.onclick=()=>pick(buddy);
     }
-    animal.style.width=(43+petAge(p)*3)+'%';
+    animal.style.width=(43+Math.min(2,petAge(p))*3)+'%';
+    animal.classList.toggle('pet-elite',petAge(p)===3);
+    animal.classList.toggle('pet-legend',petAge(p)>=4);
     dress(p.look || 0);
   }
   function place(el,a,b){
@@ -31751,7 +31878,7 @@ function openPetLife() {
     busy=false;
     const before=p.aff;
     const age=petAge(p);
-    if(p===guest || petDay(p).used>=dailyPetLimit){
+    if(p===guest || petDay(p).used>=petVisitLimit(p)){
       SFX.pet(p.i,2);
       line+=p===guest?' · 体验中':' · 今日成长已满';
     } else {
@@ -31770,7 +31897,7 @@ function openPetLife() {
   }
   function feed(){
     if(p===guest){pulse(field,x+.1,y,'care1');return finish('喂食',0,'吃饱啦！')}
-    if(petDay(p).used>=dailyPetLimit || p.aff>=330)return say('已经吃饱啦，陪我玩吧！');
+    if(petDay(p).used>=petVisitLimit(p) || p.aff>=PET_MAX_AFF)return say('已经吃饱啦，陪我玩吧！');
     menu('选一份点心');
     g.stock.forEach((n,i)=>{
       if(n>0) option(pic(produceKey(i))+cropName(i)+' ×'+n,()=>{
@@ -31787,21 +31914,30 @@ function openPetLife() {
   function wardrobe(){
     menu('庭院装扮');
     clothes.forEach((label,i)=>{
-      const need=[0,0,3,8,15][i], locked=p!==guest && (p.fetches||0)<need;
-      option('<i class="pl-look-'+i+'">'+(i===3?pic('flora_3'):i===4?pic('ui_crown_star'):i===0?pic(petFrame(p)):'')+'</i>'+label+(locked?' · 接球 '+need+' 次解锁':(p.look||0)===i?' ✓':''),()=>{
-        if(locked){dismiss();return say('再接 '+(need-(p.fetches||0))+' 次球就能戴上啦')}
+      const need=[0,0,3,8,15,25,40][i], lvNeed=[0,0,0,0,0,18,25][i];
+      const locked=p!==guest && (p.fetches||0)<need && (!lvNeed || petLevel(p)<lvNeed);
+      const iconHtml=i===3?pic('flora_3'):i===4||i===6?pic('ui_crown_star'):i===5?pic('flora_7'):i===0?pic(petFrame(p)):'';
+      const lockTxt=lvNeed?' · 接球 '+need+' 次或 Lv.'+lvNeed+' 解锁':' · 接球 '+need+' 次解锁';
+      option('<i class="pl-look-'+i+'">'+iconHtml+'</i>'+label+(locked?lockTxt:(p.look||0)===i?' ✓':''),()=>{
+        if(locked){dismiss();return say('再接 '+(need-(p.fetches||0))+' 次球'+(lvNeed?'或升至 Lv.'+lvNeed:'')+'就能戴上啦')}
         p.look=i;dress(i);if(p!==guest)saveState();dismiss();say('换好啦！');pose(2);cheerHost();
       });
     });
   }
   card.onclick=()=>{
     if(busy||pointer)return;
-    menu(p===guest?(pets.length?'伙伴外出中':'到家园宠物间免费领养'):'接球 '+(p.fetches||0)+' 次 · 帮忙效率 ×'+petPower(p));
-    choices.forEach(o=>option(pic(petFrame(o))+escapeName(o.name)+' · '+species[o.i]+(o===p?' ✓':''),()=>pick(o)));
+    const lv=petLevel(p);
+    menu(p===guest?(pets.length?'伙伴外出中':'到家园宠物间免费领养'):ageName(p)+' Lv.'+lv+'/'+PET_MAX_LV+' · 效率 ×'+petPower(p));
     if(p!==guest){
-      option(pic('care5')+(p.active?'先让它休息':'派它去小店帮忙'),()=>{
-        if(!p.active && pets.filter(o=>o.active).length>=3){
-          dismiss();return say('已有三位伙伴在帮忙，先让一位休息吧');
+      option(pic('ui_crown_star')+petSkills[p.i]+(lv>=15?' / '+petEliteSkills[p.i]:' (Lv.15 进阶)'),()=>{
+        close();g.tab=3;page('家园',undefined,'能力');
+      });
+    }
+    choices.forEach(o=>option(pic(petFrame(o))+escapeName(o.name)+' · Lv.'+petLevel(o)+' '+species[o.i]+(o===p?' ✓':''),()=>pick(o)));
+    if(p!==guest){
+      option(pic('care5')+(p.active?'先让它休息':'派它去小店帮忙 ('+pets.filter(o=>o.active).length+'/'+activePetLimit()+')'),()=>{
+        if(!p.active && pets.filter(o=>o.active).length>=activePetLimit()){
+          dismiss();return say('已有 '+activePetLimit()+' 位伙伴在帮忙，先让一位休息吧');
         }
         p.active=!p.active;saveState();stats();dismiss();
         say(p.active?p.name+' 已上岗，会在小店帮忙！':p.name+' 回庭院歇息啦');
@@ -31885,9 +32021,9 @@ function openPetLife() {
       place(animal,x,y);animal.style.setProperty('--dir',fetch?-1:1);
       if(fetch){
         catches++;p.fetches=(p.fetches||0)+1;
-        if(p!==guest&&petDay(p).used>=dailyPetLimit)saveState();
+        if(p!==guest&&petDay(p).used>=petVisitLimit(p))saveState();
         go.textContent='再扔一次';ball.style.transform='';place(ball,.42,.86);
-        const unlock={3:'晴海结',8:'珍珠花',15:'小皇冠'}[p.fetches];
+        const unlock={3:'晴海结',8:'珍珠花',15:'小皇冠',25:'星光花环',40:'传奇金冠'}[p.fetches];
         finish('散步',2,unlock?'解锁新装扮 · '+unlock:'漂亮接住！累计 '+p.fetches+' 次');
       }else finish('散步',2,'一路开心跟上了！');
     }
@@ -33091,7 +33227,7 @@ function showMergeCombo(idx) {
     SHIFT.coach(state,'merged');
     state.merges++;
     if(state.merges%100===0){state.diamonds++;showToast('合成 100 次 · 红钻 +1')}
-    if(Math.random()<talent('merge_gold'))state.coins+=1;
+    if(Math.random()<talent('merge_gold') + gardenBonus('mergeGold'))state.coins+=1;
 
     state.board[srcIdx] = null;
     state.board[dstIdx] = {
@@ -33216,7 +33352,7 @@ function showMergeCombo(idx) {
       $('nav').children[3].animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
       showToast('购票机会 +1');
     }
-    const earnedXP = D.orderXP(ord.reqs);
+    const earnedXP = D.orderXP(ord.reqs) + (isRoyalBellFree ? 0 : Math.round(gardenBonus('orderXp')));
     addXp(earnedXP);
     const welcome=orderIdx===0&&state.welcomeChain;
     state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx,welcome||null);

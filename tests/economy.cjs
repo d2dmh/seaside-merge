@@ -7,7 +7,7 @@ const source = html
   .slice(html.indexOf('// ===== data.js'), html.indexOf("window.addEventListener('DOMContentLoaded'"))
   .replace(
     '    init,\n    recordStat:',
-    `    inject(s){state=s;showToast=celebrate=()=>{}},soldToday,purchaseOnce,budgetRate,weightedStars,review,usesLeft,spendSkill,replacement,issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,decorBonus,rankUp,fortuneTier,deliveryLevel,deliveryInterval,plotIds,tendCrop,sleepEnergy,furnitureEnergy,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
+    `    inject(s){state=s;showToast=celebrate=()=>{}},soldToday,purchaseOnce,budgetRate,weightedStars,review,usesLeft,spendSkill,replacement,issueTicket,buyVip,vipTools,vipChance,vipLimit,petLevel,petPower,petAge,activePetLimit,petVisitLimit,decorBonus,rankUp,fortuneTier,deliveryLevel,deliveryInterval,plotIds,tendCrop,sleepEnergy,furnitureEnergy,grantHome,upgradeTalent,buyBlue,blueGoods,mealReward,harvestPrize,pearlReward,expeditionGold,expeditionMinutes,cropSeconds,patience,payout,generateOrder,complete,
     init,
     recordStat:`,
   );
@@ -57,7 +57,7 @@ for (const lv of [1, 2, 5, 10, 15, 20, 30]) {
 }
 const s = fresh();
 game.inject(s);
-assert.equal(game.blueGoods.length, 21);
+assert.equal(game.blueGoods.length, 25);
 assert.equal(d.PERMANENT_TALENTS.length, 14);
 assert.equal(d.TALENT_EFFECTS.length, 23);
 assert.equal(d.trackFor.irrigate, 'farm_time');
@@ -157,7 +157,14 @@ assert.equal(d.grillReward(1, 20, 0), 50);
 assert(d.flightReward(36, 10, 1) >= 50);
 assert.equal(game.petLevel({ aff: 149 }), 5);
 assert.equal(game.petLevel({ aff: 150 }), 6);
-for (let n = 30; n <= 330; n += 30) assert(game.petPower({ aff: n }) > game.petPower({ aff: n - 30 }));
+assert.equal(game.petLevel({ aff: 870 }), 30);
+assert.equal(game.petLevel({ aff: 9999 }), 30);
+assert.equal(game.petAge({ aff: 510 }), 3);
+assert.equal(game.petAge({ aff: 720 }), 4);
+for (let n = 30; n <= 870; n += 30) assert(game.petPower({ aff: n }) > game.petPower({ aff: n - 30 }));
+assert.equal(game.activePetLimit(), 4);
+assert.equal(game.petVisitLimit({ aff: 720 }), 12);
+assert(game.deliveryInterval() >= 15);
 assert.equal(game.vipLimit(s), 1);
 s.blue = 100;
 for (const t of game.vipTools) {

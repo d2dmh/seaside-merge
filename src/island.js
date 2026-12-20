@@ -183,6 +183,12 @@ const blueGoods = [
   ].map(([name,icon,cost,desc])=>({name,icon,cost,desc,group:'伙伴'})),
   {name:'月光枕',icon:'indoor0',cost:10,group:'常用器具',desc:'每次睡到明天额外恢复 30 体力。'},
   {name:'蜜糖温度计',icon:'pan0',cost:12,group:'常用器具',desc:'烹饪金区从 24% 扩大到 36%，更容易做出完美料理。'},
+  ...[
+    ['四位同岗','care5',14,'同时上岗帮忙的伙伴上限从 3 只提升到 4 只。'],
+    ['闪光快递','ui_crown_star',15,'伙伴送货有 35% 概率自带闪光 ✦（与 Lv.12 闪光巧爪叠加），交单金币 ×1.5。'],
+    ['极速小跑','care2',11,'伙伴送货冷却额外缩短 10 秒，农田巡田冷却再缩短 25%。'],
+    ['亲密伴行','care8',10,'陪伙伴互动与探险获得的亲密度翻倍，每日互动上限额外 +2 次。'],
+  ].map(([name,icon,cost,desc])=>({name,icon,cost,desc,group:'伙伴'})),
 ];
 // One purchase per product and game day, regardless of entry point.
 function soldToday(id) {
@@ -243,7 +249,7 @@ function bluePanel() {
     filters(['全部','伙伴','贵宾','常用器具','花园','补给']) +
     (shopGroup==='伙伴'?'<div class="bag-links">'+button('伙伴天赋',()=>page('天赋','伙伴'))+button('回家园',()=>page('家园'))+'</div>':'') +
     (['全部', '贵宾'].includes(shopGroup) ? vipRows(state) : '') +
-    [15,16,17,18,19,20,9,10,11,0,1,2,3,4,5,6,7,8,12,13,14]
+    [15,16,17,18,21,22,23,24,19,20,9,10,11,0,1,2,3,4,5,6,7,8,12,13,14]
       .map((i) => {
         const t = blueGoods[i];
         if (shopGroup !== '全部' && shopGroup !== t.group) return '';
@@ -822,7 +828,7 @@ function basePayout(o) {
     o.coins *
       (state.festival > 0 ? 1.1 : 1) *
       (1 +
-        talent('order_gold') + decorBonus('gold') +
+        talent('order_gold') + bonus('gold') +
         (l >= 5 ? 0.1 : 0) +
         (l >= 8 ? 0.15 : 0) +
         (l >= 10 ? 0.25 : 0) +

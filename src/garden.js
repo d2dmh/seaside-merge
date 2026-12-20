@@ -36,17 +36,25 @@ function grantHome(amount) {
  state.stamina+=amount;
  return amount;
 }
+const PET_MAX_LV = 30,
+  PET_MAX_AFF = (PET_MAX_LV - 1) * 30;
 function petLevel(p) {
-  return Math.min(12, 1 + Math.floor(p.aff / 30));
+  return Math.min(PET_MAX_LV, 1 + Math.floor((p?.aff || 0) / 30));
 }
 function petPower(p) {
   return +(1 + (petLevel(p) - 1) * 0.08).toFixed(2);
+}
+function activePetLimit() {
+  return ownsBlue(21) ? 4 : 3;
+}
+function petVisitLimit(p) {
+  return 8 + (ownsBlue(24) ? 2 : 0) + (p && petLevel(p) >= 25 ? 2 : 0);
 }
 
 function harvestPrize(i, count = 1) {
   const factor = 1 + (count - 1) * 0.25;
   return [
-    Math.floor(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest') + decorBonus('harvest'))) * 0.45),
+    Math.floor(Math.round(harvestEnergy[i] * factor * (1 + talent('harvest') + bonus('harvest'))) * 0.45),
     Math.ceil(GARDEN_CROPS[i].p * 0.9 * factor),
   ];
 }
@@ -68,6 +76,22 @@ const petSkills = [
   '贵宾概率 +5%',
   '赶海奖励 +10%',
   '耐心 +20 秒',
+];
+const petEliteSkills = [
+  '寻宝金币翻倍并有概率带回红钻',
+  '订单金币额外 +4%',
+  '农场收获体力额外 +15%',
+  '合成掉落金币概率额外 +4%',
+  '厨房料理体力额外 +12%',
+  '游乐场体力奖励额外 +10%',
+  '珍珠湾收益额外 +15%',
+  '睡醒恢复体力额外 +15',
+];
+const petMilestones = [
+  [6, '自动送货', '在岗定期送来订单缺货（见习店员 Lv.3 提前开启）'],
+  [12, '闪光巧爪', '送货提速 4 秒，且有 25% 概率送来闪光 ✦ 商品'],
+  [18, '默契协奏', '订单金币 +6%、亲手交单经验 +1，巡田秒熟将熟作物'],
+  [25, '双份奇迹', '送货有 35% 概率一次送两件缺货，每日互动上限 +2'],
 ];
 const builds = [
   ['海滨遮阳伞', '耐心 +30 秒', 'patience', 30],
@@ -106,9 +130,9 @@ const mealEnergy = [78,55,112,240,65,50,80,92,85,66,105,115,185,82,145,40];
 const mealCoins = i => Math.ceil(mealEnergy[i] / 4);
 const menuGroups = { 饮品: [0, 2, 8, 12], 轻食: [1, 5, 9, 15], 热菜: [4, 6, 13, 14], 甜点: [3, 7, 10, 11] };
 const cropName = (i) => GARDEN_CROPS[i].n;
-const petAge = (p) => (p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
-const ageName = (p) => ['幼崽', '少年', '成年'][petAge(p)];
-const petFrame = (p, n = 0) => (petAge(p) === 2 ? 'adult' : 'cub') + (p.i * 4 + n);
+const petAge = (p) => (p.aff >= 720 ? 4 : p.aff >= 510 ? 3 : p.aff >= 270 ? 2 : p.aff >= 90 ? 1 : 0);
+const ageName = (p) => ['幼崽', '少年', '成年', '精英', '传奇'][petAge(p)];
+const petFrame = (p, n = 0) => (petAge(p) >= 2 ? 'adult' : 'cub') + (p.i * 4 + n);
 const escapeName = (t) => String(t).replace(/[<>&"']/g, '');
 const remain = (t) => Math.max(0, Math.ceil((t - Date.now()) / 1000));
 const effectLabels = {
@@ -171,7 +195,8 @@ function gardenBonus(k) {
   let v = builds.reduce((a, b, i) => a + (g.builds.includes(i) && b[2] === k ? b[3] : 0), 0);
   for (const p of g.pets) {
     if (!p.active || p.end) continue;
-    const f = petPower(p);
+    const f = petPower(p),
+      lv = petLevel(p);
     v +=
       {
         treasure: [0, 1],
@@ -185,15 +210,29 @@ function gardenBonus(k) {
       }[k]?.[0] === p.i
         ? [1, 0.05, 0.1, 0.03, 1, 0.05, 0.1, 20][p.i] * f
         : 0;
+    if (lv >= 15) {
+      if (k === 'treasureGold' && p.i === 0) v += 1;
+      if (k === 'gold' && p.i === 1) v += 0.04;
+      if (k === 'harvest' && p.i === 2) v += 0.15;
+      if (k === 'mergeGold' && p.i === 3) v += 0.04;
+      if (k === 'cooking' && p.i === 4) v += 0.12;
+      if (k === 'arcade' && p.i === 5) v += 0.1;
+      if (k === 'pearls' && p.i === 6) v += 0.15;
+      if (k === 'sleep' && p.i === 7) v += 15;
+    }
+    if (lv >= 18) {
+      if (k === 'gold') v += 0.06;
+      if (k === 'orderXp') v += 1;
+    }
   }
   return v + (k === 'crit' && g.salad > Date.now() ? 0.1 : 0);
 }
 function mealReward(i, perfect=false) {
-  const base=Math.round(mealEnergy[i]*1.25*(1+talent('cooking')+decorBonus('cooking')+(ownsBlue(10)?0.1:0)));
+  const base=Math.round(mealEnergy[i]*1.25*(1+talent('cooking')+bonus('cooking')+(ownsBlue(10)?0.1:0)));
   return perfect ? Math.round(base*1.5) : base;
 }
 function pearlReward(i) {
-  const f = 1 + talent('pearls') + decorBonus('pearls');
+  const f = 1 + talent('pearls') + bonus('pearls');
   return [Math.round([15,30,60][i]*f), Math.round([2, 5, 12][i] * f)];
 }
 function cropSeconds(i) {
@@ -213,15 +252,20 @@ function gardenRewards() {
     n = Math.min(4, Math.floor((now - g.last) / 300000));
   if (n > 0) {
     g.last = now;
-    state.coins += Math.round(2 * n * gardenBonus('treasure'));
+    const goldMult = gardenBonus('treasureGold') ? 2 : 1;
+    state.coins += Math.round(2 * n * gardenBonus('treasure') * goldMult);
     grantHome(Math.round(n * gardenBonus('energy')));
+    if (gardenBonus('treasureGold') && Math.random() < 0.08 * n) {
+      state.diamonds++;
+      showToast('金毛寻宝顺手衔回 1 颗红钻！');
+    }
     if (gardenBonus('treasure') && Math.random() < 0.01 * n) give('mystery_box');
   }
   for (const p of g.pets)
     if (p.end && now >= p.end) {
       p.end = 0;
       trailFinish(g,p);
-      p.aff = Math.min(330, p.aff + 5);
+      p.aff = Math.min(PET_MAX_AFF, p.aff + (ownsBlue(24) ? 10 : 5));
       state.blue++;
       growthGems(p);
       state.coins += expeditionGold();
@@ -544,10 +588,12 @@ function skyView(g) {
 function petActor(p, i, room = false) {
   const mood = p.until > Date.now() ? p.mood : 0;
   return (
-    '<button class="actor" data-actor="' +
+    '<button class="actor' +
+    (petAge(p) >= 4 ? ' pet-legend' : petAge(p) >= 3 ? ' pet-elite' : '') +
+    '" data-actor="' +
     i +
     '" style="width:' +
-    ((room ? 25 : 15) + petAge(p) * (room ? 6 : 3)) +
+    ((room ? 25 : 15) + Math.min(2, petAge(p)) * (room ? 6 : 3)) +
     '%;left:' +
     (room ? 50 : 25 + (i % 3) * 23) +
     '%;top:' +
@@ -1134,7 +1180,7 @@ function adoption(g) {
                     i,
                     name: n,
                     aff: 0,
-                    active: g.pets.filter((p) => p.active).length < 3,
+                    active: g.pets.filter((p) => p.active).length < activePetLimit(),
                     mood: 2,
                     until: Date.now() + 1800,
                   });
@@ -1525,13 +1571,16 @@ function patrol(g,pet,manual=false) {
     const i=ids.find(i=>!g.plots[i][job]);
     if (i===undefined) continue;
     g.careIndex=k+1;
-    g.patrolAt=now+Math.max(15,40-2*petLevel(pet))*1000;
+    const patrolCd=Math.max(8,Math.round(Math.max(12,40-1.5*petLevel(pet))*(ownsBlue(23)?0.75:1)));
+    g.patrolAt=now+patrolCd*1000;
     careFor(g,i,job,pet);
+    if(petLevel(pet)>=18 && g.plots[i] && g.plots[i].end-now<=15000) g.plots[i].end=now;
     if (ownsBlue(17)) {
       const second=ids.find(j=>j!==i && jobs.some(k=>!g.plots[j][k]));
       if (second!==undefined) {
         const task=jobs.find(k=>!g.plots[second][k]);
         careFor(g,second,task);
+        if(petLevel(pet)>=18 && g.plots[second] && g.plots[second].end-now<=15000) g.plots[second].end=now;
         showToast(pet.name+' 照料了两株 · '+careJobs[job][0]+'和'+careJobs[task][0]);
       }
     }
@@ -1563,7 +1612,8 @@ function plantStage(t) {
 }
 function react(p, mood, amount) {
   const age = petAge(p);
-  p.aff = Math.min(330, p.aff + amount);
+  const gain = amount > 0 && ownsBlue(24) ? amount * 2 : amount;
+  p.aff = Math.min(PET_MAX_AFF, p.aff + gain);
   p.mood = mood;
   p.until = Date.now() + (mood === 3 ? 7000 : 2100);
   SFX.pet(p.i, mood);
@@ -1741,7 +1791,7 @@ function kitchenBind(el, g) {
   }, 65);
 }
 
-const dailyPetLimit = 5;
+const dailyPetLimit = 8;
 const petWishes = [
   ['有点失落', '摸摸头', '梦见你坐船走了……摸摸我的头好吗？', '原来你一直在，心里暖暖的。'],
   ['肚子饿', '喂食', '闻到厨房的香味了，能分我一小口吗？', '吃饱了！留一口给你……咦，吃完了。'],
@@ -1758,7 +1808,7 @@ function petDay(p) {
   return p.visit;
 }
 function canPlay(p) {
-  if (petDay(p).used < dailyPetLimit) return true;
+  if (petDay(p).used < petVisitLimit(p)) return true;
   showToast('睡着了');
   return false;
 }
@@ -1772,9 +1822,9 @@ function spendVisit(p, action) {
     p.say = wish[3];
     react(p, action === '睡觉' ? 3 : 2, 2);
     SFX.cue('upgrade');
-    showToast('达成心愿 · 额外亲密度 +2');
+    showToast('达成心愿 · 额外亲密度 +' + (ownsBlue(24) ? 4 : 2));
   } else if (wish && v.used === 3) p.say = wish[2];
-  if (v.used >= dailyPetLimit && !p.end) p.say = '今天一起玩了好多次，明天见呀。';
+  if (v.used >= petVisitLimit(p) && !p.end) p.say = '今天一起玩了好多次，明天见呀。';
 }
 // A voyage shares the original end timestamp and reward path. Only its field
 // notes are new. Older saves and the return whistle need no extra settlement.
@@ -1879,7 +1929,9 @@ function petView(g) {
     '<div class="petroom">' + (p ? petActor(p, g.pet, true) : '') + '<div class="pet-effects"></div></div>';
   if (!p)
     return room + playLink + button('免费领养', () => (sheet = '领养')) + (sheet ? popup('领养', adoption(g)) : '');
-  const target = Math.min(330, petLevel(p) * 30);
+  const lv = petLevel(p),
+    limit = petVisitLimit(p),
+    target = Math.min(PET_MAX_AFF, lv * 30);
   const name = escapeName(p.name);
   const profile =
     '<div class="pet-profile">' +
@@ -1887,11 +1939,13 @@ function petView(g) {
     '<small>' +
     ageName(p) +
     ' · Lv.' +
-    petLevel(p) +
+    lv +
+    '/' +
+    PET_MAX_LV +
     ' · 帮忙 ×' +
     petPower(p) +
     '</small><small class="pet-mind">' +
-    (visit.used >= dailyPetLimit
+    (visit.used >= limit
       ? '休息中'
       : wish
         ? wish[0] + ' · 想' + wish[1]
@@ -1899,7 +1953,7 @@ function petView(g) {
           ? '心花怒放'
           : '心情不错') +
     '<br>' +
-    (petLevel(p) >= deliveryLevel()
+    (lv >= deliveryLevel()
       ? p.end
         ? '探险中'
         : p.active
@@ -1909,7 +1963,7 @@ function petView(g) {
     ' · 互动 ' +
     visit.used +
     ' / ' +
-    dailyPetLimit +
+    limit +
     '</small><div class="bond"><progress value="' +
     p.aff +
     '" max="' +
@@ -1926,6 +1980,7 @@ function petView(g) {
   const menu =
     button('聊天', () => petAction('聊天')) +
     button(caring ? '收起' : '照顾', () => (caring = !caring)) +
+    button('能力', () => (sheet = '能力')) +
     button('伙伴们', () => (sheet = '伙伴们')) +
     button('领养', () => (sheet = '领养')) +
     (state.night ? button('回小屋',goToBed) : '');
@@ -1961,8 +2016,8 @@ function petView(g) {
       sheet = '出发';
       return;
     }
-    if (action === '帮忙' && g.pets.filter((x) => x.active).length >= 3) {
-      p.say = '已经有三位小伙伴帮忙啦，先让一位休息吧。';
+    if (action === '帮忙' && g.pets.filter((x) => x.active).length >= activePetLimit()) {
+      p.say = '已经有 ' + activePetLimit() + ' 位小伙伴帮忙啦，先让一位休息吧。';
       return;
     }
     let food;
@@ -1985,7 +2040,7 @@ function petView(g) {
     if (action === '探险') p.end = Date.now() + expeditionMinutes() * 60000;
     if (action === '休息' || action === '帮忙') {
       p.active = action === '帮忙';
-      if (p.visit.used >= dailyPetLimit) return;
+      if (p.visit.used >= petVisitLimit(p)) return;
     }
     if (action === '聊天') talk(p);
     else {
@@ -2024,6 +2079,30 @@ function petView(g) {
         ),
       )
     );
+  if (sheet === '能力')
+    return (
+      card +
+      popup(
+        escapeName(p.name) + ' · Lv.' + lv + '/' + PET_MAX_LV,
+        '<div class="pt-journal">' +
+          '<p><b>' + ageName(p) + '期</b> · 基础技能倍率 ×' + petPower(p) + ' · 上岗名额 ' + g.pets.filter((x) => x.active).length + '/' + activePetLimit() + '</p>' +
+          '<div class="pt-skills">' +
+          '<div class="earned">✓ 专属天赋：' + petSkills[p.i] + '</div>' +
+          '<div class="' + (lv >= 15 ? 'earned' : '') + '">' + (lv >= 15 ? '✓ ' : '○ ') + 'Lv.15 进阶秘技：' + petEliteSkills[p.i] + '</div>' +
+          petMilestones
+            .map(([reqLv, title, desc]) => {
+              const need = reqLv === 6 ? deliveryLevel() : reqLv;
+              const ok = lv >= need;
+              return '<div class="' + (ok ? 'earned' : '') + '">' + (ok ? '✓ ' : '○ ') + 'Lv.' + need + ' ' + title + '：' + desc + '</div>';
+            })
+            .join('') +
+          '</div>' +
+          '<div class="bag-links">' +
+          button('伙伴天赋', () => page('天赋', '伙伴')) +
+          button('蓝钻伙伴能力', () => page('蓝钻', '伙伴')) +
+          '</div></div>',
+      )
+    );
   if (sheet === '改名')
     return (
       card +
@@ -2055,8 +2134,8 @@ function petView(g) {
           .map((x, i) =>
             row(
               petFrame(x),
-              escapeName(x.name),
-              ageName(x) + ' · ' + trailTraits[x.i][0]+' · ' + petSkills[x.i] + (x.end ? ' · 探险中' : x.active ? ' · 帮忙中' : ''),
+              escapeName(x.name) + ' · Lv.' + petLevel(x),
+              ageName(x) + ' · ' + petSkills[x.i] + (petLevel(x) >= 15 ? ' · ' + petEliteSkills[x.i] : '') + (x.end ? ' · 探险中' : x.active ? ' · 帮忙中' : ''),
               button('作伴', () => {
                 g.pet = i;
                 sheet = '';
@@ -2167,7 +2246,7 @@ function animateCompanion(b, p, frames) {
         b.hidden = true;
         return;
       }
-      if (p.visit.used >= dailyPetLimit) {
+      if (p.visit.used >= petVisitLimit(p)) {
         pose(3);
         return;
       }
@@ -2747,7 +2826,10 @@ function cottageBind(el, g) {
 
 // Track only seconds in the open shop. Keep one pending delivery until a cell is free.
 function deliveryLevel(){ return ownsBlue(15)?3:6; }
-function deliveryInterval(){ return 60-talent('courier')-decorBonus('delivery'); }
+function deliveryInterval(){
+  const eliteCouriers = (state?.garden?.pets || []).filter((p) => p.active && !p.end && petLevel(p) >= 12).length;
+  return Math.max(15, 60 - talent('courier') - decorBonus('delivery') - (ownsBlue(23) ? 10 : 0) - Math.min(12, eliteCouriers * 4));
+}
 function showShopPet() {
   const dock=$('shop-pet'), g=state.garden;
   if (!dock) return;
@@ -2768,7 +2850,9 @@ function showShopPet() {
   dock.onclick=()=>{
     SFX.pet(pet.i,2);
     spring(dock);
-    showToast(pet.name+' · Lv.'+petLevel(pet)+' · '+(!eligible.length?'正在迎客，升到 '+deliveryLevel()+' 级开始送货':wait?'再营业 '+wait+' 秒，送来订单缺货':!state.board.includes(null)?'请腾出一格':'订单暂时不缺货，随时可以送'));
+    const pLv = petLevel(pet);
+    const perks = [pLv >= 12 ? '闪光巧爪' : '', pLv >= 18 ? '默契协奏' : '', pLv >= 25 ? '双份奇迹' : ''].filter(Boolean).join('/');
+    showToast(pet.name+' · Lv.'+pLv+(perks?' ('+perks+')':'')+' · '+(!eligible.length?'正在迎客，升到 '+deliveryLevel()+' 级开始送货':wait?'再营业 '+wait+' 秒，送来订单缺货':!state.board.includes(null)?'请腾出一格':'订单暂时不缺货，随时可以送'));
   };
 }
 function petShift() {
@@ -2786,21 +2870,52 @@ function petShift() {
       ? []
       : status.reqMatches.flatMap((cell, j) => (cell < 0 ? [state.orders[i].reqs[j]] : [])),
   );
-  const item = missing.sort((a,b) => ownsBlue(16)?b.level-a.level:a.level-b.level)[0];
+  const sortedMissing = missing.sort((a,b) => ownsBlue(16)?b.level-a.level:a.level-b.level);
+  const item = sortedMissing[0];
   if (!item) return;
   const pet = helpers[(g.helperIndex || 0) % helpers.length];
+  const pLv = petLevel(pet);
   g.helperIndex = (g.helperIndex || 0) + 1;
   g.shift = 0;
-  showToast(pet.name+' 找到了'+D.CHAINS[item.chainId].items[item.level-1].name+'！');
+  const shinyChance = (pLv >= 12 ? 0.25 : 0) + (ownsBlue(22) ? 0.35 : 0);
+  const isShiny = shinyChance > 0 && Math.random() < shinyChance;
   const moving = motionAllowed();
   const tile = (state.board[index] = {
     kind: 'item',
     uid: nextUid(),
     chainId: item.chainId,
     level: item.level,
+    shiny: isShiny,
     inFlight: moving,
   });
   markDiscovered(tile.chainId, tile.level);
+  // Legend Lv.25+ Awakening: 35% chance to bring a second missing order item at once!
+  let bonusName = '';
+  if (pLv >= 25 && sortedMissing.length > 1 && Math.random() < 0.35) {
+    const secondIdx = findNearestEmptyCell(index);
+    if (secondIdx >= 0) {
+      const item2 = sortedMissing[1];
+      state.board[secondIdx] = {
+        kind: 'item',
+        uid: nextUid(),
+        chainId: item2.chainId,
+        level: item2.level,
+        shiny: shinyChance > 0 && Math.random() < shinyChance,
+        justLanded: true,
+      };
+      markDiscovered(item2.chainId, item2.level);
+      bonusName = ' 和 ' + D.CHAINS[item2.chainId].items[item2.level - 1].name;
+    }
+  }
+  showToast(
+    (bonusName ? '传奇双份惊喜！' : isShiny ? '闪光快递！' : '') +
+      pet.name +
+      ' 送来了' +
+      (isShiny ? '闪光✦' : '') +
+      D.CHAINS[item.chainId].items[item.level - 1].name +
+      bonusName +
+      '！',
+  );
   renderAll();
   saveState();
   if (!moving) return;

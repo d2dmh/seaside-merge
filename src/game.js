@@ -279,7 +279,7 @@ window.GAME = (function () {
     SHIFT.coach(state,'merged');
     state.merges++;
     if(state.merges%100===0){state.diamonds++;showToast('合成 100 次 · 红钻 +1')}
-    if(Math.random()<talent('merge_gold'))state.coins+=1;
+    if(Math.random()<talent('merge_gold') + gardenBonus('mergeGold'))state.coins+=1;
 
     state.board[srcIdx] = null;
     state.board[dstIdx] = {
@@ -404,7 +404,7 @@ window.GAME = (function () {
       $('nav').children[3].animate([{transform:'scale(.9)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], 600);
       showToast('购票机会 +1');
     }
-    const earnedXP = D.orderXP(ord.reqs);
+    const earnedXP = D.orderXP(ord.reqs) + (isRoyalBellFree ? 0 : Math.round(gardenBonus('orderXp')));
     addXp(earnedXP);
     const welcome=orderIdx===0&&state.welcomeChain;
     state.orders[orderIdx] = generateOrder(state, ord.slotRole ?? orderIdx,welcome||null);

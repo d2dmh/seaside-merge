@@ -236,7 +236,7 @@ function talk(p) {
     ...lines.slice(0, 3),
     ...(state.night ? [lines[3], '今天辛苦啦，靠着我歇一会儿。'] : ['我在等你收工。']),
     g.plots.some((t) => t && !remain(t.end)) ? '菜地有东西熟了，我们去看看？' : '海风把你的围裙吹得鼓鼓的。',
-    ...['你会一直陪我长大吗？', '我今天又长高了一点！', '以前是你照顾我，现在轮到我啦。'].slice(
+    ...['你会一直陪我长大吗？', '我今天又长高了一点！', '以前是你照顾我，现在轮到我啦。', '海湾里大家都认得我们的默契拍档！', '一起走过这么多海风与星空，真好呀！'].slice(
       petAge(p),
       petAge(p) + 1,
     ),
@@ -310,7 +310,7 @@ function storyCard() {
   );
 }
 function sleepEnergy(lv=furnitureRank('room0')) {
-  return 50 + 5 * (state.playerLv - 1) + decorBonus('sleep') + (lv-1)*5 + (ownsBlue(19)?30:0);
+  return 50 + 5 * (state.playerLv - 1) + bonus('sleep') + (lv-1)*5 + (ownsBlue(19)?30:0);
 }
 function sleepLabel() {
   return '睡到明天 · 体力 +' + sleepEnergy();
