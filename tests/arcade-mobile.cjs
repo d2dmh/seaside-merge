@@ -22,7 +22,7 @@ async function test(b, width, height, file) {
       await p.screenshot({ path: join(process.env.SNAP_DIR, 'play-' + width + '-' + name + '.png') });
     }
   };
-  const nav = () => tap('#nav button:nth-child(3)');
+  const nav = () => tap('#nav button:nth-child(4)');
   const game = (id) => tap('[data-game="' + id + '"]');
   const visible = async (sel) => {
     const rect = await p.locator(sel).first().boundingBox();
@@ -56,7 +56,7 @@ async function test(b, width, height, file) {
     await p.reload();
     await nav();
     await shot('hall');
-    assert.equal(await p.locator('.booths .stall').count(), 6);
+    assert.equal(await p.locator('.booths .stall').count(), 10);
     for (const k of ['water', 'flight', 'memory', 'catch', 'pets', 'bubble']) {
       const name = '[data-game="' + k + '"]';
       await visible(name);
@@ -169,12 +169,12 @@ async function test(b, width, height, file) {
     // Legacy badges retain their IDs and a full collection pays the blue gems once.
     if (width === 390) {
       const state = await read();
-      for (const k of ['pets', 'water', 'memory', 'catch', 'flight']) state.records['master_' + k] = 1;
+      for (const k of ['pets', 'water', 'memory', 'catch', 'flight', 'fishing', 'fruit', 'target', 'surf']) state.records['master_' + k] = 1;
       state.badges.push(8);
       await p.evaluate(([key, s]) => localStorage.setItem(key, JSON.stringify(s)), [key, state]);
       await p.reload();
       await nav();
-      assert.match(await p.locator('#arcade-goals').innerText(), /6\/6/);
+      assert.match(await p.locator('#arcade-goals').innerText(), /10\/10/);
       await tap('#arcade-goals');
       const trophy = p.locator('.is-row').filter({ hasText: '游乐场全能奖' });
       await trophy.getByRole('button', { name: '领取' }).tap();

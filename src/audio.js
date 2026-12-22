@@ -212,6 +212,10 @@ window.SFX = (function () {
       ],
       memory:[94,57,'bell',[0,5,9,7],[12,null,19,21,24,null,19,null,17,16,null,12,14,null,19,null]],
       catch:[132,53,'pop',[0,7,9,5],[12,16,19,24,null,21,19,16,14,19,23,null,21,19,16,14,12,16,21,24,28,24,21,16,17,21,24,21,19,null,16,null]],
+      fishing: [92, 57, 'island', [0, 5, 9, 7], [12, null, 16, 19, null, 16, 14, null, 9, null, 12, 14, null, 12, 7, null]],
+      fruit: [126, 60, 'pop', [0, 5, 2, 7], [7, 12, null, 16, 14, 12, null, 9, 14, null, 17, 16, null, 14, 11, null]],
+      target: [118, 58, 'swing', [0, 9, 5, 7], [12, null, 16, 12, 19, null, 21, 19, 17, null, 14, 17, 16, 14, 11, null]],
+      surf: [138, 62, 'pop', [0, 7, 9, 5], [12, 14, 16, null, 19, 16, 14, 12, 9, null, 12, 16, 21, 19, 16, null]],
       flight: [
         146,
         50,
@@ -245,7 +249,7 @@ window.SFX = (function () {
       osc.stop(t + d + 0.015);
     }
     function beat(mode, t, k) {
-      const [bpm, key, voice, chords, mel] = scores[mode],
+      const [bpm, key, voice, chords, mel] = scores[mode] || scores.arcade,
         step = k % 8,
         bar = Math.floor(k / 8),
         root = key + chords[bar % chords.length];

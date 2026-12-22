@@ -84,7 +84,7 @@ async function test(browser, url) {
     await page.locator('#mobile-loading').waitFor({ state: 'detached' });
     assert.equal((await read()).merges, 1);
     assert.deepEqual(external, []);
-    await tap('#nav button:nth-child(3)');
+    await tap('#nav button:nth-child(4)');
     await page.locator('#wx-image-help a').waitFor();
     assert(external.length > 0);
     await tap('#wx-image-help a');
@@ -95,15 +95,15 @@ async function test(browser, url) {
     external.length = 0;
     const count = await decodeAll();
     assert(count >= 606);
-    await tap('#nav button:nth-child(3)');
-    assert.equal(await page.locator('.booths .stall').count(), 6);
+    await tap('#nav button:nth-child(4)');
+    assert.equal(await page.locator('.booths .stall').count(), 10);
     await page.waitForFunction(
-      () => Array.from(document.querySelectorAll('.stall img')).filter((i) => i.naturalWidth > 0).length >= 6,
+      () => Array.from(document.querySelectorAll('.stall img')).filter((i) => i.naturalWidth > 0).length >= 10,
     );
     await shot('arcade');
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
-    console.log('OK', page.url(), count, 'images decoded, 63 cells, save, 6 games, 0 network images');
+    console.log('OK', page.url(), count, 'images decoded, 63 cells, save, 10 games, 0 network images');
     await page.goto(new URL('?standard=1', url).href, { timeout: 60000 });
     assert.equal((await read()).merges, 1);
     assert(!page.url().includes('wechat.html'));

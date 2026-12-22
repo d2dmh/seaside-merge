@@ -16,7 +16,7 @@ def compact_css(text: str) -> str:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     return "\n".join(lines)
 
-raw_css = compact_css("\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css", "garden.css", "island.css", "coast.css", "scenes.css", "life.css","motion.css", "market-polish.css", "shift.css", "market-pages.css","playfield.css","counter.css","harbor.css","album.css","arcade-play.css","flight-polish.css","home-extra.css","pet-life.css","explore.css","island-spots.css","combo.css"] if (SRC/name).exists()))
+raw_css = compact_css("\n".join((SRC / name).read_text(encoding="utf-8") for name in ["styles.css", "arcade.css", "lottery.css", "garden.css", "island.css", "coast.css", "scenes.css", "life.css","motion.css", "market-polish.css", "shift.css", "market-pages.css","playfield.css","counter.css","harbor.css","album.css","arcade-play.css","flight-polish.css","home-extra.css","pet-life.css","explore.css","island-spots.css","combo.css","comfort.css"] if (SRC/name).exists()))
 
 # 离线版 CSS：将背景图内联为 base64；线上版 CSS：直接使用轻量同源 assets/*.webp
 offline_css = raw_css

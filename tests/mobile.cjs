@@ -106,7 +106,7 @@ async function check(browser, file, width, height) {
     assert(await p.locator('[data-game="bubble"]').isDisabled());
     await shot('rest');
     await p.reload();
-    await nav(3);
+    await nav(4);
     assert(await p.locator('[data-game="bubble"]').isDisabled());
     await tap('[data-game="pets"]');
     await p.locator('#pet-settle').waitFor();
@@ -116,7 +116,7 @@ async function check(browser, file, width, height) {
     for (const [i, k] of ['water', ...playable].entries())
       all[k] = Date.now() + 30000 + i * 10000;
     await seed(drained, all);
-    await nav(3);
+    await nav(4);
     assert.equal(await p.locator('.stall:disabled').count(), playable.length);
     assert.match(await p.locator('[data-game="water"] small').innerText(), /应急/);
     assert.equal((await read()).stamina, 0);
@@ -144,8 +144,8 @@ async function check(browser, file, width, height) {
     );
     await p.reload();
     assert.equal((await read()).diamonds, fresh.diamonds);
-    await nav(4);
-    assert.equal(await p.locator('.market-tabs button').count(), 3);
+    await nav(5);
+    assert.equal(await p.locator('.market-tabs button').count(), 4);
     await byText('.merch', '海神能量圣杯');
     await byText('.detail button', '购买并使用');
     const bought = await read();
@@ -155,17 +155,18 @@ async function check(browser, file, width, height) {
     await byText('.merch', '海神能量圣杯');
     assert.match(await p.locator('.detail').innerText(), /今日已购/);
     await tap('.veil header button');
-    await byText('.market-tabs button', '经营升级');
+    await byText('.market-tabs button', '升级');
     await byText('.market-switch button', '天赋');
     assert.equal(await p.locator('[data-skill]').count(), 14);
     await tap('[data-skill="crit_boost"] button');
     assert.equal((await read()).talents.crit_boost, 1);
-    await byText('.market-tabs button', '海岛收藏');
+    await byText('.market-tabs button', '收藏');
     await byText('.market-switch button', '蓝钻');
     await byText('.groups button', '伙伴');
     await byText('.bag-links button', '伙伴天赋');
     assert.equal(await p.locator('[data-skill]').count(), 2);
     await nav(5);
+    await byText('.market-tabs button', '我的');
     await byText('.merch', '升级星');
     await byText('.detail button', '批量');
     await tap('[data-idx="8"]');
@@ -216,13 +217,13 @@ async function check(browser, file, width, height) {
       end.orders.map((o) => o.id),
     );
     await seed({ ...base, gamesOpen: ['memory', 'catch'] }, { bubble: Date.now() + 1750 });
-    await nav(3);
+    await nav(4);
     await p.waitForFunction(() => !document.querySelector('[data-game="bubble"]').disabled);
     assert.match(await p.locator('[data-game="bubble"] small').innerText(), /第 1 关/);
     for (const game of ['memory', 'catch', 'flight']) {
       await tap('[data-game="' + game + '"]');
       await p.locator('#minigame-stage[data-score="' + game + '"]').waitFor();
-      await nav(3);
+      await nav(4);
       assert.equal(await p.locator('.stall:disabled').count(), 0);
     }
     console.log({ file, width, seatTime, elapsed, energy: drained.stamina });

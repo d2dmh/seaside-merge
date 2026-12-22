@@ -6,7 +6,11 @@ const { resolve, join } = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 (async () => {
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    // file:// images otherwise taint the canvas and block toDataURL.
+    args: ['--allow-file-access-from-files'],
+  });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 620 } });
     const errors = [];

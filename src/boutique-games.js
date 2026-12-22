@@ -23,12 +23,12 @@
     const merit = () => (score * 55) / goal;
     const stats = { best: 0, tier: 0, bulls: 0, rings: 0 };
 
-    function label(text, x, y, size = 17, color = '#fff7dc') {
+    function label(text, x, y, size = 17, color = '#fff7dc', outline = '#10273acc') {
       c.font = '900 ' + size + 'px system-ui';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.lineJoin = 'round';
-      c.strokeStyle = '#10273acc';
+      c.strokeStyle = outline;
       c.lineWidth = 3.5;
       c.strokeText(text, x, y);
       c.fillStyle = color;
@@ -95,10 +95,10 @@
         chain = 0,
         hookedAt = 0;
       const speciesPool = [
-        { points: 2, art: 'seafood_5', sz: 58 },
-        { points: 3, art: 'seafood_7', sz: 62 },
-        { points: 2, art: 'shell_11', sz: 56 },
-        { points: 4, art: 'seafood_10', sz: 66 },
+        { points: 2, art: 'seafood_1', sz: 66, facesLeft: true },
+        { points: 3, art: 'sky-mob-puffer', sz: 58 },
+        { points: 2, art: 'sky-mob-wisp', sz: 56 },
+        { points: 4, art: 'sky-mob-skate', sz: 68 },
         { points: 5, art: 'sky-loot-chest', sz: 68 },
       ];
       const fish = speciesPool.map((sp, i) => ({
@@ -203,7 +203,7 @@
             c.arc(0, 0, sz * 0.56, 0, Math.PI * 2);
             c.stroke();
           }
-          c.scale(f.speed < 0 ? -1 : 1, 1);
+          c.scale(f.speed < 0 !== !!f.facesLeft ? -1 : 1, 1);
           c.rotate(0.12 * Math.sin(time * (f === hooked ? 18 : 4.2) + f.lane));
           if (!drawSprite(c, f.art, -sz / 2, -sz / 2, sz, sz)) label('🐠', 0, 0, 36);
           c.restore();
@@ -327,7 +327,7 @@
         // Header preview pill
         rounded(c, 14, 10, 362, 50, 18, '#fff7e0eb');
         for (let i = 0; i < 7; i++) drawFruit(i, 36 + i * 33, 35, 13);
-        label('下个', 298, 35, 13.5, '#6b3e15');
+        label('下个', 298, 35, 13.5, '#6b3e15', '#fff7e0');
         drawFruit(next, 346, 35, 18);
 
         c.setLineDash([7, 6]);
@@ -352,7 +352,7 @@
         { art: 'pet_duck', pts: 2, bg: '#ffe38c', rim: '#f0942b' },
         { art: 'shell_9', pts: 2, bg: '#d4f6ff', rim: '#2ba5c4' },
         { art: 'ui_crown_star', pts: 3, bg: '#fff5b5', rim: '#ffad28', star: true },
-        { art: 'seafood_4', pts: 0, bg: '#5d6b76', rim: '#37424c', bad: true },
+        { art: 'sky-boss-crab', pts: 0, bg: '#5d6b76', rim: '#37424c', bad: true },
       ];
       const targets = [0, 1, 2, 0, 1, 2].map((rail, idx) => {
         const k = idx === 4 ? kinds[3] : kinds[idx % 3];
@@ -381,7 +381,7 @@
         const hit = targets.find((o) => o.hidden <= time && Math.hypot(o.x - shot.x, o.y - shot.y) < 38);
         if (hit?.bad) {
           streak = 0;
-          burst(hit.x, hit.y, '灰蟹停射', '#ff8c7a');
+          burst(hit.x, hit.y, '螃蟹停射', '#ff8c7a');
           ready = time + 0.9;
         } else if (hit) {
           const center = Math.hypot(hit.x - shot.x, hit.y - shot.y) < 17;
@@ -439,7 +439,7 @@
         }
         rounded(c, 118, 92, 154, 30, 15, '#072a3cd6');
         label('金星红心 ×' + stats.bulls + (streak >= 3 ? ' · 连中!' : ''), 195, 107, 14.5, '#ffe88a');
-        panel(time < ready ? '装填软木弹…' : '拖动准星瞄准 · 松手发射 · 避开灰蟹');
+        panel(time < ready ? '装填软木弹…' : '拖动准星瞄准 · 松手发射 · 避开螃蟹');
       }
       return { press: pointAt, move: pointAt, fire, release: () => (aim = null), update, draw, note: () => '金星红心 ' + stats.bulls + ' 次' };
     }

@@ -129,7 +129,7 @@ async function check(browser, file, width, height) {
     };
     const ready = { ...open, playerLv: 15, paidLv: 15, stamina: 0, garden: crops };
     await seed(ready);
-    await nav(3);
+    await nav(4);
     assert.equal(await p.locator('[data-supply]').count(), 3);
     await shot('supplies');
     await inside('[data-supply]');
@@ -138,11 +138,11 @@ async function check(browser, file, width, height) {
     assert.equal((await read()).stamina, 0);
     await text('.farm-tools button', '全部收获');
     assert((await read()).stamina > 0);
-    await nav(3);
+    await nav(4);
     await tap('[data-supply="4"]');
     await text('.kitchen button', '享用料理');
     assert.equal((await read()).garden.cooking, null);
-    await nav(3);
+    await nav(4);
     await tap('[data-supply="7"]');
     await tap('.oyster-row button');
     assert.equal((await read()).garden.oysters[0], 0);
@@ -225,8 +225,8 @@ async function check(browser, file, width, height) {
     await text('.ledger-nav button', '往日账单');
     await visible('.ledger-history article');
     await close();
-    await nav(4);
-    await text('.market-tabs button', '海岛收藏');
+    await nav(5);
+    await text('.market-tabs button', '收藏');
     await text('.market-switch button', '店景');
     await p.locator('.vista-card').filter({ hasText: '灯塔群岛' }).locator('button').tap();
     assert.equal((await read()).shopView, 'lighthouse-sea');

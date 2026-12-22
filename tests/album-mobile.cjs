@@ -101,7 +101,8 @@ async function test(browser, w, h, file) {
     assert.equal(await p.locator('#cafe-header-scene').getAttribute('data-vista'), 'cafe-festival');
     await shot('festival');
     await tap('#nav button:nth-child(5)');
-    await text('#shop-modal-body > .is-tabs button', '成就');
+    await text('.market-tabs button', '我的');
+    await text('.market-switch button', '成就');
     await tap('.album-link button');
     assert.equal(await p.locator('.album-group footer button').count(), 0);
     assert.deepEqual(errors, []);

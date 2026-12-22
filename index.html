@@ -5,7 +5,7 @@
   <!--WX_START--><script>
 if ((/MicroMessenger/i.test(navigator.userAgent) && !/[?&]standard=1(?:&|$)/.test(location.search)) ||
     /[?&]wx=1(?:&|$)/.test(location.search)) {
-  location.replace('wechat.html?v=4d85f531bca1'+location.hash);
+  location.replace('wechat.html?v=edae76706628'+location.hash);
 }
 </script><!--WX_END-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -13339,6 +13339,111 @@ to { transform: translateY(-160px) scale(1.8); opacity: 0; }
 42%{opacity:1}
 100%{transform:translate(-50%,-50%) rotate(45deg) scale(1.58);opacity:0}
 }
+#app-shell .cafe-header-scene .top-bar :is(#warehouse-dock-btn, #quick-props, #settings) {
+flex: none;
+width: clamp(32px, 10.4cqw, 48px);
+max-width: none;
+height: 100%;
+}
+#app-shell .top-bar :is(#dock-fridge-icon, #quick-props img, #settings img),
+#app-shell .top-bar #dock-fridge-icon img {
+width: clamp(26px, 8cqw, 37px);
+height: clamp(26px, 8cqw, 37px);
+}
+#app-shell .top-bar .res-pill .res-val { font-size: clamp(12px, 3.2cqw, 15px) }
+#app-shell .top-bar.dense .res-pill .res-val { font-size: clamp(10.5px, 3.1cqw, 15px) }
+#app-shell .top-bar #shop-rating,
+#app-shell .cafe-header-scene .top-bar :is(#time-label, #ui-lv) { font-size: clamp(11px, 3.1cqw, 14px) }
+#app-shell #shift-bar { flex-basis: 40px }
+#app-shell #shift-bar :is(#route-open, #manifest-open, #btn-mult) {
+min-width: 42px;
+height: 34px;
+margin: auto 0;
+padding: 0 7px;
+font-size: 12px;
+position: relative;
+}
+#app-shell #shift-bar :is(#route-open, #manifest-open, #btn-mult)::before {
+content: '';
+position: absolute;
+inset: -3px -2px;
+}
+#app-shell #shift-bar #btn-mult {
+display: flex;
+flex: none;
+width: auto;
+align-items: center;
+justify-content: center;
+border-radius: 9px;
+color: #573516;
+background: linear-gradient(#fff4b3, #ffc667);
+box-shadow: inset 0 1px #fffcee, inset 0 0 0 1px #ffe09a, 0 2px #915620;
+}
+#app-shell #shift-bar #mult-label {
+all: unset;
+font: 850 15px/1 system-ui;
+}
+#app-shell #shift-bar[data-mode='guide'] #btn-mult { display: none }
+#app-shell #tidy-board:not([hidden]) { font-size: 12px }
+#app-shell #speech :is(span, b) { font-size: 12px }
+#app-shell #customer-bar .req-lv-dot { font-size: 11px }
+#app-shell #customer-bar .order-card .order-value :is(.wait, .reward-tag) { font-size: max(11px, min(2.94cqw, 14px)) }
+@media (orientation: portrait), (max-width: 849px) and (min-height: 481px),
+(aspect-ratio < 11/10) and (min-height: 481px) {
+#app-shell #customer-bar .order-card .serve-btn:not([data-bell-idx]) {
+width: clamp(48px, 15.4cqw, 78px);
+min-height: clamp(34px, 4.7dvh, 42px);
+font-size: clamp(14px, 3.9cqw, 17px);
+}
+}
+@media (min-height: 721px) and (max-aspect-ratio: 53/100) {
+#app-shell #customer-bar { --tray-height: 66px }
+#app-shell #customer-bar .order-card .order-tray { height: var(--tray-height) }
+#app-shell #customer-bar .order-tray:is([data-count='4'], [data-count='5']) {
+flex-wrap: wrap;
+align-content: center;
+justify-content: center;
+}
+#app-shell #customer-bar .order-tray:is([data-count='4'], [data-count='5']) .req-slot {
+height: calc(50% - 1px);
+max-width: none;
+}
+#app-shell #customer-bar .order-tray:is([data-count='4'], [data-count='5']) .req-slot > div { transform: scale(1.22) }
+#app-shell #customer-bar .order-tray[data-count='4'] .req-slot { flex: 0 0 calc(50% - 1px) }
+#app-shell #customer-bar .order-tray[data-count='5'] .req-slot { flex: 0 0 calc(33.3% - 1px) }
+#app-shell #customer-bar .order-tray:is([data-count='4'], [data-count='5']) .req-lv-dot {
+height: 13px;
+min-width: 13px;
+line-height: 13px;
+}
+}
+@media (max-height: 720px) {
+#app-shell #customer-bar .order-tray[data-count='5']:has(.met) .req-slot:not(.met) { flex-grow: 1.7 }
+}
+#app-shell #nav button { font-size: 12px }
+#app-shell .pier .stall > :is(small, i),
+#app-shell .pier .stall > span :is(em, strong),
+#app-shell .pier #btn-lottery em,
+#app-shell .pier :is(#mg-lobby-cooldown, #arcade-goals) { font-size: max(12px, min(2.8vw, 13px)) }
+#app-shell .map-inner small { font-size: 12px }
+#app-shell #modal-explore button,
+#app-shell #shop-modal-title small,
+#app-shell #garden-energy { font-size: max(12px, .75rem) }
+#app-shell #modal-route :is(small, i, b, button, span) { font-size: max(12px, 1em) }
+#app-shell #modal-route .route-xp b { font-size: 11px }
+@media (max-height: 680px) {
+#app-shell #nav button { font-size: 11px; line-height: 1.1 }
+#app-shell #shift-bar { flex-basis: 32px }
+#app-shell #shift-bar :is(#route-open, #manifest-open, #btn-mult) { height: 28px }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+#app-shell #shift-bar { flex-basis: 27px }
+#app-shell #shift-bar :is(#route-open, #manifest-open, #btn-mult) { height: 25px }
+}
+@media (max-width: 365px) {
+#app-shell #customer-bar .order-card .order-value:has(.gem-tag) :is(.wait, .reward-tag) { font-size: 10px }
+#app-shell .pier #mg-lobby-cooldown { font-size: 11px; white-space: nowrap; letter-spacing: -.3px }
+}
   </style>
 </head>
 <body>
@@ -13377,7 +13482,6 @@ to { transform: translateY(-160px) scale(1.8); opacity: 0; }
         <button id="day" title="打开海岛手记"><span id="day-label"></span><b id="time-label"></b></button>
         <button id="warehouse-dock-btn" title="仓库" aria-label="仓库"><span id="dock-fridge-icon"></span></button>
         <button id="quick-props" aria-label="道具" title="随身道具" aria-haspopup="dialog"></button>
-        <button id="btn-mult" aria-label="切换产出倍率" title="切换产出倍率"><b id="mult-label"></b></button>
         <button id="settings" aria-label="设置" title="游戏设置"></button>
       </header>
       <div class="info-card">
@@ -13399,6 +13503,7 @@ to { transform: translateY(-160px) scale(1.8); opacity: 0; }
           <img id="shift-icon" alt=""><span id="shift-title"></span>
           <span id="shift-track"><span></span></span><b id="shift-progress"></b><span aria-hidden="true">›</span>
         </button>
+        <button id="btn-mult" type="button" aria-label="切换产出倍率" title="切换产出倍率"><b id="mult-label"></b></button>
         <button id="manifest-open" type="button" hidden>配货</button>
         <button type="button" id="skip-coach" hidden>跳过</button>
       </div>
@@ -14115,11 +14220,20 @@ window.GAME_DATA = {
   getLevelMilestone(lv) {
     const found = this.LEVEL_MILESTONES.find((m) => m.lv === lv);
     if (found) return found;
+    // 10 级后每 5 级一份大礼：多一格仓位、5 红钻和一件高级道具，道具轮换。
+    const big = lv % 5 === 0;
+    const gifts = ['royal_bell', 'mythic_catalyst', 'copy_mirror', 'frenzy_card'];
     return {
       lv,
-      title: lv===15?"金霞海湾":lv===20?"灯塔港":"升级奖励",
-      unlockDesc: lv===15?"珍珠湾 280 金币。":lv===20?"观星台 480 金币。":"订单金币累计 +50%。",
-      rewards: { stamina: 20 + 5 * lv, coins: 30, diamonds: 2, tickets: 0 }
+      title: lv===15?"金霞海湾":lv===20?"灯塔港":big?"五级大礼":"升级奖励",
+      unlockDesc: lv===15?"珍珠湾 280 金币。":lv===20?"观星台 480 金币。":big?"仓位、红钻和高级道具一次到账。":"下一份大礼在 "+Math.ceil(lv/5)*5+" 级。",
+      rewards: {
+        stamina: 20 + 5 * lv,
+        coins: Math.min(900, 30 * (lv - 9)),
+        diamonds: big ? 5 : 2,
+        tickets: 0,
+        ...(big && { prop: gifts[(lv / 5 - 3) % gifts.length], whSlot: 1 })
+      }
     };
   },
 
@@ -14934,6 +15048,10 @@ window.SFX = (function () {
       ],
       memory:[94,57,'bell',[0,5,9,7],[12,null,19,21,24,null,19,null,17,16,null,12,14,null,19,null]],
       catch:[132,53,'pop',[0,7,9,5],[12,16,19,24,null,21,19,16,14,19,23,null,21,19,16,14,12,16,21,24,28,24,21,16,17,21,24,21,19,null,16,null]],
+      fishing: [92, 57, 'island', [0, 5, 9, 7], [12, null, 16, 19, null, 16, 14, null, 9, null, 12, 14, null, 12, 7, null]],
+      fruit: [126, 60, 'pop', [0, 5, 2, 7], [7, 12, null, 16, 14, 12, null, 9, 14, null, 17, 16, null, 14, 11, null]],
+      target: [118, 58, 'swing', [0, 9, 5, 7], [12, null, 16, 12, 19, null, 21, 19, 17, null, 14, 17, 16, 14, 11, null]],
+      surf: [138, 62, 'pop', [0, 7, 9, 5], [12, 14, 16, null, 19, 16, 14, 12, 9, null, 12, 16, 21, 19, 16, null]],
       flight: [
         146,
         50,
@@ -14967,7 +15085,7 @@ window.SFX = (function () {
       osc.stop(t + d + 0.015);
     }
     function beat(mode, t, k) {
-      const [bpm, key, voice, chords, mel] = scores[mode],
+      const [bpm, key, voice, chords, mel] = scores[mode] || scores.arcade,
         step = k % 8,
         bar = Math.floor(k / 8),
         root = key + chords[bar % chords.length];
@@ -19731,7 +19849,7 @@ window.MINIGAMES = (() => {
       key: 'fishing',
       name: '珊瑚湾垂钓',
       scene: 'scene-fishing',
-      art: 'seafood_10',
+      art: 'seafood_1',
       unit: '分',
       guide: '点鱼抛钩，按住收线保持绿区，张力变红前松手。连钓三条起每条加分！',
       goal: (level) => '钓到 ' + boutiqueGoal('fishing', level) + ' 分',
@@ -19755,7 +19873,7 @@ window.MINIGAMES = (() => {
       scene: 'scene-carnival-target',
       art: 'ui_crown_star',
       unit: '分',
-      guide: '拖动瞄准松手发射软木弹，打中小鸭、珍珠和金星得分，避开灰蟹！',
+      guide: '拖动瞄准松手发射软木弹，打中小鸭、珍珠和金星得分，避开螃蟹！',
       goal: (level) => '拿到 ' + boutiqueGoal('target', level) + ' 分',
       duration: () => '35 秒',
       begin: '举起弹弓',
@@ -20502,12 +20620,12 @@ function catchGame(level, game) {
     const merit = () => (score * 55) / goal;
     const stats = { best: 0, tier: 0, bulls: 0, rings: 0 };
 
-    function label(text, x, y, size = 17, color = '#fff7dc') {
+    function label(text, x, y, size = 17, color = '#fff7dc', outline = '#10273acc') {
       c.font = '900 ' + size + 'px system-ui';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.lineJoin = 'round';
-      c.strokeStyle = '#10273acc';
+      c.strokeStyle = outline;
       c.lineWidth = 3.5;
       c.strokeText(text, x, y);
       c.fillStyle = color;
@@ -20574,10 +20692,10 @@ function catchGame(level, game) {
         chain = 0,
         hookedAt = 0;
       const speciesPool = [
-        { points: 2, art: 'seafood_5', sz: 58 },
-        { points: 3, art: 'seafood_7', sz: 62 },
-        { points: 2, art: 'shell_11', sz: 56 },
-        { points: 4, art: 'seafood_10', sz: 66 },
+        { points: 2, art: 'seafood_1', sz: 66, facesLeft: true },
+        { points: 3, art: 'sky-mob-puffer', sz: 58 },
+        { points: 2, art: 'sky-mob-wisp', sz: 56 },
+        { points: 4, art: 'sky-mob-skate', sz: 68 },
         { points: 5, art: 'sky-loot-chest', sz: 68 },
       ];
       const fish = speciesPool.map((sp, i) => ({
@@ -20682,7 +20800,7 @@ function catchGame(level, game) {
             c.arc(0, 0, sz * 0.56, 0, Math.PI * 2);
             c.stroke();
           }
-          c.scale(f.speed < 0 ? -1 : 1, 1);
+          c.scale(f.speed < 0 !== !!f.facesLeft ? -1 : 1, 1);
           c.rotate(0.12 * Math.sin(time * (f === hooked ? 18 : 4.2) + f.lane));
           if (!drawSprite(c, f.art, -sz / 2, -sz / 2, sz, sz)) label('🐠', 0, 0, 36);
           c.restore();
@@ -20806,7 +20924,7 @@ function catchGame(level, game) {
         // Header preview pill
         rounded(c, 14, 10, 362, 50, 18, '#fff7e0eb');
         for (let i = 0; i < 7; i++) drawFruit(i, 36 + i * 33, 35, 13);
-        label('下个', 298, 35, 13.5, '#6b3e15');
+        label('下个', 298, 35, 13.5, '#6b3e15', '#fff7e0');
         drawFruit(next, 346, 35, 18);
 
         c.setLineDash([7, 6]);
@@ -20831,7 +20949,7 @@ function catchGame(level, game) {
         { art: 'pet_duck', pts: 2, bg: '#ffe38c', rim: '#f0942b' },
         { art: 'shell_9', pts: 2, bg: '#d4f6ff', rim: '#2ba5c4' },
         { art: 'ui_crown_star', pts: 3, bg: '#fff5b5', rim: '#ffad28', star: true },
-        { art: 'seafood_4', pts: 0, bg: '#5d6b76', rim: '#37424c', bad: true },
+        { art: 'sky-boss-crab', pts: 0, bg: '#5d6b76', rim: '#37424c', bad: true },
       ];
       const targets = [0, 1, 2, 0, 1, 2].map((rail, idx) => {
         const k = idx === 4 ? kinds[3] : kinds[idx % 3];
@@ -20860,7 +20978,7 @@ function catchGame(level, game) {
         const hit = targets.find((o) => o.hidden <= time && Math.hypot(o.x - shot.x, o.y - shot.y) < 38);
         if (hit?.bad) {
           streak = 0;
-          burst(hit.x, hit.y, '灰蟹停射', '#ff8c7a');
+          burst(hit.x, hit.y, '螃蟹停射', '#ff8c7a');
           ready = time + 0.9;
         } else if (hit) {
           const center = Math.hypot(hit.x - shot.x, hit.y - shot.y) < 17;
@@ -20918,7 +21036,7 @@ function catchGame(level, game) {
         }
         rounded(c, 118, 92, 154, 30, 15, '#072a3cd6');
         label('金星红心 ×' + stats.bulls + (streak >= 3 ? ' · 连中!' : ''), 195, 107, 14.5, '#ffe88a');
-        panel(time < ready ? '装填软木弹…' : '拖动准星瞄准 · 松手发射 · 避开灰蟹');
+        panel(time < ready ? '装填软木弹…' : '拖动准星瞄准 · 松手发射 · 避开螃蟹');
       }
       return { press: pointAt, move: pointAt, fire, release: () => (aim = null), update, draw, note: () => '金星红心 ' + stats.bulls + ' 次' };
     }
@@ -28788,24 +28906,26 @@ function content() {
           celebrate();
         }),
       ) +
-      [s.playerLv+1,s.playerLv,...Array.from({length:Math.max(8-s.playerLv,0)+1},(_,i)=>s.playerLv+2+i),
-        ...Array.from({length:Math.min(13,s.playerLv-1)},(_,i)=>s.playerLv-1-i)]
-        .slice(0,15).map(lv=>D.getLevelMilestone(lv))
+      [
+        // Next level first, then the levels already reached, newest first.
+        ['即将解锁', Array.from({ length: Math.max(10 - s.playerLv, 2) }, (_, i) => s.playerLv + 1 + i)],
+        ['已达成', Array.from({ length: Math.min(13, s.playerLv) }, (_, i) => s.playerLv - i)],
+      ].map(([title, levels]) => '<h3>' + title + '</h3>' + levels.map(lv=>D.getLevelMilestone(lv))
         .map((m) =>
           row(
             'ui_crown_star',
             'Lv.' + m.lv + ' ' + m.title,
-            m.unlockDesc +
-              '<br>金币 ' +
-              m.rewards.coins +
-              ' · 体力 ' +
-              m.rewards.stamina +
-              ' · 钻石 ' +
-              m.rewards.diamonds,
+            // Older saves were paid under earlier tables, so past rows list no amounts.
+            m.lv <= s.playerLv ? m.unlockDesc.replace(/^下一份.*/, '升级礼已领取。') : m.unlockDesc +
+              '<br>金币 ' + m.rewards.coins +
+              ' · 体力 ' + m.rewards.stamina +
+              ' · 红钻 ' + m.rewards.diamonds +
+              (m.rewards.whSlot ? ' · 仓位 +1' : '') +
+              (m.rewards.prop ? ' · ' + (products.find(p => p.id === m.rewards.prop)?.name || '道具') : ''),
             m.lv <= s.playerLv ? '已发放' : m.lv===s.playerLv+1 ? '下一级' : '',
           ),
         )
-        .join('')
+        .join('')).join('')
     );
   if (current === '成就') {
     const r = s.records;
@@ -32505,7 +32625,8 @@ function openIslandSpot(spotId) {
         icon: 'prop_frenzy_card',
         name: '夜市特惠 · 狂暴卡',
         desc: '下 22 次生产大幅提升跳级概率',
-        cost: Math.max(45, Math.min(180, 35 + lv * 10)),
+        cost: 4,
+        gems: true, // 集市原价 6 红钻，金币与红钻不互兑
         apply: () => {
           s.propsBag.frenzy_card = (s.propsBag.frenzy_card || 0) + 1;
           return '已放入背包 · 狂暴卡 ×1';
@@ -32615,7 +32736,7 @@ function openIslandSpot(spotId) {
         (sp.bottleRead ? '再读手札' : '捞漂流瓶') +
         '</span></button>';
       dockBtns = [
-        ['珊瑚湾垂钓', 'fishing', 'seafood_10'],
+        ['珊瑚湾垂钓', 'fishing', 'seafood_1'],
         ['逐浪冲浪', 'surf', 'cust_surfer'],
         ['珍珠记忆', 'memory', 'shell_10'],
       ];
@@ -32723,7 +32844,7 @@ function openIslandSpot(spotId) {
                 '</b><small>' +
                 o.desc +
                 '</small></span><em>' +
-                (sold ? '已购' : o.cost + ' 金币') +
+                (sold ? '已购' : o.cost + (o.gems ? ' 红钻' : ' 金币')) +
                 '</em></button>'
               );
             })
@@ -32873,8 +32994,8 @@ function openIslandSpot(spotId) {
         }
         sp.bathBrewed = true;
         s.orders.forEach((o) => {
+          o.patience = (o.patience ?? o.left) + 12;
           o.left += 12;
-          o.limit += 12;
         });
         g.xp += 4;
         activeDrawer = '';
@@ -32930,8 +33051,9 @@ function openIslandSpot(spotId) {
         const offers = buildMarketOffers();
         const offer = offers[idx];
         if (!offer || sp.bought.includes(idx)) return;
-        if (s.coins < offer.cost) return showTip('还差 ' + (offer.cost - s.coins) + ' 金币');
-        s.coins -= offer.cost;
+        const purse = offer.gems ? 'diamonds' : 'coins';
+        if (s[purse] < offer.cost) return showTip('还差 ' + (offer.cost - s[purse]) + (offer.gems ? ' 红钻' : ' 金币'));
+        s[purse] -= offer.cost;
         sp.bought.push(idx);
         const msg = offer.apply();
         SFX.playDiamond();

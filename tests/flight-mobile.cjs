@@ -114,7 +114,7 @@ async function check(b, width, height, file, level) {
         };
       };
     });
-    await tap('#nav button:nth-child(3)');
+    await tap('#nav button:nth-child(4)');
     await tap('[data-game="flight"]');
     await page.locator('#mg-cover img').evaluate((img) => img.decode());
     await shot('cover');

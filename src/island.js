@@ -1688,24 +1688,26 @@ function content() {
           celebrate();
         }),
       ) +
-      [s.playerLv+1,s.playerLv,...Array.from({length:Math.max(8-s.playerLv,0)+1},(_,i)=>s.playerLv+2+i),
-        ...Array.from({length:Math.min(13,s.playerLv-1)},(_,i)=>s.playerLv-1-i)]
-        .slice(0,15).map(lv=>D.getLevelMilestone(lv))
+      [
+        // Next level first, then the levels already reached, newest first.
+        ['即将解锁', Array.from({ length: Math.max(10 - s.playerLv, 2) }, (_, i) => s.playerLv + 1 + i)],
+        ['已达成', Array.from({ length: Math.min(13, s.playerLv) }, (_, i) => s.playerLv - i)],
+      ].map(([title, levels]) => '<h3>' + title + '</h3>' + levels.map(lv=>D.getLevelMilestone(lv))
         .map((m) =>
           row(
             'ui_crown_star',
             'Lv.' + m.lv + ' ' + m.title,
-            m.unlockDesc +
-              '<br>金币 ' +
-              m.rewards.coins +
-              ' · 体力 ' +
-              m.rewards.stamina +
-              ' · 钻石 ' +
-              m.rewards.diamonds,
+            // Older saves were paid under earlier tables, so past rows list no amounts.
+            m.lv <= s.playerLv ? m.unlockDesc.replace(/^下一份.*/, '升级礼已领取。') : m.unlockDesc +
+              '<br>金币 ' + m.rewards.coins +
+              ' · 体力 ' + m.rewards.stamina +
+              ' · 红钻 ' + m.rewards.diamonds +
+              (m.rewards.whSlot ? ' · 仓位 +1' : '') +
+              (m.rewards.prop ? ' · ' + (products.find(p => p.id === m.rewards.prop)?.name || '道具') : ''),
             m.lv <= s.playerLv ? '已发放' : m.lv===s.playerLv+1 ? '下一级' : '',
           ),
         )
-        .join('')
+        .join('')).join('')
     );
   if (current === '成就') {
     const r = s.records;

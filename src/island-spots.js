@@ -113,7 +113,8 @@ function openIslandSpot(spotId) {
         icon: 'prop_frenzy_card',
         name: '夜市特惠 · 狂暴卡',
         desc: '下 22 次生产大幅提升跳级概率',
-        cost: Math.max(45, Math.min(180, 35 + lv * 10)),
+        cost: 4,
+        gems: true, // 集市原价 6 红钻，金币与红钻不互兑
         apply: () => {
           s.propsBag.frenzy_card = (s.propsBag.frenzy_card || 0) + 1;
           return '已放入背包 · 狂暴卡 ×1';
@@ -223,7 +224,7 @@ function openIslandSpot(spotId) {
         (sp.bottleRead ? '再读手札' : '捞漂流瓶') +
         '</span></button>';
       dockBtns = [
-        ['珊瑚湾垂钓', 'fishing', 'seafood_10'],
+        ['珊瑚湾垂钓', 'fishing', 'seafood_1'],
         ['逐浪冲浪', 'surf', 'cust_surfer'],
         ['珍珠记忆', 'memory', 'shell_10'],
       ];
@@ -331,7 +332,7 @@ function openIslandSpot(spotId) {
                 '</b><small>' +
                 o.desc +
                 '</small></span><em>' +
-                (sold ? '已购' : o.cost + ' 金币') +
+                (sold ? '已购' : o.cost + (o.gems ? ' 红钻' : ' 金币')) +
                 '</em></button>'
               );
             })
@@ -481,8 +482,8 @@ function openIslandSpot(spotId) {
         }
         sp.bathBrewed = true;
         s.orders.forEach((o) => {
+          o.patience = (o.patience ?? o.left) + 12;
           o.left += 12;
-          o.limit += 12;
         });
         g.xp += 4;
         activeDrawer = '';
@@ -538,8 +539,9 @@ function openIslandSpot(spotId) {
         const offers = buildMarketOffers();
         const offer = offers[idx];
         if (!offer || sp.bought.includes(idx)) return;
-        if (s.coins < offer.cost) return showTip('还差 ' + (offer.cost - s.coins) + ' 金币');
-        s.coins -= offer.cost;
+        const purse = offer.gems ? 'diamonds' : 'coins';
+        if (s[purse] < offer.cost) return showTip('还差 ' + (offer.cost - s[purse]) + (offer.gems ? ' 红钻' : ' 金币'));
+        s[purse] -= offer.cost;
         sp.bought.push(idx);
         const msg = offer.apply();
         SFX.playDiamond();

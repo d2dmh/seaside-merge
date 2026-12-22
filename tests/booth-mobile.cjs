@@ -15,7 +15,7 @@ async function run(browser, w, h, file, reduced) {
   const tap=async sel=>p.locator(sel).first().tap();
   const action=a=>tap('[data-action="'+a+'"]');
   const open=async()=>{
-    await tap('#nav button:nth-child(3)');
+    await tap('#nav button:nth-child(4)');
     await tap('#btn-lottery');
   };
   const restore=async(s)=>{

@@ -612,11 +612,20 @@ window.GAME_DATA = {
   getLevelMilestone(lv) {
     const found = this.LEVEL_MILESTONES.find((m) => m.lv === lv);
     if (found) return found;
+    // 10 级后每 5 级一份大礼：多一格仓位、5 红钻和一件高级道具，道具轮换。
+    const big = lv % 5 === 0;
+    const gifts = ['royal_bell', 'mythic_catalyst', 'copy_mirror', 'frenzy_card'];
     return {
       lv,
-      title: lv===15?"金霞海湾":lv===20?"灯塔港":"升级奖励",
-      unlockDesc: lv===15?"珍珠湾 280 金币。":lv===20?"观星台 480 金币。":"订单金币累计 +50%。",
-      rewards: { stamina: 20 + 5 * lv, coins: 30, diamonds: 2, tickets: 0 }
+      title: lv===15?"金霞海湾":lv===20?"灯塔港":big?"五级大礼":"升级奖励",
+      unlockDesc: lv===15?"珍珠湾 280 金币。":lv===20?"观星台 480 金币。":big?"仓位、红钻和高级道具一次到账。":"下一份大礼在 "+Math.ceil(lv/5)*5+" 级。",
+      rewards: {
+        stamina: 20 + 5 * lv,
+        coins: Math.min(900, 30 * (lv - 9)),
+        diamonds: big ? 5 : 2,
+        tickets: 0,
+        ...(big && { prop: gifts[(lv / 5 - 3) % gifts.length], whSlot: 1 })
+      }
     };
   },
 

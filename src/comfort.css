@@ -1,0 +1,116 @@
+/* 触控与可读性。放在最后，统一常用按键尺寸和最小字号。 */
+#app-shell .cafe-header-scene .top-bar :is(#warehouse-dock-btn, #quick-props, #settings) {
+  flex: none;
+  width: clamp(32px, 10.4cqw, 48px);
+  max-width: none;
+  height: 100%;
+}
+#app-shell .top-bar :is(#dock-fridge-icon, #quick-props img, #settings img),
+#app-shell .top-bar #dock-fridge-icon img {
+  width: clamp(26px, 8cqw, 37px);
+  height: clamp(26px, 8cqw, 37px);
+}
+#app-shell .top-bar .res-pill .res-val { font-size: clamp(12px, 3.2cqw, 15px) }
+#app-shell .top-bar.dense .res-pill .res-val { font-size: clamp(10.5px, 3.1cqw, 15px) }
+#app-shell .top-bar #shop-rating,
+#app-shell .cafe-header-scene .top-bar :is(#time-label, #ui-lv) { font-size: clamp(11px, 3.1cqw, 14px) }
+
+#app-shell #shift-bar { flex-basis: 40px }
+#app-shell #shift-bar :is(#route-open, #manifest-open, #btn-mult) {
+  min-width: 42px;
+  height: 34px;
+  margin: auto 0;
+  padding: 0 7px;
+  font-size: 12px;
+  /* 上下空隙也可点。 */
+  position: relative;
+}
+#app-shell #shift-bar :is(#route-open, #manifest-open, #btn-mult)::before {
+  content: '';
+  position: absolute;
+  inset: -3px -2px;
+}
+#app-shell #shift-bar #btn-mult {
+  display: flex;
+  flex: none;
+  width: auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: #573516;
+  background: linear-gradient(#fff4b3, #ffc667);
+  box-shadow: inset 0 1px #fffcee, inset 0 0 0 1px #ffe09a, 0 2px #915620;
+}
+#app-shell #shift-bar #mult-label {
+  all: unset;
+  font: 850 15px/1 system-ui;
+}
+#app-shell #shift-bar[data-mode='guide'] #btn-mult { display: none }
+#app-shell #tidy-board:not([hidden]) { font-size: 12px }
+#app-shell #speech :is(span, b) { font-size: 12px }
+
+#app-shell #customer-bar .req-lv-dot { font-size: 11px }
+#app-shell #customer-bar .order-card .order-value :is(.wait, .reward-tag) { font-size: max(11px, min(2.94cqw, 14px)) }
+
+@media (orientation: portrait), (max-width: 849px) and (min-height: 481px),
+       (aspect-ratio < 11/10) and (min-height: 481px) {
+  #app-shell #customer-bar .order-card .serve-btn:not([data-bell-idx]) {
+    width: clamp(48px, 15.4cqw, 78px);
+    min-height: clamp(34px, 4.7dvh, 42px);
+    font-size: clamp(14px, 3.9cqw, 17px);
+  }
+}
+/* 高屏的托盘固定两行高，四五件的大单排成两行。高度不随订单变化，棋盘不会跳动。 */
+@media (min-height: 721px) and (max-aspect-ratio: 53/100) {
+  #app-shell #customer-bar { --tray-height: 66px }
+  #app-shell #customer-bar .order-card .order-tray { height: var(--tray-height) }
+  #app-shell #customer-bar .order-tray:is([data-count='4'], [data-count='5']) {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+  }
+  #app-shell #customer-bar .order-tray:is([data-count='4'], [data-count='5']) .req-slot {
+    height: calc(50% - 1px);
+    max-width: none;
+  }
+  /* 商品图四周有留白，放大后占满格子。 */
+  #app-shell #customer-bar .order-tray:is([data-count='4'], [data-count='5']) .req-slot > div { transform: scale(1.22) }
+  #app-shell #customer-bar .order-tray[data-count='4'] .req-slot { flex: 0 0 calc(50% - 1px) }
+  #app-shell #customer-bar .order-tray[data-count='5'] .req-slot { flex: 0 0 calc(33.3% - 1px) }
+  #app-shell #customer-bar .order-tray:is([data-count='4'], [data-count='5']) .req-lv-dot {
+    height: 13px;
+    min-width: 13px;
+    line-height: 13px;
+  }
+}
+/* 矮屏和横屏没有第二行，缺的商品占更多宽度。 */
+@media (max-height: 720px) {
+  #app-shell #customer-bar .order-tray[data-count='5']:has(.met) .req-slot:not(.met) { flex-grow: 1.7 }
+}
+
+#app-shell #nav button { font-size: 12px }
+#app-shell .pier .stall > :is(small, i),
+#app-shell .pier .stall > span :is(em, strong),
+#app-shell .pier #btn-lottery em,
+#app-shell .pier :is(#mg-lobby-cooldown, #arcade-goals) { font-size: max(12px, min(2.8vw, 13px)) }
+#app-shell .map-inner small { font-size: 12px }
+#app-shell #modal-explore button,
+#app-shell #shop-modal-title small,
+#app-shell #garden-energy { font-size: max(12px, .75rem) }
+#app-shell #modal-route :is(small, i, b, button, span) { font-size: max(12px, 1em) }
+#app-shell #modal-route .route-xp b { font-size: 11px }
+
+/* 矮屏优先留给棋盘，否则棋盘会改排成九列。 */
+@media (max-height: 680px) {
+  #app-shell #nav button { font-size: 11px; line-height: 1.1 }
+  #app-shell #shift-bar { flex-basis: 32px }
+  #app-shell #shift-bar :is(#route-open, #manifest-open, #btn-mult) { height: 28px }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #app-shell #shift-bar { flex-basis: 27px }
+  #app-shell #shift-bar :is(#route-open, #manifest-open, #btn-mult) { height: 25px }
+}
+@media (max-width: 365px) {
+  #app-shell #customer-bar .order-card .order-value:has(.gem-tag) :is(.wait, .reward-tag) { font-size: 10px }
+  #app-shell .pier #mg-lobby-cooldown { font-size: 11px; white-space: nowrap; letter-spacing: -.3px }
+}
